@@ -8,9 +8,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0b0d;--panel:#151518;--panel2:#1d1d21;--line:#303036;--text:#f5f3ef;--muted:#a5a2a0;--red:#c92332;--gold:#c9a45c;--green:#62c58a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#101012;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em}.crest{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:12px;clip-path:polygon(8% 0,92% 0,100% 78%,50% 100%,0 78%)}.brand small{display:block;font-size:10px;letter-spacing:.24em;color:var(--gold);font-weight:600}.topright{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 72px)}aside{background:#101012;border-right:1px solid var(--line);padding:25px 14px}.navlabel{color:#777;font-size:10px;letter-spacing:.2em;padding:10px 12px}.navbtn{width:100%;border:0;background:transparent;color:#c9c6c2;text-align:left;padding:12px;border-radius:8px;margin:2px 0}.navbtn.active,.navbtn:hover{background:#242428;color:white}.navbtn.active{border-left:3px solid var(--red)}main{padding:32px;max-width:1500px;width:100%;margin:auto}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:10px;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:28px}.heading h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:8px 0}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:var(--panel2);color:white;padding:10px 15px;border-radius:7px}.btn.primary{background:var(--red);border-color:var(--red);font-weight:700}.btn.gold{border-color:var(--gold);color:var(--gold)}.btn:disabled{opacity:.45;cursor:not-allowed}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0 28px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:32px;margin-top:8px}.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h2{font-size:17px;margin:0 0 16px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#29292e;color:#d9d6d1;font-size:11px}.pill.pending{color:#e6c17c}.pill.published,.pill.approved{color:var(--green)}.pill.rejected{color:#ff8585}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0e0e10;border:1px solid var(--line);color:white;border-radius:7px;padding:11px}textarea{min-height:90px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.view{display:none}.view.active{display:block}.loginwrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:24px}.login{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);padding:30px;border-radius:14px}.login h1{font-size:30px;margin:10px 0}.message{padding:11px 13px;border-radius:7px;background:#242428;color:#ddd;margin:12px 0;font-size:13px}.message.error{color:#ffaaaa;border:1px solid #71343a}.message.ok{color:#a8edbd;border:1px solid #285d3c}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{padding:24px;text-align:center;color:var(--muted)}.uploadbox{border:1px dashed #555;padding:20px;border-radius:9px;margin:12px 0}.uploadbox input{padding:8px}.small{font-size:12px}.right{display:flex;justify-content:flex-end;gap:8px}.albumrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.section{margin-top:22px}.mobilemenu{display:none}
-@media(max-width:850px){.layout{grid-template-columns:1fr}aside{display:flex;gap:4px;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.navlabel{display:none}.navbtn{white-space:nowrap;width:auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}main{padding:20px}.top{padding:0 16px}}
-@media(max-width:480px){.topright #email{display:none}.cards{gap:8px}.stat{padding:14px}.stat strong{font-size:26px}.formgrid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#101012;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em}.crest{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:12px;clip-path:polygon(8% 0,92% 0,100% 78%,50% 100%,0 78%)}.brand small{display:block;font-size:10px;letter-spacing:.24em;color:var(--gold);font-weight:600}.topright{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 72px)}aside{background:#101012;border-right:1px solid var(--line);padding:25px 14px}.navlabel{color:#777;font-size:10px;letter-spacing:.2em;padding:10px 12px}.navbtn{width:100%;border:0;background:transparent;color:#c9c6c2;text-align:left;padding:12px;border-radius:8px;margin:2px 0}.navbtn.active,.navbtn:hover{background:#242428;color:white}.navbtn.active{border-left:3px solid var(--red)}main{padding:32px;max-width:1500px;width:100%;margin:auto}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:10px;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:28px}.heading h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:8px 0}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:var(--panel2);color:white;padding:10px 15px;border-radius:7px}.btn.primary{background:var(--red);border-color:var(--red);font-weight:700}.btn.gold{border-color:var(--gold);color:var(--gold)}.btn:disabled{opacity:.45;cursor:not-allowed}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0 28px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:32px;margin-top:8px}.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h2{font-size:17px;margin:0 0 16px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#29292e;color:#d9d6d1;font-size:11px}.pill.pending{color:#e6c17c}.pill.published,.pill.approved{color:var(--green)}.pill.rejected{color:#ff8585}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0e0e10;border:1px solid var(--line);color:white;border-radius:7px;padding:11px}textarea{min-height:90px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.view{display:none}.view.active{display:block}.loginwrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:24px}.login{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);padding:30px;border-radius:14px}.login h1{font-size:30px;margin:10px 0}.message{padding:11px 13px;border-radius:7px;background:#242428;color:#ddd;margin:12px 0;font-size:13px}.message.error{color:#ffaaaa;border:1px solid #71343a}.message.ok{color:#a8edbd;border:1px solid #285d3c}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{padding:24px;text-align:center;color:var(--muted)}.uploadbox{border:1px dashed #555;padding:20px;border-radius:9px;margin:12px 0}.uploadbox input{padding:8px}.small{font-size:12px}.right{display:flex;justify-content:flex-end;gap:8px}.section{margin-top:22px}.media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.media-card{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#101012}.media-preview{width:100%;height:190px;object-fit:cover;display:block;background:#080809}.media-info{padding:12px}.media-info strong{display:block;overflow-wrap:anywhere}.media-info p{margin:5px 0;color:var(--muted);font-size:12px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar select{max-width:260px}.statusline{font-size:12px;color:var(--muted);margin:10px 0}.mobilemenu{display:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{display:flex;gap:4px;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.navlabel{display:none}.navbtn{white-space:nowrap;width:auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px}.top{padding:0 16px}}
+@media(max-width:480px){.topright #email{display:none}.cards{gap:8px}.stat{padding:14px}.stat strong{font-size:26px}.formgrid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}.media-grid{grid-template-columns:1fr}.media-preview{height:220px}}
 </style>
 </head>
 <body>
@@ -39,6 +39,7 @@
   <button class="navbtn" data-view="albums">▤ Albums</button>
   <button class="navbtn" data-view="upload">＋ Upload media</button>
   <button class="navbtn" data-view="review">✓ Review queue</button>
+  <button class="navbtn" data-view="library">▧ Media library</button>
  </aside>
  <main>
   <section id="overview" class="view active">
@@ -84,6 +85,14 @@
    <div class="panel"><h2>Albums awaiting review</h2><div id="pendingAlbums" class="tablewrap"><div class="empty">Loading…</div></div></div>
    <div class="panel section"><h2>Media awaiting review</h2><div id="pendingAssets" class="tablewrap"><div class="empty">Loading…</div></div></div>
   </section>
+  <section id="library" class="view">
+   <div class="heading"><div><div class="eyebrow">Approved content</div><h1>Media library</h1><div class="muted">Preview approved photos and processed videos from published albums.</div></div><button class="btn" id="refreshLibrary">Refresh library ↻</button></div>
+   <div class="panel">
+    <div class="toolbar"><label class="small muted" for="libraryAlbum">Album filter</label><select id="libraryAlbum"><option value="">All published albums</option></select><span id="libraryCount" class="small muted"></span></div>
+    <div id="libraryMessage" aria-live="polite"></div>
+    <div id="mediaLibrary" class="media-grid"><div class="empty">Open Media library to load approved content.</div></div>
+   </div>
+  </section>
  </main>
 </div>
 </div>
@@ -92,22 +101,26 @@
  const SUPABASE_URL = "https://uisdxifqkhjuwyxdwv.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA";
  const BUCKET = "majesty-media";
+ const SIGNED_URL_FUNCTION = "media-signed-urls";
  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
- let currentUser = null, currentRole = null, albumsCache = [];
+ let currentUser = null, currentRole = null, albumsCache = [], libraryRows = [];
  const $ = id => document.getElementById(id);
  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const slugify = value => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,160);
  const showMessage = (id, text, type="") => { $(id).innerHTML = `<div class="message ${type}">${escapeHtml(text)}</div>`; };
  const errorText = e => e?.message || "Something went wrong. Please try again.";
  const isAdmin = () => ["management","administrator"].includes(currentRole);
+
  function setView(name){
    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===name));
    document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
    if(name==="albums") loadAlbums();
    if(name==="upload") loadAlbums();
    if(name==="review") loadReview();
+   if(name==="library") loadMediaLibrary();
  }
  document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+
  async function getRole(user){
    const {data,error}=await client.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
    if(error) throw error;
@@ -125,7 +138,7 @@
      }
      $("loginView").classList.add("hidden"); $("app").classList.remove("hidden"); $("signout").hidden=false;
      $("email").textContent=user.email || "";
-     $("newAlbumBtn").classList.remove("hidden");
+     $("newAlbumBtn").classList.toggle("hidden",!isAdmin());
      await loadOverview();
    }catch(e){
      showMessage("loginMessage","Unable to verify your staff role: "+errorText(e),"error");
@@ -163,6 +176,10 @@
    albumsCache=data||[];$("albumsTable").innerHTML=albumTable(albumsCache,true);populateAlbumSelect();
    $("albumsTable").querySelectorAll("[data-publish-album]").forEach(b=>b.addEventListener("click",()=>publishAlbum(b.dataset.publishAlbum)));
  }
+ function populateAlbumSelect(){
+   const allowed=albumsCache.filter(a=>["draft","pending","rejected"].includes(a.status));
+   $("uploadAlbum").innerHTML='<option value="">Choose an album</option>'+allowed.map(a=>`<option value="${a.id}">${escapeHtml(a.title)} (${escapeHtml(a.status)})</option>`).join("");
+ }
  $("newAlbumBtn").addEventListener("click",()=>{$("albumFormPanel").classList.remove("hidden");});
  $("cancelAlbum").addEventListener("click",()=>{$("albumFormPanel").classList.add("hidden");$("albumForm").reset();});
  $("albumForm").addEventListener("submit",async e=>{
@@ -178,12 +195,9 @@
  });
  async function publishAlbum(id){
    if(!isAdmin())return;
-   const {error}=await client.from("majesty_media_albums").update({status:"published",published_at:new Date().toISOString(),reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);
+   const now=new Date().toISOString();
+   const {error}=await client.from("majesty_media_albums").update({status:"published",published_at:now,reviewed_by:currentUser.id,reviewed_at:now}).eq("id",id);
    if(error){alert(errorText(error));return;}await loadAlbums();await loadReview();await loadOverview();
- }
- function populateAlbumSelect(){
-   const allowed=albumsCache.filter(a=>a.status==="draft"||a.status==="pending"||a.status==="rejected");
-   $("uploadAlbum").innerHTML='<option value="">Choose an album</option>'+allowed.map(a=>`<option value="${a.id}">${escapeHtml(a.title)} (${escapeHtml(a.status)})</option>`).join("");
  }
  $("uploadForm").addEventListener("submit",async e=>{
    e.preventDefault();const albumId=$("uploadAlbum").value,files=[...$("mediaFiles").files];
@@ -193,9 +207,8 @@
    let done=0,failed=[];
    for(const file of files){
      const type=file.type.startsWith("video/")?"video":"image";
-     const variant="original";
      const safeName=file.name.normalize("NFKD").replace(/[^\w.\-]+/g,"_").slice(-120)||"media";
-     const objectPath=`${currentUser.id}/${albumId}/${variant}/${crypto.randomUUID()}-${safeName}`;
+     const objectPath=`${currentUser.id}/${albumId}/original/${crypto.randomUUID()}-${safeName}`;
      const {error:storageError}=await client.storage.from(BUCKET).upload(objectPath,file,{contentType:file.type,upsert:false});
      if(storageError){failed.push(file.name+": "+storageError.message);continue;}
      const {error:rowError}=await client.from("majesty_media_assets").insert({
@@ -229,12 +242,59 @@
  async function reviewAsset(id,status){
    if(!isAdmin())return;
    const now=new Date().toISOString();
-   const row = await client.from("majesty_media_assets").select("media_type").eq("id",id).single();
+   const row=await client.from("majesty_media_assets").select("media_type").eq("id",id).single();
    if(row.error){alert(errorText(row.error));return;}
-   const processing_status = status==="approved" ? (row.data.media_type==="image" ? "not_required" : "queued") : "uploaded";
+   const processing_status=status==="approved"?(row.data.media_type==="image"?"not_required":"queued"):"uploaded";
    const {error}=await client.from("majesty_media_assets").update({status,processing_status,reviewed_by:currentUser.id,reviewed_at:now}).eq("id",id);
    if(error){alert(errorText(error));return;}await loadReview();await loadOverview();
  }
+
+ // Media library: only approved assets belonging to published albums are requested.
+ async function loadMediaLibrary(){
+   $("mediaLibrary").innerHTML='<div class="empty">Loading approved media…</div>';
+   $("libraryCount").textContent="";
+   $("libraryMessage").innerHTML="";
+   const {data:publishedAlbums,error:albumError}=await client.from("majesty_media_albums")
+     .select("id,title").eq("status","published").order("created_at",{ascending:false});
+   if(albumError){showMessage("libraryMessage","Unable to load published albums: "+errorText(albumError),"error");$("mediaLibrary").innerHTML="";return;}
+   const albumSelect=$("libraryAlbum"),selected=albumSelect.value;
+   albumSelect.innerHTML='<option value="">All published albums</option>'+(publishedAlbums||[]).map(a=>`<option value="${a.id}">${escapeHtml(a.title)}</option>`).join("");
+   if(selected && (publishedAlbums||[]).some(a=>a.id===selected)) albumSelect.value=selected;
+   if(!publishedAlbums?.length){$("mediaLibrary").innerHTML='<div class="empty">No published albums yet.</div>';return;}
+   let query=client.from("majesty_media_assets")
+     .select("id,album_id,media_type,original_filename,caption,alt_text,display_path,thumbnail_path,original_path,processing_status,created_at")
+     .eq("status","approved")
+     .in("processing_status",["ready","not_required"])
+     .in("album_id",publishedAlbums.map(a=>a.id))
+     .order("created_at",{ascending:false})
+     .limit(100);
+   if(albumSelect.value) query=query.eq("album_id",albumSelect.value);
+   const {data:assets,error:assetError}=await query;
+   if(assetError){showMessage("libraryMessage","Unable to load approved assets: "+errorText(assetError),"error");$("mediaLibrary").innerHTML="";return;}
+   if(!assets?.length){$("mediaLibrary").innerHTML='<div class="empty">No approved media in the selected published albums.</div>';return;}
+   const urls={};
+   for(let i=0;i<assets.length;i+=100){
+     const batch=assets.slice(i,i+100);
+     const {data,error}=await client.functions.invoke(SIGNED_URL_FUNCTION,{body:{asset_ids:batch.map(x=>x.id)}});
+     if(error){showMessage("libraryMessage","Signed URL request failed: "+errorText(error),"error");$("mediaLibrary").innerHTML="";return;}
+     Object.assign(urls,data?.urls||{});
+   }
+   const albumNames=new Map((publishedAlbums||[]).map(a=>[a.id,a.title]));
+   libraryRows=assets.filter(a=>urls[a.id]?.url).map(a=>({...a,signedUrl:urls[a.id].url}));
+   $("libraryCount").textContent=`${libraryRows.length} item(s)`;
+   if(!libraryRows.length){$("mediaLibrary").innerHTML='<div class="empty">No approved media URLs were returned. Check album publication, asset approval and video processing status.</div>';return;}
+   $("mediaLibrary").innerHTML=libraryRows.map(a=>{
+     const title=escapeHtml(a.original_filename||"Media item");
+     const caption=escapeHtml(a.caption||a.alt_text||"");
+     const album=escapeHtml(albumNames.get(a.album_id)||"Album");
+     const preview=a.media_type==="video"
+       ? `<video class="media-preview" controls preload="metadata" src="${escapeHtml(a.signedUrl)}"></video>`
+       : `<a href="${escapeHtml(a.signedUrl)}" target="_blank" rel="noopener"><img class="media-preview" loading="lazy" src="${escapeHtml(a.signedUrl)}" alt="${escapeHtml(a.alt_text||a.caption||title)}"></a>`;
+     return `<article class="media-card">${preview}<div class="media-info"><strong>${title}</strong><p>${album} · ${escapeHtml(a.media_type)}</p>${caption?`<p>${caption}</p>`:""}</div></article>`;
+   }).join("");
+ }
+ $("refreshLibrary").addEventListener("click",loadMediaLibrary);
+ $("libraryAlbum").addEventListener("change",loadMediaLibrary);
  $("refresh").addEventListener("click",async()=>{await loadOverview();await loadAlbums();});
  $("refreshReview").addEventListener("click",loadReview);
  (async()=>{const {data:{session}}=await client.auth.getSession();if(session?.user)await enter(session.user);})();
