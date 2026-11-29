@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b0c">
+<meta name="description" content="Official Majesty United Football Academy media gallery. The Royal Lions.">
+<title>Majesty Media | The Royal Lions</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#8d1720;--red2:#bd2732;--gold:#c9a34b;--ink:#100b0c;--panel:#191314;--paper:#f5f1e9;--muted:#bdb5ad;--line:rgba(255,255,255,.13);--max:1220px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:#fff;font:15px/1.6 Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+.topline{height:5px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
+header{position:sticky;top:0;z-index:10;background:rgba(16,11,12,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:800;letter-spacing:1.5px;font-size:14px}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px}.links{display:flex;gap:25px;align-items:center;text-transform:uppercase;letter-spacing:1px;font-size:11px;color:#e5ded7}.links a:hover,.links a.active{color:var(--gold)}
+.hero{min-height:440px;display:flex;align-items:end;position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(10,7,8,.97),rgba(10,7,8,.5)),linear-gradient(0deg,rgba(10,7,8,.8),transparent),radial-gradient(ellipse at 80% 15%,#64242a 0,#241416 38%,#100b0c 75%)}
+.hero:after{content:"MUFA";position:absolute;right:4vw;bottom:-100px;font-size:clamp(180px,30vw,420px);font-weight:900;letter-spacing:-.09em;color:rgba(255,255,255,.035);pointer-events:none}
+.hero-content{position:relative;z-index:1;padding:85px 0 70px}.eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase}.hero h1{font-size:clamp(44px,7vw,78px);line-height:.98;letter-spacing:-2px;margin:18px 0}.hero h1 span{color:var(--gold)}.hero p{color:#d3cbc4;max-width:560px;font-size:16px}
+main{padding-bottom:80px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:32px 0 20px;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;color:#ddd;padding:9px 13px;border-radius:2px;font-size:11px;text-transform:uppercase;letter-spacing:.8px}.filter.active,.filter:hover{background:var(--red);border-color:var(--red);color:#fff}.search{width:min(280px,100%);background:#191416;border:1px solid var(--line);color:#fff;padding:11px 13px;outline:none}.search:focus{border-color:var(--gold)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:20px 0}.section-head h2{font-size:25px;margin:4px 0}.muted{color:var(--muted)}.count{font-size:12px;color:var(--muted)}
+.featured{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin:14px 0 42px}.feature-card,.album-card{background:var(--panel);border:1px solid var(--line);overflow:hidden}.feature-image{height:360px;background:linear-gradient(135deg,#291619,#111);display:grid;place-items:center;color:#6e5b53}.feature-image img{width:100%;height:100%;object-fit:cover}.feature-copy{padding:22px}.feature-copy h3{font-size:28px;line-height:1.15;margin:8px 0}.album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.album-card{cursor:pointer;transition:transform .2s,border-color .2s}.album-card:hover{transform:translateY(-4px);border-color:var(--gold)}.album-cover{height:220px;background:linear-gradient(135deg,#2b171a,#151214);display:grid;place-items:center;overflow:hidden;color:#77645c}.album-cover img{width:100%;height:100%;object-fit:cover}.album-info{padding:17px}.tag{color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:1.5px}.album-info h3{margin:5px 0 4px;font-size:18px}.album-info p{margin:0;color:var(--muted);font-size:12px}
+.status{padding:35px;text-align:center;color:var(--muted);border:1px dashed #4a3c3e;background:#151113}.hidden{display:none!important}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:30;display:none;align-items:center;justify-content:center;padding:24px}.viewer.open{display:flex}.viewer-inner{width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.viewer img,.viewer video{max-width:100%;max-height:78vh;object-fit:contain}.viewer-caption{color:#ddd;text-align:center}.viewer-close{position:fixed;top:18px;right:22px;border:1px solid #555;background:#171315;color:#fff;font-size:24px;width:44px;height:44px;cursor:pointer}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:850px){.links{gap:13px;font-size:10px}.featured{grid-template-columns:1fr}.feature-image{height:300px}.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.nav{height:auto;min-height:70px;align-items:flex-start;padding:18px 0;flex-direction:column}.links{width:100%;overflow:auto;padding-bottom:5px}.hero{min-height:370px}.hero-content{padding:60px 0}.toolbar{align-items:stretch}.search{width:100%}.album-grid{grid-template-columns:1fr 1fr;gap:10px}.album-cover{height:150px}.album-info{padding:12px}.album-info h3{font-size:15px}.feature-image{height:230px}}
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<header><div class="wrap nav">
+<a class="brand" href="/"><span>MAJESTY UNITED</span><small>THE ROYAL LIONS</small></a>
+<nav class="links"><a href="/">Home</a><a href="/#teams">Teams</a><a href="/rtl/">Rising Talents League</a><a class="active" href="/media/">Media</a><a href="/#foundation">Foundation</a><a href="/media-admin/">Staff Login</a></nav>
+</div></header>
+<section class="hero"><div class="wrap hero-content">
+<div class="eyebrow">Official club media · Basse, The Gambia</div>
+<h1>THE ROYAL LIONS.<br><span>IN FOCUS.</span></h1>
+<p>Matchdays, training, tournaments and the people behind Majesty United. Explore the moments that tell our story.</p>
+</div></section>
+<main class="wrap">
+<div class="toolbar"><div class="filters" id="filters">
+<button class="filter active" data-category="all">All media</button>
+<button class="filter" data-category="matchday">Matchday</button><button class="filter" data-category="training">Training</button>
+<button class="filter" data-category="tournaments">Tournaments</button><button class="filter" data-category="teams">Teams</button>
+<button class="filter" data-category="player_spotlight">Player spotlight</button><button class="filter" data-category="foundation">Foundation</button>
+<button class="filter" data-category="community">Community</button><button class="filter" data-category="club">Club</button>
+</div><input class="search" id="search" type="search" placeholder="Search albums..." aria-label="Search albums"></div>
+<section id="featuredSection" class="hidden">
+<div class="section-head"><div><div class="eyebrow">Editor's selection</div><h2>Featured story</h2></div></div>
+<div id="featured" class="featured"></div>
+</section>
+<section><div class="section-head"><div><div class="eyebrow">From the touchline</div><h2>Latest media</h2></div><span class="count" id="resultCount"></span></div>
+<div id="albums" class="album-grid"></div><div id="status" class="status">Loading the Majesty United media library…</div>
+</section>
+</main>
+<footer><div class="wrap footer-row"><span>© <span id="year"></span> Majesty United Football Academy. The Royal Lions.</span><span>Developing talent. Building character.</span></div></footer>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Media viewer"><button class="viewer-close" id="viewerClose" aria-label="Close viewer">×</button><div class="viewer-inner" id="viewerInner"></div></div>
+<script>
+(() => {
+ const SUPABASE_URL = "https://uisdxifqkhjuwyxdvwwm.supabase.co";
+ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA";
+ const SIGN_FUNCTION = "media-signed-urls";
+ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ const $ = id => document.getElementById(id);
+ let albums=[], assets=[], signed={}, activeCategory="all";
+ const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const label = v => ({player_spotlight:"Player spotlight",matchday:"Matchday",training:"Training",tournaments:"Tournaments",teams:"Teams",foundation:"Foundation",community:"Community",club:"Club",archive:"Archive"}[v]||v||"Club");
+ const date = v => v ? new Date(v+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "Majesty United";
+ async function getSigned(ids){
+   if(!ids.length)return {};
+   const {data,error}=await db.functions.invoke(SIGN_FUNCTION,{body:{asset_ids:ids}});
+   if(error) throw error;
+   return data?.urls || {};
+ }
+ function render(){
+   const q=$("search").value.trim().toLowerCase();
+   const list=albums.filter(a=>(activeCategory==="all"||a.category===activeCategory)&&(!q||`${a.title} ${a.description||""} ${a.team_category||""}`.toLowerCase().includes(q)));
+   $("resultCount").textContent=`${list.length} ${list.length===1?"album":"albums"}`;
+   $("albums").innerHTML=list.map(a=>{
+     const cover=signed[a.cover_asset_id];
+     return `<article class="album-card" data-album="${a.id}" tabindex="0" role="button" aria-label="Open ${esc(a.title)}"><div class="album-cover">${cover?`<img loading="lazy" src="${esc(cover.url)}" alt="">`:"<span>MAJESTY MEDIA</span>"}</div><div class="album-info"><div class="tag">${esc(label(a.category))}${a.team_category?" · "+esc(a.team_category):""}</div><h3>${esc(a.title)}</h3><p>${esc(date(a.event_date||a.published_at))}</p></div></article>`;
+   }).join("");
+   $("status").classList.toggle("hidden",list.length>0);
+   if(!list.length)$("status").textContent=albums.length?"No albums match your search.":"No published albums yet. Check back soon.";
+   $("albums").querySelectorAll("[data-album]").forEach(card=>{const open=()=>openAlbum(card.dataset.album);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}})});
+ }
+ function renderFeatured(){
+   const a=albums.find(x=>x.is_featured);
+   if(!a)return;
+   $("featuredSection").classList.remove("hidden");
+   const cover=signed[a.cover_asset_id];
+   $("featured").innerHTML=`<article class="feature-card"><div class="feature-image">${cover?`<img src="${esc(cover.url)}" alt="">`:"<span>THE ROYAL LIONS</span>"}</div></article><article class="feature-card feature-copy"><div class="tag">${esc(label(a.category))} · Featured</div><h3>${esc(a.title)}</h3><p class="muted">${esc(a.description||"A story from Majesty United Football Academy.")}</p><p class="muted">${esc(date(a.event_date||a.published_at))}</p><button class="filter active" id="featureOpen">Explore story</button></article>`;
+   $("featureOpen").addEventListener("click",()=>openAlbum(a.id));
+ }
+ async function openAlbum(id){
+   const a=albums.find(x=>x.id===id);if(!a)return;
+   const items=assets.filter(x=>x.album_id===id).sort((x,y)=>(x.sort_order||0)-(y.sort_order||0));
+   const inner=$("viewerInner");
+   inner.innerHTML=`<div class="eyebrow">${esc(label(a.category))} · ${esc(a.team_category||"The Royal Lions")}</div><h2>${esc(a.title)}</h2><p class="muted">${esc(a.description||"")}</p><div class="status">Preparing approved media…</div>`;
+   $("viewer").classList.add("open");document.body.style.overflow="hidden";
+   try{
+     const urls=await getSigned(items.map(x=>x.id));
+     inner.innerHTML=`<div class="eyebrow">${esc(label(a.category))} · ${esc(a.team_category||"The Royal Lions")}</div><h2>${esc(a.title)}</h2><p class="muted">${esc(a.description||"")}</p><div class="album-grid" style="width:100%">${
+       items.map(x=>{const u=urls[x.id];if(!u)return "";const media=x.media_type==="video"?`<video controls playsinline preload="metadata" src="${esc(u.url)}"></video>`:`<img loading="lazy" src="${esc(u.url)}" alt="${esc(x.alt_text||x.caption||a.title)}">`;return `<div class="feature-card" style="padding:10px">${media}<div class="viewer-caption">${esc(x.caption||"")}</div></div>`}).join("")
+     }</div>`;
+     if(!items.length)inner.innerHTML+=`<div class="status">No approved media in this album yet.</div>`;
+   }catch(e){inner.innerHTML=`<div class="status">Media is temporarily unavailable. Please try again later.</div>`;console.error(e);}
+ }
+ function closeViewer(){$("viewer").classList.remove("open");$("viewerInner").innerHTML="";document.body.style.overflow="";}
+ $("viewerClose").addEventListener("click",closeViewer);$("viewer").addEventListener("click",e=>{if(e.target===$("viewer"))closeViewer();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();});
+ $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll(".filter[data-category]").forEach(x=>x.classList.toggle("active",x===b));render();});
+ $("search").addEventListener("input",render);$("year").textContent=new Date().getFullYear();
+ async function init(){
+   try{
+     const [ar,mr]=await Promise.all([
+       db.from("majesty_media_public_albums").select("id,title,slug,description,category,team_category,event_date,cover_asset_id,is_featured,published_at").order("published_at",{ascending:false}),
+       db.from("majesty_media_public_assets").select("id,album_id,media_type,caption,alt_text,sort_order,created_at").order("sort_order")
+     ]);
+     if(ar.error)throw ar.error;if(mr.error)throw mr.error;
+     albums=ar.data||[];assets=mr.data||[];
+     const ids=[...new Set([...albums.map(a=>a.cover_asset_id).filter(Boolean),...assets.map(a=>a.id)])];
+     signed=await getSigned(ids);
+     renderFeatured();render();
+   }catch(e){$("status").textContent="The media gallery is being prepared. Please check back soon.";console.error(e);}
+ }
+ init();
+})();
+</script>
+</body></html>
