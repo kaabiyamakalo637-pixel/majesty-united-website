@@ -3,127 +3,302 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#100b0c">
-<meta name="description" content="Official Majesty United Football Academy media gallery. The Royal Lions.">
-<title>Majesty Media | The Royal Lions</title>
+<meta name="theme-color" content="#101010">
+<title>Majesty Media | Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--red:#8d1720;--red2:#bd2732;--gold:#c9a34b;--ink:#100b0c;--panel:#191314;--paper:#f5f1e9;--muted:#bdb5ad;--line:rgba(255,255,255,.13);--max:1220px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:#fff;font:15px/1.6 Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
-.topline{height:5px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
-header{position:sticky;top:0;z-index:10;background:rgba(16,11,12,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:800;letter-spacing:1.5px;font-size:14px}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px}.links{display:flex;gap:25px;align-items:center;text-transform:uppercase;letter-spacing:1px;font-size:11px;color:#e5ded7}.links a:hover,.links a.active{color:var(--gold)}
-.hero{min-height:440px;display:flex;align-items:end;position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(10,7,8,.97),rgba(10,7,8,.5)),linear-gradient(0deg,rgba(10,7,8,.8),transparent),radial-gradient(ellipse at 80% 15%,#64242a 0,#241416 38%,#100b0c 75%)}
-.hero:after{content:"MUFA";position:absolute;right:4vw;bottom:-100px;font-size:clamp(180px,30vw,420px);font-weight:900;letter-spacing:-.09em;color:rgba(255,255,255,.035);pointer-events:none}
-.hero-content{position:relative;z-index:1;padding:85px 0 70px}.eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase}.hero h1{font-size:clamp(44px,7vw,78px);line-height:.98;letter-spacing:-2px;margin:18px 0}.hero h1 span{color:var(--gold)}.hero p{color:#d3cbc4;max-width:560px;font-size:16px}
-main{padding-bottom:80px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:32px 0 20px;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;color:#ddd;padding:9px 13px;border-radius:2px;font-size:11px;text-transform:uppercase;letter-spacing:.8px}.filter.active,.filter:hover{background:var(--red);border-color:var(--red);color:#fff}.search{width:min(280px,100%);background:#191416;border:1px solid var(--line);color:#fff;padding:11px 13px;outline:none}.search:focus{border-color:var(--gold)}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:20px 0}.section-head h2{font-size:25px;margin:4px 0}.muted{color:var(--muted)}.count{font-size:12px;color:var(--muted)}
-.featured{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin:14px 0 42px}.feature-card,.album-card{background:var(--panel);border:1px solid var(--line);overflow:hidden}.feature-image{height:360px;background:linear-gradient(135deg,#291619,#111);display:grid;place-items:center;color:#6e5b53}.feature-image img{width:100%;height:100%;object-fit:cover}.feature-copy{padding:22px}.feature-copy h3{font-size:28px;line-height:1.15;margin:8px 0}.album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.album-card{cursor:pointer;transition:transform .2s,border-color .2s}.album-card:hover{transform:translateY(-4px);border-color:var(--gold)}.album-cover{height:220px;background:linear-gradient(135deg,#2b171a,#151214);display:grid;place-items:center;overflow:hidden;color:#77645c}.album-cover img{width:100%;height:100%;object-fit:cover}.album-info{padding:17px}.tag{color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:1.5px}.album-info h3{margin:5px 0 4px;font-size:18px}.album-info p{margin:0;color:var(--muted);font-size:12px}
-.status{padding:35px;text-align:center;color:var(--muted);border:1px dashed #4a3c3e;background:#151113}.hidden{display:none!important}
-.viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:30;display:none;align-items:center;justify-content:center;padding:24px}.viewer.open{display:flex}.viewer-inner{width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.viewer img,.viewer video{max-width:100%;max-height:78vh;object-fit:contain}.viewer-caption{color:#ddd;text-align:center}.viewer-close{position:fixed;top:18px;right:22px;border:1px solid #555;background:#171315;color:#fff;font-size:24px;width:44px;height:44px;cursor:pointer}
-footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-@media(max-width:850px){.links{gap:13px;font-size:10px}.featured{grid-template-columns:1fr}.feature-image{height:300px}.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.nav{height:auto;min-height:70px;align-items:flex-start;padding:18px 0;flex-direction:column}.links{width:100%;overflow:auto;padding-bottom:5px}.hero{min-height:370px}.hero-content{padding:60px 0}.toolbar{align-items:stretch}.search{width:100%}.album-grid{grid-template-columns:1fr 1fr;gap:10px}.album-cover{height:150px}.album-info{padding:12px}.album-info h3{font-size:15px}.feature-image{height:230px}}
+:root{--bg:#0b0b0d;--panel:#151518;--panel2:#1d1d21;--line:#303036;--text:#f5f3ef;--muted:#a5a2a0;--red:#c92332;--gold:#c9a45c;--green:#62c58a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#101012;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em}.crest{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:12px;clip-path:polygon(8% 0,92% 0,100% 78%,50% 100%,0 78%)}.brand small{display:block;font-size:10px;letter-spacing:.24em;color:var(--gold);font-weight:600}.topright{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 72px)}aside{background:#101012;border-right:1px solid var(--line);padding:25px 14px}.navlabel{color:#777;font-size:10px;letter-spacing:.2em;padding:10px 12px}.navbtn{width:100%;border:0;background:transparent;color:#c9c6c2;text-align:left;padding:12px;border-radius:8px;margin:2px 0}.navbtn.active,.navbtn:hover{background:#242428;color:white}.navbtn.active{border-left:3px solid var(--red)}main{padding:32px;max-width:1500px;width:100%;margin:auto}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:10px;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:28px}.heading h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:8px 0}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:var(--panel2);color:white;padding:10px 15px;border-radius:7px}.btn.primary{background:var(--red);border-color:var(--red);font-weight:700}.btn.gold{border-color:var(--gold);color:var(--gold)}.btn:disabled{opacity:.45;cursor:not-allowed}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0 28px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:32px;margin-top:8px}.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h2{font-size:17px;margin:0 0 16px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#29292e;color:#d9d6d1;font-size:11px}.pill.pending{color:#e6c17c}.pill.published,.pill.approved{color:var(--green)}.pill.rejected{color:#ff8585}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0e0e10;border:1px solid var(--line);color:white;border-radius:7px;padding:11px}textarea{min-height:90px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.view{display:none}.view.active{display:block}.loginwrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:24px}.login{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);padding:30px;border-radius:14px}.login h1{font-size:30px;margin:10px 0}.message{padding:11px 13px;border-radius:7px;background:#242428;color:#ddd;margin:12px 0;font-size:13px}.message.error{color:#ffaaaa;border:1px solid #71343a}.message.ok{color:#a8edbd;border:1px solid #285d3c}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{padding:24px;text-align:center;color:var(--muted)}.uploadbox{border:1px dashed #555;padding:20px;border-radius:9px;margin:12px 0}.uploadbox input{padding:8px}.small{font-size:12px}.right{display:flex;justify-content:flex-end;gap:8px}.section{margin-top:22px}.media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.media-card{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#101012}.media-preview{width:100%;height:190px;object-fit:cover;display:block;background:#080809}.media-info{padding:12px}.media-info strong{display:block;overflow-wrap:anywhere}.media-info p{margin:5px 0;color:var(--muted);font-size:12px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar select{max-width:260px}.statusline{font-size:12px;color:var(--muted);margin:10px 0}.mobilemenu{display:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{display:flex;gap:4px;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.navlabel{display:none}.navbtn{white-space:nowrap;width:auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px}.top{padding:0 16px}}
+@media(max-width:480px){.topright #email{display:none}.cards{gap:8px}.stat{padding:14px}.stat strong{font-size:26px}.formgrid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}.media-grid{grid-template-columns:1fr}.media-preview{height:220px}}
 </style>
 </head>
 <body>
-<div class="topline"></div>
-<header><div class="wrap nav">
-<a class="brand" href="/"><span>MAJESTY UNITED</span><small>THE ROYAL LIONS</small></a>
-<nav class="links"><a href="/">Home</a><a href="/#teams">Teams</a><a href="/rtl/">Rising Talents League</a><a class="active" href="/media/">Media</a><a href="/#foundation">Foundation</a><a href="/media-admin/">Staff Login</a></nav>
-</div></header>
-<section class="hero"><div class="wrap hero-content">
-<div class="eyebrow">Official club media · Basse, The Gambia</div>
-<h1>THE ROYAL LIONS.<br><span>IN FOCUS.</span></h1>
-<p>Matchdays, training, tournaments and the people behind Majesty United. Explore the moments that tell our story.</p>
-</div></section>
-<main class="wrap">
-<div class="toolbar"><div class="filters" id="filters">
-<button class="filter active" data-category="all">All media</button>
-<button class="filter" data-category="matchday">Matchday</button><button class="filter" data-category="training">Training</button>
-<button class="filter" data-category="tournaments">Tournaments</button><button class="filter" data-category="teams">Teams</button>
-<button class="filter" data-category="player_spotlight">Player spotlight</button><button class="filter" data-category="foundation">Foundation</button>
-<button class="filter" data-category="community">Community</button><button class="filter" data-category="club">Club</button>
-</div><input class="search" id="search" type="search" placeholder="Search albums..." aria-label="Search albums"></div>
-<section id="featuredSection" class="hidden">
-<div class="section-head"><div><div class="eyebrow">Editor's selection</div><h2>Featured story</h2></div></div>
-<div id="featured" class="featured"></div>
-</section>
-<section><div class="section-head"><div><div class="eyebrow">From the touchline</div><h2>Latest media</h2></div><span class="count" id="resultCount"></span></div>
-<div id="albums" class="album-grid"></div><div id="status" class="status">Loading the Majesty United media library…</div>
-</section>
-</main>
-<footer><div class="wrap footer-row"><span>© <span id="year"></span> Majesty United Football Academy. The Royal Lions.</span><span>Developing talent. Building character.</span></div></footer>
-<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Media viewer"><button class="viewer-close" id="viewerClose" aria-label="Close viewer">×</button><div class="viewer-inner" id="viewerInner"></div></div>
+<div class="shell">
+<header class="top">
+ <div class="brand"><div class="crest">MU</div><div>MAJESTY MEDIA<small>THE ROYAL LIONS</small></div></div>
+ <div class="topright"><span id="email"></span><button class="btn" id="signout" hidden>Sign out</button></div>
+</header>
+<div id="loginView" class="loginwrap">
+ <section class="login">
+  <div class="eyebrow">Secure staff access</div><h1>Media Control</h1>
+  <p class="muted">Sign in with your authorised Majesty United staff account.</p>
+  <form id="loginForm">
+   <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+   <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+   <button class="btn primary" style="width:100%;margin-top:8px">Sign in</button>
+  </form>
+  <div id="loginMessage" aria-live="polite"></div>
+  <p class="small muted">Access is controlled by the existing Majesty United staff roles.</p>
+ </section>
+</div>
+<div id="app" class="layout hidden">
+ <aside>
+  <div class="navlabel">WORKSPACE</div>
+  <button class="navbtn active" data-view="overview">▦ Overview</button>
+  <button class="navbtn" data-view="albums">▤ Albums</button>
+  <button class="navbtn" data-view="upload">＋ Upload media</button>
+  <button class="navbtn" data-view="review">✓ Review queue</button>
+  <button class="navbtn" data-view="library">▧ Media library</button>
+ </aside>
+ <main>
+  <section id="overview" class="view active">
+   <div class="heading"><div><div class="eyebrow">Command centre</div><h1>Media overview</h1><div class="muted">Majesty United Football Academy</div></div><button class="btn" id="refresh">Refresh data ↻</button></div>
+   <div class="cards">
+    <div class="stat"><span>Total albums</span><strong id="statAlbums">0</strong></div>
+    <div class="stat"><span>Total media assets</span><strong id="statAssets">0</strong></div>
+    <div class="stat"><span>Awaiting review</span><strong id="statPending">0</strong></div>
+    <div class="stat"><span>Published albums</span><strong id="statPublished">0</strong></div>
+   </div>
+   <div class="grid2">
+    <div class="panel"><h2>Recent albums</h2><div id="recentAlbums" class="tablewrap"><div class="empty">Loading albums…</div></div></div>
+    <div class="panel"><h2>Media workflow</h2><p class="muted small">Coaches submit albums and media for approval. Admin reviews submissions, publishes approved albums and controls featured content.</p><div class="section"><span class="pill pending">Pending</span> <span class="muted small">Awaiting Admin review</span></div><div class="section"><span class="pill approved">Approved</span> <span class="muted small">Ready for publication</span></div><div class="section"><span class="pill published">Published</span> <span class="muted small">Visible in the public media gallery</span></div></div>
+   </div>
+  </section>
+  <section id="albums" class="view">
+   <div class="heading"><div><div class="eyebrow">Library management</div><h1>Albums</h1><div class="muted">Create, organise and publish media collections.</div></div><button class="btn primary" id="newAlbumBtn">＋ New album</button></div>
+   <div class="panel hidden" id="albumFormPanel"><h2>Create album</h2>
+    <form id="albumForm">
+     <div class="formgrid"><div class="field"><label>Album title</label><input id="albumTitle" maxlength="160" required placeholder="e.g. U17 Matchday vs Fortune FC"></div><div class="field"><label>Category</label><select id="albumCategory"><option value="matchday">Matchday</option><option value="training">Training</option><option value="tournaments">Tournaments</option><option value="teams">Teams</option><option value="player_spotlight">Player Spotlight</option><option value="foundation">Foundation</option><option value="community">Community</option><option value="club" selected>Club</option><option value="archive">Archive</option></select></div></div>
+     <div class="formgrid"><div class="field"><label>Team / age group</label><select id="albumTeam"><option value="">Not specified</option><option>2017</option><option>2015</option><option>2013</option><option>2011</option><option>2008/09</option><option>U23</option><option>Seniors</option><option>Women’s Team</option></select></div><div class="field"><label>Event date</label><input id="albumDate" type="date"></div></div>
+     <div class="field"><label>Description</label><textarea id="albumDescription" placeholder="Tell the story behind this album"></textarea></div>
+     <div class="right"><button type="button" class="btn" id="cancelAlbum">Cancel</button><button class="btn primary">Create album</button></div>
+    </form><div id="albumMessage"></div>
+   </div>
+   <div class="panel section"><div id="albumsTable" class="tablewrap"><div class="empty">Loading albums…</div></div></div>
+  </section>
+  <section id="upload" class="view">
+   <div class="heading"><div><div class="eyebrow">Content contribution</div><h1>Upload media</h1><div class="muted">Upload photos and videos into an album.</div></div></div>
+   <div class="panel">
+    <form id="uploadForm">
+     <div class="field"><label>Select album</label><select id="uploadAlbum" required><option value="">Choose an album</option></select></div>
+     <div class="uploadbox"><div class="field"><label>Choose photos or videos</label><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,video/mp4,video/webm,video/quicktime" multiple required></div><p class="small muted">Accepted: JPG, PNG, WebP, AVIF, HEIC, MP4, WebM and MOV. Files upload to private storage.</p></div>
+     <div class="field"><label>Shared caption (optional)</label><textarea id="mediaCaption" placeholder="Add a caption for this batch"></textarea></div>
+     <button class="btn primary">Upload selected media</button>
+    </form>
+    <div id="uploadMessage" aria-live="polite"></div>
+    <div id="uploadProgress" class="small muted"></div>
+   </div>
+  </section>
+  <section id="review" class="view">
+   <div class="heading"><div><div class="eyebrow">Editorial approval</div><h1>Review queue</h1><div class="muted">Review submitted albums and media assets.</div></div><button class="btn" id="refreshReview">Refresh ↻</button></div>
+   <div class="panel"><h2>Albums awaiting review</h2><div id="pendingAlbums" class="tablewrap"><div class="empty">Loading…</div></div></div>
+   <div class="panel section"><h2>Media awaiting review</h2><div id="pendingAssets" class="tablewrap"><div class="empty">Loading…</div></div></div>
+  </section>
+  <section id="library" class="view">
+   <div class="heading"><div><div class="eyebrow">Approved content</div><h1>Media library</h1><div class="muted">Preview approved photos and processed videos from published albums.</div></div><button class="btn" id="refreshLibrary">Refresh library ↻</button></div>
+   <div class="panel">
+    <div class="toolbar"><label class="small muted" for="libraryAlbum">Album filter</label><select id="libraryAlbum"><option value="">All published albums</option></select><span id="libraryCount" class="small muted"></span></div>
+    <div id="libraryMessage" aria-live="polite"></div>
+    <div id="mediaLibrary" class="media-grid"><div class="empty">Open Media library to load approved content.</div></div>
+   </div>
+  </section>
+ </main>
+</div>
+</div>
 <script>
 (() => {
  const SUPABASE_URL = "https://uisdxifqkhjuwyxdvwwm.supabase.co";
  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA";
- const SIGN_FUNCTION = "media-signed-urls";
- const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ const BUCKET = "majesty-media";
+ const SIGNED_URL_FUNCTION = "media-signed-urls";
+ const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+ let currentUser = null, currentRole = null, albumsCache = [], libraryRows = [];
  const $ = id => document.getElementById(id);
- let albums=[], assets=[], signed={}, activeCategory="all";
- const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const label = v => ({player_spotlight:"Player spotlight",matchday:"Matchday",training:"Training",tournaments:"Tournaments",teams:"Teams",foundation:"Foundation",community:"Community",club:"Club",archive:"Archive"}[v]||v||"Club");
- const date = v => v ? new Date(v+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "Majesty United";
- async function getSigned(ids){
-   if(!ids.length)return {};
-   const {data,error}=await db.functions.invoke(SIGN_FUNCTION,{body:{asset_ids:ids}});
+ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const slugify = value => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,160);
+ const showMessage = (id, text, type="") => { $(id).innerHTML = `<div class="message ${type}">${escapeHtml(text)}</div>`; };
+ const errorText = e => e?.message || "Something went wrong. Please try again.";
+ const isAdmin = () => ["management","administrator"].includes(currentRole);
+
+ function setView(name){
+   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===name));
+   document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+   if(name==="albums") loadAlbums();
+   if(name==="upload") loadAlbums();
+   if(name==="review") loadReview();
+   if(name==="library") loadMediaLibrary();
+ }
+ document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+
+ async function getRole(user){
+   const {data,error}=await client.from("staff_roles").select("role").eq("user_id",user.id).maybeSingle();
    if(error) throw error;
-   return data?.urls || {};
+   return data?.role || null;
  }
- function render(){
-   const q=$("search").value.trim().toLowerCase();
-   const list=albums.filter(a=>(activeCategory==="all"||a.category===activeCategory)&&(!q||`${a.title} ${a.description||""} ${a.team_category||""}`.toLowerCase().includes(q)));
-   $("resultCount").textContent=`${list.length} ${list.length===1?"album":"albums"}`;
-   $("albums").innerHTML=list.map(a=>{
-     const cover=signed[a.cover_asset_id];
-     return `<article class="album-card" data-album="${a.id}" tabindex="0" role="button" aria-label="Open ${esc(a.title)}"><div class="album-cover">${cover?`<img loading="lazy" src="${esc(cover.url)}" alt="">`:"<span>MAJESTY MEDIA</span>"}</div><div class="album-info"><div class="tag">${esc(label(a.category))}${a.team_category?" · "+esc(a.team_category):""}</div><h3>${esc(a.title)}</h3><p>${esc(date(a.event_date||a.published_at))}</p></div></article>`;
+ async function enter(user){
+   currentUser=user;
+   try{
+     currentRole=await getRole(user);
+     if(!["management","administrator","headcoach","coach"].includes(currentRole)){
+       await client.auth.signOut();
+       currentUser=null; currentRole=null;
+       showMessage("loginMessage","This account does not have Majesty Media access.","error");
+       return;
+     }
+     $("loginView").classList.add("hidden"); $("app").classList.remove("hidden"); $("signout").hidden=false;
+     $("email").textContent=user.email || "";
+     $("newAlbumBtn").classList.toggle("hidden",!isAdmin());
+     await loadOverview();
+   }catch(e){
+     showMessage("loginMessage","Unable to verify your staff role: "+errorText(e),"error");
+     await client.auth.signOut();
+   }
+ }
+ $("loginForm").addEventListener("submit",async e=>{
+   e.preventDefault(); showMessage("loginMessage","Signing in…");
+   const {data,error}=await client.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+   if(error){showMessage("loginMessage",errorText(error),"error");return;}
+   await enter(data.user);
+ });
+ $("signout").addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
+ client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!currentUser) setTimeout(()=>enter(session.user),0);});
+ async function loadOverview(){
+   const [a,m,p,pub]=await Promise.all([
+     client.from("majesty_media_albums").select("id",{count:"exact",head:true}),
+     client.from("majesty_media_assets").select("id",{count:"exact",head:true}),
+     client.from("majesty_media_assets").select("id",{count:"exact",head:true}).eq("status","pending"),
+     client.from("majesty_media_albums").select("id",{count:"exact",head:true}).eq("status","published")
+   ]);
+   if(a.error||m.error||p.error||pub.error){console.error(a.error,m.error,p.error,pub.error);return;}
+   $("statAlbums").textContent=a.count??0;$("statAssets").textContent=m.count??0;$("statPending").textContent=p.count??0;$("statPublished").textContent=pub.count??0;
+   const {data,error}=await client.from("majesty_media_albums").select("id,title,category,status,event_date,created_at").order("created_at",{ascending:false}).limit(6);
+   if(error){$("recentAlbums").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;return;}
+   $("recentAlbums").innerHTML=albumTable(data||[],false);
+ }
+ function albumTable(rows,actions=true){
+   if(!rows.length)return '<div class="empty">No albums yet.</div>';
+   return `<table><thead><tr><th>Album</th><th>Category</th><th>Status</th><th>Date</th>${actions&&isAdmin()?"<th>Action</th>":""}</tr></thead><tbody>${rows.map(a=>`<tr><td>${escapeHtml(a.title)}</td><td>${escapeHtml(a.category)}</td><td><span class="pill ${escapeHtml(a.status)}">${escapeHtml(a.status)}</span></td><td>${escapeHtml(a.event_date||"—")}</td>${actions&&isAdmin()?`<td>${(a.status==="pending"||a.status==="draft")?`<button class="btn gold" data-publish-album="${a.id}">Publish</button>`:""}</td>`:""}</tr>`).join("")}</tbody></table>`;
+ }
+ async function loadAlbums(){
+   const {data,error}=await client.from("majesty_media_albums").select("id,title,category,status,event_date,created_at").order("created_at",{ascending:false});
+   if(error){$("albumsTable").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;return;}
+   albumsCache=data||[];$("albumsTable").innerHTML=albumTable(albumsCache,true);populateAlbumSelect();
+   $("albumsTable").querySelectorAll("[data-publish-album]").forEach(b=>b.addEventListener("click",()=>publishAlbum(b.dataset.publishAlbum)));
+ }
+ function populateAlbumSelect(){
+   const allowed=albumsCache.filter(a=>["draft","pending","rejected"].includes(a.status));
+   $("uploadAlbum").innerHTML='<option value="">Choose an album</option>'+allowed.map(a=>`<option value="${a.id}">${escapeHtml(a.title)} (${escapeHtml(a.status)})</option>`).join("");
+ }
+ $("newAlbumBtn").addEventListener("click",()=>{$("albumFormPanel").classList.remove("hidden");});
+ $("cancelAlbum").addEventListener("click",()=>{$("albumFormPanel").classList.add("hidden");$("albumForm").reset();});
+ $("albumForm").addEventListener("submit",async e=>{
+   e.preventDefault();const title=$("albumTitle").value.trim();let slug=slugify(title);
+   if(!slug){showMessage("albumMessage","Enter a valid album title.","error");return;}
+   const {data:existing}=await client.from("majesty_media_albums").select("id").eq("slug",slug).maybeSingle();
+   if(existing)slug += "-"+Date.now().toString().slice(-6);
+   const payload={title,slug,category:$("albumCategory").value,team_category:$("albumTeam").value||null,event_date:$("albumDate").value||null,description:$("albumDescription").value.trim()||null,created_by:currentUser.id,status:isAdmin()?"draft":"pending",is_featured:false};
+   const {error}=await client.from("majesty_media_albums").insert(payload);
+   if(error){showMessage("albumMessage",errorText(error),"error");return;}
+   showMessage("albumMessage",isAdmin()?"Album created as draft.":"Album submitted for Admin review.","ok");
+   $("albumForm").reset();await loadAlbums();await loadOverview();
+ });
+ async function publishAlbum(id){
+   if(!isAdmin())return;
+   const now=new Date().toISOString();
+   const {error}=await client.from("majesty_media_albums").update({status:"published",published_at:now,reviewed_by:currentUser.id,reviewed_at:now}).eq("id",id);
+   if(error){alert(errorText(error));return;}await loadAlbums();await loadReview();await loadOverview();
+ }
+ $("uploadForm").addEventListener("submit",async e=>{
+   e.preventDefault();const albumId=$("uploadAlbum").value,files=[...$("mediaFiles").files];
+   if(!albumId||!files.length)return;
+   const album=albumsCache.find(a=>a.id===albumId);if(!album){showMessage("uploadMessage","Please refresh and select an album you own.","error");return;}
+   $("uploadProgress").textContent="Preparing upload…";showMessage("uploadMessage","Uploading files. Keep this page open.");
+   let done=0,failed=[];
+   for(const file of files){
+     const type=file.type.startsWith("video/")?"video":"image";
+     const safeName=file.name.normalize("NFKD").replace(/[^\w.\-]+/g,"_").slice(-120)||"media";
+     const objectPath=`${currentUser.id}/${albumId}/original/${crypto.randomUUID()}-${safeName}`;
+     const {error:storageError}=await client.storage.from(BUCKET).upload(objectPath,file,{contentType:file.type,upsert:false});
+     if(storageError){failed.push(file.name+": "+storageError.message);continue;}
+     const {error:rowError}=await client.from("majesty_media_assets").insert({
+       album_id:albumId,uploaded_by:currentUser.id,media_type:type,original_path:objectPath,
+       original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,
+       caption:$("mediaCaption").value.trim()||null,status:"pending",processing_status:"uploaded"
+     });
+     if(rowError){failed.push(file.name+": "+rowError.message);continue;}
+     done++;$("uploadProgress").textContent=`Uploaded ${done} of ${files.length}`;
+   }
+   if(failed.length)showMessage("uploadMessage",`${done} uploaded. ${failed.length} failed. ${failed.join(" | ")}`,"error");
+   else showMessage("uploadMessage",`${done} file(s) uploaded and submitted for review.`,"ok");
+   $("mediaFiles").value="";await loadOverview();await loadReview();
+ });
+ async function loadReview(){
+   const [ar,mr]=await Promise.all([
+     client.from("majesty_media_albums").select("id,title,category,created_by,created_at").eq("status","pending").order("created_at",{ascending:true}),
+     client.from("majesty_media_assets").select("id,album_id,media_type,original_filename,caption,created_at").eq("status","pending").order("created_at",{ascending:true})
+   ]);
+   if(ar.error||mr.error){$("pendingAlbums").innerHTML=`<div class="empty">${escapeHtml(ar.error?.message||mr.error?.message)}</div>`;return;}
+   $("pendingAlbums").innerHTML=ar.data?.length?`<table><thead><tr><th>Album</th><th>Category</th><th>Submitted</th><th></th></tr></thead><tbody>${ar.data.map(a=>`<tr><td>${escapeHtml(a.title)}</td><td>${escapeHtml(a.category)}</td><td>${new Date(a.created_at).toLocaleDateString()}</td><td><button class="btn gold" data-approve-album="${a.id}">Publish album</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No albums awaiting review.</div>';
+   $("pendingAssets").innerHTML=mr.data?.length?`<table><thead><tr><th>File</th><th>Type</th><th>Caption</th><th></th></tr></thead><tbody>${mr.data.map(m=>`<tr><td>${escapeHtml(m.original_filename)}</td><td>${escapeHtml(m.media_type)}</td><td>${escapeHtml(m.caption||"—")}</td><td><div class="actions"><button class="btn gold" data-approve-asset="${m.id}">Approve</button><button class="btn" data-reject-asset="${m.id}">Reject</button></div></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No media awaiting review.</div>';
+   if(isAdmin()){
+     $("pendingAlbums").querySelectorAll("[data-approve-album]").forEach(b=>b.addEventListener("click",()=>publishAlbum(b.dataset.approveAlbum)));
+     $("pendingAssets").querySelectorAll("[data-approve-asset]").forEach(b=>b.addEventListener("click",()=>reviewAsset(b.dataset.approveAsset,"approved")));
+     $("pendingAssets").querySelectorAll("[data-reject-asset]").forEach(b=>b.addEventListener("click",()=>reviewAsset(b.dataset.rejectAsset,"rejected")));
+   }else{
+     $("pendingAssets").querySelectorAll("button").forEach(b=>b.disabled=true);
+   }
+ }
+ async function reviewAsset(id,status){
+   if(!isAdmin())return;
+   const now=new Date().toISOString();
+   const row=await client.from("majesty_media_assets").select("media_type").eq("id",id).single();
+   if(row.error){alert(errorText(row.error));return;}
+   const processing_status=status==="approved"?(row.data.media_type==="image"?"not_required":"queued"):"uploaded";
+   const {error}=await client.from("majesty_media_assets").update({status,processing_status,reviewed_by:currentUser.id,reviewed_at:now}).eq("id",id);
+   if(error){alert(errorText(error));return;}await loadReview();await loadOverview();
+ }
+
+ // Media library: only approved assets belonging to published albums are requested.
+ async function loadMediaLibrary(){
+   $("mediaLibrary").innerHTML='<div class="empty">Loading approved media…</div>';
+   $("libraryCount").textContent="";
+   $("libraryMessage").innerHTML="";
+   const {data:publishedAlbums,error:albumError}=await client.from("majesty_media_albums")
+     .select("id,title").eq("status","published").order("created_at",{ascending:false});
+   if(albumError){showMessage("libraryMessage","Unable to load published albums: "+errorText(albumError),"error");$("mediaLibrary").innerHTML="";return;}
+   const albumSelect=$("libraryAlbum"),selected=albumSelect.value;
+   albumSelect.innerHTML='<option value="">All published albums</option>'+(publishedAlbums||[]).map(a=>`<option value="${a.id}">${escapeHtml(a.title)}</option>`).join("");
+   if(selected && (publishedAlbums||[]).some(a=>a.id===selected)) albumSelect.value=selected;
+   if(!publishedAlbums?.length){$("mediaLibrary").innerHTML='<div class="empty">No published albums yet.</div>';return;}
+   let query=client.from("majesty_media_assets")
+     .select("id,album_id,media_type,original_filename,caption,alt_text,display_path,thumbnail_path,original_path,processing_status,created_at")
+     .eq("status","approved")
+     .in("processing_status",["ready","not_required"])
+     .in("album_id",publishedAlbums.map(a=>a.id))
+     .order("created_at",{ascending:false})
+     .limit(100);
+   if(albumSelect.value) query=query.eq("album_id",albumSelect.value);
+   const {data:assets,error:assetError}=await query;
+   if(assetError){showMessage("libraryMessage","Unable to load approved assets: "+errorText(assetError),"error");$("mediaLibrary").innerHTML="";return;}
+   if(!assets?.length){$("mediaLibrary").innerHTML='<div class="empty">No approved media in the selected published albums.</div>';return;}
+   const urls={};
+   for(let i=0;i<assets.length;i+=100){
+     const batch=assets.slice(i,i+100);
+     const {data,error}=await client.functions.invoke(SIGNED_URL_FUNCTION,{body:{asset_ids:batch.map(x=>x.id)}});
+     if(error){showMessage("libraryMessage","Signed URL request failed: "+errorText(error),"error");$("mediaLibrary").innerHTML="";return;}
+     Object.assign(urls,data?.urls||{});
+   }
+   const albumNames=new Map((publishedAlbums||[]).map(a=>[a.id,a.title]));
+   libraryRows=assets.filter(a=>urls[a.id]?.url).map(a=>({...a,signedUrl:urls[a.id].url}));
+   $("libraryCount").textContent=`${libraryRows.length} item(s)`;
+   if(!libraryRows.length){$("mediaLibrary").innerHTML='<div class="empty">No approved media URLs were returned. Check album publication, asset approval and video processing status.</div>';return;}
+   $("mediaLibrary").innerHTML=libraryRows.map(a=>{
+     const title=escapeHtml(a.original_filename||"Media item");
+     const caption=escapeHtml(a.caption||a.alt_text||"");
+     const album=escapeHtml(albumNames.get(a.album_id)||"Album");
+     const preview=a.media_type==="video"
+       ? `<video class="media-preview" controls preload="metadata" src="${escapeHtml(a.signedUrl)}"></video>`
+       : `<a href="${escapeHtml(a.signedUrl)}" target="_blank" rel="noopener"><img class="media-preview" loading="lazy" src="${escapeHtml(a.signedUrl)}" alt="${escapeHtml(a.alt_text||a.caption||title)}"></a>`;
+     return `<article class="media-card">${preview}<div class="media-info"><strong>${title}</strong><p>${album} · ${escapeHtml(a.media_type)}</p>${caption?`<p>${caption}</p>`:""}</div></article>`;
    }).join("");
-   $("status").classList.toggle("hidden",list.length>0);
-   if(!list.length)$("status").textContent=albums.length?"No albums match your search.":"No published albums yet. Check back soon.";
-   $("albums").querySelectorAll("[data-album]").forEach(card=>{const open=()=>openAlbum(card.dataset.album);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}})});
  }
- function renderFeatured(){
-   const a=albums.find(x=>x.is_featured);
-   if(!a)return;
-   $("featuredSection").classList.remove("hidden");
-   const cover=signed[a.cover_asset_id];
-   $("featured").innerHTML=`<article class="feature-card"><div class="feature-image">${cover?`<img src="${esc(cover.url)}" alt="">`:"<span>THE ROYAL LIONS</span>"}</div></article><article class="feature-card feature-copy"><div class="tag">${esc(label(a.category))} · Featured</div><h3>${esc(a.title)}</h3><p class="muted">${esc(a.description||"A story from Majesty United Football Academy.")}</p><p class="muted">${esc(date(a.event_date||a.published_at))}</p><button class="filter active" id="featureOpen">Explore story</button></article>`;
-   $("featureOpen").addEventListener("click",()=>openAlbum(a.id));
- }
- async function openAlbum(id){
-   const a=albums.find(x=>x.id===id);if(!a)return;
-   const items=assets.filter(x=>x.album_id===id).sort((x,y)=>(x.sort_order||0)-(y.sort_order||0));
-   const inner=$("viewerInner");
-   inner.innerHTML=`<div class="eyebrow">${esc(label(a.category))} · ${esc(a.team_category||"The Royal Lions")}</div><h2>${esc(a.title)}</h2><p class="muted">${esc(a.description||"")}</p><div class="status">Preparing approved media…</div>`;
-   $("viewer").classList.add("open");document.body.style.overflow="hidden";
-   try{
-     const urls=await getSigned(items.map(x=>x.id));
-     inner.innerHTML=`<div class="eyebrow">${esc(label(a.category))} · ${esc(a.team_category||"The Royal Lions")}</div><h2>${esc(a.title)}</h2><p class="muted">${esc(a.description||"")}</p><div class="album-grid" style="width:100%">${
-       items.map(x=>{const u=urls[x.id];if(!u)return "";const media=x.media_type==="video"?`<video controls playsinline preload="metadata" src="${esc(u.url)}"></video>`:`<img loading="lazy" src="${esc(u.url)}" alt="${esc(x.alt_text||x.caption||a.title)}">`;return `<div class="feature-card" style="padding:10px">${media}<div class="viewer-caption">${esc(x.caption||"")}</div></div>`}).join("")
-     }</div>`;
-     if(!items.length)inner.innerHTML+=`<div class="status">No approved media in this album yet.</div>`;
-   }catch(e){inner.innerHTML=`<div class="status">Media is temporarily unavailable. Please try again later.</div>`;console.error(e);}
- }
- function closeViewer(){$("viewer").classList.remove("open");$("viewerInner").innerHTML="";document.body.style.overflow="";}
- $("viewerClose").addEventListener("click",closeViewer);$("viewer").addEventListener("click",e=>{if(e.target===$("viewer"))closeViewer();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();});
- $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll(".filter[data-category]").forEach(x=>x.classList.toggle("active",x===b));render();});
- $("search").addEventListener("input",render);$("year").textContent=new Date().getFullYear();
- async function init(){
-   try{
-     const [ar,mr]=await Promise.all([
-       db.from("majesty_media_public_albums").select("id,title,slug,description,category,team_category,event_date,cover_asset_id,is_featured,published_at").order("published_at",{ascending:false}),
-       db.from("majesty_media_public_assets").select("id,album_id,media_type,caption,alt_text,sort_order,created_at").order("sort_order")
-     ]);
-     if(ar.error)throw ar.error;if(mr.error)throw mr.error;
-     albums=ar.data||[];assets=mr.data||[];
-     const ids=[...new Set([...albums.map(a=>a.cover_asset_id).filter(Boolean),...assets.map(a=>a.id)])];
-     signed=await getSigned(ids);
-     renderFeatured();render();
-   }catch(e){$("status").textContent="The media gallery is being prepared. Please check back soon.";console.error(e);}
- }
- init();
+ $("refreshLibrary").addEventListener("click",loadMediaLibrary);
+ $("libraryAlbum").addEventListener("change",loadMediaLibrary);
+ $("refresh").addEventListener("click",async()=>{await loadOverview();await loadAlbums();});
+ $("refreshReview").addEventListener("click",loadReview);
+ (async()=>{const {data:{session}}=await client.auth.getSession();if(session?.user)await enter(session.user);})();
 })();
 </script>
-</body></html>
+</body>
+</html>
