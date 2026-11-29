@@ -1944,6 +1944,73 @@ body.rtl-event-theme img,body.rtl-event-theme video,body.rtl-event-theme canvas 
 #rtl-theme-feedback{margin:14px 0 0;padding:10px 12px;border-radius:8px;text-align:center;color:var(--muted);background:rgba(255,255,255,.035);overflow-wrap:anywhere}
 @media(max-width:600px){#rtl-theme-manager-section{padding-left:12px;padding-right:12px}#rtl-theme-manager-form{padding:16px;margin-top:16px!important}#rtl-theme-manager-form>button{display:block;width:100%;margin:9px 0 0}#rtl-theme-manager-form .rtl-theme-preview{min-height:132px;padding:20px 14px}#rtl-theme-manager-form select{font-size:15px}}
 
+
+
+/* URR Third Division public page. Presentation only, existing data hooks retained. */
+.urr-public{position:relative;overflow:hidden;padding:72px 22px 76px;background:radial-gradient(circle at 92% 12%,rgba(206,17,38,.12),transparent 30%),linear-gradient(135deg,#050d1d 0%,#06101d 58%,#120811 100%);border-top:1px solid rgba(255,255,255,.06)}
+.urr-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:30px;align-items:center;min-height:510px;padding:48px 54px 76px;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:linear-gradient(115deg,rgba(3,13,31,.98),rgba(5,12,28,.9) 62%,rgba(28,7,19,.88));box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.urr-hero-copy{position:relative;z-index:1;max-width:650px}
+.urr-kicker{display:flex;align-items:center;gap:12px;color:#d8bd72;font-size:11px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+.urr-live-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#d94c72;box-shadow:0 0 0 5px rgba(217,76,114,.12)}
+.urr-association{display:flex;align-items:center;gap:13px;margin:28px 0 18px;color:#aeb9ca;font-size:11px;font-weight:800;line-height:1.8;letter-spacing:2px;text-transform:uppercase}
+.urr-association img{width:68px;height:68px;object-fit:contain;border-radius:50%;background:#fff;padding:5px}
+.urr-hero h2{margin:0;color:#fff;font-size:clamp(40px,6vw,64px);line-height:1.04;letter-spacing:-2px}
+.urr-hero h2 span{color:#d0ad51}
+.urr-hero-copy>p{max-width:570px;margin:24px 0 0;color:#aeb8c8;font-size:clamp(16px,2vw,21px);line-height:1.8}
+.urr-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.urr-primary-action,.urr-secondary-action{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:52px;padding:0 22px;border-radius:8px;font-size:13px;font-weight:900}
+.urr-primary-action{background:#bd0718;color:#fff;box-shadow:0 10px 25px rgba(189,7,24,.22)}
+.urr-secondary-action{border:1px solid rgba(255,255,255,.15);color:#edf1f7;background:rgba(255,255,255,.025)}
+.urr-hero-art{position:relative;display:grid;place-items:center;min-height:310px}
+.urr-crest-orbit{display:grid;place-items:center;width:min(280px,70vw);aspect-ratio:1;border:1px solid rgba(208,173,81,.23);border-radius:50%;box-shadow:0 0 0 22px rgba(208,173,81,.025),0 0 0 48px rgba(217,76,114,.035)}
+.urr-crest-orbit img{width:72%;height:72%;object-fit:contain;border-radius:50%;background:rgba(255,255,255,.96);padding:12px;box-shadow:0 18px 55px rgba(0,0,0,.35)}
+.urr-season-mark{position:absolute;right:2%;bottom:5%;display:flex;flex-direction:column;padding:8px 0 8px 16px;border-left:3px solid #d0ad51}
+.urr-season-mark strong{color:#d0ad51;font-size:27px;line-height:1.1}
+.urr-season-mark small{margin-top:5px;color:#aeb8c8;font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.urr-hero-foot{position:absolute;left:32px;right:32px;bottom:24px;display:flex;justify-content:space-between;gap:18px;color:#aab4c5;font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.urr-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:62px 0 24px}
+.urr-section-heading h2{margin:6px 0;font-size:clamp(28px,4vw,38px);letter-spacing:-.8px}
+.urr-section-heading p{max-width:720px;margin:0;color:#aeb8c8}
+.urr-season-pill{flex:none;padding:10px 13px;border:1px solid rgba(208,173,81,.2);border-radius:8px;color:#d0ad51;font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.urr-content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.urr-panel{min-width:0;padding:25px;border:1px solid rgba(255,255,255,.075);border-radius:16px;background:linear-gradient(145deg,rgba(4,20,34,.96),rgba(4,12,25,.98));box-shadow:0 14px 35px rgba(0,0,0,.14)}
+.urr-panel-label{color:#d98aa0;font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.urr-panel h3{margin:10px 0 12px;color:#f7f8fb;font-size:23px;letter-spacing:-.4px}
+.urr-panel>p{color:#aeb8c8;font-size:13px}
+.urr-panel #rtl-senior-public-clubs,.urr-panel #rtl-senior-public-fixtures,.urr-panel #rtl-senior-public-standings,.urr-panel #rtl-senior-public-scorers{color:#c0c9d6;font-size:13px;line-height:1.65}
+.urr-panel #rtl-senior-public-clubs>p,.urr-panel #rtl-senior-public-fixtures>p,.urr-panel #rtl-senior-public-scorers>p{margin:0;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.urr-panel #rtl-senior-public-clubs>p:last-child,.urr-panel #rtl-senior-public-fixtures>p:last-child,.urr-panel #rtl-senior-public-scorers>p:last-child{border-bottom:0}
+.urr-panel form label{margin:10px 0 4px;color:#c4ceda;font-size:11px}
+.urr-panel form input{margin:3px 0 8px;background:#091a29;border-color:rgba(255,255,255,.12)}
+.urr-panel form button{width:100%;min-height:48px;margin-top:8px;background:#bd0718;color:#fff}
+.urr-panel form [role=status]{min-height:18px;margin:8px 0 0;color:#b7d9c3;font-size:12px}
+.urr-panel table{width:100%;min-width:480px;border-collapse:collapse;font-size:11px}
+.urr-panel th,.urr-panel td{padding:9px 7px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;white-space:nowrap}
+.urr-panel th{color:#d0ad51;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.urr-panel td{color:#d3dbe5}
+@media(max-width:760px){
+ .urr-public{padding:40px 14px 48px}
+ .urr-hero{grid-template-columns:1fr;gap:6px;min-height:0;padding:30px 24px 76px;border-radius:17px}
+ .urr-hero-art{min-height:230px;grid-row:1}
+ .urr-crest-orbit{width:190px;box-shadow:0 0 0 14px rgba(208,173,81,.025),0 0 0 30px rgba(217,76,114,.035)}
+ .urr-season-mark{right:7%;bottom:3%}
+ .urr-hero h2{font-size:clamp(38px,10vw,52px)}
+ .urr-hero-copy>p{font-size:16px;line-height:1.65}
+ .urr-hero-foot{left:20px;right:20px;bottom:17px;flex-direction:column;gap:5px;font-size:8px;letter-spacing:1.3px}
+ .urr-section-heading{align-items:flex-start;margin:42px 0 18px}
+ .urr-content-grid{grid-template-columns:1fr;gap:12px}
+ .urr-panel{padding:20px}
+}
+@media(max-width:420px){
+ .urr-hero{padding:24px 18px 80px}
+ .urr-kicker{font-size:9px;letter-spacing:1.8px}
+ .urr-association{margin:19px 0 15px;font-size:9px;letter-spacing:1.4px}
+ .urr-association img{width:54px;height:54px}
+ .urr-actions{display:grid;grid-template-columns:1fr}
+ .urr-primary-action,.urr-secondary-action{width:100%}
+ .urr-season-pill{font-size:8px;padding:8px}
+}
+
 </style>
 
 <style>
@@ -2280,9 +2347,67 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
   </div>
 </section>
 
-<section class="feature" id="urr-third-division-public">
-  <div class="container"><div class="section-heading"><div class="eyebrow">Senior Competition · 2027</div><h2>URR Third Division</h2><p>Official senior competition information, published clubs, fixtures, results, standings and top scorers.</p></div>
-  <div class="grid"><article class="card"><h3>Approved Clubs</h3><div id="rtl-senior-public-clubs">Loading clubs...</div></article><article class="card"><h3>Club Registration</h3><p>Senior clubs may submit an application for RTL review.</p><form id="rtl-senior-public-application"><label>Club name</label><input name="club_name" required maxlength="140"><label>Location</label><input name="location" required maxlength="120"><label>Home ground</label><input name="home_ground" maxlength="140"><label>Contact person</label><input name="contact_person" required maxlength="120"><label>Phone</label><input name="contact_phone" required maxlength="60"><label>Email</label><input name="contact_email" type="email" maxlength="160"><button type="submit">Submit Club Application</button><p id="rtl-senior-public-application-feedback" role="status"></p></form></article><article class="card"><h3>Fixtures & Results</h3><div id="rtl-senior-public-fixtures">Loading fixtures...</div></article><article class="card"><h3>League Table</h3><div id="rtl-senior-public-standings">Loading standings...</div></article><article class="card"><h3>Top Scorers</h3><div id="rtl-senior-public-scorers">Loading scorers...</div></article></div></div>
+<section class="urr-public" id="urr-third-division-public">
+  <div class="container">
+    <div class="urr-hero">
+      <div class="urr-hero-copy">
+        <div class="urr-kicker"><span class="urr-live-dot"></span> Official Senior Competition · 2027 Season</div>
+        <div class="urr-association">
+          <img src="/rtl/assets/urrfa-crest.webp" alt="Upper River Region Football Association crest" onerror="this.style.display='none'">
+          <span>Upper River Region<br>Football Association</span>
+        </div>
+        <h2>URR Third <span>Division</span></h2>
+        <p>The home of senior football across the Upper River Region. Every match matters as clubs compete for promotion to the Gambia Second Division.</p>
+        <div class="urr-actions">
+          <a class="urr-primary-action" href="#rtl-senior-registration">Register your club <span aria-hidden="true">↗</span></a>
+          <a class="urr-secondary-action" href="#rtl-senior-standings">View league table</a>
+        </div>
+      </div>
+      <div class="urr-hero-art" aria-label="2027 URR Third Division season">
+        <div class="urr-crest-orbit"><img src="/rtl/assets/urrfa-crest.webp" alt="URR Football Association crest" onerror="this.style.display='none'"></div>
+        <div class="urr-season-mark"><strong>2027</strong><small>Season</small></div>
+      </div>
+      <div class="urr-hero-foot"><span>The race for promotion</span><span>The road to the Gambia Second Division starts here.</span></div>
+    </div>
+
+    <div class="urr-section-heading">
+      <div><div class="eyebrow">The Competition</div><h2>Follow the league</h2><p>Follow the clubs, fixtures and results as teams battle for a place in the Gambia Second Division.</p></div>
+      <span class="urr-season-pill">2027 Season</span>
+    </div>
+
+    <div class="urr-content-grid">
+      <article class="urr-panel">
+        <div class="urr-panel-label">01 / Clubs</div><h3>Participating clubs</h3>
+        <div id="rtl-senior-public-clubs">Loading clubs...</div>
+      </article>
+      <article class="urr-panel" id="rtl-senior-registration">
+        <div class="urr-panel-label">02 / Club registration</div><h3>Register your club</h3>
+        <p>Senior clubs may submit an application for competition review.</p>
+        <form id="rtl-senior-public-application">
+          <label>Club name</label><input name="club_name" required maxlength="140">
+          <label>Location</label><input name="location" required maxlength="120">
+          <label>Home ground</label><input name="home_ground" maxlength="140">
+          <label>Contact person</label><input name="contact_person" required maxlength="120">
+          <label>Phone</label><input name="contact_phone" required maxlength="60">
+          <label>Email</label><input name="contact_email" type="email" maxlength="160">
+          <button type="submit">Submit club application</button>
+          <p id="rtl-senior-public-application-feedback" role="status"></p>
+        </form>
+      </article>
+      <article class="urr-panel">
+        <div class="urr-panel-label">03 / Match centre</div><h3>Fixtures &amp; results</h3>
+        <div id="rtl-senior-public-fixtures">Loading fixtures...</div>
+      </article>
+      <article class="urr-panel" id="rtl-senior-standings">
+        <div class="urr-panel-label">04 / Rankings</div><h3>League table</h3>
+        <div id="rtl-senior-public-standings">Loading standings...</div>
+      </article>
+      <article class="urr-panel">
+        <div class="urr-panel-label">05 / Player rankings</div><h3>Top scorers</h3>
+        <div id="rtl-senior-public-scorers">Loading scorers...</div>
+      </article>
+    </div>
+  </div>
 </section>
 <section class="feature" id="fixtures">
   <div class="container">
