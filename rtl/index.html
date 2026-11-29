@@ -2267,6 +2267,16 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
     <p style="color:var(--muted);font-size:12px">
       Academy names will be published after official registration.
     </p>
+
+    <div class="section-heading" style="margin-top:42px">
+      <div class="eyebrow">More competitions</div>
+      <h2>One League Platform. Multiple Categories.</h2>
+      <p>Explore active RTL competitions for the 2027 season.</p>
+    </div>
+    <div id="rtl-public-category-grid" class="grid" aria-live="polite">
+      <article class="card"><p>Loading competitions...</p></article>
+    </div>
+
   </div>
 </section>
 
@@ -2605,9 +2615,36 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
     <article class="card"><h3>Partners & Promotions</h3><p>Manage partner profiles and advertising campaigns.</p><button type="button" onclick="openRTLSection('promotions')">Manage Promotions</button></article>
     <article class="card"><h3>Hosted Tournaments</h3><p>Create independent Majesty Group events.</p><button type="button" onclick="openRTLSection('hosted')">Manage Tournaments</button></article>
     <article class="card" id="rtl-competition-settings-card"><h3>Competition Settings</h3><p>Update the season year, edition and tournament name shown across the public website.</p><button type="button" onclick="openRTLSection('competition-settings')">Edit Competition Identity</button></article>
+    <article class="card" id="rtl-category-manager-card"><h3>Competition Categories</h3><p>Create, edit and activate competition categories. This does not change existing league records.</p><button type="button" onclick="openRTLSection('categories')">Manage Categories</button></article>
+
     <article class="card" id="rtl-theme-manager-card"><h3>Event Theme Manager</h3><p>Change website colours for finals, celebrations and special events. Themes return to RTL colours automatically.</p><button type="button" onclick="openRTLSection('theme-manager')">Manage Event Theme</button></article>
     <article class="card" id="rtl-vote-manager-card"><h3>Live Vote Management</h3><p>Manage the Fan Vote and Man of the Match voting period.</p><button type="button" onclick="openRTLSection('vote-manager')">Manage Live Vote</button></article>
   </div>
+      <section id="rtl-categories-section" class="admin-section" hidden>
+        <h2>Competition Category Management</h2>
+        <p>Only the main RTL Admin manages competition categories. Existing U17 and U19 competitions remain in place.</p>
+        <button type="button" onclick="openRTLSection('dashboard')">Back to Dashboard</button>
+        <form id="rtl-category-form" class="card" style="margin-top:18px">
+          <input type="hidden" id="rtl-category-id">
+          <h3 id="rtl-category-form-title">Add a competition category</h3>
+          <label for="rtl-category-name">Category name</label>
+          <input id="rtl-category-name" required maxlength="90" placeholder="Example: URR Third Division">
+          <div class="grid">
+            <div><label for="rtl-category-slug">URL slug</label><input id="rtl-category-slug" required maxlength="90" placeholder="urr-third-division"></div>
+            <div><label for="rtl-category-type">Competition type</label><select id="rtl-category-type"><option value="league">League</option><option value="youth">Youth</option><option value="cup">Cup</option><option value="development">Development</option><option value="other">Other</option></select></div>
+            <div><label for="rtl-category-season">Season year</label><input id="rtl-category-season" type="number" min="2000" max="2100" value="2027" required></div>
+            <div><label for="rtl-category-order">Display order</label><input id="rtl-category-order" type="number" value="30"></div>
+          </div>
+          <label for="rtl-category-body">Governing body / organiser</label><input id="rtl-category-body" placeholder="Upper River Region Football Association">
+          <label for="rtl-category-logo">Logo path</label><input id="rtl-category-logo" placeholder="assets/urrfa-crest.png">
+          <label for="rtl-category-description">Description</label><textarea id="rtl-category-description" rows="3" placeholder="Competition description"></textarea>
+          <label><input type="checkbox" id="rtl-category-active" checked> Active and visible to the public</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="submit">Save Category</button><button type="button" class="secondary" onclick="rtlResetCategoryForm()">Clear Form</button></div>
+          <p id="rtl-category-feedback" role="status" aria-live="polite"></p>
+        </form>
+        <h3 style="margin-top:24px">Existing categories</h3>
+        <div id="rtl-category-admin-list"><p>Loading categories...</p></div>
+      </section>
       <section id="rtl-theme-manager-section" class="admin-section" hidden>
         <h2>Event Theme Manager</h2>
         <p>Choose a preset or enter custom colours. Set an end time for automatic restoration of the original RTL colours.</p>
@@ -2806,33 +2843,40 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
       <option value="">Select academy</option>
     </select>
 
-    <label for="player-division">Eligible Division</label>
-    <select id="player-division" required>
-      <option value="">Select division</option>
-      <option value="U17">U17</option>
-      <option value="U19">U19</option>
-    </select>
-
     <label for="player-name">Full Name</label>
-    <input id="player-name" type="text" required>
+    <input id="player-name" type="text" minlength="2" maxlength="120" autocomplete="name" required>
 
-    <label for="player-foot">Preferred Foot</label>
-    <select id="player-foot">
-      <option value="">Select foot</option>
-      <option>Right</option>
-      <option>Left</option>
-      <option>Both</option>
-    </select>
+    <div class="grid">
+      <div>
+        <label for="player-number">Shirt Number</label>
+        <input id="player-number" type="number" min="1" max="99" required>
+      </div>
+      <div>
+        <label for="player-position">Position</label>
+        <select id="player-position">
+          <option value="">Select position</option>
+          <option>Goalkeeper</option><option>Defender</option>
+          <option>Midfielder</option><option>Forward</option>
+        </select>
+      </div>
+    </div>
 
     <label for="player-dob">Date of Birth</label>
-    <input id="player-dob" type="date" required>
+    <input id="player-dob" type="date">
 
-    <label for="player-photo">Player Photo</label>
-    <input id="player-photo" type="file" accept="image/*" required>
+    <label for="player-photo-url">Player Photo URL (optional)</label>
+    <input id="player-photo-url" type="url" placeholder="https://...">
+    <p class="form-help">Keep player photos private until guardian consent and RTL approval are confirmed.</p>
 
     <button type="submit">Register Player</button>
-    <p id="player-registration-message"></p>
+    <p id="player-registration-message" role="status" aria-live="polite"></p>
   </form>
+  <div class="card" style="margin-top:16px">
+    <h3>Registered Players</h3>
+    <label for="player-roster-filter">Filter by academy</label>
+    <select id="player-roster-filter"><option value="">Select academy</option></select>
+    <div id="rtl-admin-player-roster" aria-live="polite">Select an academy to view its players.</div>
+  </div>
       </section>
   </div>
 <div class="card" id="rtl-fixtures-section" hidden>
@@ -3066,7 +3110,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
 function openRTLSection(section) {
   const role = sessionStorage.getItem('rtlStaffRole');
   const managerSections = ['academies','entries','fixtures','lineups','matches','chat','newsroom','promotions','hosted'];
-  const adminOnly = ['staff','players','competition-settings','theme-manager','vote-manager'];
+  const adminOnly = ['staff','players','competition-settings','theme-manager','vote-manager','categories'];
   if (managerSections.includes(section) && !['admin','rtl_staff'].includes(role)) {
     alert('This section is reserved for RTL administrators.');
     return;
@@ -3079,7 +3123,7 @@ function openRTLSection(section) {
     dashboard:'rtl-admin-grid', fixtures:'rtl-fixtures-section',
     players:'rtl-player-registration', academies:'rtl-academies-section',
     entries:'rtl-entries-section', lineups:'rtl-lineups-section',
-    matches:'rtl-matches-section', chat:'rtl-chat-section', staff:'rtl-staff-section', newsroom:'rtl-newsroom-section', promotions:'rtl-promotions-section', hosted:'rtl-hosted-section', 'competition-settings':'rtl-competition-settings-section', 'theme-manager':'rtl-theme-manager-section', 'vote-manager':'rtl-vote-manager-section'
+    matches:'rtl-matches-section', chat:'rtl-chat-section', staff:'rtl-staff-section', newsroom:'rtl-newsroom-section', promotions:'rtl-promotions-section', hosted:'rtl-hosted-section', 'competition-settings':'rtl-competition-settings-section', categories:'rtl-categories-section', 'theme-manager':'rtl-theme-manager-section', 'vote-manager':'rtl-vote-manager-section'
   };
   document.getElementById('rtl-admin-dashboard').hidden = false;
   document.getElementById('rtl-academy-portal').hidden = true;
@@ -3098,8 +3142,9 @@ function openRTLSection(section) {
   if(section==='vote-manager') rtlLoadVoteManager();
   if(section==='hosted') loadRTLHostedAdmin();
   if(section==='staff') loadAdminStaff();
-  if(section==='players') loadPlayerAcademies();
+  if(section==='players') { loadPlayerAcademies().then(() => { const selected=document.getElementById('player-academy')?.value; if(selected){ const filter=document.getElementById('player-roster-filter'); if(filter)filter.value=selected; loadAdminPlayerRoster(selected); } }); }
   if(section==='competition-settings') loadRTLCompetitionSettings();
+  if(section==='categories') rtlLoadCompetitionCategories();
   if(section==='theme-manager') loadRTLThemeSettings();
 }
 
@@ -4150,14 +4195,21 @@ async function loadPlayerAcademies() {
       ? approved
       : approved.filter(academy => academy.id === staffAcademyId);
 
-    academySelect.innerHTML =
-      '<option value="">Select academy</option>';
+    academySelect.innerHTML = '<option value="">Select academy</option>';
+    const rosterFilter = document.getElementById('player-roster-filter');
+    if (rosterFilter) rosterFilter.innerHTML = '<option value="">Select academy</option>';
 
     visibleAcademies.forEach(academy => {
       const option = document.createElement('option');
       option.value = academy.id;
       option.textContent = academy.academy_name;
       academySelect.appendChild(option);
+      if (rosterFilter) {
+        const filterOption = document.createElement('option');
+        filterOption.value = academy.id;
+        filterOption.textContent = academy.academy_name;
+        rosterFilter.appendChild(filterOption);
+      }
     });
 
     if (visibleAcademies.length === 1) {
@@ -4174,6 +4226,70 @@ async function loadPlayerAcademies() {
     if (message) message.textContent = error.message;
   }
 }
+
+// Admin player registration uses only columns confirmed in public.rtl_players.
+async function loadAdminPlayerRoster(academyId) {
+  const box = document.getElementById('rtl-admin-player-roster');
+  if (!box) return;
+  if (!academyId) { box.textContent = 'Select an academy to view its players.'; return; }
+  box.textContent = 'Loading academy players...';
+  try {
+    const players = await rtlRequest('rtl_players', `?select=*&academy_id=eq.${encodeURIComponent(academyId)}&order=shirt_number.asc,full_name.asc`);
+    box.innerHTML = players.length ? players.map(p => `<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>#${rtlSafe(p.shirt_number)} · ${rtlSafe(p.position || 'Position not set')} · ${p.date_of_birth ? rtlSafe(p.date_of_birth) : 'DOB not entered'}</small><span class="sheet-status">${p.active ? 'Active' : 'Inactive'}</span></div><button type="button" onclick="rtlAdminTogglePlayer('${p.id}',${!p.active},'${p.academy_id}')">${p.active ? 'Deactivate' : 'Reactivate'}</button></div>`).join('') : '<p>No players registered for this academy yet.</p>';
+  } catch (error) { box.textContent = 'Unable to load players: ' + error.message; }
+}
+
+async function rtlAdminTogglePlayer(playerId, active, academyId) {
+  try {
+    await rtlRequest('rtl_players', `?id=eq.${encodeURIComponent(playerId)}`, {method:'PATCH', headers:{'Content-Type':'application/json',Prefer:'return=minimal'}, body:JSON.stringify({active})});
+    await loadAdminPlayerRoster(academyId);
+  } catch (error) { alert('Unable to update player: ' + error.message); }
+}
+
+document.getElementById('player-roster-filter')?.addEventListener('change', e => loadAdminPlayerRoster(e.target.value));
+document.getElementById('player-academy')?.addEventListener('change', e => {
+  const filter = document.getElementById('player-roster-filter');
+  if (filter) filter.value = e.target.value;
+  loadAdminPlayerRoster(e.target.value);
+});
+
+document.getElementById('rtl-player-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = document.getElementById('player-registration-message');
+  const button = e.currentTarget.querySelector('button[type="submit"]');
+  const academyId = document.getElementById('player-academy').value;
+  const fullName = document.getElementById('player-name').value.trim();
+  const shirtNumber = Number(document.getElementById('player-number').value);
+  if (!academyId || fullName.length < 2 || !Number.isInteger(shirtNumber) || shirtNumber < 1 || shirtNumber > 99) {
+    msg.textContent = 'Enter an approved academy, player name and shirt number from 1 to 99.';
+    return;
+  }
+  button.disabled = true;
+  msg.textContent = 'Registering player...';
+  try {
+    await rtlRequest('rtl_players', '', {method:'POST', headers:{'Content-Type':'application/json',Prefer:'return=minimal'}, body:JSON.stringify({
+      academy_id:academyId,
+      full_name:fullName,
+      shirt_number:shirtNumber,
+      position:document.getElementById('player-position').value || null,
+      date_of_birth:document.getElementById('player-dob').value || null,
+      photo_url:document.getElementById('player-photo-url').value.trim() || null,
+      active:true,
+      created_by:await rtlCurrentUserId()
+    })});
+    msg.textContent = 'Player registered successfully.';
+    e.currentTarget.reset();
+    document.getElementById('player-academy').value = academyId;
+    document.getElementById('player-roster-filter').value = academyId;
+    await loadAdminPlayerRoster(academyId);
+  } catch (error) {
+    const detail = error.message || 'Unknown error';
+    msg.textContent = detail.includes('rtl_players_academy_shirt_number_active_uidx') || detail.includes('duplicate key')
+      ? 'This academy already has an active player with that shirt number. Choose another number.'
+      : 'Unable to register player: ' + detail;
+  } finally { button.disabled = false; }
+});
+
 async function loadRTLAcademies() {
   const list = document.getElementById('rtl-academy-list');
   list.textContent = 'Loading academies...';
@@ -4228,6 +4344,38 @@ async function loadRTLAcademies() {
 const rtlApi = (table, query='') => `${RTL_DATA_URL}/rest/v1/${table}${query}`;
 function rtlAuthHeaders(extra={}) { const token=sessionStorage.getItem('rtlAccessToken'); return {apikey:RTL_DATA_KEY, Authorization:`Bearer ${token||RTL_DATA_KEY}`, ...extra}; }
 async function rtlRequest(table, query='', options={}) { const r=await fetch(rtlApi(table,query),{...options,headers:rtlAuthHeaders(options.headers||{})}); if(!r.ok) throw new Error(await r.text()); const t=await r.text(); return t?JSON.parse(t):null; }
+
+// Multi-competition category manager. Category records are separate from hosted events.
+function rtlCategoryEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function rtlResetCategoryForm(){
+  const form=document.getElementById('rtl-category-form'); if(!form)return;
+  form.reset(); document.getElementById('rtl-category-id').value='';
+  document.getElementById('rtl-category-season').value='2027';
+  document.getElementById('rtl-category-order').value='30';
+  document.getElementById('rtl-category-active').checked=true;
+  document.getElementById('rtl-category-form-title').textContent='Add a competition category';
+  document.getElementById('rtl-category-feedback').textContent='';
+}
+async function rtlLoadCompetitionCategories(){
+  const box=document.getElementById('rtl-category-admin-list');
+  if(sessionStorage.getItem('rtlStaffRole')!=='admin'){if(box)box.textContent='Only the main RTL Admin can manage categories.';return;}
+  if(box)box.textContent='Loading categories...';
+  try{
+    const rows=await rtlRequest('rtl_competition_categories','?select=*&order=display_order.asc,name.asc');
+    if(!rows.length){box.innerHTML='<p>No categories found. Add the first category above.</p>';return;}
+    box.innerHTML=rows.map(c=>`<article class="card" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div><strong>${rtlCategoryEscape(c.name)}</strong><p>${rtlCategoryEscape(c.competition_type)} · ${rtlCategoryEscape(c.season_year)} · ${c.is_active?'Active':'Inactive'}</p><small>${rtlCategoryEscape(c.governing_body||'No governing body set')}</small></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" onclick="rtlEditCompetitionCategory('${c.id}')">Edit</button><button type="button" class="secondary" onclick="rtlToggleCompetitionCategory('${c.id}',${!c.is_active})">${c.is_active?'Deactivate':'Activate'}</button><button type="button" class="danger-button" onclick="rtlDeleteCompetitionCategory('${c.id}','${encodeURIComponent(c.name)}')">Delete</button></div></div></article>`).join('');
+  }catch(e){if(box)box.textContent='Unable to load categories. Apply rtl-competition-categories-migration.sql first. '+e.message;}
+}
+async function rtlEditCompetitionCategory(id){
+  try{const rows=await rtlRequest('rtl_competition_categories',`?id=eq.${encodeURIComponent(id)}&select=*&limit=1`);const c=rows[0];if(!c)return;
+    document.getElementById('rtl-category-id').value=c.id;document.getElementById('rtl-category-name').value=c.name||'';document.getElementById('rtl-category-slug').value=c.slug||'';document.getElementById('rtl-category-type').value=c.competition_type||'league';document.getElementById('rtl-category-season').value=c.season_year||2027;document.getElementById('rtl-category-order').value=c.display_order??30;document.getElementById('rtl-category-body').value=c.governing_body||'';document.getElementById('rtl-category-logo').value=c.logo_path||'';document.getElementById('rtl-category-description').value=c.description||'';document.getElementById('rtl-category-active').checked=!!c.is_active;document.getElementById('rtl-category-form-title').textContent='Edit competition category';document.getElementById('rtl-category-feedback').textContent='Editing '+c.name;document.getElementById('rtl-category-form').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){alert('Unable to open category: '+e.message);}
+}
+async function rtlToggleCompetitionCategory(id,is_active){try{await rtlRequest('rtl_competition_categories',`?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({is_active,updated_at:new Date().toISOString()})});await rtlLoadCompetitionCategories();await rtlLoadPublicCompetitionCategories();}catch(e){alert('Category update failed: '+e.message);}}
+async function rtlDeleteCompetitionCategory(id,name){if(!confirm('Delete '+decodeURIComponent(name)+'? This removes only the category record. Existing league fixtures and entries are not deleted.'))return;try{await rtlRequest('rtl_competition_categories',`?id=eq.${encodeURIComponent(id)}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});await rtlLoadCompetitionCategories();await rtlLoadPublicCompetitionCategories();}catch(e){alert('Category deletion failed: '+e.message);}}
+document.getElementById('rtl-category-form')?.addEventListener('submit',async e=>{e.preventDefault();const feedback=document.getElementById('rtl-category-feedback');if(sessionStorage.getItem('rtlStaffRole')!=='admin'){feedback.textContent='Only the main RTL Admin can save categories.';return;}const id=document.getElementById('rtl-category-id').value;const payload={name:document.getElementById('rtl-category-name').value.trim(),slug:document.getElementById('rtl-category-slug').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,''),competition_type:document.getElementById('rtl-category-type').value,season_year:Number(document.getElementById('rtl-category-season').value),display_order:Number(document.getElementById('rtl-category-order').value)||100,governing_body:document.getElementById('rtl-category-body').value.trim()||null,logo_path:document.getElementById('rtl-category-logo').value.trim()||null,description:document.getElementById('rtl-category-description').value.trim()||null,is_active:document.getElementById('rtl-category-active').checked,updated_at:new Date().toISOString()};try{await rtlRequest('rtl_competition_categories',id?`?id=eq.${encodeURIComponent(id)}`:'',{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});feedback.textContent=id?'Category updated.':'Category created.';rtlResetCategoryForm();await rtlLoadCompetitionCategories();await rtlLoadPublicCompetitionCategories();}catch(err){feedback.textContent='Save failed: '+err.message;}});
+async function rtlLoadPublicCompetitionCategories(){const box=document.getElementById('rtl-public-category-grid');if(!box)return;try{const rows=await rtlRequest('rtl_competition_categories','?select=id,name,slug,competition_type,season_year,governing_body,logo_path,description&is_active=eq.true&order=display_order.asc,name.asc');box.innerHTML=rows.map(c=>{const urr=c.slug==='urr-third-division';const logo=urr?'<img src="assets/urrfa-crest.png" alt="URR Football Association crest" style="width:78px;height:78px;object-fit:contain;background:#fff;border-radius:8px;padding:4px">':'';return `<article class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${logo}<div><div class="card-number">${rtlCategoryEscape(c.competition_type)} · ${rtlCategoryEscape(c.season_year)}</div><h3>${rtlCategoryEscape(c.name)}</h3><p>${rtlCategoryEscape(c.description||'Competition information will be published soon.')}</p><small>${rtlCategoryEscape(c.governing_body||'Rising Talents League')}</small></div></article>`;}).join('')||'<article class="card"><p>Competition categories will be announced soon.</p></article>';}catch(e){box.innerHTML='<article class="card"><p>Competition categories are temporarily unavailable.</p></article>';console.warn('RTL categories not loaded',e);}}
+
 
 const RTL_THEME_DEFAULT = {name:'Original RTL',primary:'#CE1126',secondary:'#071b12',accent:'#D4AF37'};
 const RTL_THEME_PRESETS = {
@@ -4443,6 +4591,8 @@ function showRTLPortal(role) {
     const playerCard = document.querySelector('#rtl-admin-grid article:has(button[onclick*="openRTLSection(\'players\')"])');
     if(playerCard) playerCard.hidden = role !== 'admin';
     const settingsCard = document.getElementById('rtl-competition-settings-card');
+    const categoryCard = document.getElementById('rtl-category-manager-card');
+    if(categoryCard) categoryCard.hidden = role !== 'admin';
     if(settingsCard) settingsCard.hidden = role !== 'admin';
     ['rtl-theme-manager-card','rtl-vote-manager-card'].forEach(id=>{const card=document.getElementById(id);if(card)card.hidden=role!=='admin';});
     const heading = document.querySelector('#rtl-admin-dashboard h2');
@@ -5636,5 +5786,6 @@ rtlLoadPublicPlatform();
 
 </script>
 
+<script>rtlLoadPublicCompetitionCategories();</script>
 </body>
 </html>
