@@ -134,6 +134,11 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:#8e8983;font-size:1
        return `<article class="viewer-item">${media}${x.caption?`<div class="viewer-caption">${esc(x.caption)}</div>`:""}</article>`;
      }).join("");
      inner.innerHTML=`<div class="viewer-head"><div class="eyebrow">${esc(label(a.category))} · The Royal Lions</div><h2>${esc(a.title)}</h2><p>${esc(a.description||"Official Majesty United media collection.")}</p></div>${cards?`<div class="viewer-grid">${cards}</div>`:`<div class="viewer-empty">No approved photographs or videos are available in this collection yet.</div>`}`;
+     inner.querySelectorAll(".photo-open").forEach(button=>{
+       button.addEventListener("click",()=>{
+         openLightbox(button.dataset.photo,button.dataset.alt,button.dataset.caption);
+       });
+     });
    }catch(e){
      inner.innerHTML=`<div class="viewer-head"><div class="eyebrow">${esc(label(a.category))}</div><h2>${esc(a.title)}</h2><div class="viewer-empty">Media is temporarily unavailable. Please try again later.</div></div>`;
      console.error("Majesty Media album error:",e);
@@ -141,7 +146,6 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:#8e8983;font-size:1
  }
  function openLightbox(url,alt,caption){$("lightboxImage").src=url;$("lightboxImage").alt=alt||"Majesty United photograph";$("lightboxCaption").textContent=caption||"";$("lightbox").classList.add("open");}
  function closeLightbox(){$("lightbox").classList.remove("open");$("lightboxImage").src="";}
- $("viewerInner").addEventListener("click",e=>{const b=e.target.closest("[data-photo]");if(b)openLightbox(b.dataset.photo,b.dataset.alt,b.dataset.caption);});
  $("lightboxClose").addEventListener("click",closeLightbox);
  $("lightbox").addEventListener("click",e=>{if(e.target===$("lightbox"))closeLightbox();});
  function closeViewer(){closeLightbox();$("viewer").classList.remove("open");$("viewerInner").innerHTML="";document.body.style.overflow="";}
