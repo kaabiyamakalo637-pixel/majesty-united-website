@@ -2806,33 +2806,40 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
       <option value="">Select academy</option>
     </select>
 
-    <label for="player-division">Eligible Division</label>
-    <select id="player-division" required>
-      <option value="">Select division</option>
-      <option value="U17">U17</option>
-      <option value="U19">U19</option>
-    </select>
-
     <label for="player-name">Full Name</label>
-    <input id="player-name" type="text" required>
+    <input id="player-name" type="text" minlength="2" maxlength="120" autocomplete="name" required>
 
-    <label for="player-foot">Preferred Foot</label>
-    <select id="player-foot">
-      <option value="">Select foot</option>
-      <option>Right</option>
-      <option>Left</option>
-      <option>Both</option>
-    </select>
+    <div class="grid">
+      <div>
+        <label for="player-number">Shirt Number</label>
+        <input id="player-number" type="number" min="1" max="99" required>
+      </div>
+      <div>
+        <label for="player-position">Position</label>
+        <select id="player-position">
+          <option value="">Select position</option>
+          <option>Goalkeeper</option><option>Defender</option>
+          <option>Midfielder</option><option>Forward</option>
+        </select>
+      </div>
+    </div>
 
     <label for="player-dob">Date of Birth</label>
-    <input id="player-dob" type="date" required>
+    <input id="player-dob" type="date">
 
-    <label for="player-photo">Player Photo</label>
-    <input id="player-photo" type="file" accept="image/*" required>
+    <label for="player-photo-url">Player Photo URL (optional)</label>
+    <input id="player-photo-url" type="url" placeholder="https://...">
+    <p class="form-help">Keep player photos private until guardian consent and RTL approval are confirmed.</p>
 
     <button type="submit">Register Player</button>
-    <p id="player-registration-message"></p>
+    <p id="player-registration-message" role="status" aria-live="polite"></p>
   </form>
+  <div class="card" style="margin-top:16px">
+    <h3>Registered Players</h3>
+    <label for="player-roster-filter">Filter by academy</label>
+    <select id="player-roster-filter"><option value="">Select academy</option></select>
+    <div id="rtl-admin-player-roster" aria-live="polite">Select an academy to view its players.</div>
+  </div>
       </section>
   </div>
 <div class="card" id="rtl-fixtures-section" hidden>
@@ -3098,7 +3105,7 @@ function openRTLSection(section) {
   if(section==='vote-manager') rtlLoadVoteManager();
   if(section==='hosted') loadRTLHostedAdmin();
   if(section==='staff') loadAdminStaff();
-  if(section==='players') loadPlayerAcademies();
+  if(section==='players') { loadPlayerAcademies().then(() => { const selected=document.getElementById('player-academy')?.value; if(selected){ const filter=document.getElementById('player-roster-filter'); if(filter)filter.value=selected; loadAdminPlayerRoster(selected); } }); }
   if(section==='competition-settings') loadRTLCompetitionSettings();
   if(section==='theme-manager') loadRTLThemeSettings();
 }
@@ -4150,14 +4157,21 @@ async function loadPlayerAcademies() {
       ? approved
       : approved.filter(academy => academy.id === staffAcademyId);
 
-    academySelect.innerHTML =
-      '<option value="">Select academy</option>';
+    academySelect.innerHTML = '<option value="">Select academy</option>';
+    const rosterFilter = document.getElementById('player-roster-filter');
+    if (rosterFilter) rosterFilter.innerHTML = '<option value="">Select academy</option>';
 
     visibleAcademies.forEach(academy => {
       const option = document.createElement('option');
       option.value = academy.id;
       option.textContent = academy.academy_name;
       academySelect.appendChild(option);
+      if (rosterFilter) {
+        const filterOption = document.createElement('option');
+        filterOption.value = academy.id;
+        filterOption.textContent = academy.academy_name;
+        rosterFilter.appendChild(filterOption);
+      }
     });
 
     if (visibleAcademies.length === 1) {
@@ -4174,6 +4188,70 @@ async function loadPlayerAcademies() {
     if (message) message.textContent = error.message;
   }
 }
+
+// Admin player registration uses only columns confirmed in public.rtl_players.
+async function loadAdminPlayerRoster(academyId) {
+  const box = document.getElementById('rtl-admin-player-roster');
+  if (!box) return;
+  if (!academyId) { box.textContent = 'Select an academy to view its players.'; return; }
+  box.textContent = 'Loading academy players...';
+  try {
+    const players = await rtlRequest('rtl_players', `?select=*&academy_id=eq.${encodeURIComponent(academyId)}&order=shirt_number.asc,full_name.asc`);
+    box.innerHTML = players.length ? players.map(p => `<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>#${rtlSafe(p.shirt_number)} · ${rtlSafe(p.position || 'Position not set')} · ${p.date_of_birth ? rtlSafe(p.date_of_birth) : 'DOB not entered'}</small><span class="sheet-status">${p.active ? 'Active' : 'Inactive'}</span></div><button type="button" onclick="rtlAdminTogglePlayer('${p.id}',${!p.active},'${p.academy_id}')">${p.active ? 'Deactivate' : 'Reactivate'}</button></div>`).join('') : '<p>No players registered for this academy yet.</p>';
+  } catch (error) { box.textContent = 'Unable to load players: ' + error.message; }
+}
+
+async function rtlAdminTogglePlayer(playerId, active, academyId) {
+  try {
+    await rtlRequest('rtl_players', `?id=eq.${encodeURIComponent(playerId)}`, {method:'PATCH', headers:{'Content-Type':'application/json',Prefer:'return=minimal'}, body:JSON.stringify({active})});
+    await loadAdminPlayerRoster(academyId);
+  } catch (error) { alert('Unable to update player: ' + error.message); }
+}
+
+document.getElementById('player-roster-filter')?.addEventListener('change', e => loadAdminPlayerRoster(e.target.value));
+document.getElementById('player-academy')?.addEventListener('change', e => {
+  const filter = document.getElementById('player-roster-filter');
+  if (filter) filter.value = e.target.value;
+  loadAdminPlayerRoster(e.target.value);
+});
+
+document.getElementById('rtl-player-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = document.getElementById('player-registration-message');
+  const button = e.currentTarget.querySelector('button[type="submit"]');
+  const academyId = document.getElementById('player-academy').value;
+  const fullName = document.getElementById('player-name').value.trim();
+  const shirtNumber = Number(document.getElementById('player-number').value);
+  if (!academyId || fullName.length < 2 || !Number.isInteger(shirtNumber) || shirtNumber < 1 || shirtNumber > 99) {
+    msg.textContent = 'Enter an approved academy, player name and shirt number from 1 to 99.';
+    return;
+  }
+  button.disabled = true;
+  msg.textContent = 'Registering player...';
+  try {
+    await rtlRequest('rtl_players', '', {method:'POST', headers:{'Content-Type':'application/json',Prefer:'return=minimal'}, body:JSON.stringify({
+      academy_id:academyId,
+      full_name:fullName,
+      shirt_number:shirtNumber,
+      position:document.getElementById('player-position').value || null,
+      date_of_birth:document.getElementById('player-dob').value || null,
+      photo_url:document.getElementById('player-photo-url').value.trim() || null,
+      active:true,
+      created_by:await rtlCurrentUserId()
+    })});
+    msg.textContent = 'Player registered successfully.';
+    e.currentTarget.reset();
+    document.getElementById('player-academy').value = academyId;
+    document.getElementById('player-roster-filter').value = academyId;
+    await loadAdminPlayerRoster(academyId);
+  } catch (error) {
+    const detail = error.message || 'Unknown error';
+    msg.textContent = detail.includes('rtl_players_academy_shirt_number_active_uidx') || detail.includes('duplicate key')
+      ? 'This academy already has an active player with that shirt number. Choose another number.'
+      : 'Unable to register player: ' + detail;
+  } finally { button.disabled = false; }
+});
+
 async function loadRTLAcademies() {
   const list = document.getElementById('rtl-academy-list');
   list.textContent = 'Loading academies...';
