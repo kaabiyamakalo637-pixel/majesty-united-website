@@ -3,58 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#100b0c">
-<meta name="description" content="Official Majesty United Football Academy media gallery. The Royal Lions.">
-<title>Majesty Media | The Royal Lions</title>
+<meta name="theme-color" content="#09090b">
+<meta name="description" content="Official Majesty United Football Academy media. Matchdays, training, tournaments and the Royal Lions community.">
+<title>Majesty United Media | The Royal Lions</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--red:#8d1720;--red2:#bd2732;--gold:#c9a34b;--ink:#100b0c;--panel:#191314;--paper:#f5f1e9;--muted:#bdb5ad;--line:rgba(255,255,255,.13);--max:1220px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:#fff;font:15px/1.6 Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
-.topline{height:5px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
-header{position:sticky;top:0;z-index:10;background:rgba(16,11,12,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:800;letter-spacing:1.5px;font-size:14px}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px}.links{display:flex;gap:25px;align-items:center;text-transform:uppercase;letter-spacing:1px;font-size:11px;color:#e5ded7}.links a:hover,.links a.active{color:var(--gold)}
-.hero{min-height:440px;display:flex;align-items:end;position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(10,7,8,.97),rgba(10,7,8,.5)),linear-gradient(0deg,rgba(10,7,8,.8),transparent),radial-gradient(ellipse at 80% 15%,#64242a 0,#241416 38%,#100b0c 75%)}
-.hero:after{content:"MUFA";position:absolute;right:4vw;bottom:-100px;font-size:clamp(180px,30vw,420px);font-weight:900;letter-spacing:-.09em;color:rgba(255,255,255,.035);pointer-events:none}
-.hero-content{position:relative;z-index:1;padding:85px 0 70px}.eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase}.hero h1{font-size:clamp(44px,7vw,78px);line-height:.98;letter-spacing:-2px;margin:18px 0}.hero h1 span{color:var(--gold)}.hero p{color:#d3cbc4;max-width:560px;font-size:16px}
-main{padding-bottom:80px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:32px 0 20px;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;color:#ddd;padding:9px 13px;border-radius:2px;font-size:11px;text-transform:uppercase;letter-spacing:.8px}.filter.active,.filter:hover{background:var(--red);border-color:var(--red);color:#fff}.search{width:min(280px,100%);background:#191416;border:1px solid var(--line);color:#fff;padding:11px 13px;outline:none}.search:focus{border-color:var(--gold)}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:20px 0}.section-head h2{font-size:25px;margin:4px 0}.muted{color:var(--muted)}.count{font-size:12px;color:var(--muted)}
-.featured{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin:14px 0 42px}.feature-card,.album-card{background:var(--panel);border:1px solid var(--line);overflow:hidden}.feature-image{height:360px;background:linear-gradient(135deg,#291619,#111);display:grid;place-items:center;color:#6e5b53}.feature-image img{width:100%;height:100%;object-fit:cover}.feature-copy{padding:22px}.feature-copy h3{font-size:28px;line-height:1.15;margin:8px 0}.album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.album-card{cursor:pointer;transition:transform .2s,border-color .2s}.album-card:hover{transform:translateY(-4px);border-color:var(--gold)}.album-cover{height:220px;background:linear-gradient(135deg,#2b171a,#151214);display:grid;place-items:center;overflow:hidden;color:#77645c}.album-cover img{width:100%;height:100%;object-fit:cover}.album-info{padding:17px}.tag{color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:1.5px}.album-info h3{margin:5px 0 4px;font-size:18px}.album-info p{margin:0;color:var(--muted);font-size:12px}
-.status{padding:35px;text-align:center;color:var(--muted);border:1px dashed #4a3c3e;background:#151113}.hidden{display:none!important}
-.viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:30;display:none;align-items:center;justify-content:center;padding:24px}.viewer.open{display:flex}.viewer-inner{width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.viewer img,.viewer video{max-width:100%;max-height:78vh;object-fit:contain}.viewer-caption{color:#ddd;text-align:center}.viewer-close{position:fixed;top:18px;right:22px;border:1px solid #555;background:#171315;color:#fff;font-size:24px;width:44px;height:44px;cursor:pointer}
-footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-@media(max-width:850px){.links{gap:13px;font-size:10px}.featured{grid-template-columns:1fr}.feature-image{height:300px}.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.nav{height:auto;min-height:70px;align-items:flex-start;padding:18px 0;flex-direction:column}.links{width:100%;overflow:auto;padding-bottom:5px}.hero{min-height:370px}.hero-content{padding:60px 0}.toolbar{align-items:stretch}.search{width:100%}.album-grid{grid-template-columns:1fr 1fr;gap:10px}.album-cover{height:150px}.album-info{padding:12px}.album-info h3{font-size:15px}.feature-image{height:230px}}
+:root{--bg:#09090b;--surface:#111114;--surface2:#17171b;--red:#a71924;--red2:#d12b36;--gold:#c8a45b;--white:#f7f5f1;--muted:#aaa6a1;--line:rgba(255,255,255,.12);--max:1320px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.55 Inter,Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(var(--max),calc(100% - 56px));margin:auto}
+.topline{height:3px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
+.site-header{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{height:82px;display:flex;align-items:center;justify-content:space-between;gap:30px}.brand{display:flex;align-items:center;gap:13px;min-width:220px}.brand-mark{width:42px;height:42px;border:1px solid rgba(200,164,91,.7);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:12px;letter-spacing:-1px}.brand-name{font-size:13px;font-weight:850;letter-spacing:2px;line-height:1.2}.brand-name small{display:block;margin-top:5px;color:var(--gold);font-size:9px;letter-spacing:2.7px;font-weight:700}.nav-links{display:flex;align-items:center;gap:25px;text-transform:uppercase;letter-spacing:1.15px;font-size:10px;color:#d4d0ca}.nav-links a{transition:color .2s}.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.hero{position:relative;min-height:610px;display:flex;align-items:flex-end;overflow:hidden;background:#171014}.hero-media{position:absolute;inset:0;background:radial-gradient(ellipse at 72% 30%,#51232a 0,#211216 40%,#0b090b 78%)}.hero-media img{width:100%;height:100%;object-fit:cover;opacity:.62;filter:saturate(.82)}.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,7,9,.96) 0%,rgba(7,7,9,.72) 48%,rgba(7,7,9,.18) 100%),linear-gradient(0deg,rgba(7,7,9,.95),transparent 62%)}.hero-content{position:relative;z-index:1;padding:110px 0 76px;max-width:780px}.eyebrow{font-size:10px;letter-spacing:3.2px;text-transform:uppercase;font-weight:800;color:var(--gold)}.hero h1{font-size:clamp(48px,7.4vw,100px);line-height:.91;letter-spacing:-.065em;margin:22px 0 20px;font-weight:900}.hero h1 span{display:block;color:var(--gold)}.hero-copy{max-width:520px;color:#d1ccc6;font-size:17px;margin:0}.hero-meta{display:flex;align-items:center;gap:16px;margin-top:32px;flex-wrap:wrap}.hero-cta{display:inline-flex;align-items:center;gap:13px;background:var(--red);padding:14px 20px;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;transition:background .2s}.hero-cta:hover{background:var(--red2)}.hero-note{font-size:11px;color:#c2bbb3;letter-spacing:1px;text-transform:uppercase}
+main{padding:58px 0 90px}.intro-row{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:32px}.intro-row h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1.8px;margin:8px 0 0}.intro-row p{max-width:390px;color:var(--muted);margin:0;font-size:13px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:30px}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid transparent;background:transparent;color:#aaa6a1;padding:9px 12px;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800;transition:all .2s}.filter:hover{color:#fff;border-color:var(--line)}.filter.active{background:var(--red);color:#fff;border-color:var(--red)}.search-wrap{position:relative;flex:0 0 240px}.search{width:100%;background:#121215;border:1px solid var(--line);color:#fff;padding:12px 14px;outline:none;font-size:12px}.search:focus{border-color:var(--gold)}.search::placeholder{color:#777}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:40px 0 18px}.section-head h3{font-size:25px;letter-spacing:-.8px;margin:6px 0 0}.count{color:var(--muted);font-size:11px}
+.album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.album-card{min-width:0;cursor:pointer;background:var(--surface);border:1px solid rgba(255,255,255,.08);transition:transform .25s,border-color .25s,background .25s}.album-card:hover{transform:translateY(-5px);border-color:rgba(200,164,91,.55);background:#151518}.album-card:focus-visible{outline:2px solid var(--gold);outline-offset:4px}.album-cover{position:relative;aspect-ratio:1.48/1;overflow:hidden;background:linear-gradient(135deg,#35171d,#111114 70%)}.album-cover img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .5s}.album-card:hover .album-cover img{transform:scale(1.045)}.cover-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.58),transparent 55%)}.cover-index{position:absolute;top:15px;left:16px;font-size:9px;letter-spacing:2px;color:#fff;background:rgba(0,0,0,.48);padding:7px 9px}.cover-mark{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.22);font-weight:900;font-size:clamp(34px,5vw,62px);letter-spacing:-4px}.album-info{padding:18px 19px 20px}.album-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.tag{font-size:9px;color:var(--gold);letter-spacing:1.6px;text-transform:uppercase;font-weight:800}.asset-count{font-size:10px;color:#85817c}.album-info h4{font-size:19px;line-height:1.2;letter-spacing:-.5px;margin:0 0 9px}.album-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:11px}.album-arrow{color:var(--gold);font-size:18px;line-height:1}
+.status{padding:38px 20px;text-align:center;color:var(--muted);border:1px dashed #3b3537;background:#111114;font-size:13px}.hidden{display:none!important}
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(5,5,7,.97);display:none;overflow:auto;padding:34px 28px 60px}.viewer.open{display:block}.viewer-close{position:fixed;z-index:3;top:18px;right:20px;width:46px;height:46px;border:1px solid #555;background:#141417;color:#fff;font-size:25px}.viewer-shell{width:min(1180px,100%);margin:55px auto 0}.viewer-head{max-width:760px;margin:0 auto 30px;text-align:center}.viewer-head h2{font-size:clamp(28px,4vw,46px);letter-spacing:-1.5px;margin:10px 0}.viewer-head p{color:var(--muted);margin:0}.viewer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.viewer-item{background:#111114;border:1px solid var(--line);padding:9px}.viewer-item img,.viewer-item video{display:block;width:100%;max-height:75vh;object-fit:contain;background:#050506}.viewer-caption{padding:10px 5px 3px;color:#d7d2cc;text-align:center;font-size:12px}.viewer-empty{padding:30px;text-align:center;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 0;color:#8e8983;font-size:11px}.footer-row{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer-brand{color:#d8d2ca;letter-spacing:1px}
+@media(max-width:980px){.nav-links{gap:14px;font-size:9px}.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{align-items:flex-start;flex-direction:column}.search-wrap{flex:0 0 auto;width:min(360px,100%)}}
+@media(max-width:650px){.wrap{width:calc(100% - 36px)}.nav{height:auto;min-height:76px;padding:15px 0;align-items:flex-start;flex-direction:column;gap:14px}.brand{min-width:0}.nav-links{width:100%;overflow-x:auto;white-space:nowrap;padding-bottom:5px;gap:20px}.hero{min-height:530px}.hero-content{padding:90px 0 55px}.hero h1{font-size:clamp(48px,13vw,76px)}.hero-copy{font-size:14px}.hero-note{font-size:9px}.intro-row{align-items:flex-start;flex-direction:column;gap:10px}.intro-row p{font-size:12px}.controls{margin-bottom:22px}.filters{gap:5px}.filter{padding:8px 9px;font-size:8px}.section-head{margin:32px 0 14px}.section-head h3{font-size:22px}.album-grid{grid-template-columns:1fr 1fr;gap:10px}.album-cover{aspect-ratio:1.12/1}.album-info{padding:12px}.album-info h4{font-size:14px}.album-topline{align-items:flex-start;flex-direction:column;gap:4px}.album-bottom{font-size:9px}.asset-count{font-size:9px}.viewer{padding:20px 14px 40px}.viewer-shell{margin-top:65px}.viewer-grid{grid-template-columns:1fr;gap:12px}.viewer-close{top:10px;right:12px}.footer-row{flex-direction:column;gap:7px}}
+@media(max-width:380px){.album-grid{grid-template-columns:1fr}.album-cover{aspect-ratio:1.55/1}}
 </style>
 </head>
 <body>
 <div class="topline"></div>
-<header><div class="wrap nav">
-<a class="brand" href="/"><span>MAJESTY UNITED</span><small>THE ROYAL LIONS</small></a>
-<nav class="links"><a href="/">Home</a><a href="/#teams">Teams</a><a href="/rtl/">Rising Talents League</a><a class="active" href="/media/">Media</a><a href="/#foundation">Foundation</a><a href="/media-admin/">Staff Login</a></nav>
-</div></header>
-<section class="hero"><div class="wrap hero-content">
-<div class="eyebrow">Official club media · Basse, The Gambia</div>
-<h1>THE ROYAL LIONS.<br><span>IN FOCUS.</span></h1>
-<p>Matchdays, training, tournaments and the people behind Majesty United. Explore the moments that tell our story.</p>
-</div></section>
-<main class="wrap">
-<div class="toolbar"><div class="filters" id="filters">
-<button class="filter active" data-category="all">All media</button>
-<button class="filter" data-category="matchday">Matchday</button><button class="filter" data-category="training">Training</button>
-<button class="filter" data-category="tournaments">Tournaments</button><button class="filter" data-category="teams">Teams</button>
-<button class="filter" data-category="player_spotlight">Player spotlight</button><button class="filter" data-category="foundation">Foundation</button>
-<button class="filter" data-category="community">Community</button><button class="filter" data-category="club">Club</button>
-</div><input class="search" id="search" type="search" placeholder="Search albums..." aria-label="Search albums"></div>
-<section id="featuredSection" class="hidden">
-<div class="section-head"><div><div class="eyebrow">Editor's selection</div><h2>Featured story</h2></div></div>
-<div id="featured" class="featured"></div>
+<header class="site-header">
+ <div class="wrap nav">
+  <a class="brand" href="/" aria-label="Majesty United home"><span class="brand-mark">MU</span><span class="brand-name">MAJESTY UNITED<small>THE ROYAL LIONS</small></span></a>
+  <nav class="nav-links" aria-label="Main navigation">
+   <a href="/">Home</a><a href="/#teams">Teams</a><a href="/rtl/">Rising Talents League</a><a class="active" href="/media/">Media</a><a href="/#foundation">Foundation</a><a href="/media-admin/">Staff Login</a>
+  </nav>
+ </div>
+</header>
+<section class="hero">
+ <div class="hero-media" id="heroMedia"></div><div class="hero-shade"></div>
+ <div class="wrap hero-content">
+  <div class="eyebrow">Official club media · Basse, The Gambia</div>
+  <h1>THE ROYAL LIONS.<span>IN FOCUS.</span></h1>
+  <p class="hero-copy">The moments, people and performances that tell the Majesty United story. From matchday action to the work behind the badge.</p>
+  <div class="hero-meta"><a class="hero-cta" href="#latest">Explore the gallery <span aria-hidden="true">↗</span></a><span class="hero-note">Pride · Passion · Majesty</span></div>
+ </div>
 </section>
-<section><div class="section-head"><div><div class="eyebrow">From the touchline</div><h2>Latest media</h2></div><span class="count" id="resultCount"></span></div>
-<div id="albums" class="album-grid"></div><div id="status" class="status">Loading the Majesty United media library…</div>
-</section>
+<main id="latest">
+ <div class="wrap">
+  <div class="intro-row"><div><div class="eyebrow">Inside Majesty United</div><h2>Stories from our world.</h2></div><p>Official photographs and videos from our teams, academy activities, competitions and community work.</p></div>
+  <div class="controls"><div class="filters" id="filters">
+   <button class="filter active" data-category="all">All media</button>
+   <button class="filter" data-category="matchday">Matchday</button><button class="filter" data-category="training">Training</button>
+   <button class="filter" data-category="tournaments">Tournaments</button><button class="filter" data-category="teams">Teams</button>
+   <button class="filter" data-category="player_spotlight">Player spotlight</button><button class="filter" data-category="foundation">Foundation</button>
+   <button class="filter" data-category="community">Community</button><button class="filter" data-category="club">Club</button>
+  </div><div class="search-wrap"><input class="search" id="search" type="search" placeholder="Search stories..." aria-label="Search albums"></div></div>
+  <div class="section-head"><div><div class="eyebrow">The latest collection</div><h3>Latest stories</h3></div><span class="count" id="resultCount"></span></div>
+  <div id="albums" class="album-grid"></div><div id="status" class="status">Loading the Majesty United media library…</div>
+ </div>
 </main>
-<footer><div class="wrap footer-row"><span>© <span id="year"></span> Majesty United Football Academy. The Royal Lions.</span><span>Developing talent. Building character.</span></div></footer>
-<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Media viewer"><button class="viewer-close" id="viewerClose" aria-label="Close viewer">×</button><div class="viewer-inner" id="viewerInner"></div></div>
+<footer><div class="wrap footer-row"><span class="footer-brand">MAJESTY UNITED · THE ROYAL LIONS</span><span>© <span id="year"></span> Majesty United Football Academy. Developing talent. Building character.</span></div></footer>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Album viewer"><button class="viewer-close" id="viewerClose" aria-label="Close album">×</button><div class="viewer-shell" id="viewerInner"></div></div>
 <script>
 (() => {
  const SUPABASE_URL = "https://uisdxifqkhjuwyxdvwwm.supabase.co";
@@ -64,52 +70,86 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
  const $ = id => document.getElementById(id);
  let albums=[], assets=[], signed={}, activeCategory="all";
  const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const label = v => ({player_spotlight:"Player spotlight",matchday:"Matchday",training:"Training",tournaments:"Tournaments",teams:"Teams",foundation:"Foundation",community:"Community",club:"Club",archive:"Archive"}[v]||v||"Club");
- const date = v => v ? new Date(v+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) : "Majesty United";
+ const labels = {player_spotlight:"Player spotlight",matchday:"Matchday",training:"Training",tournaments:"Tournaments",teams:"Teams",foundation:"Foundation",community:"Community",club:"Club",archive:"Archive"};
+ const label = v => labels[v] || v || "Club";
+ function formatDate(value){
+   if(!value)return "Date to be announced";
+   const raw=String(value);
+   const d=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(raw+"T12:00:00"):new Date(raw);
+   return Number.isNaN(d.getTime())?"Date to be announced":d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+ }
  async function getSigned(ids){
-   if(!ids.length)return {};
-   const {data,error}=await db.functions.invoke(SIGN_FUNCTION,{body:{asset_ids:ids}});
-   if(error) throw error;
-   return data?.urls || {};
+   const unique=[...new Set(ids.filter(Boolean))];
+   if(!unique.length)return {};
+   const {data,error}=await db.functions.invoke(SIGN_FUNCTION,{body:{asset_ids:unique}});
+   if(error)throw error;
+   return data?.urls||{};
+ }
+ function albumAssets(albumId){
+   return assets.filter(x=>x.album_id===albumId).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+ }
+ function coverFor(album){
+   const direct=album.cover_asset_id?signed[album.cover_asset_id]:null;
+   if(direct?.url)return direct.url;
+   const first=albumAssets(album.id).find(x=>x.media_type==="image"&&signed[x.id]?.url);
+   return first?signed[first.id].url:"";
+ }
+ function setHeroImage(){
+   const album=albums.find(x=>x.is_featured)||albums[0];
+   const url=album?coverFor(album):"";
+   $("heroMedia").innerHTML=url?`<img src="${esc(url)}" alt="">`:"";
  }
  function render(){
    const q=$("search").value.trim().toLowerCase();
    const list=albums.filter(a=>(activeCategory==="all"||a.category===activeCategory)&&(!q||`${a.title} ${a.description||""} ${a.team_category||""}`.toLowerCase().includes(q)));
-   $("resultCount").textContent=`${list.length} ${list.length===1?"album":"albums"}`;
-   $("albums").innerHTML=list.map(a=>{
-     const cover=signed[a.cover_asset_id];
-     return `<article class="album-card" data-album="${a.id}" tabindex="0" role="button" aria-label="Open ${esc(a.title)}"><div class="album-cover">${cover?`<img loading="lazy" src="${esc(cover.url)}" alt="">`:"<span>MAJESTY MEDIA</span>"}</div><div class="album-info"><div class="tag">${esc(label(a.category))}${a.team_category?" · "+esc(a.team_category):""}</div><h3>${esc(a.title)}</h3><p>${esc(date(a.event_date||a.published_at))}</p></div></article>`;
+   $("resultCount").textContent=`${list.length} ${list.length===1?"collection":"collections"}`;
+   $("albums").innerHTML=list.map((a,i)=>{
+     const cover=coverFor(a), count=albumAssets(a.id).length;
+     return `<article class="album-card" data-album="${esc(a.id)}" tabindex="0" role="button" aria-label="Open ${esc(a.title)}">
+       <div class="album-cover">${cover?`<img loading="lazy" src="${esc(cover)}" alt="${esc(a.title)}">`:`<span class="cover-mark">MUFA</span>`}<div class="cover-shade"></div><span class="cover-index">COLLECTION ${String(i+1).padStart(2,"0")}</span></div>
+       <div class="album-info"><div class="album-topline"><span class="tag">${esc(label(a.category))}${a.team_category?" · "+esc(a.team_category):""}</span><span class="asset-count">${count} ${count===1?"item":"items"}</span></div>
+       <h4>${esc(a.title)}</h4><div class="album-bottom"><span>${esc(formatDate(a.event_date||a.published_at))}</span><span class="album-arrow" aria-hidden="true">↗</span></div></div>
+     </article>`;
    }).join("");
    $("status").classList.toggle("hidden",list.length>0);
-   if(!list.length)$("status").textContent=albums.length?"No albums match your search.":"No published albums yet. Check back soon.";
-   $("albums").querySelectorAll("[data-album]").forEach(card=>{const open=()=>openAlbum(card.dataset.album);card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}})});
- }
- function renderFeatured(){
-   const a=albums.find(x=>x.is_featured);
-   if(!a)return;
-   $("featuredSection").classList.remove("hidden");
-   const cover=signed[a.cover_asset_id];
-   $("featured").innerHTML=`<article class="feature-card"><div class="feature-image">${cover?`<img src="${esc(cover.url)}" alt="">`:"<span>THE ROYAL LIONS</span>"}</div></article><article class="feature-card feature-copy"><div class="tag">${esc(label(a.category))} · Featured</div><h3>${esc(a.title)}</h3><p class="muted">${esc(a.description||"A story from Majesty United Football Academy.")}</p><p class="muted">${esc(date(a.event_date||a.published_at))}</p><button class="filter active" id="featureOpen">Explore story</button></article>`;
-   $("featureOpen").addEventListener("click",()=>openAlbum(a.id));
+   if(!list.length)$("status").textContent=albums.length?"No collections match your search.":"No published collections yet. Check back soon.";
+   $("albums").querySelectorAll("[data-album]").forEach(card=>{
+     const open=()=>openAlbum(card.dataset.album);
+     card.addEventListener("click",open);
+     card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+   });
  }
  async function openAlbum(id){
    const a=albums.find(x=>x.id===id);if(!a)return;
-   const items=assets.filter(x=>x.album_id===id).sort((x,y)=>(x.sort_order||0)-(y.sort_order||0));
-   const inner=$("viewerInner");
-   inner.innerHTML=`<div class="eyebrow">${esc(label(a.category))} · ${esc(a.team_category||"The Royal Lions")}</div><h2>${esc(a.title)}</h2><p class="muted">${esc(a.description||"")}</p><div class="status">Preparing approved media…</div>`;
+   const items=albumAssets(id), inner=$("viewerInner");
    $("viewer").classList.add("open");document.body.style.overflow="hidden";
+   inner.innerHTML=`<div class="viewer-head"><div class="eyebrow">${esc(label(a.category))} · The Royal Lions</div><h2>${esc(a.title)}</h2><p>${esc(a.description||"Official Majesty United media collection.")}</p></div><div class="viewer-empty">Loading approved media…</div>`;
    try{
-     const urls=await getSigned(items.map(x=>x.id));
-     inner.innerHTML=`<div class="eyebrow">${esc(label(a.category))} · ${esc(a.team_category||"The Royal Lions")}</div><h2>${esc(a.title)}</h2><p class="muted">${esc(a.description||"")}</p><div class="album-grid" style="width:100%">${
-       items.map(x=>{const u=urls[x.id];if(!u)return "";const media=x.media_type==="video"?`<video controls playsinline preload="metadata" src="${esc(u.url)}"></video>`:`<img loading="lazy" src="${esc(u.url)}" alt="${esc(x.alt_text||x.caption||a.title)}">`;return `<div class="feature-card" style="padding:10px">${media}<div class="viewer-caption">${esc(x.caption||"")}</div></div>`}).join("")
-     }</div>`;
-     if(!items.length)inner.innerHTML+=`<div class="status">No approved media in this album yet.</div>`;
-   }catch(e){inner.innerHTML=`<div class="status">Media is temporarily unavailable. Please try again later.</div>`;console.error(e);}
+     const missing=items.filter(x=>!signed[x.id]).map(x=>x.id);
+     if(missing.length)signed={...signed,...await getSigned(missing)};
+     const cards=items.map(x=>{
+       const u=signed[x.id];if(!u?.url)return "";
+       const media=x.media_type==="video"?`<video controls playsinline preload="metadata" src="${esc(u.url)}"></video>`:`<img loading="lazy" src="${esc(u.url)}" alt="${esc(x.alt_text||x.caption||a.title)}">`;
+       return `<article class="viewer-item">${media}${x.caption?`<div class="viewer-caption">${esc(x.caption)}</div>`:""}</article>`;
+     }).join("");
+     inner.innerHTML=`<div class="viewer-head"><div class="eyebrow">${esc(label(a.category))} · The Royal Lions</div><h2>${esc(a.title)}</h2><p>${esc(a.description||"Official Majesty United media collection.")}</p></div>${cards?`<div class="viewer-grid">${cards}</div>`:`<div class="viewer-empty">No approved photographs or videos are available in this collection yet.</div>`}`;
+   }catch(e){
+     inner.innerHTML=`<div class="viewer-head"><div class="eyebrow">${esc(label(a.category))}</div><h2>${esc(a.title)}</h2><div class="viewer-empty">Media is temporarily unavailable. Please try again later.</div></div>`;
+     console.error("Majesty Media album error:",e);
+   }
  }
  function closeViewer(){$("viewer").classList.remove("open");$("viewerInner").innerHTML="";document.body.style.overflow="";}
- $("viewerClose").addEventListener("click",closeViewer);$("viewer").addEventListener("click",e=>{if(e.target===$("viewer"))closeViewer();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();});
- $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;activeCategory=b.dataset.category;document.querySelectorAll(".filter[data-category]").forEach(x=>x.classList.toggle("active",x===b));render();});
- $("search").addEventListener("input",render);$("year").textContent=new Date().getFullYear();
+ $("viewerClose").addEventListener("click",closeViewer);
+ $("viewer").addEventListener("click",e=>{if(e.target===$("viewer"))closeViewer();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewer();});
+ $("filters").addEventListener("click",e=>{
+   const b=e.target.closest("[data-category]");if(!b)return;
+   activeCategory=b.dataset.category;
+   document.querySelectorAll(".filter[data-category]").forEach(x=>x.classList.toggle("active",x===b));
+   render();
+ });
+ $("search").addEventListener("input",render);
+ $("year").textContent=new Date().getFullYear();
  async function init(){
    try{
      const [ar,mr]=await Promise.all([
@@ -118,12 +158,18 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
      ]);
      if(ar.error)throw ar.error;if(mr.error)throw mr.error;
      albums=ar.data||[];assets=mr.data||[];
-     const ids=[...new Set([...albums.map(a=>a.cover_asset_id).filter(Boolean),...assets.map(a=>a.id)])];
-     signed=await getSigned(ids);
-     renderFeatured();render();
-   }catch(e){$("status").textContent="The media gallery is being prepared. Please check back soon.";console.error(e);}
+     signed=await getSigned([...albums.map(a=>a.cover_asset_id),...assets.map(a=>a.id)]);
+     const requested=new URLSearchParams(location.search).get("category");
+     if(requested&&(["matchday","training","tournaments","teams","player_spotlight","foundation","community","club"].includes(requested)))activeCategory=requested;
+     document.querySelectorAll(".filter[data-category]").forEach(b=>b.classList.toggle("active",b.dataset.category===activeCategory));
+     setHeroImage();render();
+   }catch(e){
+     $("status").textContent="The media gallery is temporarily unavailable. Please try again shortly.";
+     console.error("Majesty Media gallery error:",e);
+   }
  }
  init();
 })();
 </script>
-</body></html>
+</body>
+</html>
