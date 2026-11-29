@@ -4037,6 +4037,10 @@ document.getElementById('rtl-create-fixture-form')
     const home = document.getElementById('fixture-home').value;
     const away = document.getElementById('fixture-away').value;
 
+    if (!home || !away) {
+      message.textContent = 'Choose both home and away academies from the selected group.';
+      return;
+    }
     if (home === away) {
       message.textContent = 'Home and away academies must be different.';
       return;
@@ -4047,9 +4051,25 @@ document.getElementById('rtl-create-fixture-form')
       return;
     }
 
-    message.textContent = 'Saving fixture...';
+    message.textContent = 'Checking existing fixtures...';
 
     try {
+      const division = document.getElementById('fixture-division').value;
+      const group = document.getElementById('fixture-group').value;
+      const existing = await rtlRequest(
+        'rtl_fixtures',
+        `?select=id,home_entry_id,away_entry_id&season=eq.2027&division=eq.${encodeURIComponent(division)}&stage=eq.group&group_name=eq.${encodeURIComponent(group)}`
+      );
+      const duplicate = existing.some(match =>
+        (String(match.home_entry_id) === String(home) && String(match.away_entry_id) === String(away)) ||
+        (String(match.home_entry_id) === String(away) && String(match.away_entry_id) === String(home))
+      );
+      if (duplicate) {
+        message.textContent = 'This pairing already has a group-stage fixture. Edit the existing fixture instead.';
+        return;
+      }
+
+      message.textContent = 'Saving fixture...';
       const response = await fetch(
         `${RTL_DATA_URL}/rest/v1/rtl_fixtures`,
         {
@@ -4491,7 +4511,14 @@ async function assignEntryAcademy(entryId) {
  const academyId=control?.value;
  if(!academyId) { alert('Choose an academy first.'); return; }
  try {
-   await rtlRequest('rtl_entries',`?id=eq.${entryId}`,{
+   const targetRows=await rtlRequest('rtl_entries',`?select=id,division&id=eq.${encodeURIComponent(entryId)}`);
+   const target=targetRows[0];
+   if(!target) throw new Error('The selected team entry was not found. Refresh the page and try again.');
+   const sameDivision=await rtlRequest('rtl_entries',`?select=id,academy_id&season=eq.2027&division=eq.${encodeURIComponent(target.division)}&academy_id=eq.${encodeURIComponent(academyId)}`);
+   if(sameDivision.some(row=>String(row.id)!==String(entryId))) {
+     throw new Error('This academy already has an entry in this division. One academy may hold one place per division.');
+   }
+   await rtlRequest('rtl_entries',`?id=eq.${encodeURIComponent(entryId)}`,{
      method:'PATCH',
      headers:{'Content-Type':'application/json',Prefer:'return=minimal'},
      body:JSON.stringify({academy_id:academyId})
@@ -4505,7 +4532,28 @@ async function assignEntryAcademy(entryId) {
  }
 }
 
-document.getElementById('rtl-entry-form')?.addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('entry-message');try{await rtlRequest('rtl_entries','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({academy_id:document.getElementById('entry-academy').value,season:2027,division:document.getElementById('entry-division').value,entry_number:Number(document.getElementById('entry-number').value),group_name:document.getElementById('entry-group').value})});m.textContent='Team entry saved.';e.target.reset();loadAdminEntries();}catch(err){m.textContent='Could not save entry: '+err.message;}});
+document.getElementById('rtl-entry-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const m=document.getElementById('entry-message');
+ const academyId=document.getElementById('entry-academy').value;
+ const division=document.getElementById('entry-division').value;
+ const entryNumber=Number(document.getElementById('entry-number').value);
+ const groupName=document.getElementById('entry-group').value;
+ try {
+   if(!academyId) throw new Error('Choose an approved academy.');
+   if(!Number.isInteger(entryNumber)||entryNumber<1||entryNumber>12) throw new Error('Entry number must be between 1 and 12.');
+   const [entries,academyEntries]=await Promise.all([
+     rtlRequest('rtl_entries',`?select=id,entry_number&season=eq.2027&division=eq.${encodeURIComponent(division)}`),
+     rtlRequest('rtl_entries',`?select=id&season=eq.2027&division=eq.${encodeURIComponent(division)}&academy_id=eq.${encodeURIComponent(academyId)}`)
+   ]);
+   if(entries.some(row=>Number(row.entry_number)===entryNumber)) throw new Error('This entry number is already in use in the selected division.');
+   if(academyEntries.length) throw new Error('This academy already has an entry in the selected division.');
+   await rtlRequest('rtl_entries','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({academy_id:academyId,season:2027,division,entry_number:entryNumber,group_name:groupName})});
+   m.textContent='Team entry saved.';
+   e.target.reset();
+   await loadAdminEntries();
+ } catch(err) { m.textContent='Could not save entry: '+err.message; }
+});
 async function loadAdminLineups(){const box=document.getElementById('rtl-admin-lineup-list');try{const rows=await rtlRequest('rtl_match_lineups','?select=*&order=submitted_at.desc');box.innerHTML=rows.length?rows.map(x=>`<div class="team-slot"><strong>${rtlSafe(x.status)} | ${rtlSafe(x.coach_name)}</strong><p>Formation: ${rtlSafe(x.formation||'Not set')} | Public request: ${x.public_requested?'Yes':'No'}</p><p>Fixture: ${rtlSafe(x.fixture_id)} | Entry: ${rtlSafe(x.academy_entry_id)}</p><small>Submitted: ${rtlSafe(x.submitted_at||x.created_at)}</small><button type="button" onclick="reviewRTLLineup('${x.id}','approved')">Approve</button><button type="button" onclick="reviewRTLLineup('${x.id}','correction_required')">Request correction</button></div>`).join(''):'<p>No line-ups submitted yet.</p>';}catch(e){box.textContent='Unable to load line-ups: '+e.message;}}
 function rtlRenderAdminMatchEvents(events,fixtureId){
   if(!events?.length) return '<p class="rtl-event-empty">No match events recorded yet.</p>';
