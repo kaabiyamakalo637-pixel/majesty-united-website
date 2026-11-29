@@ -177,7 +177,7 @@
    $("albumsTable").querySelectorAll("[data-publish-album]").forEach(b=>b.addEventListener("click",()=>publishAlbum(b.dataset.publishAlbum)));
  }
  function populateAlbumSelect(){
-   const allowed=albumsCache.filter(a=>["draft","pending","rejected"].includes(a.status));
+   const allowed=albumsCache.filter(a=>["draft","pending","rejected","published"].includes(a.status));
    $("uploadAlbum").innerHTML='<option value="">Choose an album</option>'+allowed.map(a=>`<option value="${a.id}">${escapeHtml(a.title)} (${escapeHtml(a.status)})</option>`).join("");
  }
  $("newAlbumBtn").addEventListener("click",()=>{$("albumFormPanel").classList.remove("hidden");});
