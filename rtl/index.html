@@ -1974,12 +1974,38 @@ body.rtl-event-theme img,body.rtl-event-theme video,body.rtl-event-theme canvas 
 #urrfa-panel-live .urrfa-match-clock span{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#d8e1da}
 .urrfa-lineup-player .match-number{width:76px;min-width:76px;padding:8px;border:1px solid #b38b32;border-radius:8px;background:#10271d;color:#fff;font-weight:800;text-align:center}
 .urrfa-live-player-btn .event-markers{display:flex;gap:3px;margin-left:auto;align-items:center}.urrfa-live-player-btn .event-markers span{font-size:15px}.urrfa-live-player-btn .captain{margin-left:0}
-#rtl-senior-public-section .urrfa-public-fixture{background:#111b18!important;color:#f7f8f5!important;border:1px solid rgba(212,174,76,.42)!important;border-radius:16px!important;box-shadow:0 10px 28px rgba(0,0,0,.2)}
-#rtl-senior-public-section .urrfa-public-fixture p{color:#d0d8d2!important}
-.urrfa-public-events p{color:#f3f4ef!important}
+#rtl-senior-public-section .urrfa-public-fixture{background:linear-gradient(110deg,rgba(4,17,13,.98),rgba(2,10,8,.98))!important;color:#f7f8f5!important;border:1px solid rgba(206,17,38,.38)!important;border-radius:13px!important;box-shadow:0 9px 24px rgba(0,0,0,.16)!important;margin:0 0 14px!important}
+#rtl-senior-public-section .urrfa-public-fixture p{color:#aeb9b2!important}
+#rtl-senior-public-section .urrfa-public-events{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.09)}
+#rtl-senior-public-section .urrfa-public-events>strong{display:block;margin:0 0 7px;color:#f7f8f5}
+#rtl-senior-public-section .urrfa-public-events p{margin:6px 0;color:#c3ccc6!important;font-size:13px}
+#rtl-senior-public-section .urrfa-public-grid{align-items:start}
+#rtl-senior-public-section .urrfa-public-card{align-self:start;height:auto;min-height:0}
+#rtl-senior-public-section .urrfa-fixtures-card{grid-row:span 2}
+@media(max-width:760px){#rtl-senior-public-section .urrfa-fixtures-card{grid-row:auto}}
 
 
 .rtl-player-event-mark{display:inline-block;margin-left:5px;padding:1px 4px;border-radius:4px;background:rgba(255,190,40,.16);color:#f5c451;font-size:10px;font-weight:800;white-space:nowrap}
+
+/* RTL professional match schedule and live centre cards */
+.rtl-pro-match-card{position:relative;display:block;min-width:0;padding:17px 19px 15px 20px;margin:0;border:1px solid rgba(206,17,38,.32);border-radius:13px;background:linear-gradient(110deg,rgba(4,17,13,.98),rgba(2,10,8,.98));overflow:hidden;box-shadow:0 9px 24px rgba(0,0,0,.13)}
+.rtl-pro-match-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#ce1126}
+.rtl-pro-date{display:flex;align-items:baseline;gap:7px;margin-bottom:14px;color:#f2f4f3;font-size:12px}
+.rtl-pro-date strong{font-size:14px;font-weight:900}.rtl-pro-date span{color:#f08a9b;font-size:11px;font-weight:900;letter-spacing:1px}.rtl-pro-date small{color:#829087;font-size:10px}
+.rtl-pro-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.rtl-pro-competition{color:#f0f2ef;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.rtl-pro-status{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:6px 10px;border-radius:5px;background:rgba(206,17,38,.12);color:#f08a9b;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.rtl-pro-teams{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);align-items:center;gap:12px;min-height:46px}
+.rtl-pro-team{min-width:0;color:#f5f7f5;font-size:clamp(13px,1.8vw,16px);font-weight:850;line-height:1.3;overflow-wrap:anywhere}.rtl-pro-team.away{text-align:right}
+.rtl-pro-score{display:flex;align-items:center;justify-content:center;min-height:42px;padding:6px 8px;border-radius:7px;background:rgba(0,0,0,.22);color:#fff;font-size:22px;font-weight:950;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rtl-pro-meta{display:flex;flex-wrap:wrap;gap:7px 15px;margin-top:14px;color:#89958d;font-size:11px}.rtl-pro-meta span{display:inline-flex;align-items:center;gap:5px}
+.rtl-pro-clock{display:inline-flex;width:max-content;margin-top:9px;padding:5px 9px;border-radius:5px;background:rgba(206,17,38,.13);color:#ff9aa7;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.rtl-pro-match-card--live{border-color:rgba(206,17,38,.7);box-shadow:0 0 0 1px rgba(206,17,38,.06),0 10px 26px rgba(0,0,0,.18)}.rtl-pro-match-card--live .rtl-pro-status{background:#a90018;color:#fff}.rtl-pro-match-card--completed .rtl-pro-status{background:rgba(206,17,38,.12);color:#f08a9b}.rtl-pro-match-card--completed:before{background:#ce1126}.rtl-pro-match-card--scheduled:before{background:#ce1126}
+.rtl-pro-details{margin-top:16px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}.rtl-pro-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;color:#f4f5f4;font-size:12px;font-weight:850}.rtl-pro-details>summary::-webkit-details-marker{display:none}.rtl-pro-details>summary:after{content:"＋";color:#f08a9b;font-size:21px;font-weight:500}.rtl-pro-details[open]>summary:after{content:"−"}.rtl-pro-details>summary span{color:#89958d;font-size:10px;font-weight:500;text-align:right}
+#fixture-list,#results-list,.rtl-live-match-list{gap:12px}
+@media(max-width:600px){.rtl-pro-match-card{padding:13px 13px 12px 15px;border-radius:11px}.rtl-pro-date{margin-bottom:10px}.rtl-pro-topline{margin-bottom:12px}.rtl-pro-teams{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:7px;min-height:38px}.rtl-pro-team{font-size:12px;line-height:1.22}.rtl-pro-score{min-height:35px;padding:5px 3px;font-size:18px}.rtl-pro-meta{gap:5px 10px;margin-top:10px;font-size:10px}.rtl-pro-details{margin-top:11px;padding-top:8px}.rtl-pro-details>summary{font-size:11px}.rtl-pro-details>summary span{display:none}.rtl-pro-clock{margin-top:7px;font-size:10px}}
+@media(max-width:370px){.rtl-pro-teams{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:5px}.rtl-pro-team{font-size:11px}.rtl-pro-score{font-size:16px}}
+
 </style>
 
 <style>
@@ -2186,6 +2212,82 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
 .urrfa-lineup-player label{display:flex;align-items:center;gap:8px}.urrfa-lineup-player select{max-width:100%;background:#10271d;color:#fff;border:1px solid #355846;border-radius:8px;padding:10px}
 @media(max-width:640px){.urrfa-lineup-player{grid-template-columns:1fr 1fr}.urrfa-lineup-player label:last-child{grid-column:1/-1}}
 </style>
+
+
+<style id="urrfa-public-premium-design">
+/* URRFA public competition page, premium navy and gold identity */
+#urr-third-division-public.urrfa-public-page{background:#050b19!important;color:#f5f6fb!important;padding:64px 0 84px!important;overflow:hidden}
+#urr-third-division-public.urrfa-public-page>.container{max-width:1440px!important;width:calc(100% - 52px)!important;margin:0 auto!important}
+#urr-third-division-public .urrfa-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);align-items:center;min-height:620px;padding:68px 6.2% 78px;border-radius:30px;overflow:hidden;background:radial-gradient(circle at 84% 48%,rgba(116,15,35,.30),transparent 30%),linear-gradient(112deg,#050b1c 0%,#080b1d 58%,#130916 100%);box-shadow:0 26px 70px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.045)}
+#urr-third-division-public .urrfa-hero-copy{position:relative;z-index:2;max-width:650px}
+#urr-third-division-public .urrfa-hero-kicker{display:flex;align-items:center;gap:14px;color:#c5a34d;font-size:12px;font-weight:900;letter-spacing:3px;margin-bottom:46px}
+#urr-third-division-public .urrfa-hero-kicker span{width:11px;height:11px;border-radius:50%;background:#ed4c91;box-shadow:0 0 18px #ed4c91}
+#urr-third-division-public .urrfa-association{font-size:17px;line-height:1.9;letter-spacing:2.5px;font-weight:900;color:#8d94a8;margin-bottom:20px}
+#urr-third-division-public .urrfa-hero h2{font-size:clamp(48px,6vw,76px)!important;line-height:.98!important;letter-spacing:-3px;margin:0 0 38px!important;color:#fff!important;font-weight:900}
+#urr-third-division-public .urrfa-hero h2 span{color:#c49a25}
+#urr-third-division-public .urrfa-hero-copy>p{max-width:570px;color:#858da2!important;font-size:23px;line-height:2!important;margin:0 0 38px!important}
+#urr-third-division-public .urrfa-hero-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#urr-third-division-public .urrfa-primary-link,#urr-third-division-public .urrfa-secondary-link{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:62px;padding:0 28px;border-radius:12px;text-decoration:none;font-weight:900;font-size:14px}
+#urr-third-division-public .urrfa-primary-link{background:#bd080e;color:#fff;box-shadow:0 10px 24px rgba(189,8,14,.2)}
+#urr-third-division-public .urrfa-primary-link span{font-size:20px}
+#urr-third-division-public .urrfa-secondary-link{color:#f5f6fb;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055)}
+#urr-third-division-public .urrfa-hero-art{position:relative;min-height:360px;display:flex;align-items:center;justify-content:center}
+#urr-third-division-public .urrfa-emblem{width:min(290px,25vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#071024 0 55%,#111027 56% 67%,rgba(132,19,42,.16) 68%);box-shadow:0 0 0 22px rgba(139,19,39,.07),0 0 70px rgba(139,19,39,.14)}
+#urr-third-division-public .urrfa-emblem span{font-size:40px;font-weight:900;letter-spacing:2px;color:#c6a12f}
+#urr-third-division-public .urrfa-season{position:absolute;right:3%;bottom:12%;padding:8px 0 8px 22px;border-left:3px solid #b88c20;display:flex;flex-direction:column;gap:5px}
+#urr-third-division-public .urrfa-season strong{font-size:34px;color:#c6a12f;line-height:1}
+#urr-third-division-public .urrfa-season small{font-size:10px;letter-spacing:2px;color:#aab0bf;font-weight:800}
+#urr-third-division-public .urrfa-hero-foot{position:absolute;left:4%;right:4%;bottom:28px;display:flex;justify-content:space-between;gap:18px;color:#9ba0b1;font-size:10px;font-weight:900;letter-spacing:2px}
+#urr-third-division-public .urrfa-public-heading{margin:78px 0 34px}
+#urr-third-division-public .urrfa-public-heading .eyebrow,#urr-third-division-public .urrfa-card-kicker{color:#c17d9f;font-size:12px;font-weight:900;letter-spacing:3px}
+#urr-third-division-public .urrfa-public-heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+#urr-third-division-public .urrfa-public-heading h2{font-size:38px!important;letter-spacing:-1.2px;color:#f5f6fb!important;margin:18px 0 16px!important}
+#urr-third-division-public .urrfa-public-heading p{color:#8c94a8!important;font-size:16px;margin:0!important}
+#urr-third-division-public .urrfa-season-chip{white-space:nowrap;border:1px solid rgba(198,161,47,.22);padding:15px 20px;border-radius:10px;color:#c6a12f;font-size:10px;font-weight:900;letter-spacing:2px}
+#urr-third-division-public .urrfa-public-grid{display:block;columns:2;column-gap:24px;column-fill:balance}
+#urr-third-division-public .urrfa-public-card{display:inline-block;width:100%;break-inside:avoid;vertical-align:top;margin:0 0 24px!important}
+#urr-third-division-public .urrfa-public-card{min-width:0;padding:34px;border-radius:18px;background:linear-gradient(145deg,#080f25,#060b1b)!important;border:1px solid rgba(255,255,255,.035)!important;color:#f4f5fa!important;box-shadow:0 18px 40px rgba(0,0,0,.18)!important}
+#urr-third-division-public .urrfa-public-card h3{font-size:27px!important;color:#f5f6fb!important;margin:20px 0 22px!important;letter-spacing:-.5px}
+#urr-third-division-public .urrfa-card-intro{color:#8d95a9!important;font-size:17px;line-height:1.8}
+#urr-third-division-public .urrfa-public-content{color:#dce0e9}
+#urr-third-division-public .urrfa-public-card form label{display:block;color:#9da5b8!important;font-size:13px;font-weight:800;margin:18px 0 8px}
+#urr-third-division-public .urrfa-public-card form input{width:100%;min-height:54px;background:#0b142b!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:9px;color:#fff!important;padding:12px 15px}
+#urr-third-division-public .urrfa-public-card form button{width:100%;min-height:58px;margin-top:20px;border:0;border-radius:9px;background:#bd080e;color:#fff;font-weight:900}
+#urr-third-division-public .urrfa-public-card form p{color:#aeb5c5}
+#urr-third-division-public .urrfa-public-content table{width:100%;border-collapse:collapse;color:#e8eaf0}
+#urr-third-division-public .urrfa-public-content th,#urr-third-division-public .urrfa-public-content td{padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+#urr-third-division-public .urrfa-public-content th{color:#c6a12f;font-size:11px;letter-spacing:1px}
+#urr-third-division-public .urrfa-public-content p{color:#929bad}
+#urr-third-division-public .urrfa-public-fixture{background:#0a1328!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:13px!important;padding:18px!important;margin:12px 0!important;color:#f5f6fb!important}
+#urr-third-division-public .urrfa-public-fixture.is-live{border-left:4px solid #bd080e!important}
+#urr-third-division-public .urrfa-public-fixture p{color:#c4cada!important}
+@media(max-width:760px){
+ #urr-third-division-public.urrfa-public-page{padding:28px 0 54px!important}
+ #urr-third-division-public.urrfa-public-page>.container{width:calc(100% - 28px)!important}
+ #urr-third-division-public .urrfa-hero{grid-template-columns:1fr;min-height:0;padding:34px 26px 72px;border-radius:22px}
+ #urr-third-division-public .urrfa-hero-kicker{font-size:9px;letter-spacing:1.7px;margin-bottom:30px}
+ #urr-third-division-public .urrfa-association{font-size:13px;letter-spacing:1.8px}
+ #urr-third-division-public .urrfa-hero h2{font-size:48px!important;letter-spacing:-2px;margin-bottom:26px!important}
+ #urr-third-division-public .urrfa-hero-copy>p{font-size:17px;line-height:1.85!important;margin-bottom:26px!important}
+ #urr-third-division-public .urrfa-hero-actions{gap:10px}
+ #urr-third-division-public .urrfa-primary-link,#urr-third-division-public .urrfa-secondary-link{min-height:54px;padding:0 16px;font-size:12px;gap:10px}
+ #urr-third-division-public .urrfa-hero-art{min-height:210px;margin-top:10px}
+ #urr-third-division-public .urrfa-emblem{width:190px}
+ #urr-third-division-public .urrfa-emblem span{font-size:29px}
+ #urr-third-division-public .urrfa-season{right:5%;bottom:5%}
+ #urr-third-division-public .urrfa-season strong{font-size:25px}
+ #urr-third-division-public .urrfa-hero-foot{left:22px;right:22px;bottom:20px;font-size:7px;letter-spacing:1px}
+ #urr-third-division-public .urrfa-public-heading{margin:52px 0 24px}
+ #urr-third-division-public .urrfa-public-heading-row{align-items:flex-start}
+ #urr-third-division-public .urrfa-public-heading h2{font-size:30px!important}
+ #urr-third-division-public .urrfa-public-heading p{font-size:14px;line-height:1.7}
+ #urr-third-division-public .urrfa-season-chip{display:none}
+ #urr-third-division-public .urrfa-public-grid{columns:1;column-gap:0}
+ #urr-third-division-public .urrfa-public-card{margin-bottom:16px!important}
+ #urr-third-division-public .urrfa-public-card{padding:24px}
+ #urr-third-division-public .urrfa-public-card h3{font-size:23px!important}
+}
+</style>
 </head>
 <body>
 
@@ -2330,9 +2432,67 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
   </div>
 </section>
 
-<section class="feature" id="urr-third-division-public">
-  <div class="container"><div class="section-heading"><div class="eyebrow">Senior Competition · 2027</div><h2>URR Third Division</h2><p>Official senior competition information, published clubs, fixtures, results, standings and top scorers.</p></div>
-  <div class="grid"><article class="card"><h3>Approved Clubs</h3><div id="rtl-senior-public-clubs">Loading clubs...</div></article><article class="card"><h3>Club Registration</h3><p>Senior clubs may submit an application for RTL review.</p><form id="rtl-senior-public-application"><label>Club name</label><input name="club_name" required maxlength="140"><label>Location</label><input name="location" required maxlength="120"><label>Home ground</label><input name="home_ground" maxlength="140"><label>Contact person</label><input name="contact_person" required maxlength="120"><label>Phone</label><input name="contact_phone" required maxlength="60"><label>Email</label><input name="contact_email" type="email" maxlength="160"><button type="submit">Submit Club Application</button><p id="rtl-senior-public-application-feedback" role="status"></p></form></article><article class="card"><h3>Fixtures & Results</h3><div id="rtl-senior-public-fixtures">Loading fixtures...</div></article><article class="card"><h3>League Table</h3><div id="rtl-senior-public-standings">Loading standings...</div></article><article class="card"><h3>Top Scorers</h3><div id="rtl-senior-public-scorers">Loading scorers...</div></article></div></div>
+<section class="feature urrfa-public-page" id="urr-third-division-public">
+  <div class="container">
+    <section class="urrfa-hero" aria-labelledby="urrfa-hero-title">
+      <div class="urrfa-hero-copy">
+        <div class="urrfa-hero-kicker"><span></span> OFFICIAL SENIOR COMPETITION · 2027 SEASON</div>
+        <div class="urrfa-association">UPPER RIVER REGION<br>FOOTBALL ASSOCIATION</div>
+        <h2 id="urrfa-hero-title">URR Third<br><span>Division</span></h2>
+        <p>The home of senior football across the Upper River Region. Every match matters as clubs compete for promotion to the Gambia Second Division.</p>
+        <div class="urrfa-hero-actions">
+          <a class="urrfa-primary-link" href="#rtl-senior-registration">Register your club <span>↗</span></a>
+          <a class="urrfa-secondary-link" href="#rtl-senior-standings">View league table</a>
+        </div>
+      </div>
+      <div class="urrfa-hero-art" aria-label="URRFA 2027 season">
+        <div class="urrfa-emblem"><span>URRFA</span></div>
+        <div class="urrfa-season"><strong>2027</strong><small>SEASON</small></div>
+      </div>
+      <div class="urrfa-hero-foot"><span>THE RACE FOR PROMOTION</span><span>THE ROAD TO THE GAMBIA SECOND DIVISION STARTS HERE.</span></div>
+    </section>
+
+    <div class="urrfa-public-heading">
+      <div class="eyebrow">THE COMPETITION</div>
+      <div class="urrfa-public-heading-row">
+        <div><h2>Follow the league</h2><p>Follow the clubs, fixtures and results as teams battle for a place in the Gambia Second Division.</p></div>
+        <span class="urrfa-season-chip">2027 SEASON</span>
+      </div>
+    </div>
+
+    <div class="urrfa-public-grid">
+      <article class="urrfa-public-card urrfa-clubs-card">
+        <div class="urrfa-card-kicker">01 / CLUBS</div><h3>Participating clubs</h3>
+        <div id="rtl-senior-public-clubs" class="urrfa-public-content">Loading clubs...</div>
+      </article>
+      <article class="urrfa-public-card" id="rtl-senior-registration">
+        <div class="urrfa-card-kicker">02 / CLUB REGISTRATION</div><h3>Register your club</h3>
+        <p class="urrfa-card-intro">Senior clubs may submit an application for competition review.</p>
+        <form id="rtl-senior-public-application">
+          <label>Club name</label><input name="club_name" required maxlength="140">
+          <label>Location</label><input name="location" required maxlength="120">
+          <label>Home ground</label><input name="home_ground" maxlength="140">
+          <label>Contact person</label><input name="contact_person" required maxlength="120">
+          <label>Phone</label><input name="contact_phone" required maxlength="60">
+          <label>Email</label><input name="contact_email" type="email" maxlength="160">
+          <button type="submit">Submit Club Application</button>
+          <p id="rtl-senior-public-application-feedback" role="status"></p>
+        </form>
+      </article>
+      <article class="urrfa-public-card urrfa-fixtures-card">
+        <div class="urrfa-card-kicker">03 / MATCH CENTRE</div><h3>Fixtures &amp; Results</h3>
+        <div id="rtl-senior-public-fixtures" class="urrfa-public-content">Loading fixtures...</div>
+      </article>
+      <article class="urrfa-public-card" id="rtl-senior-standings">
+        <div class="urrfa-card-kicker">04 / RANKINGS</div><h3>League table</h3>
+        <div id="rtl-senior-public-standings" class="urrfa-public-content">Loading standings...</div>
+      </article>
+      <article class="urrfa-public-card">
+        <div class="urrfa-card-kicker">05 / PLAYER PERFORMANCE</div><h3>Top scorers</h3>
+        <div id="rtl-senior-public-scorers" class="urrfa-public-content">Loading scorers...</div>
+      </article>
+    </div>
+  </div>
 </section>
 <section class="feature" id="fixtures">
   <div class="container">
@@ -3788,51 +3948,44 @@ async function loadRTLFixtures() {
       const isLive=fixtureStatus==='live'||fixtureStatus==='halftime';
       const statusClass=isLive?'rtl-match-card--live':'rtl-match-card--scheduled';
       const statusLabel=fixtureStatus==='halftime'?'Half-time':isLive?'Live now':(match.status||'Scheduled');
+      const d=dateParts(match.match_date);
       return `
-      <article class="rtl-match-card ${statusClass}">
-        ${dateCard(match)}
-        <div class="rtl-match-main">
-          <div class="rtl-match-topline"><span class="rtl-match-tag">${rtlSafe(stageLabel(match))}</span><span class="rtl-match-status">${rtlSafe(statusLabel)}</span></div>
-          <div class="rtl-match-teams"><div class="rtl-match-team">${rtlSafe(match.home_academy||'Home team TBC')}</div><span class="rtl-match-vs">VS</span><div class="rtl-match-team away">${rtlSafe(match.away_academy||'Away team TBC')}</div></div>
-          ${isLive?`<div class="rtl-live-minute rtl-fixture-live-clock" data-rtl-live-minute data-match-date="${rtlSafe(match.match_date)}" data-kick-off="${rtlSafe(match.kick_off)}" data-match-status="${rtlSafe(match.status)}">${rtlLiveMinute(match)}</div>`:''}
-          <div class="rtl-match-meta"><span>◷ ${rtlSafe(match.kick_off||'Time TBC')}</span><span>⌖ ${rtlSafe(match.venue||'Venue TBC')}</span>${match.referee_name?`<span>Referee: ${rtlSafe(match.referee_name)}</span>`:''}</div>
-          ${String(match.match_date||'').slice(0,10)===today ? rtlRenderMatchTabs(match,publicEventMap[match.id]||[],matches,publicLineupMap[match.id]||[]) : ''}
-        </div>
+      <article class="rtl-pro-match-card ${statusClass}" data-match-id="${rtlSafe(match.id)}">
+        <div class="rtl-pro-date"><strong>${rtlSafe(d.day)}</strong><span>${rtlSafe(d.month)}</span><small>${rtlSafe(d.year)}</small></div>
+        <div class="rtl-pro-topline"><span class="rtl-pro-competition">${rtlSafe(stageLabel(match))}</span><span class="rtl-pro-status">${rtlSafe(statusLabel)}</span></div>
+        <div class="rtl-pro-teams"><div class="rtl-pro-team">${rtlSafe(match.home_academy||'Home team TBC')}</div><div class="rtl-pro-score">${isLive?`${rtlSafe(match.home_score??0)} : ${rtlSafe(match.away_score??0)}`:'VS'}</div><div class="rtl-pro-team away">${rtlSafe(match.away_academy||'Away team TBC')}</div></div>
+        ${isLive?`<div class="rtl-pro-clock" data-rtl-live-minute data-match-date="${rtlSafe(match.match_date)}" data-kick-off="${rtlSafe(match.kick_off)}" data-match-status="${rtlSafe(match.status)}">${rtlLiveMinute(match)}</div>`:''}
+        <div class="rtl-pro-meta"><span>◷ ${rtlSafe(match.kick_off||'Time TBC')}</span><span>⌖ ${rtlSafe(match.venue||'Venue TBC')}</span>${match.referee_name?`<span>Referee: ${rtlSafe(match.referee_name)}</span>`:''}</div>
+        ${String(match.match_date||'').slice(0,10)===today ? `<details class="rtl-pro-details"><summary>View match details <span>Match Events · Line-up · Stats · H2H</span></summary>${rtlRenderMatchTabs(match,publicEventMap[match.id]||[],matches,publicLineupMap[match.id]||[])}</details>` : ''}
       </article>`;
     }).join('') : empty('◷','No fixtures scheduled','The official match schedule will appear here once fixtures are published.');
     rtlRefreshLiveMinutes();
     // Never reset the seen-event baseline after a temporary events API failure.
     if(publicEventsLoaded) rtlCheckMatchdaySounds(matches,publicEventMap);
     if (liveBox) {
-      liveBox.innerHTML = live.length ? live.map(match => `
-        <article class="rtl-live-card rtl-live-card--active">
-          <div class="rtl-live-head">
-            <span class="rtl-live-division">${rtlSafe(stageLabel(match))}</span>
-            <span class="rtl-live-badge">${String(match.status||'').toLowerCase()==='halftime'?'Half-time':'<i class="rtl-live-dot"></i> Live now'}</span>
-          </div>
-          <div class="rtl-live-teams">
-            <div class="rtl-live-team">${rtlSafe(match.home_academy||'Home team')}</div>
-            <div class="rtl-live-score"><span>${rtlSafe(match.home_score??0)}</span><span>:</span><span>${rtlSafe(match.away_score??0)}</span></div>
-            <div class="rtl-live-team">${rtlSafe(match.away_academy||'Away team')}</div>
-          </div>
-          <div class="rtl-live-minute" data-rtl-live-minute data-match-date="${rtlSafe(match.match_date)}" data-kick-off="${rtlSafe(match.kick_off)}" data-match-status="${rtlSafe(match.status)}">${rtlLiveMinute(match)}</div>
-          <div class="rtl-live-meta"><span>${rtlSafe(match.match_date||'Date TBC')}</span><span>${rtlSafe(match.venue||'Venue TBC')}</span>${match.referee_name?`<span>Referee: ${rtlSafe(match.referee_name)}</span>`:''}</div>
-          ${rtlRenderMatchTabs(match,publicEventMap[match.id]||[],matches,publicLineupMap[match.id]||[])}
-        </article>`).join('') : '<p class="rtl-live-empty">No live matches at the moment. Live scores will appear here during matchdays.</p>';
+      liveBox.innerHTML = live.length ? live.map(match => {
+        const d=dateParts(match.match_date);
+        return `<article class="rtl-pro-match-card rtl-pro-match-card--live" data-match-id="${rtlSafe(match.id)}">
+          <div class="rtl-pro-date"><strong>${rtlSafe(d.day)}</strong><span>${rtlSafe(d.month)}</span><small>${rtlSafe(d.year)}</small></div>
+          <div class="rtl-pro-topline"><span class="rtl-pro-competition">${rtlSafe(stageLabel(match))}</span><span class="rtl-pro-status"><i class="rtl-live-dot"></i> ${String(match.status||'').toLowerCase()==='halftime'?'Half-time':'LIVE'}</span></div>
+          <div class="rtl-pro-teams"><div class="rtl-pro-team">${rtlSafe(match.home_academy||'Home team')}</div><div class="rtl-pro-score">${rtlSafe(match.home_score??0)} : ${rtlSafe(match.away_score??0)}</div><div class="rtl-pro-team away">${rtlSafe(match.away_academy||'Away team')}</div></div>
+          <div class="rtl-pro-clock" data-rtl-live-minute data-match-date="${rtlSafe(match.match_date)}" data-kick-off="${rtlSafe(match.kick_off)}" data-match-status="${rtlSafe(match.status)}">${rtlLiveMinute(match)}</div>
+          <div class="rtl-pro-meta"><span>◷ ${rtlSafe(match.kick_off||'Time TBC')}</span><span>⌖ ${rtlSafe(match.venue||'Venue TBC')}</span>${match.referee_name?`<span>Referee: ${rtlSafe(match.referee_name)}</span>`:''}</div>
+          <details class="rtl-pro-details"><summary>View live match details <span>Match Events · Line-up · Stats · H2H</span></summary>${rtlRenderMatchTabs(match,publicEventMap[match.id]||[],matches,publicLineupMap[match.id]||[])}</details>
+        </article>`;
+      }).join('') : '<p class="rtl-live-empty">No live matches at the moment. Live scores will appear here during matchdays.</p>';
       rtlRefreshLiveMinutes();
     }
-    resultBox.innerHTML = completed.length ? completed.map(match=>`
-      <article class="rtl-match-card rtl-match-card--completed">
-        ${dateCard(match)}
-        <div class="rtl-match-main">
-          <div class="rtl-match-topline"><span class="rtl-match-tag">${rtlSafe(stageLabel(match))}</span><span class="rtl-match-status">Full time</span></div>
-          <div class="rtl-match-teams"><div class="rtl-match-team">${rtlSafe(match.home_academy||'Home team')}</div><div class="rtl-match-score"><span>${rtlSafe(match.home_score)}</span><span>:</span><span>${rtlSafe(match.away_score)}</span></div><div class="rtl-match-team away">${rtlSafe(match.away_academy||'Away team')}</div></div>
-          <div class="rtl-match-meta"><span>◷ ${rtlSafe(match.kick_off||'Kick-off TBC')}</span><span>⌖ ${rtlSafe(match.venue||'Venue TBC')}</span></div>
-          <details class="rtl-result-details"><summary>View match details <span>Match Events · Line-up · Stats · H2H</span></summary>
-            ${rtlRenderMatchTabs(match,publicEventMap[match.id]||[],matches,publicLineupMap[match.id]||[])}
-          </details>
-        </div>
-      </article>`).join('') : empty('▣','No results recorded','Final scores will appear here after matches are completed and confirmed.');
+    resultBox.innerHTML = completed.length ? completed.map(match=>{
+      const d=dateParts(match.match_date);
+      return `<article class="rtl-pro-match-card rtl-pro-match-card--completed" data-match-id="${rtlSafe(match.id)}">
+        <div class="rtl-pro-date"><strong>${rtlSafe(d.day)}</strong><span>${rtlSafe(d.month)}</span><small>${rtlSafe(d.year)}</small></div>
+        <div class="rtl-pro-topline"><span class="rtl-pro-competition">${rtlSafe(stageLabel(match))}</span><span class="rtl-pro-status">FULL TIME</span></div>
+        <div class="rtl-pro-teams"><div class="rtl-pro-team">${rtlSafe(match.home_academy||'Home team')}</div><div class="rtl-pro-score">${rtlSafe(match.home_score??0)} : ${rtlSafe(match.away_score??0)}</div><div class="rtl-pro-team away">${rtlSafe(match.away_academy||'Away team')}</div></div>
+        <div class="rtl-pro-meta"><span>◷ ${rtlSafe(match.kick_off||'Kick-off TBC')}</span><span>⌖ ${rtlSafe(match.venue||'Venue TBC')}</span></div>
+        <details class="rtl-pro-details"><summary>View match details <span>Match Events · Line-up · Stats · H2H</span></summary>${rtlRenderMatchTabs(match,publicEventMap[match.id]||[],matches,publicLineupMap[match.id]||[])}</details>
+      </article>`;
+    }).join('') : empty('▣','No results recorded','Final scores will appear here after matches are completed and confirmed.');
   } catch (error) {
     console.error('RTL fixtures loading error:',error);
     fixtureBox.innerHTML=empty('!','Fixtures unavailable','Please check again shortly.');
@@ -6045,7 +6198,7 @@ document.getElementById('urrfa-lineup-form')?.addEventListener('submit',async e=
 
 async function rtlSeniorDelete(table,query){return rtlRequest(table,query,{method:'DELETE',headers:{Prefer:'return=minimal'}});}
 async function rtlSeniorLoadSavedLineups(){const el=document.getElementById('urrfa-lineup-saved-list');if(!el)return;try{const rows=await rtlSeniorQuery('rtl_senior_match_lineups','?select=fixture_id,club_id,player_id,is_starting,is_captain,display_order&order=display_order.asc'),c=window.rtlSeniorCache||{};el.innerHTML=rows.length?rows.map(r=>{const p=(c.players||[]).find(x=>x.id===r.player_id),club=(c.clubs||[]).find(x=>x.id===r.club_id),f=(c.fixtures||[]).find(x=>x.id===r.fixture_id);return `<p>${rtlSeniorEsc(club?.club_name||'Club')} · ${rtlSeniorEsc(f?.round_label||'Fixture')} · ${rtlSeniorEsc(p?.full_name||'Player')} ${r.is_starting?'Starting XI':'Substitute'} ${r.is_captain?'· Captain':''}</p>`;}).join(''):'No saved line-ups yet.';}catch(e){el.textContent='Line-up storage is not installed. Apply the accompanying SQL migration first.';}}
-async function rtlLoadSeniorPublic(){try{const cat=await rtlSeniorCategory(),[clubs,fixtures,table,scorers,events]=await Promise.all([rtlSeniorQuery('rtl_senior_clubs',`?select=id,club_name,location,home_ground,crest_url&competition_category_id=eq.${cat}&season_year=eq.2027&status=eq.approved&order=club_name.asc`),rtlSeniorQuery('rtl_senior_fixtures',`?select=id,home_club_id,away_club_id,scheduled_at,venue,status,home_score,away_score,round_label&competition_category_id=eq.${cat}&season_year=eq.2027&status=not.in.(draft,cancelled)&order=scheduled_at.asc.nullslast`),rtlSeniorQuery('rtl_senior_standings',`?select=club_name,played,won,drawn,lost,goals_for,goals_against,goal_difference,points&competition_category_id=eq.${cat}&season_year=eq.2027&order=points.desc,goal_difference.desc,goals_for.desc`),rtlSeniorQuery('rtl_senior_top_scorers',`?select=full_name,club_name,goals&competition_category_id=eq.${cat}&season_year=eq.2027&order=goals.desc&limit=20`),rtlSeniorQuery('rtl_senior_match_events','?select=id,fixture_id,club_id,player_id,related_player_id,event_type,minute,notes,created_at&order=created_at.desc&limit=150')]);const names=Object.fromEntries(clubs.map(c=>[c.id,c.club_name]));let pubLineups=[];try{pubLineups=await rtlSeniorQuery('rtl_senior_match_lineups',`?select=fixture_id,player_id,shirt_number&fixture_id=in.(${fixtures.map(f=>f.id).join(',')})`);}catch(_){}const playerRows=await rtlSeniorQuery('rtl_senior_players','?select=id,full_name&status=eq.approved');const playerNames=Object.fromEntries(playerRows.map(p=>[p.id,p.full_name]));document.getElementById('rtl-senior-public-clubs').innerHTML=clubs.length?clubs.map(c=>`<p><strong>${rtlSeniorEsc(c.club_name)}</strong><br>${rtlSeniorEsc(c.location||'Upper River Region')}</p>`).join(''):'<p>Approved clubs will appear here.</p>';document.getElementById('rtl-senior-public-fixtures').innerHTML=fixtures.length?fixtures.map(f=>{const live=f.status==='live'||f.status==='half_time',fe=events.filter(e=>e.fixture_id===f.id).slice().reverse();return `<article class="urrfa-public-fixture ${live?'is-live':''}"><div class="urrfa-public-fixture-top"><span>${rtlSeniorEsc(f.round_label||'Senior fixture')}</span>${live?'<strong class="urrfa-live-pill">LIVE</strong>':`<span>${rtlSeniorEsc(f.status)}</span>`}</div><div class="urrfa-public-scoreline"><strong>${rtlSeniorEsc(names[f.home_club_id]||'Home')}</strong><b>${f.home_score??0} : ${f.away_score??0}</b><strong>${rtlSeniorEsc(names[f.away_club_id]||'Away')}</strong></div><p>${rtlSeniorEsc(f.scheduled_at?new Date(f.scheduled_at).toLocaleString():'Date to be confirmed')} · ${rtlSeniorEsc(f.venue||'Venue TBC')}</p>${fe.length?`<div class="urrfa-public-events"><strong>Match events</strong>${fe.map(ev=>`<p><span>${rtlSeniorEsc(ev.minute===null?'':ev.minute+"'")}</span> ${rtlSeniorEsc(({'goal':'⚽ Goal','penalty_goal':'🥅 Penalty goal','own_goal':'↩️ Own goal','yellow_card':'🟨 Yellow card','red_card':'🟥 Red card','second_yellow':'🟨🟥 Second yellow','substitution':'🔄 Substitution','penalty_missed':'❌ Penalty missed'})[ev.event_type]||ev.event_type)} · ${rtlSeniorEsc(playerNames[ev.player_id]||names[ev.club_id]||'Club')} ${(()=>{const sh=pubLineups.find(x=>x.fixture_id===ev.fixture_id&&x.player_id===ev.player_id)?.shirt_number;return sh?'#'+sh+' ':''})()}${ev.related_player_id?' · '+rtlSeniorEsc(playerNames[ev.related_player_id]||'')+' (substitution)':''} ${rtlSeniorEsc(ev.notes||'')}</p>`).join('')}</div>`:''}</article>`;}).join(''):'<p>Fixtures will be published after scheduling.</p>';document.getElementById('rtl-senior-public-standings').innerHTML=table.length?`<div style="overflow-x:auto"><table><thead><tr><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${table.map(r=>`<tr><td>${rtlSeniorEsc(r.club_name)}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.goal_difference}</td><td><strong>${r.points}</strong></td></tr>`).join('')}</tbody></table></div>`:'<p>Standings will appear after completed matches.</p>';document.getElementById('rtl-senior-public-scorers').innerHTML=scorers.length?scorers.map((p,i)=>`<p>${i+1}. <strong>${rtlSeniorEsc(p.full_name)}</strong><br>${rtlSeniorEsc(p.club_name)} · ${p.goals} goals</p>`).join(''):'<p>Top scorers will appear after verified goals in completed matches.</p>';}catch(e){['rtl-senior-public-clubs','rtl-senior-public-fixtures','rtl-senior-public-standings','rtl-senior-public-scorers'].forEach(id=>rtlSeniorSet(id,'Competition data is not available yet. '+e.message));}}
+async function rtlLoadSeniorPublic(){try{const cat=await rtlSeniorCategory(),[clubs,fixtures,table,scorers,events]=await Promise.all([rtlSeniorQuery('rtl_senior_clubs',`?select=id,club_name,location,home_ground,crest_url&competition_category_id=eq.${cat}&season_year=eq.2027&status=eq.approved&order=club_name.asc`),rtlSeniorQuery('rtl_senior_fixtures',`?select=id,home_club_id,away_club_id,scheduled_at,venue,status,home_score,away_score,round_label&competition_category_id=eq.${cat}&season_year=eq.2027&status=not.in.(draft,cancelled)&order=scheduled_at.asc.nullslast`),rtlSeniorQuery('rtl_senior_standings',`?select=club_name,played,won,drawn,lost,goals_for,goals_against,goal_difference,points&competition_category_id=eq.${cat}&season_year=eq.2027&order=points.desc,goal_difference.desc,goals_for.desc`),rtlSeniorQuery('rtl_senior_top_scorers',`?select=full_name,club_name,goals&competition_category_id=eq.${cat}&season_year=eq.2027&order=goals.desc&limit=20`),rtlSeniorQuery('rtl_senior_match_events','?select=id,fixture_id,club_id,player_id,related_player_id,event_type,minute,notes,created_at&order=created_at.desc&limit=150')]);const names=Object.fromEntries(clubs.map(c=>[c.id,c.club_name]));let pubLineups=[];try{pubLineups=await rtlSeniorQuery('rtl_senior_match_lineups',`?select=fixture_id,club_id,player_id,shirt_number&fixture_id=in.(${fixtures.map(f=>f.id).join(',')})`);}catch(_){}const playerRows=await rtlSeniorQuery('rtl_senior_players','?select=id,full_name&status=eq.approved');const playerNames=Object.fromEntries(playerRows.map(p=>[p.id,p.full_name]));document.getElementById('rtl-senior-public-clubs').innerHTML=clubs.length?clubs.map(c=>`<p><strong>${rtlSeniorEsc(c.club_name)}</strong><br>${rtlSeniorEsc(c.location||'Upper River Region')}</p>`).join(''):'<p>Approved clubs will appear here.</p>';document.getElementById('rtl-senior-public-fixtures').innerHTML=fixtures.length?fixtures.map(f=>{const live=['live','half_time'].includes(String(f.status||'').toLowerCase()),done=['completed','full_time','finished'].includes(String(f.status||'').toLowerCase()),status=live?'LIVE':done?'FULL TIME':'UPCOMING',state=live?'live':done?'completed':'scheduled',dt=f.scheduled_at?new Date(f.scheduled_at):null,dateDay=dt&&!Number.isNaN(dt.getTime())?dt.toLocaleDateString(undefined,{day:'2-digit'}):'TBC',dateMonth=dt&&!Number.isNaN(dt.getTime())?dt.toLocaleDateString(undefined,{month:'short'}).toUpperCase():'DATE',dateYear=dt&&!Number.isNaN(dt.getTime())?dt.toLocaleDateString(undefined,{year:'numeric'}):'',kickoff=dt&&!Number.isNaN(dt.getTime())?dt.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'Time TBC',home=names[f.home_club_id]||'Home team',away=names[f.away_club_id]||'Away team',fe=events.filter(e=>e.fixture_id===f.id).slice().reverse(),lineups=pubLineups.filter(x=>x.fixture_id===f.id),prior=fixtures.filter(x=>x.id!==f.id&&((x.home_club_id===f.home_club_id&&x.away_club_id===f.away_club_id)||(x.home_club_id===f.away_club_id&&x.away_club_id===f.home_club_id))&&['completed','full_time','finished'].includes(String(x.status||'').toLowerCase()));const eventContent=fe.length?fe.map(ev=>`<p><strong>${rtlSeniorEsc(ev.minute===null?'':ev.minute+"'")}</strong> ${rtlSeniorEsc(({'goal':'⚽ Goal','penalty_goal':'🥅 Penalty goal','own_goal':'↩️ Own goal','yellow_card':'🟨 Yellow card','red_card':'🟥 Red card','second_yellow':'🟨🟥 Second yellow','substitution':'🔄 Substitution','penalty_missed':'❌ Penalty missed'})[ev.event_type]||String(ev.event_type||'').replaceAll('_',' '))} · ${rtlSeniorEsc(playerNames[ev.player_id]||names[ev.club_id]||'Club')}${ev.related_player_id?' · '+rtlSeniorEsc(playerNames[ev.related_player_id]||'')+' (substitution)':''}${ev.notes?' · '+rtlSeniorEsc(ev.notes):''}</p>`).join(''):'<p>No match events published.</p>';const lineupContent=lineups.length?lineups.map(x=>`<p>${rtlSeniorEsc(names[x.club_id]||'Club')}: ${rtlSeniorEsc(playerNames[x.player_id]||'Player')}${x.shirt_number?' · #'+rtlSeniorEsc(x.shirt_number):''}</p>`).join(''):'<p>Line-ups will appear when published by competition staff.</p>';const h2hContent=prior.length?prior.slice(0,5).map(x=>`<p>${rtlSeniorEsc(x.scheduled_at?new Date(x.scheduled_at).toLocaleDateString():'Previous match')} · ${rtlSeniorEsc(names[x.home_club_id]||'Home')} ${x.home_score??0} : ${x.away_score??0} ${rtlSeniorEsc(names[x.away_club_id]||'Away')}</p>`).join(''):'<p>No previous meetings recorded.</p>';return `<article class="rtl-pro-match-card rtl-pro-match-card--${state} urrfa-public-fixture"><div class="rtl-pro-date"><strong>${rtlSeniorEsc(dateDay)}</strong><span>${rtlSeniorEsc(dateMonth)}</span><small>${rtlSeniorEsc(dateYear)}</small></div><div class="rtl-pro-topline"><span class="rtl-pro-competition">${rtlSeniorEsc(f.round_label||'URR THIRD DIVISION · 2027')}</span><span class="rtl-pro-status">${status}</span></div><div class="rtl-pro-teams"><div class="rtl-pro-team">${rtlSeniorEsc(home)}</div><div class="rtl-pro-score">${live||done?`${f.home_score??0} : ${f.away_score??0}`:'VS'}</div><div class="rtl-pro-team away">${rtlSeniorEsc(away)}</div></div><div class="rtl-pro-meta"><span>◷ ${rtlSeniorEsc(kickoff)}</span><span>⌖ ${rtlSeniorEsc(f.venue||'Venue TBC')}</span></div>${live?'<div class="rtl-pro-clock">● LIVE MATCH</div>':''}<details class="rtl-pro-details"><summary>Match details <span>Events · Line-up · H2H</span></summary><div class="urrfa-public-events"><strong>Match events</strong>${eventContent}</div><div class="urrfa-public-events"><strong>Team line-ups</strong>${lineupContent}</div><div class="urrfa-public-events"><strong>Head-to-head</strong>${h2hContent}</div></details></article>`;}).join(''):'<p>Fixtures will be published after scheduling.</p>' ;document.getElementById('rtl-senior-public-standings').innerHTML=table.length?`<div style="overflow-x:auto"><table><thead><tr><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${table.map(r=>`<tr><td>${rtlSeniorEsc(r.club_name)}</td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.goal_difference}</td><td><strong>${r.points}</strong></td></tr>`).join('')}</tbody></table></div>`:'<p>Standings will appear after completed matches.</p>';document.getElementById('rtl-senior-public-scorers').innerHTML=scorers.length?scorers.map((p,i)=>`<p>${i+1}. <strong>${rtlSeniorEsc(p.full_name)}</strong><br>${rtlSeniorEsc(p.club_name)} · ${p.goals} goals</p>`).join(''):'<p>Top scorers will appear after verified goals in completed matches.</p>';}catch(e){['rtl-senior-public-clubs','rtl-senior-public-fixtures','rtl-senior-public-standings','rtl-senior-public-scorers'].forEach(id=>rtlSeniorSet(id,'Competition data is not available yet. '+e.message));}}
 if(!window.rtlSeniorPublicRefreshTimer){window.rtlSeniorPublicRefreshTimer=setInterval(()=>{if(!document.hidden)rtlLoadSeniorPublic();},15000);}
 
 document.getElementById('rtl-senior-club-form')?.addEventListener('submit',async e=>{e.preventDefault();try{rtlRequireManager();const cat=await rtlSeniorCategory();await rtlSeniorPost('rtl_senior_clubs',{competition_category_id:cat,season_year:2027,club_name:document.getElementById('rtl-senior-club-name').value.trim(),short_name:document.getElementById('rtl-senior-club-short').value.trim()||null,location:document.getElementById('rtl-senior-club-location').value.trim()||null,home_ground:document.getElementById('rtl-senior-club-ground').value.trim()||null,contact_person:document.getElementById('rtl-senior-club-contact').value.trim()||null,contact_phone:document.getElementById('rtl-senior-club-phone').value.trim()||null,contact_email:document.getElementById('rtl-senior-club-email').value.trim()||null,status:'approved'});e.target.reset();rtlSeniorSet('rtl-senior-club-feedback','Club added and approved.');await rtlLoadSeniorAdmin();}catch(x){rtlSeniorSet('rtl-senior-club-feedback','Unable to add club: '+x.message);}});
