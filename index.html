@@ -42,6 +42,18 @@
     .news-cta{margin-top:28px;padding:24px;background:rgba(255,255,255,.035);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.news-cta p{margin:0;color:var(--muted);font-size:13px}
     .staff-access-note{margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}.staff-access-note strong{color:var(--gold);font-size:12px}.staff-access-note p{font-size:12px;margin:8px 0}.staff-access-note a{color:var(--gold);font-size:12px}
     @media(max-width:680px){.academy-pillars{grid-template-columns:1fr}.training-steps,.rtl-details{grid-template-columns:1fr 1fr}.training-model{padding:20px}.news-cta{align-items:flex-start;flex-direction:column}}
+
+    .media-hub{padding:88px 0;background:linear-gradient(180deg,#130d0f,#1a1113);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .media-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:30px}
+    .media-category{min-height:150px;padding:20px;background:linear-gradient(145deg,#241619,#151012);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;transition:transform .2s,border-color .2s}
+    .media-category:hover{transform:translateY(-4px);border-color:var(--gold)}
+    .media-category span{color:var(--gold);font-size:11px;letter-spacing:2px;margin-bottom:auto}
+    .media-category strong{font-size:19px;letter-spacing:.2px}
+    .media-category small{color:var(--muted);font-size:12px;margin-top:4px}
+    .media-hub-action{margin-top:26px}
+    @media(max-width:850px){.media-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:480px){.media-category{min-height:130px;padding:15px}.media-category strong{font-size:16px}.media-hub{padding:62px 0}}
+
 </style>
 </head>
 <body>
@@ -54,7 +66,7 @@
 </a>
 <button aria-label="Open navigation" class="menu" id="menu">☰</button>
 <nav class="links" id="links">
-<a href="#about">Academy</a><a href="#teams">Teams</a><a href="#pathway">Development</a><a href="/rtl/">RTL</a><a href="#foundation">Foundation</a><a href="#news">News</a><a href="#contact">Contact</a>
+<a href="#about">Academy</a><a href="#teams">Teams</a><a href="#pathway">Development</a><a href="/rtl/">RTL</a><a href="/media/">Media</a><a href="#foundation">Foundation</a><a href="#news">News</a><a href="#contact">Contact</a>
 <a href="https://majesty-united-player-portal.pages.dev/">Match Centre</a><a href="/media-admin/">Staff Login</a></nav>
 <a class="nav-cta" href="https://majesty-united-player-portal.pages.dev/" rel="noopener" target="_blank">Player Portal ↗</a>
 </div>
@@ -112,6 +124,22 @@
 <div class="wrap foundation-grid">
 <div><div class="eyebrow">Beyond the pitch</div><h2 style="font-size:clamp(32px,4vw,48px);line-height:1.08;margin:14px 0">Football creates opportunity.<br/>Community makes it stronger.</h2><p style="color:var(--muted)">Majesty United Foundation supports children, families and communities through donations, education support, sports equipment and grassroots football initiatives.</p><a class="btn" href="#contact">Support the foundation</a></div>
 <div class="foundation-card"><div class="eyebrow">Majesty United Foundation</div><h3>Opportunity should reach everyone.</h3><p>Our community work focuses on practical support and creating access to sport, learning and essential resources.</p><div class="foundation-list"><span>Football equipment</span><span>School supplies</span><span>Community tournaments</span><span>Support for children</span></div><div class="foundation-focus"><small>Our areas of support</small><ul><li>Football boots, jerseys and equipment</li><li>School supplies and education support</li><li>Medical and mobility support items</li><li>Grassroots tournaments and community activities</li></ul></div></div>
+</div>
+</section>
+<section class="media-hub" id="media">
+<div class="wrap">
+<div class="section-head"><div><div class="eyebrow">The Royal Lions in focus</div><h2>Explore our media.</h2></div><p>Matchdays, training, tournaments and the people behind Majesty United.</p></div>
+<div class="media-category-grid">
+<a class="media-category" href="/media/?category=matchday"><span>01</span><strong>Matchday</strong><small>Fixtures, action and results</small></a>
+<a class="media-category" href="/media/?category=training"><span>02</span><strong>Training</strong><small>Sessions and development</small></a>
+<a class="media-category" href="/media/?category=tournaments"><span>03</span><strong>Tournaments</strong><small>Competitions and events</small></a>
+<a class="media-category" href="/media/?category=teams"><span>04</span><strong>Teams</strong><small>Our academy groups</small></a>
+<a class="media-category" href="/media/?category=player_spotlight"><span>05</span><strong>Player Spotlight</strong><small>Profiles and performances</small></a>
+<a class="media-category" href="/media/?category=foundation"><span>06</span><strong>Foundation</strong><small>Our community work</small></a>
+<a class="media-category" href="/media/?category=community"><span>07</span><strong>Community</strong><small>People and local impact</small></a>
+<a class="media-category" href="/media/?category=club"><span>08</span><strong>Club</strong><small>News from Majesty United</small></a>
+</div>
+<div class="media-hub-action"><a class="btn" href="/media/">Explore the full Media Gallery</a></div>
 </div>
 </section>
 <section class="dark-section" id="news">
