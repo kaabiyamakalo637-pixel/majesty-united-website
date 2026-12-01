@@ -228,6 +228,40 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
  .contact-grid{grid-template-columns:1fr;gap:30px}.contact-panel{padding:24px}
 }
 
+ 
+/* Royal Lions experience: editorial hero, academy call-to-action and partner platform */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.72fr);align-items:center;gap:30px;padding-right:max(5vw,calc((100vw - var(--max))/2));}
+.hero-content{width:100%;max-width:760px}
+.hero-showcase{position:relative;z-index:2;align-self:center;min-height:390px;padding:26px 28px 24px;border:1px solid rgba(213,173,98,.48);background:linear-gradient(145deg,rgba(29,16,19,.94),rgba(8,7,8,.88));box-shadow:0 28px 90px rgba(0,0,0,.42);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.hero-showcase:before{content:"";position:absolute;width:310px;height:310px;border:1px solid rgba(213,173,98,.15);border-radius:50%;right:-115px;top:28px;box-shadow:0 0 0 24px rgba(213,173,98,.025),0 0 0 50px rgba(213,173,98,.02)}
+.showcase-top,.showcase-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;position:relative;z-index:1}
+.showcase-top{font-size:9px;letter-spacing:1.8px;color:#d6b46d}
+.showcase-mark{font-size:clamp(100px,14vw,190px);line-height:.8;font-weight:1000;letter-spacing:-13px;color:#f4eee8;text-shadow:9px 9px 0 rgba(164,30,43,.8);position:relative;z-index:1;margin:35px 0}
+.showcase-mark span{color:#d6b46d;font-size:.42em;letter-spacing:-4px}
+.showcase-bottom small,.academy-join small{display:block;color:#d6b46d;font-size:9px;letter-spacing:2px;margin-bottom:8px}
+.showcase-bottom strong{font-size:clamp(17px,2vw,25px);letter-spacing:1px}
+.showcase-season{font-size:13px;line-height:1.05;text-align:right;color:#d6b46d;letter-spacing:2px}
+.showcase-season b{font-size:29px}
+.showcase-rule{height:3px;background:linear-gradient(90deg,#a51f2b,#d6b46d,transparent);margin:19px 0 13px}
+.hero-showcase p{position:relative;z-index:1;font-size:12px;color:#c9c0bb;line-height:1.6;margin:0}
+.academy-join{margin-top:34px;padding:26px 30px;border:1px solid rgba(213,173,98,.26);background:linear-gradient(100deg,rgba(164,30,43,.2),rgba(20,13,15,.9));display:flex;align-items:center;justify-content:space-between;gap:24px}
+.academy-join h3{font-size:clamp(23px,3vw,34px);margin:0 0 7px}
+.academy-join p{margin:0;color:var(--muted);font-size:13px;max-width:560px}
+.partners-band{padding:105px 0;background:linear-gradient(115deg,#180d10,#090809 68%);border-top:1px solid rgba(213,173,98,.22);border-bottom:1px solid rgba(213,173,98,.22)}
+.partners-inner{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.partners-copy h2{font-size:clamp(40px,6vw,76px);line-height:.98;letter-spacing:-3px;margin:18px 0}
+.partners-copy h2 span{color:var(--gold)}
+.partners-copy p{max-width:500px;color:var(--muted);line-height:1.8}
+.partners-offer{border-left:1px solid rgba(213,173,98,.35);padding-left:36px}
+.partner-line{display:flex;gap:20px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.partner-line>span{font-size:11px;color:var(--gold);padding-top:3px}
+.partner-line strong,.partner-line small{display:block}
+.partner-line strong{font-size:17px;margin-bottom:6px}
+.partner-line small{font-size:12px;color:var(--muted);line-height:1.5}
+.partners-offer .btn{margin-top:26px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(220px,.62fr);gap:18px;padding-right:24px}.hero-showcase{min-height:330px;padding:20px}.showcase-mark{font-size:105px;letter-spacing:-8px}.partners-inner{gap:35px}}
+@media(max-width:680px){.hero{display:block;padding-right:0}.hero-content{padding-right:0}.hero-showcase{min-height:265px;margin:0 16px 35px}.showcase-mark{font-size:112px;margin:25px 0}.academy-join{align-items:flex-start;flex-direction:column;padding:23px}.partners-band{padding:70px 0}.partners-inner{grid-template-columns:1fr;gap:30px}.partners-copy h2{font-size:48px}.partners-offer{padding-left:20px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -268,6 +302,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <div class="actions"><a class="btn" href="#about">Discover the academy</a><a class="btn outline" href="#teams">Explore our teams</a></div>
 <div class="hero-foot"><div class="metric"><strong>200+</strong><span>Academy members</span></div><div class="metric"><strong>8</strong><span>Development groups</span></div><div class="metric"><strong>1</strong><span>United community</span></div></div>
 </div>
+<aside class="hero-showcase" aria-label="Majesty United club identity">
+  <div class="showcase-top"><span>MUFA · ESTABLISHED IN BASSE</span><span>THE GAMBIA</span></div>
+  <div class="showcase-mark">MU<span>FC</span></div>
+  <div class="showcase-bottom"><div><small>OUR IDENTITY</small><strong>THE ROYAL LIONS</strong></div><div class="showcase-season">2026<br/><b>27</b></div></div>
+  <div class="showcase-rule"></div>
+  <p>One club. One community. A future built through football.</p>
+</aside>
 </section>
 <div class="ticker"><div class="wrap"><span>Majesty United Football Academy</span><span>The Royal Lions</span><span>Developing talent · Building futures</span></div></div>
 <section class="club-pulse" aria-label="Majesty United club highlights">
@@ -326,7 +367,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <a class="team" href="#contact"><span class="num">07 / SENIOR</span><div><h3>Seniors</h3><p>Competition, leadership and standards</p></div><span class="arrow">↗</span></a>
 <a class="team" href="#contact"><span class="num">08 / WOMEN'S FOOTBALL</span><div><h3>Women</h3><p>Creating space and opportunity through football</p></div><span class="arrow">↗</span></a>
 </div>
-<div class="team-note">Each group follows an age-appropriate development programme. Player placement and progression are guided by development needs and academy assessment.</div></div>
+<div class="team-note">Each group follows an age-appropriate development programme. Player placement and progression are guided by development needs and academy assessment.</div>
+<div class="academy-join"><div><small>YOUR JOURNEY STARTS HERE</small><h3>Ready to wear the badge?</h3><p>Contact the academy for registration enquiries and information about our development groups.</p></div><a class="btn" href="#contact">Join the academy ↗</a></div>
+</div>
 </section>
 <section id="pathway">
 <div class="wrap">
@@ -346,6 +389,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <div><div class="eyebrow">Beyond the pitch</div><h2 style="font-size:clamp(32px,4vw,48px);line-height:1.08;margin:14px 0">Football creates opportunity.<br/>Community makes it stronger.</h2><p style="color:var(--muted)">Majesty United Foundation supports children, families and communities through donations, education support, sports equipment and grassroots football initiatives.</p><a class="btn" href="#contact">Support the foundation</a></div>
 <div class="foundation-card"><div class="eyebrow">Majesty United Foundation</div><h3>Opportunity should reach everyone.</h3><p>Our community work focuses on practical support and creating access to sport, learning and essential resources.</p><div class="foundation-list"><span>Football equipment</span><span>School supplies</span><span>Community tournaments</span><span>Support for children</span></div><div class="foundation-focus"><small>Our areas of support</small><ul><li>Football boots, jerseys and equipment</li><li>School supplies and education support</li><li>Medical and mobility support items</li><li>Grassroots tournaments and community activities</li></ul></div></div>
 </div>
+</section>
+<section class="partners-band" id="partners">
+  <div class="wrap partners-inner">
+    <div class="partners-copy"><div class="eyebrow">Build with The Royal Lions</div><h2>Good partners<br/><span>create lasting impact.</span></h2><p>We welcome organisations, businesses and individuals who share our commitment to youth development, education and community football.</p></div>
+    <div class="partners-offer">
+      <div class="partner-line"><span>01</span><div><strong>Club partnerships</strong><small>Support teams, equipment and development programmes</small></div></div>
+      <div class="partner-line"><span>02</span><div><strong>Community impact</strong><small>Help extend the work of Majesty United Foundation</small></div></div>
+      <div class="partner-line"><span>03</span><div><strong>Media and visibility</strong><small>Connect your organisation with our football community</small></div></div>
+      <a class="btn" href="#contact">Become a partner ↗</a>
+    </div>
+  </div>
 </section>
 <section class="media-hub" id="media">
 <div class="wrap">
