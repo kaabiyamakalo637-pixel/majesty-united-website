@@ -135,7 +135,8 @@
    document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
    if(name==="albums") loadAlbums();
    if(name==="upload") loadAlbums();
-   if(name==="review") loadReview();\n   if(name==="categories"&&isAdmin()) loadCategories();
+   if(name==="review") loadReview();
+   if(name==="categories"&&isAdmin()) loadCategories();
    if(name==="messages"&&isAdmin()) loadContactMessages();
    if(name==="library") loadMediaLibrary();
  }
@@ -158,7 +159,8 @@
      }
      $("loginView").classList.add("hidden"); $("app").classList.remove("hidden"); $("signout").hidden=false;
      $("email").textContent=user.email || "";
-     $("newAlbumBtn").classList.toggle("hidden",!isAdmin());\n     document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden",!isAdmin()));
+     $("newAlbumBtn").classList.toggle("hidden",!isAdmin());
+     document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden",!isAdmin()));
      await loadOverview();
    }catch(e){
      showMessage("loginMessage","Unable to verify your staff role: "+errorText(e),"error");
@@ -233,7 +235,8 @@
   if(error){showMessage("categoryMessage",errorText(error),"error");return;}
   e.target.reset();showMessage("categoryMessage","New team category added.","ok");await loadCategories();
  });
-\n async function loadOverview(){
+
+ async function loadOverview(){
    const [a,m,p,pub]=await Promise.all([
      client.from("majesty_media_albums").select("id",{count:"exact",head:true}),
      client.from("majesty_media_assets").select("id",{count:"exact",head:true}),
