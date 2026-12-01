@@ -647,10 +647,10 @@ footer{padding:25px 0}
  <div class="wrap">
   <div class="section-head">
    <div><div class="eyebrow">The people behind the badge</div><h2>Meet The Royal Lions.</h2></div>
-   <p>Recognising player journeys, performances and progress across our academy. Every story shown here comes from an approved public Majesty Media collection.</p>
+   <p>Celebrating one approved player story at a time. We share only an approved football name, age group, position and football photograph. Private player information stays private.</p>
   </div>
   <div class="spotlight-heading">
-   <div><span class="spotlight-kicker">MUFA PLAYER SPOTLIGHT</span><h3>Talent deserves a platform.</h3></div>
+   <div><span class="spotlight-kicker">MUFA PLAYER SPOTLIGHT</span><h3>One player. One story. The Royal Lions.</h3></div>
    <a class="text-link" href="/media/?category=player_spotlight">View all spotlights ↗</a>
   </div>
   <div class="spotlight-grid" id="mufa-player-spotlights" aria-live="polite">
@@ -810,7 +810,7 @@ footer{padding:25px 0}
   const names={player_spotlight:"Player spotlight",matchday:"Matchday",training:"Training",tournaments:"Tournaments",teams:"Teams",foundation:"Foundation",community:"Community",club:"Club"};
   async function load(){
    try{
-    const {data:albums,error}=await db.from("majesty_media_public_albums").select("id,title,slug,description,category,team_category,event_date,cover_asset_id,is_featured,published_at").order("published_at",{ascending:false}).limit(3);
+    const {data:albums,error}=await db.from("majesty_media_public_albums").select("id,title,slug,description,category,team_category,event_date,cover_asset_id,is_featured,published_at").order("published_at",{ascending:false}).limit(1);
     if(error)throw error;
     if(!albums?.length){status.textContent="New club stories will appear here.";return;}
     const ids=albums.map(a=>a.cover_asset_id).filter(Boolean);
@@ -853,8 +853,8 @@ footer{padding:25px 0}
     .limit(3);
    if(error)throw error;
    if(!albums?.length){
-    grid.innerHTML='<div class="spotlight-empty"><div><strong>Player stories are on the way.</strong>Approved player spotlight collections will appear here as soon as staff publish them.</div><a href="/media/?category=player_spotlight">Open Player Spotlight ↗</a></div>';
-    status.textContent="Waiting for the first approved player spotlight.";
+    grid.innerHTML='<div class="spotlight-empty"><div><strong>Player stories are on the way.</strong>An approved player spotlight will appear here when management has verified consent and photo approval.</div><a href="/media/?category=player_spotlight">Open Player Spotlight ↗</a></div>';
+    status.textContent="Waiting for the first consent-verified player spotlight.";
     return;
    }
    const ids=albums.map(a=>a.cover_asset_id).filter(Boolean);
