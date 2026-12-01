@@ -628,7 +628,7 @@ footer{padding:25px 0}
 <section class="dark-section" id="teams">
 <div class="wrap">
 <div class="section-head"><div><div class="eyebrow">The academy · 2026/27</div><h2>Eight teams.<br/>One Royal Lions pathway.</h2></div><p>Explore every stage of the academy, from first touches to senior football. Each group has its own focus, coaching priorities and route for progression.</p></div>
-<div class="team-grid">
+<div class="team-grid" id="mufa-team-grid">
 <a class="team" data-age="2017" href="/teams/?group=2017"><span class="num">01 / FOUNDATION</span><div><h3>2017</h3><p>Early-stage football and movement skills</p></div><span class="arrow">↗</span></a>
 <a class="team" data-age="2015" href="/teams/?group=2015"><span class="num">02 / DEVELOPMENT</span><div><h3>2015</h3><p>Building technique and confidence</p></div><span class="arrow">↗</span></a>
 <a class="team" data-age="2013" href="/teams/?group=2013"><span class="num">03 / DEVELOPMENT</span><div><h3>2013</h3><p>Growing game understanding</p></div><span class="arrow">↗</span></a>
@@ -909,6 +909,16 @@ footer{padding:25px 0}
   }finally{button.disabled=false;button.textContent="Send your message ↗";}
  });
 })();
+</script>
+
+
+<script>
+(()=>{const grid=document.getElementById("mufa-team-grid");if(!grid||!window.supabase)return;
+const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+(async()=>{try{const {data,error}=await db.from("academy_categories").select("name,stage,description,display_order").eq("is_active",true).order("display_order");if(error||!data?.length)return;
+grid.innerHTML=data.map((c,i)=>'<a class="team" href="/teams/?group='+encodeURIComponent(c.name)+'"><span class="num">'+String(i+1).padStart(2,"0")+' / '+esc(c.stage).toUpperCase()+'</span><div><h3>'+esc(c.name)+'</h3><p>'+esc(c.description||"Academy development group")+'</p></div><span class="arrow">↗</span></a>').join("");
+}catch(e){console.error("MUFA academy categories",e);}})();})();
 </script>
 
 </body>
