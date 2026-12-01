@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0b0b0d;--panel:#151518;--panel2:#1d1d21;--line:#303036;--text:#f5f3ef;--muted:#a5a2a0;--red:#c92332;--gold:#c9a45c;--green:#62c58a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#101012;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em}.crest{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:12px;clip-path:polygon(8% 0,92% 0,100% 78%,50% 100%,0 78%)}.brand small{display:block;font-size:10px;letter-spacing:.24em;color:var(--gold);font-weight:600}.topright{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 72px)}aside{background:#101012;border-right:1px solid var(--line);padding:25px 14px}.navlabel{color:#777;font-size:10px;letter-spacing:.2em;padding:10px 12px}.navbtn{width:100%;border:0;background:transparent;color:#c9c6c2;text-align:left;padding:12px;border-radius:8px;margin:2px 0}.navbtn.active,.navbtn:hover{background:#242428;color:white}.navbtn.active{border-left:3px solid var(--red)}main{padding:32px;max-width:1500px;width:100%;margin:auto}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:10px;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:28px}.heading h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:8px 0}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:var(--panel2);color:white;padding:10px 15px;border-radius:7px}.btn.primary{background:var(--red);border-color:var(--red);font-weight:700}.btn.gold{border-color:var(--gold);color:var(--gold)}.btn:disabled{opacity:.45;cursor:not-allowed}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0 28px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:32px;margin-top:8px}.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h2{font-size:17px;margin:0 0 16px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#29292e;color:#d9d6d1;font-size:11px}.pill.pending{color:#e6c17c}.pill.published,.pill.approved{color:var(--green)}.pill.rejected{color:#ff8585}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0e0e10;border:1px solid var(--line);color:white;border-radius:7px;padding:11px}textarea{min-height:90px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.view{display:none}.view.active{display:block}.loginwrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:24px}.login{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);padding:30px;border-radius:14px}.login h1{font-size:30px;margin:10px 0}.message{padding:11px 13px;border-radius:7px;background:#242428;color:#ddd;margin:12px 0;font-size:13px}.message.error{color:#ffaaaa;border:1px solid #71343a}.message.ok{color:#a8edbd;border:1px solid #285d3c}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{padding:24px;text-align:center;color:var(--muted)}.uploadbox{border:1px dashed #555;padding:20px;border-radius:9px;margin:12px 0}.uploadbox input{padding:8px}.small{font-size:12px}.right{display:flex;justify-content:flex-end;gap:8px}.section{margin-top:22px}.media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.media-card{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#101012}.media-preview{width:100%;height:190px;object-fit:cover;display:block;background:#080809}.media-info{padding:12px}.media-info strong{display:block;overflow-wrap:anywhere}.media-info p{margin:5px 0;color:var(--muted);font-size:12px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar select{max-width:260px}.statusline{font-size:12px;color:var(--muted);margin:10px 0}.mobilemenu{display:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#101012;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em}.crest{width:38px;height:38px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:12px;clip-path:polygon(8% 0,92% 0,100% 78%,50% 100%,0 78%)}.brand small{display:block;font-size:10px;letter-spacing:.24em;color:var(--gold);font-weight:600}.topright{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 72px)}aside{background:#101012;border-right:1px solid var(--line);padding:25px 14px}.navlabel{color:#777;font-size:10px;letter-spacing:.2em;padding:10px 12px}.navbtn{width:100%;border:0;background:transparent;color:#c9c6c2;text-align:left;padding:12px;border-radius:8px;margin:2px 0}.navbtn.active,.navbtn:hover{background:#242428;color:white}.navbtn.active{border-left:3px solid var(--red)}main{padding:32px;max-width:1500px;width:100%;margin:auto}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:10px;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:28px}.heading h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:8px 0}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:var(--panel2);color:white;padding:10px 15px;border-radius:7px}.btn.primary{background:var(--red);border-color:var(--red);font-weight:700}.btn.gold{border-color:var(--gold);color:var(--gold)}.btn:disabled{opacity:.45;cursor:not-allowed}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0 28px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:32px;margin-top:8px}.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h2{font-size:17px;margin:0 0 16px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:3px 8px;border-radius:30px;background:#29292e;color:#d9d6d1;font-size:11px}.pill.pending{color:#e6c17c}.pill.published,.pill.approved{color:var(--green)}.pill.rejected{color:#ff8585}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;background:#0e0e10;border:1px solid var(--line);color:white;border-radius:7px;padding:11px}textarea{min-height:90px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.view{display:none}.view.active{display:block}.loginwrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:24px}.login{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);padding:30px;border-radius:14px}.login h1{font-size:30px;margin:10px 0}.message{padding:11px 13px;border-radius:7px;background:#242428;color:#ddd;margin:12px 0;font-size:13px}.message.error{color:#ffaaaa;border:1px solid #71343a}.message.ok{color:#a8edbd;border:1px solid #285d3c}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{padding:24px;text-align:center;color:var(--muted)}.uploadbox{border:1px dashed #555;padding:20px;border-radius:9px;margin:12px 0}.uploadbox input{padding:8px}.small{font-size:12px}.right{display:flex;justify-content:flex-end;gap:8px}.section{margin-top:22px}.media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.media-card{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#101012}.media-preview{width:100%;height:190px;object-fit:cover;display:block;background:#080809}.media-info{padding:12px}.media-info strong{display:block;overflow-wrap:anywhere}.media-info p{margin:5px 0;color:var(--muted);font-size:12px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar select{max-width:260px}.statusline{font-size:12px;color:var(--muted);margin:10px 0}.mobilemenu{display:none}.dropzone{border:2px dashed #66543b;background:#111;padding:26px;text-align:center;border-radius:12px;cursor:pointer}.dropzone.drag{border-color:var(--gold);background:#211a10}.file-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.file-chip{padding:7px 10px;background:#242428;border-radius:7px;font-size:12px}.category-row{display:grid;grid-template-columns:1fr 1fr 1.2fr auto;gap:8px;align-items:end;border-bottom:1px solid var(--line);padding:10px 0}.category-row input{min-width:0}.category-actions{display:flex;gap:6px}.category-form{display:grid;grid-template-columns:1fr 1fr 1.2fr 1.4fr auto;gap:8px;align-items:end}.category-form .field{margin:0}@media(max-width:700px){.category-form,.category-row{grid-template-columns:1fr;gap:10px}.category-form{padding-top:4px}.category-row{padding:16px 0}.category-actions{grid-column:auto;display:grid;grid-template-columns:1fr 1fr}.category-actions .btn{min-height:44px}.category-row .field label,.category-form .field label{font-size:13px}.category-row input,.category-form input{min-height:46px}}
 @media(max-width:850px){.layout{grid-template-columns:1fr}aside{display:flex;gap:4px;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.navlabel{display:none}.navbtn{white-space:nowrap;width:auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px}.top{padding:0 16px}}
 @media(max-width:480px){.topright #email{display:none}.cards{gap:8px}.stat{padding:14px}.stat strong{font-size:26px}.formgrid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}.media-grid{grid-template-columns:1fr}.media-preview{height:220px}}
 </style>
@@ -40,6 +40,9 @@
   <button class="navbtn" data-view="upload">＋ Upload media</button>
   <button class="navbtn" data-view="review">✓ Review queue</button>
   <button class="navbtn" data-view="library">▧ Media library</button>
+  <button class="navbtn admin-only hidden" data-view="categories">⚽ Team categories</button>
+  <button class="navbtn admin-only hidden" data-view="messages">✉ Contact inbox</button>
+  <a class="navbtn" href="/sponsorship-admin/" style="display:block;text-decoration:none">◇ Sponsorship Centre ↗</a>
  </aside>
  <main>
   <section id="overview" class="view active">
@@ -71,8 +74,9 @@
    <div class="heading"><div><div class="eyebrow">Content contribution</div><h1>Upload media</h1><div class="muted">Upload photos and videos into an album.</div></div></div>
    <div class="panel">
     <form id="uploadForm">
-     <div class="field"><label>Select album</label><select id="uploadAlbum" required><option value="">Choose an album</option></select></div>
-     <div class="uploadbox"><div class="field"><label>Choose photos or videos</label><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,video/mp4,video/webm,video/quicktime" multiple required></div><p class="small muted">Accepted: JPG, PNG, WebP, AVIF, HEIC, MP4, WebM and MOV. Files upload to private storage.</p></div>
+     <div class="field"><label>Choose where to save</label><select id="uploadAlbum" required><option value="">Choose an existing album</option><option value="__new">＋ Create a new album and upload</option></select></div>
+     <div id="quickAlbumFields" class="panel hidden"><h2>New album details</h2><div class="formgrid"><div class="field"><label>Album title</label><input id="quickAlbumTitle" maxlength="160" placeholder="e.g. U17 Saturday Match"></div><div class="field"><label>Media category</label><select id="quickAlbumCategory"><option value="matchday">Matchday</option><option value="training">Training</option><option value="tournaments">Tournaments</option><option value="teams">Teams</option><option value="player_spotlight">Player Spotlight</option><option value="foundation">Foundation</option><option value="community">Community</option><option value="club">Club</option></select></div></div><div class="formgrid"><div class="field"><label>Team</label><select id="quickAlbumTeam"><option value="">Not specified</option><option>2017</option><option>2015</option><option>2013</option><option>2011</option><option>2008/09</option><option>U23</option><option>Seniors</option><option>Women’s Team</option></select></div><div class="field"><label>Event date</label><input id="quickAlbumDate" type="date"></div></div><div class="field"><label>Description</label><input id="quickAlbumDescription" maxlength="500" placeholder="Optional short description"></div></div>
+     <div class="uploadbox" id="mediaDropzone"><div style="font-size:30px">＋</div><strong>Tap to choose photos or videos</strong><p class="small muted">Or drag files here. You may select multiple files at once.</p><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,video/mp4,video/webm,video/quicktime" multiple required><div id="selectedFiles" class="file-preview"></div><p class="small muted">Accepted: JPG, PNG, WebP, AVIF, HEIC, MP4, WebM and MOV. Files upload to private storage.</p></div>
      <div class="field"><label>Shared caption (optional)</label><textarea id="mediaCaption" placeholder="Add a caption for this batch"></textarea></div>
      <button class="btn primary">Upload selected media</button>
     </form>
@@ -84,6 +88,22 @@
    <div class="heading"><div><div class="eyebrow">Editorial approval</div><h1>Review queue</h1><div class="muted">Review submitted albums and media assets.</div></div><button class="btn" id="refreshReview">Refresh ↻</button></div>
    <div class="panel"><h2>Albums awaiting review</h2><div id="pendingAlbums" class="tablewrap"><div class="empty">Loading…</div></div></div>
    <div class="panel section"><h2>Media awaiting review</h2><div id="pendingAssets" class="tablewrap"><div class="empty">Loading…</div></div></div>
+  </section>
+  <section id="messages" class="view">
+   <div class="heading"><div><div class="eyebrow">Club communications</div><h1>Contact inbox</h1><div class="muted">Messages submitted through the public Majesty United website.</div></div><button class="btn" id="refreshMessages">Refresh inbox ↻</button></div>
+   <div id="messageInboxStatus" class="statusline" aria-live="polite"></div>
+   <div class="panel"><div id="contactMessages" class="tablewrap"><div class="empty">Loading messages…</div></div></div>
+  </section>
+  <section id="categories" class="view">
+   <div class="heading"><div><div class="eyebrow">Academy structure</div><h1>Team categories</h1><div class="muted">Rename teams, change their details, reorder or add new categories.</div></div></div>
+   <div class="panel"><h2>Add a team category</h2><form id="categoryForm" class="category-form">
+    <div class="field"><label>Team name</label><input id="categoryName" maxlength="60" required placeholder="e.g. U17"></div>
+    <div class="field"><label>Development stage</label><input id="categoryStage" maxlength="60" required placeholder="e.g. Youth"></div>
+    <div class="field"><label>Short description</label><input id="categoryDescription" maxlength="240" placeholder="Short team introduction"></div>
+    <div class="field"><label>Development focus</label><input id="categoryFocus" maxlength="300" placeholder="Main training focus"></div>
+    <button class="btn primary" type="submit">＋ Add category</button>
+   </form><div id="categoryMessage" aria-live="polite"></div></div>
+   <div class="panel section"><h2>Current categories</h2><p class="small muted">Edit a name or description and save. Deactivate categories to hide them from the public website without deleting their history.</p><div id="categoryList"><div class="empty">Loading categories…</div></div></div>
   </section>
   <section id="library" class="view">
    <div class="heading"><div><div class="eyebrow">Approved content</div><h1>Media library</h1><div class="muted">Preview approved photos and processed videos from published albums.</div></div><button class="btn" id="refreshLibrary">Refresh library ↻</button></div>
@@ -117,6 +137,8 @@
    if(name==="albums") loadAlbums();
    if(name==="upload") loadAlbums();
    if(name==="review") loadReview();
+   if(name==="categories"&&isAdmin()) loadCategories();
+   if(name==="messages"&&isAdmin()) loadContactMessages();
    if(name==="library") loadMediaLibrary();
  }
  document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
@@ -139,6 +161,7 @@
      $("loginView").classList.add("hidden"); $("app").classList.remove("hidden"); $("signout").hidden=false;
      $("email").textContent=user.email || "";
      $("newAlbumBtn").classList.toggle("hidden",!isAdmin());
+     document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden",!isAdmin()));
      await loadOverview();
    }catch(e){
      showMessage("loginMessage","Unable to verify your staff role: "+errorText(e),"error");
@@ -153,6 +176,67 @@
  });
  $("signout").addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
  client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!currentUser) setTimeout(()=>enter(session.user),0);});
+
+ async function loadContactMessages(){
+   if(!isAdmin()) return;
+   const host=$("contactMessages"),status=$("messageInboxStatus");
+   host.innerHTML='<div class="empty">Loading contact messages…</div>';
+   const {data,error}=await client.from("public_contact_messages")
+     .select("id,name,email,subject,message,status,created_at")
+     .order("created_at",{ascending:false}).limit(100);
+   if(error){
+     host.innerHTML='<div class="message error">'+escapeHtml(errorText(error))+'</div>';
+     status.textContent="Unable to load messages. Check management access and the contact-message policy.";
+     return;
+   }
+   status.textContent=(data||[]).length+" message(s), showing the latest 100.";
+   if(!data?.length){host.innerHTML='<div class="empty">Your inbox is clear. New website enquiries will appear here.</div>';return;}
+   host.innerHTML='<table><thead><tr><th>Received</th><th>Sender</th><th>Subject and message</th><th>Status</th><th>Update</th></tr></thead><tbody>'+
+     data.map(m=>'<tr><td>'+escapeHtml(new Date(m.created_at).toLocaleString())+'</td><td><strong>'+escapeHtml(m.name)+'</strong><br><a href="mailto:'+escapeHtml(m.email)+'">'+escapeHtml(m.email)+'</a></td><td><strong>'+escapeHtml(m.subject)+'</strong><p style="white-space:pre-wrap;max-width:460px">'+escapeHtml(m.message)+'</p></td><td><span class="pill">'+escapeHtml(m.status)+'</span></td><td><select data-message-status="'+m.id+'" aria-label="Update message status"><option value="new"'+(m.status==="new"?" selected":"")+'>New</option><option value="read"'+(m.status==="read"?" selected":"")+'>Read</option><option value="replied"'+(m.status==="replied"?" selected":"")+'>Replied</option><option value="archived"'+(m.status==="archived"?" selected":"")+'>Archived</option></select></td></tr>').join("")+
+     '</tbody></table>';
+   host.querySelectorAll("[data-message-status]").forEach(select=>select.addEventListener("change",async()=>{
+     select.disabled=true;
+     const {error}=await client.from("public_contact_messages").update({status:select.value}).eq("id",select.dataset.messageStatus);
+     if(error){showMessage("messageInboxStatus",errorText(error),"error");select.disabled=false;return;}
+     showMessage("messageInboxStatus","Message status updated.","ok");
+     await loadContactMessages();
+   }));
+ }
+ async function loadCategories(){
+  const host=$("categoryList");
+  const {data,error}=await client.from("academy_categories").select("id,slug,name,stage,description,focus,display_order,is_active").order("display_order");
+  if(error){host.innerHTML='<div class="message error">Categories table is not ready. Apply the academy categories migration in Supabase.</div>';return;}
+  const teamOptions='<option value="">Not specified</option>'+(data||[]).filter(c=>c.is_active).map(c=>'<option>'+escapeHtml(c.name)+'</option>').join("");
+  ["albumTeam","quickAlbumTeam"].forEach(id=>{const el=$(id);if(el){const previous=el.value;el.innerHTML=teamOptions;el.value=previous;}});
+  host.innerHTML=(data||[]).map(c=>`<form class="category-row" data-category-id="${c.id}">
+   <div class="field"><label>Team name</label><input name="name" maxlength="60" required value="${escapeHtml(c.name)}"></div>
+   <div class="field"><label>Stage</label><input name="stage" maxlength="60" required value="${escapeHtml(c.stage)}"></div>
+   <div class="field"><label>Description</label><input name="description" maxlength="240" value="${escapeHtml(c.description||"")}"></div>
+   <div class="field"><label>Focus</label><input name="focus" maxlength="300" value="${escapeHtml(c.focus||"")}"></div>
+   <div class="category-actions"><button class="btn gold" type="submit">Save</button><button class="btn" type="button" data-toggle-category="${c.id}" data-active="${c.is_active}">${c.is_active?"Hide":"Show"}</button></div>
+  </form>`).join("")||'<div class="empty">No team categories yet. Add the first one above.</div>';
+  host.querySelectorAll("form[data-category-id]").forEach(form=>form.addEventListener("submit",async e=>{
+   e.preventDefault();const fd=new FormData(form);const name=String(fd.get("name")).trim();
+   const {error}=await client.from("academy_categories").update({name,stage:String(fd.get("stage")).trim(),description:String(fd.get("description")).trim(),focus:String(fd.get("focus")).trim(),slug:slugify(name)}).eq("id",form.dataset.categoryId);
+   if(error){showMessage("categoryMessage",errorText(error),"error");return;}
+   showMessage("categoryMessage","Team category updated.","ok");await loadCategories();
+  }));
+  host.querySelectorAll("[data-toggle-category]").forEach(btn=>btn.addEventListener("click",async()=>{
+   const {error}=await client.from("academy_categories").update({is_active:btn.dataset.active!=="true"}).eq("id",btn.dataset.toggleCategory);
+   if(error){showMessage("categoryMessage",errorText(error),"error");return;}await loadCategories();
+  }));
+ }
+ $("categoryForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!isAdmin())return;
+  const name=$("categoryName").value.trim(),slug=slugify(name);
+  const {data:existing}=await client.from("academy_categories").select("id").eq("slug",slug).maybeSingle();
+  if(existing){showMessage("categoryMessage","A category with this name already exists.","error");return;}
+  const {data:last}=await client.from("academy_categories").select("display_order").order("display_order",{ascending:false}).limit(1);
+  const {error}=await client.from("academy_categories").insert({name,slug,stage:$("categoryStage").value.trim(),description:$("categoryDescription").value.trim(),focus:$("categoryFocus").value.trim(),display_order:(last?.[0]?.display_order||0)+1});
+  if(error){showMessage("categoryMessage",errorText(error),"error");return;}
+  e.target.reset();showMessage("categoryMessage","New team category added.","ok");await loadCategories();
+ });
+
  async function loadOverview(){
    const [a,m,p,pub]=await Promise.all([
      client.from("majesty_media_albums").select("id",{count:"exact",head:true}),
@@ -199,11 +283,29 @@
    const {error}=await client.from("majesty_media_albums").update({status:"published",published_at:now,reviewed_by:currentUser.id,reviewed_at:now}).eq("id",id);
    if(error){alert(errorText(error));return;}await loadAlbums();await loadReview();await loadOverview();
  }
+ $("uploadAlbum").addEventListener("change",()=>{$("quickAlbumFields").classList.toggle("hidden",$("uploadAlbum").value!=="__new");});
+ $("mediaDropzone").addEventListener("click",e=>{if(e.target.id!=="mediaFiles")$("mediaFiles").click();});
+ ["dragenter","dragover"].forEach(name=>$("mediaDropzone").addEventListener(name,e=>{e.preventDefault();$("mediaDropzone").classList.add("drag");}));
+ ["dragleave","drop"].forEach(name=>$("mediaDropzone").addEventListener(name,e=>{e.preventDefault();$("mediaDropzone").classList.remove("drag");if(name==="drop"){$("mediaFiles").files=e.dataTransfer.files;renderSelectedFiles();}}));
+ $("mediaFiles").addEventListener("change",renderSelectedFiles);
+ function renderSelectedFiles(){
+  const files=[...$("mediaFiles").files];$("selectedFiles").innerHTML=files.map(f=>'<span class="file-chip">'+escapeHtml(f.name)+' · '+(f.size/1048576).toFixed(1)+' MB</span>').join("");
+ }
  $("uploadForm").addEventListener("submit",async e=>{
-   e.preventDefault();const albumId=$("uploadAlbum").value,files=[...$("mediaFiles").files];
-   if(!albumId||!files.length)return;
-   const album=albumsCache.find(a=>a.id===albumId);if(!album){showMessage("uploadMessage","Please refresh and select an album you own.","error");return;}
-   $("uploadProgress").textContent="Preparing upload…";showMessage("uploadMessage","Uploading files. Keep this page open.");
+   e.preventDefault();const files=[...$("mediaFiles").files];if(!files.length){showMessage("uploadMessage","Choose at least one photo or video.","error");return;}
+   let albumId=$("uploadAlbum").value,album;
+   if(albumId==="__new"){
+    const title=$("quickAlbumTitle").value.trim(),slug=slugify(title);
+    if(!title){showMessage("uploadMessage","Enter a title for the new album.","error");return;}
+    const {data:existing}=await client.from("majesty_media_albums").select("id").eq("slug",slug).maybeSingle();
+    const finalSlug=existing?slug+"-"+Date.now().toString().slice(-6):slug;
+    const payload={title,slug:finalSlug,category:$("quickAlbumCategory").value,team_category:$("quickAlbumTeam").value||null,event_date:$("quickAlbumDate").value||null,description:$("quickAlbumDescription").value.trim()||null,created_by:currentUser.id,status:isAdmin()?"draft":"pending",is_featured:false};
+    const {data:newAlbum,error}=await client.from("majesty_media_albums").insert(payload).select("id,title,category,status").single();
+    if(error){showMessage("uploadMessage","Could not create album: "+errorText(error),"error");return;}
+    album=newAlbum;albumId=newAlbum.id;
+   }else{album=albumsCache.find(a=>a.id===albumId);}
+   if(!albumId||!album){showMessage("uploadMessage","Choose an existing album or create a new one.","error");return;}
+   $("uploadProgress").textContent="Preparing upload…";showMessage("uploadMessage","Uploading your media. Keep this page open.");
    let done=0,failed=[];
    for(const file of files){
      const type=file.type.startsWith("video/")?"video":"image";
@@ -211,17 +313,15 @@
      const objectPath=`${currentUser.id}/${albumId}/original/${crypto.randomUUID()}-${safeName}`;
      const {error:storageError}=await client.storage.from(BUCKET).upload(objectPath,file,{contentType:file.type,upsert:false});
      if(storageError){failed.push(file.name+": "+storageError.message);continue;}
-     const {error:rowError}=await client.from("majesty_media_assets").insert({
-       album_id:albumId,uploaded_by:currentUser.id,media_type:type,original_path:objectPath,
-       original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,
-       caption:$("mediaCaption").value.trim()||null,status:"pending",processing_status:"uploaded"
-     });
+     const {error:rowError}=await client.from("majesty_media_assets").insert({album_id:albumId,uploaded_by:currentUser.id,media_type:type,original_path:objectPath,original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,caption:$("mediaCaption").value.trim()||null,status:"pending",processing_status:"uploaded"});
      if(rowError){failed.push(file.name+": "+rowError.message);continue;}
      done++;$("uploadProgress").textContent=`Uploaded ${done} of ${files.length}`;
    }
    if(failed.length)showMessage("uploadMessage",`${done} uploaded. ${failed.length} failed. ${failed.join(" | ")}`,"error");
-   else showMessage("uploadMessage",`${done} file(s) uploaded and submitted for review.`,"ok");
-   $("mediaFiles").value="";await loadOverview();await loadReview();
+   else showMessage("uploadMessage",`${done} file(s) uploaded to "${album.title}" and submitted for review.`,"ok");
+   $("mediaFiles").value="";$("selectedFiles").innerHTML="";$("mediaCaption").value="";
+   if($("uploadAlbum").value==="__new"){$("quickAlbumFields").classList.add("hidden");$("quickAlbumTitle").value="";}
+   await loadAlbums();await loadOverview();await loadReview();
  });
  async function loadReview(){
    const [ar,mr]=await Promise.all([
@@ -297,6 +397,7 @@
  $("libraryAlbum").addEventListener("change",loadMediaLibrary);
  $("refresh").addEventListener("click",async()=>{await loadOverview();await loadAlbums();});
  $("refreshReview").addEventListener("click",loadReview);
+ $("refreshMessages").addEventListener("click",loadContactMessages);
  (async()=>{const {data:{session}}=await client.auth.getSession();if(session?.user)await enter(session.user);})();
 })();
 </script>

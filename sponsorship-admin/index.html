@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0d"><title>Majesty United | Sponsorship Centre</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b0b0d;--panel:#151518;--panel2:#1e1e23;--line:#303036;--text:#f5f3ef;--muted:#a5a2a0;--red:#c92332;--gold:#c9a45c;--green:#62c58a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#101012}.brand{font-weight:850;letter-spacing:.12em}.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:.2em}.top a{color:var(--gold);text-decoration:none;font-size:13px}.shell{max-width:1320px;margin:auto;padding:34px 24px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.heading h1{font-size:clamp(30px,4vw,46px);margin:8px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:390px 1fr;gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);padding:23px;border-radius:12px}.panel h2{font-size:18px;margin:0 0 18px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:11px;color:var(--muted)}input,select,textarea{width:100%;background:#0d0d10;border:1px solid #38383e;color:white;padding:12px;border-radius:7px}textarea{min-height:88px;resize:vertical}.btn{border:1px solid var(--line);background:var(--panel2);color:white;padding:10px 14px;border-radius:7px}.btn.primary{background:var(--red);border-color:var(--red);font-weight:700}.btn.danger{color:#ff9aa2;border-color:#71343a}.actions{display:flex;gap:8px;flex-wrap:wrap}.message{padding:11px 13px;border:1px solid var(--line);border-radius:7px;margin:12px 0;font-size:12px}.message.error{border-color:#8e3942;color:#ffb1b7}.message.success{border-color:#357b55;color:#9ce2b6}.partner-list{display:grid;gap:11px}.partner{display:grid;grid-template-columns:74px 1fr auto;gap:15px;align-items:center;background:#101013;border:1px solid var(--line);padding:13px;border-radius:9px}.logo{width:74px;height:64px;background:#fff;border-radius:6px;display:grid;place-items:center;overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain}.logo span{font-size:10px;color:#777}.partner h3{font-size:15px;margin:0 0 3px}.partner small{color:var(--muted);font-size:11px}.status{display:inline-block;padding:4px 7px;border:1px solid #397b56;color:#8bd6a8;font-size:9px;border-radius:20px;margin-top:5px}.status.off{border-color:#765c39;color:#d9b77e}.empty{padding:32px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}.hidden{display:none!important}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.filehint{font-size:10px;color:var(--muted)}@media(max-width:900px){.grid{grid-template-columns:1fr}.partner{grid-template-columns:58px 1fr}.logo{width:58px;height:54px}.partner .actions{grid-column:1/-1}.heading{align-items:flex-start;flex-direction:column}}@media(max-width:520px){.shell{padding:24px 14px}.panel{padding:17px}.top{padding:0 15px}.partner{gap:10px;padding:10px}}
+</style></head>
+<body>
+<header class="top"><div class="brand">MAJESTY UNITED <small>THE ROYAL LIONS · SPONSORSHIP CENTRE</small></div><a href="/">← Back to website</a></header>
+<section id="login" class="shell" style="max-width:520px">
+ <div class="eyebrow">Restricted staff access</div><h1>Sign in to manage partners.</h1><p class="muted">Use your existing Majesty United staff account. Management and Administrator roles have access.</p>
+ <form id="loginForm" class="panel"><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn primary" style="width:100%">Sign in</button><div id="loginMessage" aria-live="polite"></div></form>
+</section>
+<main id="app" class="shell hidden">
+ <div class="heading"><div><div class="eyebrow">Club commercial operations</div><h1>Partner management</h1><div class="muted">Add partners, upload their logos and control what appears on the public website.</div></div><div class="actions"><button class="btn" id="refresh">Refresh ↻</button><button class="btn" id="signout">Sign out</button></div></div>
+ <div class="grid">
+  <section class="panel"><h2 id="formTitle">Add a partner</h2>
+   <form id="partnerForm">
+    <input type="hidden" id="partnerId">
+    <div class="field"><label>Partner / organisation name</label><input id="name" maxlength="100" required placeholder="Organisation name"></div>
+    <div class="field"><label>Partnership level</label><select id="tier"><option>Principal Partner</option><option>Official Partner</option><option selected>Community Supporter</option></select></div>
+    <div class="field"><label>Short description</label><textarea id="description" maxlength="300" placeholder="What does this partner support?"></textarea></div>
+    <div class="field"><label>Website (optional)</label><input id="website" type="url" placeholder="https://example.com"></div>
+    <div class="field"><label>Partner logo</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span class="filehint">PNG, JPG, WEBP or SVG. Maximum 5 MB. Upload a new file to replace the current logo.</span></div>
+    <div class="field"><label>Display order</label><input id="order" type="number" min="0" max="999" value="0"></div>
+    <div class="field"><label><input id="active" type="checkbox" checked style="width:auto;margin-right:8px">Show this partner on the public website</label></div>
+    <div id="formMessage" aria-live="polite"></div><div class="actions"><button class="btn primary" id="saveBtn">Save partner</button><button class="btn hidden" type="button" id="cancelEdit">Cancel edit</button></div>
+   </form>
+  </section>
+  <section class="panel"><div class="toolbar"><div><h2 style="margin:0">Registered partners</h2><small class="muted" id="count">Loading partners…</small></div></div><div id="list" class="partner-list"><div class="empty">Loading…</div></div></section>
+ </div>
+</main>
+<script>
+(()=> {
+ const URL="https://uisdxifqkhjuwyxdvwwm.supabase.co";
+ const KEY="sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA";
+ const db=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ let user=null,rows=[];
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const msg=(id,text,type="")=>{$(id).innerHTML='<div class="message '+type+'">'+esc(text)+'</div>';};
+ const fail=e=>e?.message||"Something went wrong.";
+ const isSafeUrl=v=>{try{const u=new URL(v);return ["http:","https:"].includes(u.protocol)}catch{return false}};
+ async function enter(u){
+  user=u;
+  const {data,error}=await db.from("staff_roles").select("role").eq("user_id",u.id).maybeSingle();
+  if(error)throw error;
+  if(!["management","administrator"].includes(data?.role)){await db.auth.signOut();user=null;throw new Error("Only Management and Administrator staff accounts have access.");}
+  $("login").classList.add("hidden");$("app").classList.remove("hidden");await load();
+ }
+ async function load(){
+  $("list").innerHTML='<div class="empty">Loading partners…</div>';
+  const {data,error}=await db.from("club_partners").select("*").order("display_order").order("created_at",{ascending:false});
+  if(error){$("list").innerHTML='<div class="empty">Partner storage is not ready. Apply the sponsorship database migration, then refresh.</div>';msg("formMessage",fail(error),"error");return;}
+  rows=data||[];$("count").textContent=rows.length+" partner"+(rows.length===1?"":"s");
+  $("list").innerHTML=rows.length?rows.map(p=>'<article class="partner"><div class="logo">'+(p.logo_path?'<img src="'+esc(db.storage.from("partner-logos").getPublicUrl(p.logo_path).data.publicUrl)+'" alt="'+esc(p.name)+' logo">':'<span>NO LOGO</span>')+'</div><div><h3>'+esc(p.name)+'</h3><small>'+esc(p.tier)+(p.website_url?' · '+esc(p.website_url):'')+'</small><br><span class="status '+(p.is_active?'':'off')+'">'+(p.is_active?'Visible on website':'Hidden')+'</span></div><div class="actions"><button class="btn" data-edit="'+p.id+'">Edit</button><button class="btn danger" data-delete="'+p.id+'">Delete</button></div></article>').join(""):'<div class="empty">No partners added yet. Add your first partner using the form.</div>';
+  $("list").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>edit(b.dataset.edit)));
+  $("list").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>remove(b.dataset.delete)));
+ }
+ function reset(){ $("partnerForm").reset();$("partnerId").value="";$("order").value="0";$("active").checked=true;$("formTitle").textContent="Add a partner";$("saveBtn").textContent="Save partner";$("cancelEdit").classList.add("hidden");$("formMessage").innerHTML=""; }
+ function edit(id){const p=rows.find(x=>x.id===id);if(!p)return;$("partnerId").value=p.id;$("name").value=p.name;$("tier").value=p.tier;$("description").value=p.description||"";$("website").value=p.website_url||"";$("order").value=p.display_order??0;$("active").checked=!!p.is_active;$("formTitle").textContent="Edit partner";$("saveBtn").textContent="Update partner";$("cancelEdit").classList.remove("hidden");$("logo").value="";window.scrollTo({top:0,behavior:"smooth"});}
+ $("cancelEdit").addEventListener("click",reset);
+ $("partnerForm").addEventListener("submit",async e=>{
+  e.preventDefault();$("saveBtn").disabled=true;msg("formMessage","Saving partner…");
+  try{
+   const id=$("partnerId").value||crypto.randomUUID(),existing=rows.find(x=>x.id===id);
+   const name=$("name").value.trim(),website=$("website").value.trim();
+   if(website&&!isSafeUrl(website))throw new Error("Enter a valid website address.");
+   let logoPath=existing?.logo_path||null;const file=$("logo").files[0];
+   if(file){
+    if(file.size>5*1024*1024)throw new Error("Logo file exceeds 5 MB.");
+    if(!["image/png","image/jpeg","image/webp","image/svg+xml"].includes(file.type))throw new Error("Use PNG, JPG, WEBP or SVG.");
+    const ext=({ "image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/svg+xml":"svg"})[file.type];
+    const path=id+"/"+Date.now()+"."+ext;
+    const {error:uploadError}=await db.storage.from("partner-logos").upload(path,file,{upsert:true,contentType:file.type});
+    if(uploadError)throw uploadError;logoPath=path;
+   }
+   const payload={id,name,tier:$("tier").value,description:$("description").value.trim()||null,website_url:website||null,logo_path:logoPath,display_order:Number($("order").value)||0,is_active:$("active").checked,updated_at:new Date().toISOString()};
+   const {error}=await db.from("club_partners").upsert(payload,{onConflict:"id"});if(error)throw error;
+   msg("formMessage","Partner saved successfully.","success");reset();await load();
+  }catch(error){msg("formMessage",fail(error),"error");}
+  finally{$("saveBtn").disabled=false;}
+ });
+ async function remove(id){const p=rows.find(x=>x.id===id);if(!p||!confirm("Delete "+p.name+" from the partner directory?"))return;const {error}=await db.from("club_partners").delete().eq("id",id);if(error){msg("formMessage",fail(error),"error");return;}await load();}
+ $("refresh").addEventListener("click",load);$("signout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();msg("loginMessage","Signing in…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg("loginMessage",fail(error),"error");return;}try{await enter(data.user);}catch(err){msg("loginMessage",fail(err),"error");}});
+ db.auth.getSession().then(({data})=>{if(data.session?.user)enter(data.session.user).catch(e=>msg("loginMessage",fail(e),"error"));});
+})();
+</script></body></html>

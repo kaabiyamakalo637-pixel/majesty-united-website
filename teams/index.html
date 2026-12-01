@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080606">
+<title>Academy Team | Majesty United Football Academy</title>
+<meta name="description" content="Explore the academy teams and player development pathway at Majesty United Football Academy, The Royal Lions.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#080606;--panel:#140909;--panel2:#1b0a0a;--red:#850b0b;--gold:#b99a57;--white:#f7f4f0;--muted:#a69b98;--line:rgba(185,154,87,.2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
+header{height:82px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;background:#080606;position:sticky;top:0;z-index:5}.nav{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:13px;font-weight:800;letter-spacing:2px}.brand img{width:48px;height:48px;object-fit:contain}.brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:3px;margin-top:5px}.navlinks{display:flex;gap:24px;font-size:11px;letter-spacing:1.4px;font-weight:700;color:#d4cdca}.navlinks a:hover,.back:hover{color:var(--gold)}
+main{padding:46px 0 90px}.back{display:inline-block;color:var(--gold);font-size:12px;letter-spacing:1.5px;font-weight:700;margin:0 0 28px}.hero{border:1px solid var(--line);background:linear-gradient(115deg,rgba(104,8,8,.56),rgba(18,8,8,.96) 62%),radial-gradient(circle at 90% 20%,rgba(185,154,87,.15),transparent 32%);padding:clamp(30px,6vw,76px);position:relative;overflow:hidden}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:700}.hero h1{font-size:clamp(48px,8vw,96px);letter-spacing:-4px;line-height:.95;margin:22px 0 18px}.hero p{max-width:620px;color:#c0b6b2;font-size:18px;line-height:1.7;margin:0}.hero-mark{position:absolute;right:3%;bottom:-48px;width:clamp(190px,30vw,360px);height:auto;opacity:.12;filter:grayscale(1);pointer-events:none}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.fact{background:var(--panel);border:1px solid rgba(255,255,255,.07);padding:22px}.fact b{display:block;color:var(--gold);font-size:11px;letter-spacing:1.5px;margin-bottom:10px}.fact span{font-size:14px;color:#c8bfbb;line-height:1.6}
+.content{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin-top:56px}.panel{background:#100909;border:1px solid rgba(255,255,255,.08);padding:30px}.panel h2{font-size:26px;margin:0 0 14px;letter-spacing:-.7px}.panel p{color:var(--muted);line-height:1.7;margin:0}.empty{margin-top:22px;padding:24px;border:1px dashed rgba(185,154,87,.3);color:#b8aaa4;background:#0b0707;line-height:1.65}.empty strong{display:block;color:var(--white);margin-bottom:7px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:25px}.btn{display:inline-flex;align-items:center;justify-content:center;background:#850b0b;padding:15px 20px;font-size:11px;font-weight:800;letter-spacing:1.4px;border:1px solid #a52a2a}.btn.secondary{background:transparent;border-color:var(--line);color:var(--gold)}.next{margin-top:26px;display:flex;justify-content:space-between;gap:15px;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,.1);color:var(--gold);font-size:12px}
+.roster-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.roster-count{color:var(--gold);font-size:12px;letter-spacing:1px;font-weight:800}.roster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.roster-card{display:flex;align-items:center;gap:13px;min-width:0;padding:13px;background:#0b0707;border:1px solid rgba(185,154,87,.18);transition:border-color .2s,transform .2s}.roster-card:hover{border-color:var(--gold);transform:translateY(-2px)}.roster-photo{width:68px;height:78px;flex:0 0 68px;object-fit:cover;border:1px solid rgba(185,154,87,.45);background:#1b0a0a}.roster-initials{display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:20px;letter-spacing:1px}.roster-info{min-width:0}.roster-id{display:block;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px}.roster-position{display:block;margin-top:6px;font-size:13px;font-weight:700}.roster-status{display:block;margin-top:5px;color:var(--muted);font-size:11px}.roster-link{display:block;margin-top:9px;color:#d7b96e;font-size:9px;font-weight:800;letter-spacing:1px}.roster-empty{padding:22px;border:1px dashed rgba(185,154,87,.3);color:var(--muted);line-height:1.7}.roster-error{color:#e3a0a0;font-size:13px;line-height:1.6}
+@media(max-width:760px){.roster-grid{grid-template-columns:1fr}.roster-head{align-items:start;flex-direction:column}.roster-photo{width:62px;height:72px;flex-basis:62px}}
+footer{border-top:1px solid rgba(255,255,255,.08);padding:24px 0;color:#827774;font-size:12px}
+@media(max-width:760px){.navlinks{gap:12px;font-size:9px}.navlinks a:nth-child(n+4){display:none}.brand{font-size:12px}.brand img{width:40px;height:40px}.facts{grid-template-columns:1fr}.content{grid-template-columns:1fr;margin-top:34px}.hero h1{letter-spacing:-2px}.hero p{font-size:16px}.panel{padding:23px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="/"><img src="/assets/majesty-united-crest.png" alt="Majesty United crest" onerror="this.style.display='none'"><span>MAJESTY UNITED<small>FOOTBALL ACADEMY</small></span></a><nav class="navlinks"><a href="/#academy">ACADEMY</a><a href="/#teams">TEAMS</a><a href="/match-centre/">MATCH CENTRE</a><a href="/media/">MEDIA</a></nav></div></header>
+<main class="wrap">
+<a class="back" href="/#teams">← BACK TO ALL TEAMS</a>
+<section class="hero"><div class="eyebrow">THE ROYAL LIONS · ACADEMY TEAM</div><h1 id="teamName">Academy Team</h1><p id="teamIntro">A team within the Majesty United player development pathway.</p><img class="hero-mark" src="/assets/majesty-united-crest.png" alt="Majesty United crest"></section>
+<div class="facts"><div class="fact"><b>DEVELOPMENT STAGE</b><span id="stage">Academy pathway</span></div><div class="fact"><b>FOCUS</b><span id="focus">Technical growth, game understanding and teamwork</span></div><div class="fact"><b>CLUB</b><span>Majesty United Football Academy, Basse Santa-Su, The Gambia</span></div></div>
+<div class="content">
+<section class="panel"><div class="roster-head"><div><div class="eyebrow">TEAM SQUAD</div><h2>Meet the players</h2><p>Only approved and published player profiles appear here.</p></div><span id="rosterCount" class="roster-count">Loading squad...</span></div><div id="teamRoster" class="roster-grid"><div class="roster-empty">Loading approved squad profiles...</div></div><div class="actions"><a class="btn" href="https://majesty-united-player-portal.pages.dev/" target="_blank" rel="noopener">OPEN PLAYER PORTAL ↗</a></div></section>
+<section class="panel"><div class="eyebrow">TEAM UPDATES</div><h2>Photos and matchday stories</h2><p>Follow approved team photographs, training moments, tournament updates and matchday coverage from The Royal Lions.</p><div class="empty"><strong>Team media will appear as it is published.</strong>Only approved public club media is shown.</div><div class="actions"><a class="btn secondary" href="/media/">EXPLORE MAJESTY MEDIA ↗</a><a class="btn secondary" href="/match-centre/">MATCH CENTRE ↗</a></div></section>
+</div>
+<div class="next"><a href="/#teams">← Explore all academy teams</a><a href="/#contact">CONTACT THE ACADEMY ↗</a></div>
+</main>
+<footer><div class="wrap">© 2026 Majesty United Football Academy · The Royal Lions</div></footer>
+<script>
+const escapeText=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+(async()=>{
+ const params=new URLSearchParams(location.search);
+ const key=params.get("group");
+ const nameEl=document.getElementById("teamName");
+ const introEl=document.getElementById("teamIntro");
+ const stageEl=document.getElementById("stage");
+ const focusEl=document.getElementById("focus");
+ const roster=document.getElementById("teamRoster");
+ const rosterCount=document.getElementById("rosterCount");
+ if(!key){
+  nameEl.textContent="Choose an academy team";
+  introEl.textContent="Return to the academy teams section and select a team to view its development pathway.";
+  stageEl.textContent="Academy pathway";
+  focusEl.textContent="Technical growth, game understanding and teamwork";
+  rosterCount.textContent="Select a team";
+  roster.innerHTML='<div class="roster-empty">Choose an academy team to view its published squad.</div>';
+  return;
+ }
+ if(!window.supabase){
+  nameEl.textContent=key;
+  introEl.textContent="Team information is temporarily unavailable. Please try again shortly.";
+  rosterCount.textContent="Unavailable";
+  roster.innerHTML='<div class="roster-error">The team service is unavailable. Please refresh this page.</div>';
+  return;
+ }
+ try{
+  const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");
+  const {data:team,error:teamError}=await db.from("academy_categories")
+   .select("name,stage,description,focus")
+   .eq("is_active",true).eq("name",key).maybeSingle();
+  if(teamError) throw teamError;
+  if(!team){
+   nameEl.textContent="Team not found";
+   introEl.textContent="This team is unavailable or is no longer published. Explore the active academy teams.";
+   stageEl.textContent="Not published";
+   focusEl.textContent="Contact the academy for more information.";
+   rosterCount.textContent="Not published";
+   roster.innerHTML='<div class="roster-empty">This academy category is not currently published.</div>';
+   return;
+  }
+  nameEl.textContent=team.name;
+  introEl.textContent=team.description||"A team within the Majesty United player development pathway.";
+  stageEl.textContent=team.stage||"Academy pathway";
+  focusEl.textContent=team.focus||"Technical growth, game understanding and teamwork";
+  document.title=team.name+" | Majesty United Football Academy";
+  const {data:players,error:playersError}=await db.from("player_public_profiles")
+   .select("player_id,category,primary_position,public_status,player_initials,photo_public_url")
+   .eq("category",team.name).eq("is_published",true).eq("is_archived",false)
+   .order("player_id",{ascending:true});
+  if(playersError) throw playersError;
+  const squad=players||[];
+  rosterCount.textContent=squad.length+" "+(squad.length===1?"PLAYER":"PLAYERS");
+  if(!squad.length){
+   roster.innerHTML='<div class="roster-empty">No published player profiles are available for this team yet. Approved profiles will appear here automatically after management publishes them.</div>';
+   return;
+  }
+  roster.innerHTML=squad.map(player=>{
+   const initials=escapeText((player.player_initials||"MU").toUpperCase().slice(0,3));
+   const photo=player.photo_public_url
+    ? '<img class="roster-photo" src="'+escapeText(player.photo_public_url)+'" alt="Approved player photograph">'
+    : '<div class="roster-photo roster-initials">'+initials+'</div>';
+   const profile="https://majesty-united-player-portal.pages.dev/?id="+encodeURIComponent(player.player_id);
+   return '<a class="roster-card" href="'+profile+'" target="_blank" rel="noopener">'+photo+'<span class="roster-info"><span class="roster-id">'+escapeText(player.player_id)+'</span><span class="roster-position">'+escapeText(player.primary_position)+'</span><span class="roster-status">'+escapeText(player.public_status||"Registered player")+'</span><span class="roster-link">VIEW PLAYER PROFILE ↗</span></span></a>';
+  }).join("");
+ }catch(error){
+  console.error("MUFA team profile",error);
+  rosterCount.textContent="Unavailable";
+  roster.innerHTML='<div class="roster-error">Squad information could not be loaded. '+escapeText(error.message||"Please refresh the page.")+'</div>';
+ }
+})();
+</script>
+
+</body></html>
