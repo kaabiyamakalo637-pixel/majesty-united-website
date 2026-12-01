@@ -64,7 +64,7 @@
     <form id="albumForm">
      <div class="formgrid"><div class="field"><label>Album title</label><input id="albumTitle" maxlength="160" required placeholder="e.g. U17 Matchday vs Fortune FC"></div><div class="field"><label>Category</label><select id="albumCategory"><option value="matchday">Matchday</option><option value="training">Training</option><option value="tournaments">Tournaments</option><option value="teams">Teams</option><option value="player_spotlight">Player Spotlight</option><option value="foundation">Foundation</option><option value="community">Community</option><option value="club" selected>Club</option><option value="archive">Archive</option></select></div></div>
      <div class="formgrid"><div class="field"><label>Team / age group</label><select id="albumTeam"><option value="">Not specified</option><option>2017</option><option>2015</option><option>2013</option><option>2011</option><option>2008/09</option><option>U23</option><option>Seniors</option><option>Women’s Team</option></select></div><div class="field"><label>Event date</label><input id="albumDate" type="date"></div></div>
-     <div class="field"><label>Description</label><textarea id="albumDescription" placeholder="Tell the story behind this album"></textarea></div>
+     <div class="field"><label>Description</label><textarea id="albumDescription" placeholder="Tell the story behind this album"></textarea></div><div class="field spotlight-consent hidden" id="albumSpotlightConsent"><label><input id="albumConsent" type="checkbox"> I confirm written player or guardian consent is on file, the photo is approved for public use, and this story contains no private personal details.</label><div class="small muted">Use an approved football name only. Do not add contact details, date of birth, school or family information.</div></div>
      <div class="right"><button type="button" class="btn" id="cancelAlbum">Cancel</button><button class="btn primary">Create album</button></div>
     </form><div id="albumMessage"></div>
    </div>
@@ -75,7 +75,7 @@
    <div class="panel">
     <form id="uploadForm">
      <div class="field"><label>Choose where to save</label><select id="uploadAlbum" required><option value="">Choose an existing album</option><option value="__new">＋ Create a new album and upload</option></select></div>
-     <div id="quickAlbumFields" class="panel hidden"><h2>New album details</h2><div class="formgrid"><div class="field"><label>Album title</label><input id="quickAlbumTitle" maxlength="160" placeholder="e.g. U17 Saturday Match"></div><div class="field"><label>Media category</label><select id="quickAlbumCategory"><option value="matchday">Matchday</option><option value="training">Training</option><option value="tournaments">Tournaments</option><option value="teams">Teams</option><option value="player_spotlight">Player Spotlight</option><option value="foundation">Foundation</option><option value="community">Community</option><option value="club">Club</option></select></div></div><div class="formgrid"><div class="field"><label>Team</label><select id="quickAlbumTeam"><option value="">Not specified</option><option>2017</option><option>2015</option><option>2013</option><option>2011</option><option>2008/09</option><option>U23</option><option>Seniors</option><option>Women’s Team</option></select></div><div class="field"><label>Event date</label><input id="quickAlbumDate" type="date"></div></div><div class="field"><label>Description</label><input id="quickAlbumDescription" maxlength="500" placeholder="Optional short description"></div></div>
+     <div id="quickAlbumFields" class="panel hidden"><h2>New album details</h2><div class="formgrid"><div class="field"><label>Album title</label><input id="quickAlbumTitle" maxlength="160" placeholder="e.g. U17 Saturday Match"></div><div class="field"><label>Media category</label><select id="quickAlbumCategory"><option value="matchday">Matchday</option><option value="training">Training</option><option value="tournaments">Tournaments</option><option value="teams">Teams</option><option value="player_spotlight">Player Spotlight</option><option value="foundation">Foundation</option><option value="community">Community</option><option value="club">Club</option></select></div></div><div class="formgrid"><div class="field"><label>Team</label><select id="quickAlbumTeam"><option value="">Not specified</option><option>2017</option><option>2015</option><option>2013</option><option>2011</option><option>2008/09</option><option>U23</option><option>Seniors</option><option>Women’s Team</option></select></div><div class="field"><label>Event date</label><input id="quickAlbumDate" type="date"></div></div><div class="field"><label>Description</label><input id="quickAlbumDescription" maxlength="500" placeholder="Optional short description"></div><div class="field spotlight-consent hidden" id="quickSpotlightConsent"><label><input id="quickAlbumConsent" type="checkbox"> I confirm written player or guardian consent is on file, the photo is approved for public use, and this story contains no private personal details.</label><div class="small muted">Use an approved football name only. Do not add contact details, date of birth, school or family information.</div></div></div>
      <div class="uploadbox" id="mediaDropzone"><div style="font-size:30px">＋</div><strong>Tap to choose photos or videos</strong><p class="small muted">Or drag files here. You may select multiple files at once.</p><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,video/mp4,video/webm,video/quicktime" multiple required><div id="selectedFiles" class="file-preview"></div><p class="small muted">Accepted: JPG, PNG, WebP, AVIF, HEIC, MP4, WebM and MOV. Files upload to private storage.</p></div>
      <div class="field"><label>Shared caption (optional)</label><textarea id="mediaCaption" placeholder="Add a caption for this batch"></textarea></div>
      <button class="btn primary">Upload selected media</button>
@@ -267,11 +267,13 @@
  $("newAlbumBtn").addEventListener("click",()=>{$("albumFormPanel").classList.remove("hidden");});
  $("cancelAlbum").addEventListener("click",()=>{$("albumFormPanel").classList.add("hidden");$("albumForm").reset();});
  $("albumForm").addEventListener("submit",async e=>{
-   e.preventDefault();const title=$("albumTitle").value.trim();let slug=slugify(title);
+   e.preventDefault();const spotlight=$("albumCategory").value==="player_spotlight";
+   if(spotlight&&!$("albumConsent").checked){showMessage("albumMessage","Confirm written consent and public-photo approval before creating a player spotlight.","error");return;}
+   const title=$("albumTitle").value.trim();let slug=slugify(title);
    if(!slug){showMessage("albumMessage","Enter a valid album title.","error");return;}
    const {data:existing}=await client.from("majesty_media_albums").select("id").eq("slug",slug).maybeSingle();
    if(existing)slug += "-"+Date.now().toString().slice(-6);
-   const payload={title,slug,category:$("albumCategory").value,team_category:$("albumTeam").value||null,event_date:$("albumDate").value||null,description:$("albumDescription").value.trim()||null,created_by:currentUser.id,status:isAdmin()?"draft":"pending",is_featured:false};
+   const payload={title,slug,category:$("albumCategory").value,team_category:$("albumTeam").value||null,event_date:$("albumDate").value||null,description:$("albumDescription").value.trim()||null,created_by:currentUser.id,status:isAdmin()?"draft":"pending",is_featured:false,public_consent_confirmed:spotlight&&$("albumConsent").checked,public_consent_confirmed_by:spotlight&&$("albumConsent").checked?currentUser.id:null,public_consent_confirmed_at:spotlight&&$("albumConsent").checked?new Date().toISOString():null};
    const {error}=await client.from("majesty_media_albums").insert(payload);
    if(error){showMessage("albumMessage",errorText(error),"error");return;}
    showMessage("albumMessage",isAdmin()?"Album created as draft.":"Album submitted for Admin review.","ok");
@@ -279,10 +281,28 @@
  });
  async function publishAlbum(id){
    if(!isAdmin())return;
+   const {data:album,error:readError}=await client.from("majesty_media_albums").select("id,category,public_consent_confirmed").eq("id",id).single();
+   if(readError){alert(errorText(readError));return;}
+   if(album.category==="player_spotlight"&&!album.public_consent_confirmed){
+     const confirmed=window.confirm("Before publishing this player spotlight, confirm written player or guardian consent is on file, the photo is approved for public use, and the story contains no private personal details.");
+     if(!confirmed)return;
+   }
    const now=new Date().toISOString();
-   const {error}=await client.from("majesty_media_albums").update({status:"published",published_at:now,reviewed_by:currentUser.id,reviewed_at:now}).eq("id",id);
+   const update={status:"published",published_at:now,reviewed_by:currentUser.id,reviewed_at:now};
+   if(album.category==="player_spotlight"&&!album.public_consent_confirmed){update.public_consent_confirmed=true;update.public_consent_confirmed_by=currentUser.id;update.public_consent_confirmed_at=now;}
+   const {error}=await client.from("majesty_media_albums").update(update).eq("id",id);
    if(error){alert(errorText(error));return;}await loadAlbums();await loadReview();await loadOverview();
  }
+ function syncSpotlightConsent(categoryId,boxId,consentId){
+  const active=$(categoryId).value==="player_spotlight";
+  $(boxId).classList.toggle("hidden",!active);
+  $(consentId).required=active;
+  if(!active)$(consentId).checked=false;
+ }
+ $("albumCategory").addEventListener("change",()=>syncSpotlightConsent("albumCategory","albumSpotlightConsent","albumConsent"));
+ $("quickAlbumCategory").addEventListener("change",()=>syncSpotlightConsent("quickAlbumCategory","quickSpotlightConsent","quickAlbumConsent"));
+ syncSpotlightConsent("albumCategory","albumSpotlightConsent","albumConsent");
+ syncSpotlightConsent("quickAlbumCategory","quickSpotlightConsent","quickAlbumConsent");
  $("uploadAlbum").addEventListener("change",()=>{$("quickAlbumFields").classList.toggle("hidden",$("uploadAlbum").value!=="__new");});
  $("mediaDropzone").addEventListener("click",e=>{if(e.target.id!=="mediaFiles")$("mediaFiles").click();});
  ["dragenter","dragover"].forEach(name=>$("mediaDropzone").addEventListener(name,e=>{e.preventDefault();$("mediaDropzone").classList.add("drag");}));
@@ -295,11 +315,13 @@
    e.preventDefault();const files=[...$("mediaFiles").files];if(!files.length){showMessage("uploadMessage","Choose at least one photo or video.","error");return;}
    let albumId=$("uploadAlbum").value,album;
    if(albumId==="__new"){
+    const spotlight=$("quickAlbumCategory").value==="player_spotlight";
+    if(spotlight&&!$("quickAlbumConsent").checked){showMessage("uploadMessage","Confirm written consent and public-photo approval before creating a player spotlight.","error");return;}
     const title=$("quickAlbumTitle").value.trim(),slug=slugify(title);
     if(!title){showMessage("uploadMessage","Enter a title for the new album.","error");return;}
     const {data:existing}=await client.from("majesty_media_albums").select("id").eq("slug",slug).maybeSingle();
     const finalSlug=existing?slug+"-"+Date.now().toString().slice(-6):slug;
-    const payload={title,slug:finalSlug,category:$("quickAlbumCategory").value,team_category:$("quickAlbumTeam").value||null,event_date:$("quickAlbumDate").value||null,description:$("quickAlbumDescription").value.trim()||null,created_by:currentUser.id,status:isAdmin()?"draft":"pending",is_featured:false};
+    const payload={title,slug:finalSlug,category:$("quickAlbumCategory").value,team_category:$("quickAlbumTeam").value||null,event_date:$("quickAlbumDate").value||null,description:$("quickAlbumDescription").value.trim()||null,created_by:currentUser.id,status:isAdmin()?"draft":"pending",is_featured:false,public_consent_confirmed:spotlight&&$("quickAlbumConsent").checked,public_consent_confirmed_by:spotlight&&$("quickAlbumConsent").checked?currentUser.id:null,public_consent_confirmed_at:spotlight&&$("quickAlbumConsent").checked?new Date().toISOString():null};
     const {data:newAlbum,error}=await client.from("majesty_media_albums").insert(payload).select("id,title,category,status").single();
     if(error){showMessage("uploadMessage","Could not create album: "+errorText(error),"error");return;}
     album=newAlbum;albumId=newAlbum.id;
