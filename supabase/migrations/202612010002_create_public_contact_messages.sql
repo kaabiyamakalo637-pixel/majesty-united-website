@@ -32,4 +32,13 @@ for select
 to authenticated
 using (public.is_management());
 
+-- Management may update message workflow status. Visitors cannot update messages.
+drop policy if exists "MUFA management can update contact messages" on public.public_contact_messages;
+create policy "MUFA management can update contact messages"
+on public.public_contact_messages
+for update
+to authenticated
+using (public.is_management())
+with check (public.is_management());
+
 -- No public read, update, or delete access is granted.
