@@ -24,16 +24,5 @@ with check (
   and char_length(trim(message)) between 10 and 3000
 );
 
--- Staff access is restricted to authorised management and administrator accounts.
-drop policy if exists "MUFA management can view contact messages" on public.public_contact_messages;
-create policy "MUFA management can view contact messages"
-on public.public_contact_messages
-for select
-to authenticated
-using (
-  exists (
-    select 1 from public.staff_roles sr
-    where sr.user_id = auth.uid()
-      and sr.role in ('management','administrator')
-  )
-);
+-- Staff read access will be added after the existing staff_roles enum values
+-- and management policies have been verified. No visitor read policy is created.
