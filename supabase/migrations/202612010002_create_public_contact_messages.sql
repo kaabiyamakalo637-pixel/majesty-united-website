@@ -24,5 +24,12 @@ with check (
   and char_length(trim(message)) between 10 and 3000
 );
 
--- Staff read access will be added after the existing staff_roles enum values
--- and management policies have been verified. No visitor read policy is created.
+-- Only authorised MUFA management can read submitted messages.
+drop policy if exists "MUFA management can view contact messages" on public.public_contact_messages;
+create policy "MUFA management can view contact messages"
+on public.public_contact_messages
+for select
+to authenticated
+using (public.is_management());
+
+-- No public read, update, or delete access is granted.
