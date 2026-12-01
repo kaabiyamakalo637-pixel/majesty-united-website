@@ -174,6 +174,32 @@ e */
     .origin-lightbox-close{position:absolute;top:20px;right:20px;width:42px;height:42px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:2}
     @media(max-width:600px){.origin-lightbox{width:96vw}.origin-lightbox-inner{padding:8px}.origin-lightbox img{max-height:82vh}.origin-lightbox-close{top:12px;right:12px}}
 </style>
+
+<style id="mufa-history-archive-styles">
+.history-archive-section{padding:100px 0;background:linear-gradient(180deg,#100b0c,#171012);border-top:1px solid rgba(201,163,75,.22)}
+.history-archive-intro{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:end;margin-bottom:64px}
+.history-archive-intro h2{font-size:clamp(38px,5vw,64px);line-height:.98;letter-spacing:-2px;margin:12px 0 0}
+.history-archive-intro>p{max-width:560px;color:var(--muted);font-size:15px;line-height:1.9;margin:0 0 4px}
+.history-year-block{padding:0 0 76px;margin:0 0 76px;border-bottom:1px solid rgba(201,163,75,.22)}
+.history-year-block:last-child{border:0;margin-bottom:0;padding-bottom:0}
+.history-year-copy{display:grid;grid-template-columns:160px 1fr;column-gap:28px;align-items:center;margin-bottom:26px}
+.history-year-copy .eyebrow{grid-column:1/-1;margin-bottom:8px}
+.history-year-number{grid-row:2/4;font-size:clamp(52px,8vw,92px);font-weight:800;line-height:1;color:var(--gold);letter-spacing:-4px}
+.history-year-copy h3{font-size:clamp(25px,3.2vw,38px);line-height:1.08;margin:0 0 8px;letter-spacing:-1px}
+.history-year-copy p{grid-column:2;margin:0;max-width:680px;color:var(--muted);font-size:14px;line-height:1.8}
+.history-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.history-photo-card{position:relative;display:block;overflow:hidden;aspect-ratio:4/3;padding:0;border:1px solid rgba(201,163,75,.18);background:#211719;cursor:zoom-in;text-align:left}
+.history-photo-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
+.history-photo-card:hover img{transform:scale(1.045)}
+.history-photo-card span{position:absolute;left:0;right:0;bottom:0;padding:36px 14px 13px;color:#fff;font-size:11px;letter-spacing:1px;text-transform:uppercase;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.history-viewer{width:min(94vw,1200px);max-width:94vw;max-height:92vh;padding:54px 18px 18px;border:1px solid rgba(201,163,75,.4);background:#090708;color:#fff}
+.history-viewer::backdrop{background:rgba(0,0,0,.94)}
+.history-viewer img{display:block;max-width:100%;max-height:76vh;margin:auto;object-fit:contain}
+.history-viewer p{text-align:center;color:#eee;font-size:13px;margin:14px 0 0}
+.history-viewer-close{position:absolute;right:10px;top:8px;width:40px;height:40px;border:1px solid rgba(255,255,255,.3);background:#171112;color:#fff;font-size:27px;cursor:pointer}
+@media(max-width:760px){.history-archive-section{padding:68px 0}.history-archive-intro{grid-template-columns:1fr;gap:16px;margin-bottom:42px}.history-year-block{padding-bottom:48px;margin-bottom:48px}.history-year-copy{grid-template-columns:94px 1fr;column-gap:14px}.history-year-number{font-size:54px;letter-spacing:-3px}.history-year-copy h3{font-size:25px}.history-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.history-photo-card{aspect-ratio:1/1}.history-photo-card span{font-size:9px;padding:28px 9px 9px}}
+@media(max-width:420px){.history-year-copy{grid-template-columns:1fr}.history-year-number{grid-row:auto;font-size:48px}.history-year-copy p{grid-column:1}}
+</style>
 </head>
 <body>
 <div class="topbar"></div>
@@ -187,6 +213,7 @@ e */
 <nav class="links" id="links" aria-label="Main navigation">
 <a href="#about">Academy</a>
 <a href="#teams">Teams</a>
+<a href="#history">History</a>
 <a href="#pathway">Development</a>
 <a href="/rtl/">RTL</a>
 <a href="/media/">Media</a>
@@ -246,18 +273,46 @@ e */
 
     <div class="origin-camp" aria-labelledby="origin-camp-title">
       <div class="origin-camp-head">
-        <div><div class="eyebrow">THE NEXT CHAPTER</div><h3 id="origin-camp-title">Our first camp. Our first match.</h3></div>
-        <p>Before our first-ever game against Sporting Basse FA, the team came together for its first camp. These moments capture the players and the people who stood behind the team as a new chapter began.</p>
+        <div><div class="eyebrow">THE NEXT CHAPTER</div><h3 id="origin-camp-title">Our first camp. The team takes shape.</h3></div>
+        <p>After the first trials at Basse Mini Stadium, the players came together for their first training camp at Basse High Level Field. These photographs preserve the early team and the people who helped establish Majesty United.</p>
       </div>
-      <div class="origin-camp-gallery" aria-label="Photographs from Majesty United's first camp before the match against Sporting Basse FA">
+      <div class="origin-camp-gallery" aria-label="Photographs from Majesty United's first training camp at Basse High Level Field">
         <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/288ef52f-7c60-4d64-8b2b-be0f73e581c6-first-camp-three-founders.jpg" alt="Three Majesty United players wearing the academy's first red and gold kit during the first camp" loading="lazy"/><figcaption>The first camp memories</figcaption></figure>
-        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/f1251d5f-c1aa-446e-955b-aa114c9ae833-first-camp-squad-sporting-basse.jpg" alt="Majesty United players together in their red and gold kit before their first game against Sporting Basse FA" loading="lazy"/><figcaption>The team before its first game</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/f1251d5f-c1aa-446e-955b-aa114c9ae833-first-camp-squad-sporting-basse.jpg" alt="Majesty United players together in their red and gold kit during the first camp" loading="lazy"/><figcaption>The team before its first game</figcaption></figure>
         <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/ad7dcc52-524e-4f8d-bc1c-4d991d13b220-first-camp-coaching-team.jpg" alt="Majesty United team members and staff together on the pitch during the first camp" loading="lazy"/><figcaption>The people behind the team</figcaption></figure>
       </div>
     </div>
     <div class="origin-foot"><strong>24 DECEMBER 2023</strong><p>Our first-ever player trials took place at Basse Mini Stadium. These photographs preserve the people and the moment where the Majesty United journey began. Today, that journey continues from our home in Sandy Kunda, Upper River Region.</p></div>
   </div>
 </section>
+
+<section class="history-archive-section" id="history" aria-labelledby="history-title">
+ <div class="wrap">
+  <div class="history-archive-intro"><div><div class="eyebrow">THE ROYAL LIONS · OUR STORY</div><h2 id="history-title">Every year adds<br>to our story.</h2></div><p>From the first trials in 2023 to the academy's growing teams and achievements, this is a visual record of the people and moments that shaped Majesty United.</p></div>
+  <article class="history-year-block" id="history-2025">
+  <div class="history-year-copy"><div class="eyebrow">THE ACADEMY GROWS</div><div class="history-year-number">2025</div><h3>More players. More shared memories.</h3><p>A year of team activities, community gatherings and growing ambition. These seven original photographs document the Royal Lions through 2025.</p></div>
+  <div class="history-photo-grid"><button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/c4127dc1-88fb-4d90-a52d-9be671ef5b06-2025-01.webp" data-history-caption="The Royal Lions together in red"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/c4127dc1-88fb-4d90-a52d-9be671ef5b06-2025-01.webp" alt="The Royal Lions together in red, 2025" loading="lazy"><span>The Royal Lions together in red</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/91306408-e044-4105-b313-4590b55d8c9e-2025-02.webp" data-history-caption="A squad moment in the club colours"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/91306408-e044-4105-b313-4590b55d8c9e-2025-02.webp" alt="A squad moment in the club colours, 2025" loading="lazy"><span>A squad moment in the club colours</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/89ff3d0f-bff7-4e86-a3b8-7bf7bc0900d8-2025-03.webp" data-history-caption="Players and coaches together"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/89ff3d0f-bff7-4e86-a3b8-7bf7bc0900d8-2025-03.webp" alt="Players and coaches together, 2025" loading="lazy"><span>Players and coaches together</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/72197be3-19b0-41d6-912c-878c60a197f5-2025-04.webp" data-history-caption="A community gathering around the academy"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/72197be3-19b0-41d6-912c-878c60a197f5-2025-04.webp" alt="A community gathering around the academy, 2025" loading="lazy"><span>A community gathering around the academy</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/c4b12597-55a5-453a-b9d4-850853624582-2025-05.webp" data-history-caption="Sharing time as one football family"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/c4b12597-55a5-453a-b9d4-850853624582-2025-05.webp" alt="Sharing time as one football family, 2025" loading="lazy"><span>Sharing time as one football family</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/c16115c3-2d44-4120-81f8-512bf6ca600d-2025-06.webp" data-history-caption="The team together on the pitch"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/c16115c3-2d44-4120-81f8-512bf6ca600d-2025-06.webp" alt="The team together on the pitch, 2025" loading="lazy"><span>The team together on the pitch</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/e2482f15-40f9-4991-8b15-a916f46dd3ea-2025-07.webp" data-history-caption="Another chapter with the Royal Lions"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/e2482f15-40f9-4991-8b15-a916f46dd3ea-2025-07.webp" alt="Another chapter with the Royal Lions, 2025" loading="lazy"><span>Another chapter with the Royal Lions</span></button></div>
+</article>
+<article class="history-year-block" id="history-2026">
+  <div class="history-year-copy"><div class="eyebrow">RECOGNITION AND PROGRESS</div><div class="history-year-number">2026</div><h3>Recognising effort. Celebrating progress.</h3><p>The 2026 archive captures team gatherings, player recognition and moments of achievement. Every photograph belongs to the academy's continuing story.</p></div>
+  <div class="history-photo-grid"><button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/30040c3a-2b82-4f67-aeb2-87d4ed42ded7-2026-01.webp" data-history-caption="The Royal Lions community together"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/30040c3a-2b82-4f67-aeb2-87d4ed42ded7-2026-01.webp" alt="The Royal Lions community together, 2026" loading="lazy"><span>The Royal Lions community together</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/165bb94f-743f-4f1d-b02f-6e4452533768-2026-02.webp" data-history-caption="Recognising a player's achievement"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/165bb94f-743f-4f1d-b02f-6e4452533768-2026-02.webp" alt="Recognising a player's achievement, 2026" loading="lazy"><span>Recognising a player's achievement</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/6b30b3ea-0ecf-4ccd-9efa-fd264c59a287-2026-03.webp" data-history-caption="A moment of player recognition"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/6b30b3ea-0ecf-4ccd-9efa-fd264c59a287-2026-03.webp" alt="A moment of player recognition, 2026" loading="lazy"><span>A moment of player recognition</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/50772c09-8d45-4286-bafe-2eeaee394509-2026-04.webp" data-history-caption="Celebrating individual effort"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/50772c09-8d45-4286-bafe-2eeaee394509-2026-04.webp" alt="Celebrating individual effort, 2026" loading="lazy"><span>Celebrating individual effort</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/e291e4f1-cd5c-4919-a827-ce963a373556-2026-05.webp" data-history-caption="A proud moment for the players"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/e291e4f1-cd5c-4919-a827-ce963a373556-2026-05.webp" alt="A proud moment for the players, 2026" loading="lazy"><span>A proud moment for the players</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/62b56f0a-1b8f-4a61-9429-59cf9e8eb524-2026-06.webp" data-history-caption="The squad together in 2026"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/62b56f0a-1b8f-4a61-9429-59cf9e8eb524-2026-06.webp" alt="The squad together in 2026, 2026" loading="lazy"><span>The squad together in 2026</span></button>
+<button class="history-photo-card" type="button" data-history-src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/166bc9f2-d270-4607-a1d4-6ea45ef95159-2026-07.webp" data-history-caption="The team and its people"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/166bc9f2-d270-4607-a1d4-6ea45ef95159-2026-07.webp" alt="The team and its people, 2026" loading="lazy"><span>The team and its people</span></button></div>
+</article>
+ </div>
+</section>
+<dialog class="history-viewer" id="historyViewer" aria-label="Majesty United history photograph"><button type="button" class="history-viewer-close" aria-label="Close photograph">×</button><img alt="" id="historyViewerImage"><p id="historyViewerCaption"></p></dialog>
+
 <section class="dark-section" id="teams">
 <div class="wrap">
 <div class="section-head"><div><div class="eyebrow">The academy</div><h2>One academy.<br/>Every stage of the journey.</h2></div><p>Our age groups provide a development pathway from early football experiences through youth and senior competition.</p></div>
@@ -412,6 +467,10 @@ e */
 </dialog>
 <script>
 (()=>{const dialog=document.getElementById('origin-lightbox');if(!dialog)return;const large=dialog.querySelector('#origin-lightbox-image');const caption=dialog.querySelector('#origin-lightbox-caption');const close=dialog.querySelector('.origin-lightbox-close');document.querySelectorAll('#our-beginnings .origin-poster img,#our-beginnings .origin-photo img').forEach(img=>{img.setAttribute('tabindex','0');img.setAttribute('role','button');img.setAttribute('aria-label','View larger image: '+img.alt);const open=()=>{large.src=img.currentSrc||img.src;large.alt=img.alt;caption.textContent=img.closest('figure')?.querySelector('figcaption')?.textContent||img.alt;dialog.showModal();};img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});})();
+</script>
+
+<script id="mufa-history-viewer">
+(()=>{const d=document.getElementById("historyViewer");if(!d)return;const img=document.getElementById("historyViewerImage"),cap=document.getElementById("historyViewerCaption");document.querySelectorAll("[data-history-src]").forEach(b=>b.addEventListener("click",()=>{img.src=b.dataset.historySrc;img.alt=b.dataset.historyCaption||"Majesty United archive photograph";cap.textContent=b.dataset.historyCaption||"";d.showModal()}));d.querySelector(".history-viewer-close").addEventListener("click",()=>d.close());d.addEventListener("click",e=>{if(e.target===d)d.close()});d.addEventListener("close",()=>{img.src=""})})();
 </script>
 </body>
 </html>
