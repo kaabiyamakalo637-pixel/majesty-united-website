@@ -62,6 +62,32 @@
     @media(max-width:850px){.media-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:480px){.media-category{min-height:130px;padding:15px}.media-category strong{font-size:16px}.media-hub{padding:62px 0}}
 
+
+    /* Public staff directory */
+    .staff-section{padding:96px 0;background:#f5f1e9;color:#171113}
+    .staff-section .section-head{margin-bottom:38px}
+    .staff-section .eyebrow{color:#a51f2b}
+    .staff-section .section-head h2{color:#171113}
+    .staff-section .section-head p{color:#625b58}
+    .staff-feature{display:grid;grid-template-columns:minmax(220px,.8fr) 1.2fr;gap:34px;align-items:stretch;background:#171113;color:#fff;border-radius:18px;overflow:hidden;margin-bottom:26px;border:1px solid rgba(201,163,75,.4)}
+    .staff-feature-portrait{min-height:320px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#c22a35,#71131d 68%,#171113 100%);position:relative}
+    .staff-monogram{width:172px;height:172px;border:5px solid #f5f1e9;border-radius:50%;display:grid;place-items:center;font-size:48px;font-weight:900;letter-spacing:-3px;color:#fff;background:rgba(0,0,0,.15);box-shadow:0 0 0 10px rgba(201,163,75,.22)}
+    .staff-feature-copy{padding:42px 38px;align-self:center}
+    .staff-role{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d6b66e;font-weight:700}
+    .staff-feature h3{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:12px 0}
+    .staff-feature p{color:#d6ceca;max-width:620px;margin:0}
+    .staff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .staff-card{background:#fff;border:1px solid #e5ded5;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:100%}
+    .staff-card-top{height:148px;display:grid;place-items:center;background:linear-gradient(135deg,#1a1113,#3a171d);position:relative}
+    .staff-card-top:after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,#9c1825,#c9a34b)}
+    .staff-card .staff-monogram{width:92px;height:92px;font-size:25px;border-width:3px;box-shadow:0 0 0 6px rgba(201,163,75,.18)}
+    .staff-card-copy{padding:20px 21px 23px}
+    .staff-card .staff-role{color:#9c202a;letter-spacing:1.3px}
+    .staff-card h3{font-size:21px;line-height:1.2;color:#171113;margin:8px 0}
+    .staff-card p{font-size:13px;color:#655d59;margin:0}
+    @media(max-width:760px){.staff-section{padding:68px 0}.staff-feature{grid-template-columns:1fr}.staff-feature-portrait{min-height:230px}.staff-feature-copy{padding:28px 24px}.staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:480px){.staff-grid{grid-template-columns:1fr}.staff-card-top{height:128px}}
+
 </style>
 </head>
 <body>
@@ -75,6 +101,7 @@
 <button aria-label="Open navigation" class="menu" id="menu">☰</button>
 <nav class="links" id="links" aria-label="Main navigation">
 <a href="#about">Academy</a>
+<a href="#staff">Our Staff</a>
 <a href="#teams">Teams</a>
 <a href="#pathway">Development</a>
 <a href="/rtl/">RTL</a>
@@ -113,6 +140,25 @@
 <div class="academy-pillars"><div class="pillar-mini"><small>01</small><strong>A Gambian academy</strong><span>Rooted in Basse Santa-Su, Upper River Region.</span></div><div class="pillar-mini"><small>02</small><strong>A development pathway</strong><span>Supporting players across eight academy groups.</span></div><div class="pillar-mini"><small>03</small><strong>A community commitment</strong><span>Using football to create access, belonging and opportunity.</span></div></div></div>
 </div>
 </section>
+<section class="staff-section" id="staff">
+<div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">The people behind the badge</div><h2>Meet the<br/>MUFA staff.</h2></div><p>Meet the leadership and coaching team guiding Majesty United Football Academy and supporting the development of The Royal Lions.</p></div>
+  <article class="staff-feature">
+    <div class="staff-feature-portrait" aria-label="Coach Abdoulie Jallow profile portrait"><div class="staff-monogram">AJ</div></div>
+    <div class="staff-feature-copy"><div class="staff-role">Technical Director &amp; Head of Coaches</div><h3>Coach Abdoulie Jallow</h3><p>One of the key people behind Majesty United. Coach Jallow helps shape the academy's football direction, supports the coaching team and works to develop the potential of every player. His commitment, experience and work behind the scenes are central to the academy's daily football activities.</p></div>
+  </article>
+  <div class="staff-grid">
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">OM</div></div><div class="staff-card-copy"><div class="staff-role">Chief Executive Officer &amp; Founder</div><h3>Omar Kaabiya Makalo</h3><p>Leads the academy's vision, strategic direction and long-term development, building the foundation for the future of Majesty United.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">OG</div></div><div class="staff-card-copy"><div class="staff-role">President</div><h3>Hon. Ousman Gaku</h3><p>Provides leadership and guidance for the academy, connecting football development with a wider commitment to community progress.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">AB</div></div><div class="staff-card-copy"><div class="staff-role">Vice President</div><h3>Abdourahman Barry</h3><p>Supports the academy's leadership and helps guide its growth, direction and organisational development.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">LG</div></div><div class="staff-card-copy"><div class="staff-role">Operations Manager</div><h3>Lalo Ganness</h3><p>Coordinates the operational side of the academy, supporting logistics, administration and the smooth running of daily activities.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">FS</div></div><div class="staff-card-copy"><div class="staff-role">Compliance Manager</div><h3>Foday Sanyang</h3><p>Supports standards, integrity and compliance across the academy, helping promote responsible conduct on and off the pitch.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">MT</div></div><div class="staff-card-copy"><div class="staff-role">Assistant Coach, U23</div><h3>Musa Touray</h3><p>Works with the U23 squad, supporting player development and helping prepare players for competition.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">AB</div></div><div class="staff-card-copy"><div class="staff-role">Co-founder</div><h3>Abdourahmane Barry</h3><p>Contributed to the founding vision of Majesty United, helping establish the academy's identity and purpose.</p></div></article>
+  </div>
+</div>
+</section>
+
 <section class="dark-section" id="teams">
 <div class="wrap">
 <div class="section-head"><div><div class="eyebrow">The academy</div><h2>One academy.<br/>Every stage of the journey.</h2></div><p>Our age groups provide a development pathway from early football experiences through youth and senior competition.</p></div>
