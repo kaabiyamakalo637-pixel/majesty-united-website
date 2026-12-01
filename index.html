@@ -62,6 +62,142 @@
     @media(max-width:850px){.media-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:480px){.media-category{min-height:130px;padding:15px}.media-category strong{font-size:16px}.media-hub{padding:62px 0}}
 
+/* Partnership showcase */
+.partners-band{padding:112px 0;background:radial-gradient(ellipse at 88% 8%,rgba(133,21,31,.22),transparent 38%),linear-gradient(145deg,#10090b,#080809 72%);border-top:1px solid rgba(213,173,98,.22);border-bottom:1px solid rgba(213,173,98,.22)}
+.partners-showcase-head{display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:center;padding-bottom:86px}
+.partners-copy h2{font-size:clamp(42px,6.2vw,78px);line-height:.96;letter-spacing:-3.5px;margin:18px 0 22px}
+.partners-copy h2 span{color:var(--gold)}
+.partners-copy p{max-width:560px;color:var(--muted);line-height:1.85;margin-bottom:28px}
+.partners-impact-panel{position:relative;overflow:hidden;min-height:320px;padding:38px;background:linear-gradient(135deg,rgba(155,24,39,.9),rgba(31,11,15,.96) 65%);border:1px solid rgba(213,173,98,.38);box-shadow:0 25px 65px rgba(0,0,0,.28)}
+.partners-impact-panel:after{content:"MU";position:absolute;right:-8px;bottom:-58px;font-size:190px;line-height:1;font-weight:900;letter-spacing:-18px;color:rgba(255,255,255,.055);pointer-events:none}
+.impact-kicker{font-size:10px;letter-spacing:3px;color:#e5c88e}
+.partners-impact-panel>strong{display:block;font-size:clamp(42px,5vw,62px);line-height:.95;letter-spacing:-2px;margin:28px 0 16px}
+.partners-impact-panel p{max-width:340px;color:rgba(255,255,255,.76);line-height:1.7;font-size:13px}
+.impact-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:25px;position:relative;z-index:1}
+.impact-tags span{font-size:10px;padding:8px 11px;border:1px solid rgba(255,255,255,.2);color:#f4e9d8}
+.sponsor-section-label{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:25px}
+.sponsor-section-label h3,.sponsor-activation h3{font-size:clamp(25px,3vw,36px);letter-spacing:-1px;margin:9px 0 0}
+.sponsor-section-label>p{max-width:390px;color:var(--muted);font-size:12px;line-height:1.7;margin:0}
+.sponsor-tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.sponsor-tier{position:relative;display:flex;flex-direction:column;min-height:405px;padding:25px 23px;background:linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.12);transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.sponsor-tier:hover{transform:translateY(-5px);border-color:rgba(213,173,98,.58);background:linear-gradient(155deg,rgba(213,173,98,.09),rgba(255,255,255,.025))}
+.sponsor-tier-featured{border-color:rgba(213,173,98,.55);background:linear-gradient(155deg,rgba(133,21,31,.24),rgba(255,255,255,.025))}
+.tier-topline{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:9px;letter-spacing:1.6px;font-weight:700}
+.tier-mark{font-size:13px;color:#e9d4a9}
+.tier-symbol{display:grid;place-items:center;width:43px;height:43px;margin:29px 0 19px;border:1px solid rgba(213,173,98,.45);color:var(--gold);font-size:23px}
+.sponsor-tier h4{font-size:23px;letter-spacing:-.5px;margin:0 0 10px}
+.sponsor-tier>p{font-size:12px;line-height:1.7;color:var(--muted);min-height:61px;margin:0 0 17px}
+.sponsor-tier ul{list-style:none;padding:0;margin:0 0 25px}
+.sponsor-tier li{position:relative;padding:9px 0 9px 17px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;line-height:1.5;color:rgba(255,255,255,.78)}
+.sponsor-tier li:before{content:"+";position:absolute;left:0;color:var(--gold)}
+.sponsor-tier>a{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:15px;border-top:1px solid rgba(213,173,98,.28);font-size:11px;font-weight:700;color:#ead4a5;text-decoration:none}
+.sponsor-tier>a:hover{color:#fff}
+.sponsor-activation{display:grid;grid-template-columns:.75fr 1.25fr;gap:40px;padding:65px 0;margin-top:62px;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+.activation-list{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px}
+.activation-list>div{display:grid;grid-template-columns:25px 1fr;column-gap:12px;align-content:start}
+.activation-list>div>span{grid-row:span 2;color:var(--gold);font-size:10px;padding-top:2px}
+.activation-list strong{font-size:12px}
+.activation-list small{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}
+.sponsor-bottom-cta{display:flex;justify-content:space-between;align-items:center;gap:25px;padding-top:34px}
+.sponsor-bottom-cta>div{display:grid;gap:9px}
+.sponsor-bottom-cta strong{font-size:clamp(17px,2.4vw,24px);letter-spacing:-.5px}
+.sponsor-bottom-cta .btn{white-space:nowrap}
+@media(max-width:900px){.partners-showcase-head{gap:30px}.sponsor-tier{padding:22px 17px}.sponsor-activation{grid-template-columns:1fr;gap:25px}}
+@media(max-width:680px){.partners-band{padding:76px 0}.partners-showcase-head{grid-template-columns:1fr;gap:35px;padding-bottom:60px}.partners-copy h2{font-size:49px}.partners-impact-panel{min-height:280px;padding:27px}.sponsor-section-label{display:block}.sponsor-section-label>p{margin-top:12px}.sponsor-tier-grid{grid-template-columns:1fr}.sponsor-tier{min-height:0;padding:24px}.sponsor-tier>p{min-height:0}.sponsor-activation{padding:42px 0;margin-top:44px}.activation-list{grid-template-columns:1fr;gap:18px}.sponsor-bottom-cta{align-items:flex-start;flex-direction:column}.sponsor-bottom-cta .btn{white-space:normal}}
+
+/* Public partner logo directory */
+.partner-logo-showcase{padding:24px;margin:0 0 42px;border:1px solid rgba(213,173,98,.22);background:rgba(255,255,255,.025)}
+.partner-logo-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:18px}
+.partner-logo-heading>span:last-child{font-size:10px;color:var(--muted)}
+.partner-logo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.partner-logo-card{min-height:108px;padding:14px;background:#f7f6f2;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.partner-logo-card img{width:100%;height:62px;object-fit:contain}
+.partner-logo-card strong{font-size:10px;color:#242124;line-height:1.35}
+.partner-logo-card small{font-size:8px;color:#6c6260;text-transform:uppercase;letter-spacing:.08em}
+.partner-logo-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:22px;text-align:center;border:1px dashed rgba(255,255,255,.16)}
+@media(max-width:800px){.partner-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.partner-logo-showcase{padding:15px}.partner-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.partner-logo-heading{align-items:flex-start;flex-direction:column}}
+
+
+.faq-section{padding:clamp(64px,8vw,112px) 0;background:#111114;border-top:1px solid rgba(255,255,255,.08)}
+.faq-layout{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);gap:clamp(28px,7vw,100px);align-items:start}
+.faq-intro h2{font-size:clamp(32px,4vw,48px);line-height:1.05;margin:14px 0}
+.faq-intro p{max-width:390px;color:var(--muted);line-height:1.7}
+.faq-intro .text-link{display:inline-block;margin-top:16px}
+.faq-list{border-top:1px solid rgba(255,255,255,.14)}
+.faq-item{border-bottom:1px solid rgba(255,255,255,.14)}
+.faq-item summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 2px;cursor:pointer;font-weight:700}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary b{font-size:23px;font-weight:400;color:var(--gold);transition:transform .2s}
+.faq-item[open] summary b{transform:rotate(45deg)}
+.faq-item p{max-width:680px;color:var(--muted);line-height:1.75;margin:0;padding:0 34px 21px 2px}
+@media(max-width:760px){.faq-layout{grid-template-columns:1fr;gap:28px}.faq-intro p{max-width:600px}.faq-item summary{padding:17px 2px}}
+
+
+    /* First-trial history section */
+    .origin-camp{margin-top:64px;padding-top:34px;border-top:1px solid rgba(201,163,75,.28)}
+    .origin-camp-head{display:grid;grid-template-columns:1fr .8fr;gap:28px;align-items:end;margin-bottom:22px}
+    .origin-camp-head h3{margin:8px 0 0;font-size:clamp(28px,3.8vw,42px);line-height:1.05;letter-spacing:-1.2px}
+    .origin-camp-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}
+    .origin-camp-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .origin-camp-gallery .origin-photo{height:270px}
+    @media(max-width:760px){.origin-camp-head{grid-template-columns:1fr;gap:12px}.origin-camp-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.origin-camp-gallery .origin-photo{height:210px}.origin-camp-gallery .origin-photo:first-child{grid-column:1 / -1;height:260px}}
+    @media(max-width:420px){.origin-camp-gallery{gap:8px}.origin-camp-gallery .origin-photo{height:155px}.origin-camp-gallery .origin-photo:first-child{height:205px}}
+
+    .origin-story{padding:clamp(72px,9vw,124px) 0;background:radial-gradient(ellipse at 10% 15%,rgba(141,23,32,.16),transparent 38%),linear-gradient(180deg,#0c0809,#130d0f);border-top:1px solid rgba(201,163,75,.2);border-bottom:1px solid rgba(255,255,255,.08)}
+    .origin-heading{display:grid;grid-template-columns:1fr .8fr;gap:40px;align-items:end;margin-bottom:38px}
+    .origin-heading h2{font-size:clamp(38px,5.8vw,70px);line-height:.98;letter-spacing:-2.8px;margin:12px 0 0;max-width:650px}
+    .origin-heading p{max-width:460px;color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 4px}
+    .origin-layout{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.28fr);gap:18px;align-items:stretch}
+    .origin-poster,.origin-photo{position:relative;overflow:hidden;margin:0;background:#1a1113;border:1px solid rgba(255,255,255,.12)}
+    .origin-poster img{width:100%;height:100%;min-height:520px;object-fit:cover;object-position:top center}
+    .origin-poster figcaption,.origin-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:13px 15px;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,0));color:#f4e9d8;font-size:10px;letter-spacing:1.2px;text-transform:uppercase}
+    .origin-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,250px);gap:12px;min-height:0;align-content:start}
+    .origin-photo{min-width:0;min-height:0;height:250px}
+    .origin-photo img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;transition:transform .45s ease}
+    .origin-photo:hover img{transform:scale(1.035)}
+    .origin-photo-featured{grid-row:auto}
+    .origin-foot{display:grid;grid-template-columns:190px 1fr;gap:25px;align-items:start;margin-top:28px;padding:23px 0 0;border-top:1px solid rgba(201,163,75,.28)}
+    .origin-foot strong{color:var(--gold);font-size:11px;letter-spacing:2px}
+    .origin-foot p{max-width:850px;margin:0;color:#d2c9c1;font-size:13px;line-height:1.8}
+    @media(max-width:1024px){.origin-layout{grid-template-columns:1fr}.origin-poster{max-width:380px;margin:0 auto}.origin-poster img{min-height:0;height:auto;max-height:520px;object-fit:contain}.origin-gallery{grid-template-rows:repeat(2,240px)}.origin-photo{height:240px}}
+    @media(max-width:760px){.origin-heading{grid-template-columns:1fr;gap:17px}.origin-heading h2{font-size:46px}.origin-layout{grid-template-columns:1fr}.origin-poster{max-width:360px;margin:0 auto}.origin-poster img{min-height:0;height:auto;max-height:520px;object-fit:contain}.origin-gallery{min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,190px)}.origin-photo{height:190px}.origin-photo-featured{grid-column:auto;grid-row:auto}.origin-foot{grid-template-columns:1fr;gap:9px}}
+    @media(max-width:420px){.origin-gallery{grid-template-rows:repeat(2,155px);gap:8px}.origin-photo{height:155px}.origin-photo figcaption{padding:10px;font-size:8px;letter-spacing:.8px}}
+
+    .origin-poster,.origin-photo{cursor:zoom-in}
+    .origin-poster:focus-within,.origin-photo:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+    .origin-lightbox{width:min(94vw,1100px);max-width:none;max-height:92vh;padding:0;border:1px solid rgba(201,163,75,.45);background:#090708;color:#fff;overflow:hidden}
+    .origin-lightbox::backdrop{background:rgba(0,0,0,.92);backdrop-filter:blur(5px)}
+    .origin-lightbox-inner{position:relative;display:flex;flex-direction:column;align-items:center;max-height:92vh;padding:14px}
+    .origin-lightbox img{display:block;max-width:100%;max-height:calc(92vh - 78px);width:auto;height:auto;object-fit:contain}
+    .origin-lightbox p{margin:12px 48px 2px;color:#e8dfd5;text-align:center;font-size:12px;letter-spacing:.7px}
+    .origin-lightbox-close{position:absolute;top:20px;right:20px;width:42px;height:42px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:2}
+    @media(max-width:600px){.origin-lightbox{width:96vw}.origin-lightbox-inner{padding:8px}.origin-lightbox img{max-height:82vh}.origin-lightbox-close{top:12px;right:12px}}
+/* Public staff directory */
+    .staff-section{padding:96px 0;background:#f5f1e9;color:#171113}
+    .staff-section .section-head{margin-bottom:38px}
+    .staff-section .eyebrow{color:#a51f2b}
+    .staff-section .section-head h2{color:#171113}
+    .staff-section .section-head p{color:#625b58}
+    .staff-feature{display:grid;grid-template-columns:minmax(220px,.8fr) 1.2fr;gap:34px;align-items:stretch;background:#171113;color:#fff;border-radius:18px;overflow:hidden;margin-bottom:26px;border:1px solid rgba(201,163,75,.4)}
+    .staff-feature-portrait{min-height:320px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#c22a35,#71131d 68%,#171113 100%);position:relative}
+    .staff-monogram{width:172px;height:172px;border:5px solid #f5f1e9;border-radius:50%;display:grid;place-items:center;font-size:48px;font-weight:900;letter-spacing:-3px;color:#fff;background:rgba(0,0,0,.15);box-shadow:0 0 0 10px rgba(201,163,75,.22)}
+    .staff-feature-copy{padding:42px 38px;align-self:center}
+    .staff-role{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d6b66e;font-weight:700}
+    .staff-feature h3{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:12px 0}
+    .staff-feature p{color:#d6ceca;max-width:620px;margin:0}
+    .staff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .staff-card{background:#fff;border:1px solid #e5ded5;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:100%}
+    .staff-card-top{height:148px;display:grid;place-items:center;background:linear-gradient(135deg,#1a1113,#3a171d);position:relative}
+    .staff-card-top:after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,#9c1825,#c9a34b)}
+    .staff-card .staff-monogram{width:92px;height:92px;font-size:25px;border-width:3px;box-shadow:0 0 0 6px rgba(201,163,75,.18)}
+    .staff-card-copy{padding:20px 21px 23px}
+    .staff-card .staff-role{color:#9c202a;letter-spacing:1.3px}
+    .staff-card h3{font-size:21px;line-height:1.2;color:#171113;margin:8px 0}
+    .staff-card p{font-size:13px;color:#655d59;margin:0}
+    @media(max-width:760px){.staff-section{padding:68px 0}.staff-feature{grid-template-columns:1fr}.staff-feature-portrait{min-height:230px}.staff-feature-copy{padding:28px 24px}.staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:480px){.staff-grid{grid-template-columns:1fr}.staff-card-top{height:128px}}
+
 </style>
 </head>
 <body>
@@ -75,17 +211,21 @@
 <button aria-label="Open navigation" class="menu" id="menu">☰</button>
 <nav class="links" id="links" aria-label="Main navigation">
 <a href="#about">Academy</a>
+<a href="#staff">Our Staff</a>
 <a href="#teams">Teams</a>
 <a href="#pathway">Development</a>
 <a href="/rtl/">RTL</a>
 <a href="/media/">Media</a>
 <a href="#foundation">Foundation</a>
+<a href="#partners">Partners</a>
 <details class="nav-more">
 <summary>More <span aria-hidden="true">⌄</span></summary>
 <div class="nav-more-menu">
 <a href="#news">News &amp; Updates</a>
+<a href="#faq">Q&amp;A</a>
 <a href="#contact">Contact</a>
 <a href="/media-admin/">Staff Login ↗</a>
+<a href="/sponsorship-admin/">Sponsorship Centre ↗</a>
 </div>
 </details>
 </nav>
@@ -95,7 +235,7 @@
 <main>
 <section class="hero" id="home">
 <div class="wrap hero-content">
-<div class="eyebrow">Basse, Upper River Region · The Gambia</div>
+<div class="eyebrow">Sandy Kunda, Upper River Region · The Gambia</div>
 <h1>DEVELOPING<br/><span>TALENT.</span><br/>BUILDING<br/>CHARACTER.</h1>
 <p>Welcome to Majesty United Football Academy, home of The Royal Lions. A football academy committed to player development, opportunity and community.</p>
 <div class="actions"><a class="btn" href="#about">Discover the academy</a><a class="btn outline" href="#teams">Explore our teams</a></div>
@@ -105,12 +245,61 @@
 <div class="ticker"><div class="wrap"><span>Majesty United Football Academy</span><span>The Royal Lions</span><span>Developing talent · Building futures</span></div></div>
 <section id="about">
 <div class="wrap about-grid">
-<div class="about-photo"><div class="photo-caption">The Royal Lions · Basse, Upper River Region</div></div>
+<div class="about-photo"><div class="photo-caption">The Royal Lions · Sandy Kunda, Upper River Region</div></div>
 <div class="about-copy"><div class="eyebrow">Who we are</div><h2>More than football.<br/>A pathway for young people.</h2>
-<p>Majesty United Football Academy is based in Basse Santa-Su, in The Gambia's Upper River Region. We provide young players with a structured environment to learn, train, compete and grow.</p>
+<p>Majesty United Football Academy is based in Sandy Kunda, in The Gambia's Upper River Region. We provide young players with a structured environment to learn, train, compete and grow.</p>
 <p>Our approach puts development first. We value technical ability, game understanding, discipline, respect and teamwork. We aim to create opportunities for players while making a positive contribution to our community.</p>
 <div class="values"><div class="value"><strong>Our mission</strong><span>Develop players and people through football.</span></div><div class="value"><strong>Our values</strong><span>Respect, discipline, unity and ambition.</span></div></div>
-<div class="academy-pillars"><div class="pillar-mini"><small>01</small><strong>A Gambian academy</strong><span>Rooted in Basse Santa-Su, Upper River Region.</span></div><div class="pillar-mini"><small>02</small><strong>A development pathway</strong><span>Supporting players across eight academy groups.</span></div><div class="pillar-mini"><small>03</small><strong>A community commitment</strong><span>Using football to create access, belonging and opportunity.</span></div></div></div>
+<div class="academy-pillars"><div class="pillar-mini"><small>01</small><strong>A Gambian academy</strong><span>Rooted in Sandy Kunda, Upper River Region.</span></div><div class="pillar-mini"><small>02</small><strong>A development pathway</strong><span>Supporting players across eight academy groups.</span></div><div class="pillar-mini"><small>03</small><strong>A community commitment</strong><span>Using football to create access, belonging and opportunity.</span></div></div></div>
+</div>
+</section>
+
+<section class="origin-story" id="our-beginnings" aria-labelledby="origin-title">
+  <div class="wrap">
+    <div class="origin-heading">
+      <div><div class="eyebrow">OUR HISTORY · DECEMBER 2023</div><h2 id="origin-title">Where our journey began.</h2></div>
+      <p>Every academy has a beginning. For Majesty United, it started with a trial, a group of young players and a shared belief in what football could make possible.</p>
+    </div>
+    <div class="origin-layout">
+      <figure class="origin-poster"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/25d34b29-9543-44aa-afe8-2488c0107ae7-first-trial-poster-dec-2023.webp" alt="Original announcement poster for Majesty United Football Academy's first player trials on 24 December 2023" loading="lazy"/><figcaption>The original trial announcement · 24 December 2023</figcaption></figure>
+      <div class="origin-gallery" aria-label="Photographs from Majesty United's first-ever player trial">
+        <figure class="origin-photo origin-photo-featured"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/c063f089-d04d-4ce5-83d3-a2d6b0d6b652-first-trial-group-01.webp" alt="Young players gathered together at Majesty United's first trial" loading="lazy"/><figcaption>The first group of aspiring Royal Lions</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/64858d02-6fd3-42da-8716-d3386a4e3a31-first-trial-group-02.webp" alt="Players taking part in the first Majesty United trial" loading="lazy"/><figcaption>Players ready to be seen</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/f0d7de1c-e067-49e0-92be-8de5bb1cb218-first-trial-group-03.webp" alt="Young footballers at the December 2023 trial" loading="lazy"/><figcaption>One shared ambition</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/41576026-5bcc-46d1-ba9e-6ac9034d0805-first-trial-group-04.webp" alt="The trial participants together on the pitch" loading="lazy"/><figcaption>The beginning of our story</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="origin-camp" aria-labelledby="origin-camp-title">
+      <div class="origin-camp-head">
+        <div><div class="eyebrow">THE NEXT CHAPTER</div><h3 id="origin-camp-title">Our first camp. Our first match.</h3></div>
+        <p>Before our first-ever game against Sporting Basse FA, the team came together for its first camp. These moments capture the players and the people who stood behind the team as a new chapter began.</p>
+      </div>
+      <div class="origin-camp-gallery" aria-label="Photographs from Majesty United's first camp before the match against Sporting Basse FA">
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/288ef52f-7c60-4d64-8b2b-be0f73e581c6-first-camp-three-founders.jpg" alt="Three Majesty United players wearing the academy's first red and gold kit during the first camp" loading="lazy"/><figcaption>The first camp memories</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/f1251d5f-c1aa-446e-955b-aa114c9ae833-first-camp-squad-sporting-basse.jpg" alt="Majesty United players together in their red and gold kit before their first game against Sporting Basse FA" loading="lazy"/><figcaption>The team before its first game</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/ad7dcc52-524e-4f8d-bc1c-4d991d13b220-first-camp-coaching-team.jpg" alt="Majesty United team members and staff together on the pitch during the first camp" loading="lazy"/><figcaption>The people behind the team</figcaption></figure>
+      </div>
+    </div>
+    <div class="origin-foot"><strong>24 DECEMBER 2023</strong><p>Our first-ever player trials took place at Basse Mini Stadium. These photographs preserve the people and the moment where the Majesty United journey began. Today, that journey continues from our home in Sandy Kunda, Upper River Region.</p></div>
+  </div>
+</section>
+<section class="staff-section" id="staff">
+<div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">The people behind the badge</div><h2>Meet the<br/>MUFA staff.</h2></div><p>Meet the leadership and coaching team guiding Majesty United Football Academy and supporting the development of The Royal Lions.</p></div>
+  <article class="staff-feature">
+    <div class="staff-feature-portrait" aria-label="Coach Abdoulie Jallow profile portrait"><div class="staff-monogram">AJ</div></div>
+    <div class="staff-feature-copy"><div class="staff-role">Technical Director &amp; Head of Coaches</div><h3>Coach Abdoulie Jallow</h3><p>One of the key people behind Majesty United. Coach Jallow helps shape the academy's football direction, supports the coaching team and works to develop the potential of every player. His commitment, experience and work behind the scenes are central to the academy's daily football activities.</p></div>
+  </article>
+  <div class="staff-grid">
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">OM</div></div><div class="staff-card-copy"><div class="staff-role">Chief Executive Officer &amp; Founder</div><h3>Omar Kaabiya Makalo</h3><p>Leads the academy's vision, strategic direction and long-term development, building the foundation for the future of Majesty United.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">OG</div></div><div class="staff-card-copy"><div class="staff-role">President</div><h3>Hon. Ousman Gaku</h3><p>Provides leadership and guidance for the academy, connecting football development with a wider commitment to community progress.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">AB</div></div><div class="staff-card-copy"><div class="staff-role">Vice President</div><h3>Abdourahman Barry</h3><p>Supports the academy's leadership and helps guide its growth, direction and organisational development.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">LG</div></div><div class="staff-card-copy"><div class="staff-role">Operations Manager</div><h3>Lalo Ganness</h3><p>Coordinates the operational side of the academy, supporting logistics, administration and the smooth running of daily activities.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">FS</div></div><div class="staff-card-copy"><div class="staff-role">Compliance Manager</div><h3>Foday Sanyang</h3><p>Supports standards, integrity and compliance across the academy, helping promote responsible conduct on and off the pitch.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">MT</div></div><div class="staff-card-copy"><div class="staff-role">Assistant Coach, U23</div><h3>Musa Touray</h3><p>Works with the U23 squad, supporting player development and helping prepare players for competition.</p></div></article>
+    <article class="staff-card"><div class="staff-card-top"><div class="staff-monogram">AB</div></div><div class="staff-card-copy"><div class="staff-role">Co-founder</div><h3>Abdourahmane Barry</h3><p>Contributed to the founding vision of Majesty United, helping establish the academy's identity and purpose.</p></div></article>
+  </div>
 </div>
 </section>
 <section class="dark-section" id="teams">
@@ -147,6 +336,62 @@
 <div class="foundation-card"><div class="eyebrow">Majesty United Foundation</div><h3>Opportunity should reach everyone.</h3><p>Our community work focuses on practical support and creating access to sport, learning and essential resources.</p><div class="foundation-list"><span>Football equipment</span><span>School supplies</span><span>Community tournaments</span><span>Support for children</span></div><div class="foundation-focus"><small>Our areas of support</small><ul><li>Football boots, jerseys and equipment</li><li>School supplies and education support</li><li>Medical and mobility support items</li><li>Grassroots tournaments and community activities</li></ul></div></div>
 </div>
 </section>
+<section class="partners-band" id="partners">
+  <div class="wrap">
+    <div class="partners-showcase-head">
+      <div class="partners-copy">
+        <div class="eyebrow">Commercial partnerships · Community impact</div>
+        <h2>Put your brand<br/><span>behind the future.</span></h2>
+        <p>Partner with Majesty United Football Academy to support player development, grassroots football and opportunities for young people across The Gambia.</p>
+        <a class="btn" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%20Football%20Academy.%20I%20would%20like%20to%20discuss%20a%20partnership." target="_blank" rel="noopener noreferrer">Discuss a partnership <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="partners-impact-panel">
+        <span class="impact-kicker">THE ROYAL LIONS</span>
+        <strong>More than<br/>matchday.</strong>
+        <p>Build a visible connection with football, youth development and community action.</p>
+        <div class="impact-tags"><span>Academy football</span><span>Player pathways</span><span>Community work</span></div>
+      </div>
+    </div>
+    <div class="sponsor-section-label"><div><div class="eyebrow">Ways to work together</div><h3>Find your place in our journey.</h3></div><p>Partnership packages are tailored to your goals, contribution and preferred level of involvement.</p></div>
+    <div class="partner-logo-showcase" aria-label="Official Majesty United partners"><div class="partner-logo-heading"><span class="eyebrow">Our partners</span><span id="partner-directory-status">Organisations supporting The Royal Lions</span></div><div id="mufa-partner-logos" class="partner-logo-grid"><div class="partner-logo-empty">Partner announcements will appear here.</div></div></div>
+    <div class="sponsor-tier-grid">
+      <article class="sponsor-tier sponsor-tier-featured">
+        <div class="tier-topline"><span>01 / LEAD PARTNERSHIP</span><span class="tier-mark">★</span></div>
+        <div class="tier-symbol" aria-hidden="true">✦</div>
+        <h4>Principal Partner</h4>
+        <p>For organisations seeking a leading association with Majesty United and its long-term development.</p>
+        <ul><li>Prominent brand placement opportunities</li><li>Featured recognition across selected club media</li><li>Association with key academy programmes</li><li>Joint campaigns and community activations</li></ul>
+        <a href="https://wa.me/491781273801?text=Hello%20Majesty%20United%20Football%20Academy.%20I%20would%20like%20to%20discuss%20a%20partnership." target="_blank" rel="noopener noreferrer">Explore lead partnership <span>↗</span></a>
+      </article>
+      <article class="sponsor-tier">
+        <div class="tier-topline"><span>02 / OFFICIAL PARTNERSHIP</span><span class="tier-mark">02</span></div>
+        <div class="tier-symbol" aria-hidden="true">◇</div>
+        <h4>Official Partner</h4>
+        <p>Support a defined part of the academy while building a strong connection with our football audience.</p>
+        <ul><li>Partner recognition on selected channels</li><li>Support for a team or development activity</li><li>Content and campaign opportunities</li><li>Recognition at agreed events</li></ul>
+        <a href="https://wa.me/491781273801?text=Hello%20Majesty%20United%20Football%20Academy.%20I%20would%20like%20to%20discuss%20a%20partnership." target="_blank" rel="noopener noreferrer">Explore official partnership <span>↗</span></a>
+      </article>
+      <article class="sponsor-tier">
+        <div class="tier-topline"><span>03 / COMMUNITY PARTNERSHIP</span><span class="tier-mark">03</span></div>
+        <div class="tier-symbol" aria-hidden="true">◎</div>
+        <h4>Community Supporter</h4>
+        <p>Make a practical contribution to young players, families and grassroots football in our community.</p>
+        <ul><li>Equipment and kit contributions</li><li>Education and player welfare support</li><li>Foundation and tournament initiatives</li><li>Community supporter acknowledgement</li></ul>
+        <a href="https://wa.me/491781273801?text=Hello%20Majesty%20United%20Football%20Academy.%20I%20would%20like%20to%20discuss%20a%20partnership." target="_blank" rel="noopener noreferrer">Support the community <span>↗</span></a>
+      </article>
+    </div>
+    <div class="sponsor-activation">
+      <div><div class="eyebrow">Partnership opportunities</div><h3>Make your support visible.</h3></div>
+      <div class="activation-list">
+        <div><span>01</span><strong>Team and kit support</strong><small>Help equip our academy categories and teams.</small></div>
+        <div><span>02</span><strong>Player development</strong><small>Back coaching, training resources and player pathways.</small></div>
+        <div><span>03</span><strong>Events and tournaments</strong><small>Support grassroots competitions and community events.</small></div>
+        <div><span>04</span><strong>Foundation projects</strong><small>Contribute to education, equipment and community support.</small></div>
+      </div>
+    </div>
+    <div class="sponsor-bottom-cta"><div><span class="eyebrow">Let's build something meaningful</span><strong>Your partnership starts with a conversation.</strong></div><a class="btn" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%20Football%20Academy.%20I%20would%20like%20to%20discuss%20a%20partnership." target="_blank" rel="noopener noreferrer">Become a Majesty United partner <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
 <section class="media-hub" id="media">
 <div class="wrap">
 <div class="section-head"><div><div class="eyebrow">The Royal Lions in focus</div><h2>Explore our media.</h2></div><p>Matchdays, training, tournaments and the people behind Majesty United.</p></div>
@@ -168,8 +413,21 @@
 <div class="news-grid"><article class="news"><div class="news-img">Academy news</div><div class="news-body"><small>Academy</small><h3>Stories from The Royal Lions</h3><p>Follow training, player development and activities across our academy categories.</p></div></article><article class="news"><div class="news-img">Match centre</div><div class="news-body"><small>Football</small><h3>Fixtures and results</h3><p>Match schedules, results and competition updates will be published here.</p></div></article><article class="news"><div class="news-img">Community</div><div class="news-body"><small>Foundation</small><h3>Making a difference together</h3><p>Updates from our foundation projects, partners and community initiatives.</p></div></article></div>
 <div class="news-cta"><p>For current player records, fixtures and match information, visit the official player portal.</p><a class="btn" href="https://majesty-united-player-portal.pages.dev/" rel="noopener" target="_blank">Open the player portal</a></div></div>
 </section>
+<section class="faq-section" id="faq" aria-labelledby="faq-title">
+ <div class="wrap faq-layout">
+  <div class="faq-intro"><div class="eyebrow">Useful information</div><h2 id="faq-title">Questions about<br/>The Royal Lions?</h2><p>Learn more about the academy, our development approach, community work and the Rising Talents League.</p><a class="text-link" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%20Football%20Academy.%20I%20have%20a%20question%20about%20the%20academy." target="_blank" rel="noopener noreferrer">Still have a question? Send us a message ↗</a></div>
+  <div class="faq-list">
+   <details class="faq-item"><summary><span>Where is Majesty United Football Academy based?</span><b aria-hidden="true">+</b></summary><p>We are based in Sandy Kunda, Upper River Region, The Gambia.</p></details>
+   <details class="faq-item"><summary><span>Which age groups are part of the academy?</span><b aria-hidden="true">+</b></summary><p>Our current pathway includes 2017, 2015, 2013, 2011, 2008/09, U23, Seniors and Women’s Team.</p></details>
+   <details class="faq-item"><summary><span>What is the academy's coaching focus?</span><b aria-hidden="true">+</b></summary><p>We put player development first. Our approach values technical ability, game understanding, discipline, respect and teamwork.</p></details>
+   <details class="faq-item"><summary><span>What does Majesty United Foundation support?</span><b aria-hidden="true">+</b></summary><p>The Foundation supports community initiatives through football equipment, school supplies, education support, grassroots tournaments and practical assistance for children and families.</p></details>
+   <details class="faq-item"><summary><span>What is the Rising Talents League?</span><b aria-hidden="true">+</b></summary><p>It is a planned Upper River Region youth competition for U17 and U19 academies, with a focus on talent development and identification. The competition is planned for 2027.</p></details>
+   <details class="faq-item"><summary><span>How do I ask about joining or supporting the academy?</span><b aria-hidden="true">+</b></summary><p>Send us a WhatsApp message for academy enquiries, partnerships, sponsorship and Foundation projects.</p></details>
+  </div>
+ </div>
+</section>
 <section class="contact" id="contact">
-<div class="wrap contact-grid"><div><div class="eyebrow">Get in touch</div><h2>Be part of<br/>The Royal Lions.</h2><p>For academy enquiries, partnerships, sponsorship and foundation projects, contact Majesty United Football Academy.</p><div class="contact-info"><div><strong>Location</strong><span>Basse Santa-Su, Upper River Region, The Gambia</span></div><div><strong>Website</strong><span>majestyunitedfa.com</span></div></div></div>
+<div class="wrap contact-grid"><div><div class="eyebrow">Get in touch</div><h2>Be part of<br/>The Royal Lions.</h2><p>For academy enquiries, partnerships, sponsorship and foundation projects, contact Majesty United Football Academy.</p><div class="contact-info"><div><strong>Location</strong><span>Sandy Kunda, Upper River Region, The Gambia</span></div><div><strong>Website</strong><span>majestyunitedfa.com</span></div></div></div>
 <div class="contact-panel"><h3>Quick links</h3><p>Access our academy platforms and follow our work.</p><a href="https://majesty-united-player-portal.pages.dev/" rel="noopener" target="_blank">↗ Majesty United Player Portal</a><a href="#rtl">↗ Rising Talents League</a><a href="#foundation">↗ Majesty United Foundation</a><a href="#teams">↗ Academy teams</a><div class="staff-access-note"><strong>Staff and academy access</strong><p>Authorised coaches and administrators can sign in to the secure MUFA staff area.</p><a href="/media-admin/">Open Staff Login ↗</a></div></div>
 </div>
 </section>
@@ -185,5 +443,19 @@
     }));
     document.getElementById('year').textContent=new Date().getFullYear();
   </script>
+<script>
+(()=>{const grid=document.getElementById("mufa-partner-logos"),status=document.getElementById("partner-directory-status");if(!grid||!window.supabase)return;const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));async function load(){try{const {data,error}=await db.from("club_partners").select("name,tier,logo_path,website_url").eq("is_active",true).order("display_order").limit(20);if(error)throw error;if(!data?.length){grid.innerHTML='<div class="partner-logo-empty">We are preparing our official partner directory. Partner announcements will appear here.</div>';return;}grid.innerHTML=data.map(p=>{const url=p.logo_path?db.storage.from("partner-logos").getPublicUrl(p.logo_path).data.publicUrl:"";const card='<div class="partner-logo-card">'+(url?'<img loading="lazy" src="'+esc(url)+'" alt="'+esc(p.name)+' logo">':'<strong>'+esc(p.name)+'</strong>')+'<small>'+esc(p.tier)+'</small>'+(url?'<strong>'+esc(p.name)+'</strong>':'')+'</div>';return p.website_url?'<a href="'+esc(p.website_url)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">'+card+'</a>':card;}).join("");status.textContent="Organisations supporting The Royal Lions";}catch(e){console.error("MUFA partner directory",e);grid.innerHTML='<div class="partner-logo-empty">Partner information will be published here as the directory goes live.</div>';}}load();})();
+</script>
+
+<dialog class="origin-lightbox" id="origin-lightbox" aria-label="Expanded historical photograph">
+  <div class="origin-lightbox-inner">
+    <button class="origin-lightbox-close" type="button" aria-label="Close enlarged photograph">×</button>
+    <img id="origin-lightbox-image" alt=""/>
+    <p id="origin-lightbox-caption"></p>
+  </div>
+</dialog>
+<script>
+(()=>{const dialog=document.getElementById('origin-lightbox');if(!dialog)return;const large=dialog.querySelector('#origin-lightbox-image');const caption=dialog.querySelector('#origin-lightbox-caption');const close=dialog.querySelector('.origin-lightbox-close');document.querySelectorAll('#our-beginnings .origin-poster img,#our-beginnings .origin-photo img').forEach(img=>{img.setAttribute('tabindex','0');img.setAttribute('role','button');img.setAttribute('aria-label','View larger image: '+img.alt);const open=()=>{large.src=img.currentSrc||img.src;large.alt=img.alt;caption.textContent=img.closest('figure')?.querySelector('figcaption')?.textContent||img.alt;dialog.showModal();};img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});})();
+</script>
 </body>
 </html>
