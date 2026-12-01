@@ -182,7 +182,13 @@
     <h3>2025</h3>
     <p>Community, competition and player recognition. These photographs preserve moments from the academy's 2025 journey.</p>
    </article>
-   <div class="history-archive" id="historyArchive"><div class="history-empty">The 2025 photo archive will appear here after the original photographs are uploaded and approved in the <a href="/media-admin/">Media Centre</a>.</div></div>
+   <div class="history-archive" id="historyArchive"><div class="history-photos"><button class="history-photo" type="button" data-history-photo="/assets/history/2025/2025-01.webp" data-history-alt="Majesty United players and coaches, 2025" data-history-caption="Majesty United players and coaches, 2025"><img loading="lazy" src="/assets/history/2025/2025-01.webp" alt="Majesty United players and coaches, 2025"><span>Majesty United players and coaches, 2025</span></button>
+<button class="history-photo" type="button" data-history-photo="/assets/history/2025/2025-02.webp" data-history-alt="Young players gathered during a club activity, 2025" data-history-caption="Young players gathered during a club activity, 2025"><img loading="lazy" src="/assets/history/2025/2025-02.webp" alt="Young players gathered during a club activity, 2025"><span>Young players gathered during a club activity, 2025</span></button>
+<button class="history-photo" type="button" data-history-photo="/assets/history/2025/2025-03.webp" data-history-alt="Team meeting and community gathering, 2025" data-history-caption="Team meeting and community gathering, 2025"><img loading="lazy" src="/assets/history/2025/2025-03.webp" alt="Team meeting and community gathering, 2025"><span>Team meeting and community gathering, 2025</span></button>
+<button class="history-photo" type="button" data-history-photo="/assets/history/2025/2025-04.webp" data-history-alt="Majesty United coaching staff, 2025" data-history-caption="Majesty United coaching staff, 2025"><img loading="lazy" src="/assets/history/2025/2025-04.webp" alt="Majesty United coaching staff, 2025"><span>Majesty United coaching staff, 2025</span></button>
+<button class="history-photo" type="button" data-history-photo="/assets/history/2025/2025-05.webp" data-history-alt="Majesty United team photograph, 2025" data-history-caption="Majesty United team photograph, 2025"><img loading="lazy" src="/assets/history/2025/2025-05.webp" alt="Majesty United team photograph, 2025"><span>Majesty United team photograph, 2025</span></button>
+<button class="history-photo" type="button" data-history-photo="/assets/history/2025/2025-06.webp" data-history-alt="Royal Lions squad photograph, 2025" data-history-caption="Royal Lions squad photograph, 2025"><img loading="lazy" src="/assets/history/2025/2025-06.webp" alt="Royal Lions squad photograph, 2025"><span>Royal Lions squad photograph, 2025</span></button>
+<button class="history-photo" type="button" data-history-photo="/assets/history/2025/2025-07.webp" data-history-alt="Players and staff celebrating a 2025 club milestone" data-history-caption="Players and staff celebrating a 2025 club milestone"><img loading="lazy" src="/assets/history/2025/2025-07.webp" alt="Players and staff celebrating a 2025 club milestone"><span>Players and staff celebrating a 2025 club milestone</span></button></div></div></div>
   </div>
  </div>
 </section>
@@ -231,10 +237,8 @@
     document.getElementById('year').textContent=new Date().getFullYear();
   </script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
- const archive=document.getElementById("historyArchive");
  const box=document.getElementById("historyLightbox");
  const image=document.getElementById("historyLightboxImage");
  const caption=document.getElementById("historyLightboxCaption");
@@ -242,7 +246,7 @@
  document.getElementById("historyLightboxClose").addEventListener("click",close);
  box.addEventListener("click",e=>{if(e.target===box)close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
- archive.addEventListener("click",e=>{
+ document.getElementById("historyArchive").addEventListener("click",e=>{
   const b=e.target.closest("[data-history-photo]");
   if(!b)return;
   image.src=b.dataset.historyPhoto;
@@ -250,30 +254,6 @@
   caption.textContent=b.dataset.historyCaption||"Majesty United, 2025";
   box.classList.add("open");document.body.style.overflow="hidden";
  });
- async function loadHistory(){
-  try{
-   const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");
-   const {data:albums,error}=await db.from("majesty_media_public_albums").select("id,title,description").eq("title","2025 Season Archive").limit(1);
-   if(error)throw error;
-   if(!albums?.length)return;
-   const album=albums[0];
-   const {data:assets,error:assetError}=await db.from("majesty_media_public_assets").select("id,media_type,caption,alt_text,sort_order").eq("album_id",album.id).eq("media_type","image").order("sort_order");
-   if(assetError)throw assetError;
-   if(!assets?.length)return;
-   const {data:signedData,error:signedError}=await db.functions.invoke("media-signed-urls",{body:{asset_ids:assets.map(x=>x.id)}});
-   if(signedError)throw signedError;
-   const urls=signedData?.urls||{};
-   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-   const cards=assets.map((item,i)=>{
-    const url=urls[item.id]?.url;if(!url)return "";
-    const text=item.caption||("2025 archive photograph "+(i+1));
-    const alt=item.alt_text||text;
-    return '<button class="history-photo" type="button" data-history-photo="'+esc(url)+'" data-history-alt="'+esc(alt)+'" data-history-caption="'+esc(text)+'"><img loading="lazy" src="'+esc(url)+'" alt="'+esc(alt)+'"><span>'+esc(text)+'</span></button>';
-   }).join("");
-   if(cards)archive.innerHTML='<div class="history-photos">'+cards+'</div>';
-  }catch(err){console.error("Majesty United history archive:",err);}
- }
- loadHistory();
 })();
 </script>
 
