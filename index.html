@@ -62,6 +62,30 @@
     @media(max-width:850px){.media-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:480px){.media-category{min-height:130px;padding:15px}.media-category strong{font-size:16px}.media-hub{padding:62px 0}}
 
+
+    .history-section{padding:96px 0;background:linear-gradient(180deg,#100b0c 0%,#171012 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .history-intro{max-width:760px;color:var(--muted);font-size:14px}
+    .history-track{position:relative;margin-top:46px;padding-left:34px;border-left:1px solid rgba(201,163,75,.48)}
+    .history-year{position:relative;padding:0 0 20px 28px}
+    .history-year:before{content:"";position:absolute;left:-41px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(201,163,75,.12)}
+    .history-year-label{display:inline-block;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+    .history-year h3{margin:7px 0 8px;font-size:clamp(28px,4vw,42px);letter-spacing:-1px}
+    .history-year p{max-width:720px;margin:0;color:var(--muted);font-size:14px}
+    .history-archive{margin:28px 0 0 28px}
+    .history-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .history-photo{position:relative;display:block;padding:0;overflow:hidden;aspect-ratio:4/3;background:#211719;border:1px solid var(--line);cursor:zoom-in}
+    .history-photo img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+    .history-photo:hover img{transform:scale(1.045)}
+    .history-photo span{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;text-align:left;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+    .history-empty{padding:20px;background:rgba(255,255,255,.035);border:1px solid var(--line);color:var(--muted);font-size:13px}
+    .history-empty a{color:var(--gold);text-decoration:underline}
+    .history-lightbox{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(0,0,0,.94)}
+    .history-lightbox.open{display:flex}
+    .history-lightbox img{max-width:min(94vw,1300px);max-height:86vh;object-fit:contain}
+    .history-lightbox-close{position:absolute;top:18px;right:22px;border:1px solid rgba(255,255,255,.3);background:#171112;color:#fff;width:44px;height:44px;font-size:27px;cursor:pointer}
+    .history-lightbox-caption{position:absolute;bottom:18px;left:20px;right:20px;text-align:center;color:#eee;font-size:13px}
+    @media(max-width:680px){.history-section{padding:66px 0}.history-track{padding-left:22px}.history-year{padding-left:20px}.history-year:before{left:-29px}.history-archive{margin-left:20px}.history-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.history-photo{aspect-ratio:1/1}.history-lightbox{padding:12px}.history-lightbox img{max-width:96vw;max-height:82vh}}
+
 </style>
 </head>
 <body>
@@ -78,6 +102,7 @@
 <a href="#teams">Teams</a>
 <a href="#pathway">Development</a>
 <a href="/rtl/">RTL</a>
+<a href="#history">History</a>
 <a href="/media/">Media</a>
 <a href="#foundation">Foundation</a>
 <details class="nav-more">
@@ -147,6 +172,26 @@
 <div class="foundation-card"><div class="eyebrow">Majesty United Foundation</div><h3>Opportunity should reach everyone.</h3><p>Our community work focuses on practical support and creating access to sport, learning and essential resources.</p><div class="foundation-list"><span>Football equipment</span><span>School supplies</span><span>Community tournaments</span><span>Support for children</span></div><div class="foundation-focus"><small>Our areas of support</small><ul><li>Football boots, jerseys and equipment</li><li>School supplies and education support</li><li>Medical and mobility support items</li><li>Grassroots tournaments and community activities</li></ul></div></div>
 </div>
 </section>
+
+<section class="history-section" id="history">
+ <div class="wrap">
+  <div class="section-head"><div><div class="eyebrow">Our journey</div><h2>Moments that built<br/>The Royal Lions.</h2></div><p class="history-intro">A growing record of the people, matches and milestones behind Majesty United. We are adding the archive year by year, using original club photographs.</p></div>
+  <div class="history-track">
+   <article class="history-year">
+    <span class="history-year-label">Club archive</span>
+    <h3>2025</h3>
+    <p>Community, competition and player recognition. These photographs preserve moments from the academy's 2025 journey.</p>
+   </article>
+   <div class="history-archive" id="historyArchive"><div class="history-empty">The 2025 photo archive will appear here after the original photographs are uploaded and approved in the <a href="/media-admin/">Media Centre</a>.</div></div>
+  </div>
+ </div>
+</section>
+<div class="history-lightbox" id="historyLightbox" role="dialog" aria-modal="true" aria-label="Full-screen historical photograph">
+ <button class="history-lightbox-close" id="historyLightboxClose" type="button" aria-label="Close photograph">×</button>
+ <img id="historyLightboxImage" alt="Majesty United 2025 archive photograph">
+ <div class="history-lightbox-caption" id="historyLightboxCaption"></div>
+</div>
+
 <section class="media-hub" id="media">
 <div class="wrap">
 <div class="section-head"><div><div class="eyebrow">The Royal Lions in focus</div><h2>Explore our media.</h2></div><p>Matchdays, training, tournaments and the people behind Majesty United.</p></div>
@@ -185,5 +230,52 @@
     }));
     document.getElementById('year').textContent=new Date().getFullYear();
   </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+ const archive=document.getElementById("historyArchive");
+ const box=document.getElementById("historyLightbox");
+ const image=document.getElementById("historyLightboxImage");
+ const caption=document.getElementById("historyLightboxCaption");
+ const close=()=>{box.classList.remove("open");image.src="";document.body.style.overflow="";};
+ document.getElementById("historyLightboxClose").addEventListener("click",close);
+ box.addEventListener("click",e=>{if(e.target===box)close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+ archive.addEventListener("click",e=>{
+  const b=e.target.closest("[data-history-photo]");
+  if(!b)return;
+  image.src=b.dataset.historyPhoto;
+  image.alt=b.dataset.historyAlt||"Majesty United historical photograph";
+  caption.textContent=b.dataset.historyCaption||"Majesty United, 2025";
+  box.classList.add("open");document.body.style.overflow="hidden";
+ });
+ async function loadHistory(){
+  try{
+   const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");
+   const {data:albums,error}=await db.from("majesty_media_public_albums").select("id,title,description").eq("title","2025 Season Archive").limit(1);
+   if(error)throw error;
+   if(!albums?.length)return;
+   const album=albums[0];
+   const {data:assets,error:assetError}=await db.from("majesty_media_public_assets").select("id,media_type,caption,alt_text,sort_order").eq("album_id",album.id).eq("media_type","image").order("sort_order");
+   if(assetError)throw assetError;
+   if(!assets?.length)return;
+   const {data:signedData,error:signedError}=await db.functions.invoke("media-signed-urls",{body:{asset_ids:assets.map(x=>x.id)}});
+   if(signedError)throw signedError;
+   const urls=signedData?.urls||{};
+   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+   const cards=assets.map((item,i)=>{
+    const url=urls[item.id]?.url;if(!url)return "";
+    const text=item.caption||("2025 archive photograph "+(i+1));
+    const alt=item.alt_text||text;
+    return '<button class="history-photo" type="button" data-history-photo="'+esc(url)+'" data-history-alt="'+esc(alt)+'" data-history-caption="'+esc(text)+'"><img loading="lazy" src="'+esc(url)+'" alt="'+esc(alt)+'"><span>'+esc(text)+'</span></button>';
+   }).join("");
+   if(cards)archive.innerHTML='<div class="history-photos">'+cards+'</div>';
+  }catch(err){console.error("Majesty United history archive:",err);}
+ }
+ loadHistory();
+})();
+</script>
+
 </body>
 </html>
