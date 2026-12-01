@@ -62,7 +62,7 @@
     @media(max-width:850px){.media-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:480px){.media-category{min-height:130px;padding:15px}.media-category strong{font-size:16px}.media-hub{padding:62px 0}}
 
-</style>
+.team-profile-panel{position:relative;margin-top:22px;padding:28px 64px 28px 28px;background:linear-gradient(135deg,#2a1719,#171112);border:1px solid var(--gold);border-left:4px solid var(--gold);scroll-margin-top:90px}.team-profile-panel[hidden]{display:none}.team-profile-panel h3{font-size:clamp(24px,3vw,34px);margin:8px 0}.team-profile-panel p{max-width:760px;color:var(--muted);font-size:14px}.team-profile-panel .team-profile-extra{margin-bottom:0;font-size:12px}.team-profile-close{position:absolute;right:18px;top:14px;border:1px solid var(--line);background:transparent;color:#fff;font-size:26px;width:38px;height:38px;cursor:pointer}.team:focus-visible,.team-profile-close:focus-visible{outline:2px solid var(--gold);outline-offset:4px}\n</style>
 </head>
 <body>
 <div class="topbar"></div>
@@ -117,16 +117,16 @@
 <div class="wrap">
 <div class="section-head"><div><div class="eyebrow">The academy</div><h2>One academy.<br/>Every stage of the journey.</h2></div><p>Our age groups provide a development pathway from early football experiences through youth and senior competition.</p></div>
 <div class="team-grid">
-<a class="team" href="#contact"><span class="num">01 / FOUNDATION</span><div><h3>2017</h3><p>Early-stage football and movement skills</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">02 / DEVELOPMENT</span><div><h3>2015</h3><p>Building technique and confidence</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">03 / DEVELOPMENT</span><div><h3>2013</h3><p>Growing game understanding</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">04 / DEVELOPMENT</span><div><h3>2011</h3><p>Progressing individual performance</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">05 / YOUTH</span><div><h3>2008/09</h3><p>Preparing players for the next level</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">06 / TRANSITION</span><div><h3>U23</h3><p>Supporting the move into senior football</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">07 / SENIOR</span><div><h3>Seniors</h3><p>Competition, leadership and standards</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">08 / WOMEN'S FOOTBALL</span><div><h3>Women</h3><p>Creating space and opportunity through football</p></div><span class="arrow">↗</span></a>
+<a class="team" href="#team-profile-panel" data-team="2017"><span class="num">01 / FOUNDATION</span><div><h3>2017</h3><p>Early-stage football and movement skills</p></div><span class="arrow">↗</span></a>
+<a class="team" href="#team-profile-panel" data-team="2015"><span class="num">02 / DEVELOPMENT</span><div><h3>2015</h3><p>Building technique and confidence</p></div><span class="arrow">↗</span></a>
+<a class="team" href="#team-profile-panel" data-team="2013"><span class="num">03 / DEVELOPMENT</span><div><h3>2013</h3><p>Growing game understanding</p></div><span class="arrow">↗</span></a>
+<a class="team" href="#team-profile-panel" data-team="2011"><span class="num">04 / DEVELOPMENT</span><div><h3>2011</h3><p>Progressing individual performance</p></div><span class="arrow">↗</span></a>
+<a class="team" href="#team-profile-panel" data-team="2008/09"><span class="num">05 / YOUTH</span><div><h3>2008/09</h3><p>Preparing players for the next level</p></div><span class="arrow">↗</span></a>
+<a class="team" href="#team-profile-panel" data-team="U23"><span class="num">06 / TRANSITION</span><div><h3>U23</h3><p>Supporting the move into senior football</p></div><span class="arrow">↗</span></a>
+<a class="team" href="#team-profile-panel" data-team="Seniors"><span class="num">07 / SENIOR</span><div><h3>Seniors</h3><p>Competition, leadership and standards</p></div><span class="arrow">↗</span></a>
+<a class="team" href="#team-profile-panel" data-team="Women"><span class="num">08 / WOMEN'S FOOTBALL</span><div><h3>Women</h3><p>Creating space and opportunity through football</p></div><span class="arrow">↗</span></a>
 </div>
-<div class="team-note">Each group follows an age-appropriate development programme. Player placement and progression are guided by development needs and academy assessment.</div></div>
+<div class="team-profile-panel" id="team-profile-panel" hidden aria-live="polite"><button class="team-profile-close" type="button" id="team-profile-close" aria-label="Close team profile">×</button><div class="eyebrow" id="team-profile-stage">ACADEMY TEAM</div><h3 id="team-profile-title">Team profile</h3><p id="team-profile-description"></p><p class="team-profile-extra">Majesty United focuses on age-appropriate coaching, regular practice and long-term player development. For team enquiries, contact the academy.</p></div>\n<div class="team-note">Each group follows an age-appropriate development programme. Player placement and progression are guided by development needs and academy assessment.</div></div>
 </section>
 <section id="pathway">
 <div class="wrap">
@@ -183,6 +183,26 @@
       const more=links.querySelector('.nav-more');
       if(more) more.open=false;
     }));
+    const teamProfiles={
+'2017':['01 / FOUNDATION','Early-stage football focused on movement, enjoying the game and building a positive first experience with the ball.'],
+'2015':['02 / DEVELOPMENT','Building basic technique, confidence on the ball, coordination and enjoyment through regular practice.'],
+'2013':['03 / DEVELOPMENT','Growing individual technique, awareness and early understanding of decisions in game situations.'],
+'2011':['04 / DEVELOPMENT','Progressing technical ability, individual performance, teamwork and understanding of the game.'],
+'2008/09':['05 / YOUTH','Preparing youth players for higher levels of competition through technical, tactical and personal development.'],
+'U23':['06 / TRANSITION','Supporting the transition towards senior football, with a focus on performance, consistency and match experience.'],
+'Seniors':['07 / SENIOR','Representing Majesty United in senior competition, setting standards and providing leadership on and off the pitch.'],
+'Women':['08 / WOMEN’S FOOTBALL','Creating opportunities for female players to train, compete and develop within Majesty United.']
+};
+    const teamPanel=document.getElementById('team-profile-panel');
+    document.querySelectorAll('.team[data-team]').forEach(card=>card.addEventListener('click',()=>{
+      const name=card.dataset.team,detail=teamProfiles[name]; if(!detail)return;
+      document.getElementById('team-profile-title').textContent=name==='Women'?'Women’s Team':name+' Team';
+      document.getElementById('team-profile-stage').textContent=detail[0];
+      document.getElementById('team-profile-description').textContent=detail[1];
+      teamPanel.hidden=false;
+      teamPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }));
+    document.getElementById('team-profile-close').addEventListener('click',()=>{teamPanel.hidden=true;});
     document.getElementById('year').textContent=new Date().getFullYear();
   </script>
 </body>
