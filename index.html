@@ -143,15 +143,17 @@ e */
     .origin-poster,.origin-photo{position:relative;overflow:hidden;margin:0;background:#1a1113;border:1px solid rgba(255,255,255,.12)}
     .origin-poster img{width:100%;height:100%;min-height:520px;object-fit:cover;object-position:top center}
     .origin-poster figcaption,.origin-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:13px 15px;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,0));color:#f4e9d8;font-size:10px;letter-spacing:1.2px;text-transform:uppercase}
-    .origin-gallery{display:grid;grid-template-columns:1.15fr .85fr;grid-template-rows:1fr 1fr;gap:12px;min-height:520px}
-    .origin-photo img{width:100%;height:100%;min-height:0;object-fit:cover;transition:transform .45s ease}
+    .origin-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,250px);gap:12px;min-height:0;align-content:start}
+    .origin-photo{min-width:0;min-height:0;height:250px}
+    .origin-photo img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;transition:transform .45s ease}
     .origin-photo:hover img{transform:scale(1.035)}
-    .origin-photo-featured{grid-row:1 / 3}
+    .origin-photo-featured{grid-row:auto}
     .origin-foot{display:grid;grid-template-columns:190px 1fr;gap:25px;align-items:start;margin-top:28px;padding:23px 0 0;border-top:1px solid rgba(201,163,75,.28)}
     .origin-foot strong{color:var(--gold);font-size:11px;letter-spacing:2px}
     .origin-foot p{max-width:850px;margin:0;color:#d2c9c1;font-size:13px;line-height:1.8}
-    @media(max-width:760px){.origin-heading{grid-template-columns:1fr;gap:17px}.origin-heading h2{font-size:46px}.origin-layout{grid-template-columns:1fr}.origin-poster{max-width:360px;margin:0 auto}.origin-poster img{min-height:0;height:auto;max-height:520px;object-fit:contain}.origin-gallery{min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:230px 170px 170px}.origin-photo-featured{grid-column:1 / 3;grid-row:auto}.origin-foot{grid-template-columns:1fr;gap:9px}}
-    @media(max-width:420px){.origin-gallery{grid-template-rows:190px 145px 145px;gap:8px}.origin-photo figcaption{padding:10px;font-size:8px;letter-spacing:.8px}}
+    @media(max-width:1024px){.origin-layout{grid-template-columns:1fr}.origin-poster{max-width:380px;margin:0 auto}.origin-poster img{min-height:0;height:auto;max-height:520px;object-fit:contain}.origin-gallery{grid-template-rows:repeat(2,240px)}.origin-photo{height:240px}}
+    @media(max-width:760px){.origin-heading{grid-template-columns:1fr;gap:17px}.origin-heading h2{font-size:46px}.origin-layout{grid-template-columns:1fr}.origin-poster{max-width:360px;margin:0 auto}.origin-poster img{min-height:0;height:auto;max-height:520px;object-fit:contain}.origin-gallery{min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,190px)}.origin-photo{height:190px}.origin-photo-featured{grid-column:auto;grid-row:auto}.origin-foot{grid-template-columns:1fr;gap:9px}}
+    @media(max-width:420px){.origin-gallery{grid-template-rows:repeat(2,155px);gap:8px}.origin-photo{height:155px}.origin-photo figcaption{padding:10px;font-size:8px;letter-spacing:.8px}}
 </style>
 </head>
 <body>
@@ -214,12 +216,12 @@ e */
       <p>Every academy has a beginning. For Majesty United, it started with a trial, a group of young players and a shared belief in what football could make possible.</p>
     </div>
     <div class="origin-layout">
-      <figure class="origin-poster"><img src="/assets/history/first-trial-poster-dec-2023.webp" alt="Original announcement poster for Majesty United Football Academy's first player trials on 24 December 2023" loading="lazy"/><figcaption>The original trial announcement · 24 December 2023</figcaption></figure>
+      <figure class="origin-poster"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/25d34b29-9543-44aa-afe8-2488c0107ae7-first-trial-poster-dec-2023.webp" alt="Original announcement poster for Majesty United Football Academy's first player trials on 24 December 2023" loading="lazy"/><figcaption>The original trial announcement · 24 December 2023</figcaption></figure>
       <div class="origin-gallery" aria-label="Photographs from Majesty United's first-ever player trial">
-        <figure class="origin-photo origin-photo-featured"><img src="/assets/history/first-trial-group-01.webp" alt="Young players gathered together at Majesty United's first trial" loading="lazy"/><figcaption>The first group of aspiring Royal Lions</figcaption></figure>
-        <figure class="origin-photo"><img src="/assets/history/first-trial-group-02.webp" alt="Players taking part in the first Majesty United trial" loading="lazy"/><figcaption>Players ready to be seen</figcaption></figure>
-        <figure class="origin-photo"><img src="/assets/history/first-trial-group-03.webp" alt="Young footballers at the December 2023 trial" loading="lazy"/><figcaption>One shared ambition</figcaption></figure>
-        <figure class="origin-photo"><img src="/assets/history/first-trial-group-04.webp" alt="The trial participants together on the pitch" loading="lazy"/><figcaption>The beginning of our story</figcaption></figure>
+        <figure class="origin-photo origin-photo-featured"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/c063f089-d04d-4ce5-83d3-a2d6b0d6b652-first-trial-group-01.webp" alt="Young players gathered together at Majesty United's first trial" loading="lazy"/><figcaption>The first group of aspiring Royal Lions</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/64858d02-6fd3-42da-8716-d3386a4e3a31-first-trial-group-02.webp" alt="Players taking part in the first Majesty United trial" loading="lazy"/><figcaption>Players ready to be seen</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/f0d7de1c-e067-49e0-92be-8de5bb1cb218-first-trial-group-03.webp" alt="Young footballers at the December 2023 trial" loading="lazy"/><figcaption>One shared ambition</figcaption></figure>
+        <figure class="origin-photo"><img src="https://47b6332a-44c6-4724-92f4-d2af3ce7cf7b.sandbox.floot.app/_cdn/static/41576026-5bcc-46d1-ba9e-6ac9034d0805-first-trial-group-04.webp" alt="The trial participants together on the pitch" loading="lazy"/><figcaption>The beginning of our story</figcaption></figure>
       </div>
     </div>
     <div class="origin-foot"><strong>24 DECEMBER 2023</strong><p>Our first-ever player trials took place at Basse Mini Stadium. These photographs preserve the people and the moment where the Majesty United journey began. Today, that journey continues from our home in Sandy Kunda, Upper River Region.</p></div>
