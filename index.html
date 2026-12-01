@@ -323,6 +323,37 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 @media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team{min-height:220px}.pathway{grid-template-columns:1fr 1fr}.path:last-child{grid-column:1/-1}}
 @media(max-width:600px){#teams{padding:76px 0}.team-grid{gap:10px}.team{min-height:196px;padding:17px}.team h3{font-size:25px;margin-top:22px}.team p{font-size:11px}.team:after{font-size:46px;right:5px}.pathway{grid-template-columns:1fr}.path:last-child{grid-column:auto}.path{min-height:185px;padding:23px}.training-steps{grid-template-columns:1fr 1fr}}
 
+
+/* Royal Lions player spotlight */
+.player-spotlight{position:relative;padding:104px 0;background:radial-gradient(ellipse at 85% 20%,rgba(165,22,34,.17),transparent 42%),linear-gradient(180deg,#120d0f,#090708);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.player-spotlight:before{content:"MU";position:absolute;right:-12px;top:40px;font-size:clamp(180px,28vw,360px);font-weight:900;letter-spacing:-22px;line-height:1;color:rgba(255,255,255,.018);pointer-events:none}
+.player-spotlight .wrap{position:relative;z-index:1}
+.spotlight-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin:50px 0 22px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.spotlight-kicker{color:var(--gold);font-size:9px;font-weight:800;letter-spacing:2px}
+.spotlight-heading h3{font-size:clamp(25px,3vw,38px);letter-spacing:-1px;line-height:1.05;margin:9px 0 0}
+.spotlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;min-height:90px}
+.spotlight-card{min-width:0;background:linear-gradient(145deg,#211518,#100c0e);border:1px solid var(--line);overflow:hidden;transition:transform .2s,border-color .2s}
+.spotlight-card:hover{transform:translateY(-5px);border-color:var(--gold)}
+.spotlight-image{height:260px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(165,22,34,.4),transparent 48%),linear-gradient(145deg,#35151b,#100c0e)}
+.spotlight-image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.spotlight-card:hover .spotlight-image img{transform:scale(1.04)}
+.spotlight-image:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(8,6,7,.6),transparent);pointer-events:none}
+.spotlight-image-mark{height:100%;display:grid;place-items:center;color:rgba(255,255,255,.16);font-size:48px;font-weight:900;letter-spacing:-4px}
+.spotlight-image-label{position:absolute;z-index:1;left:16px;bottom:14px;color:#fff;font-size:9px;font-weight:800;letter-spacing:1.8px}
+.spotlight-copy{padding:20px}
+.spotlight-copy small{color:var(--gold);font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.spotlight-copy h4{font-size:20px;line-height:1.2;margin:9px 0}
+.spotlight-copy p{min-height:38px;color:var(--muted);font-size:12px;line-height:1.6;margin:0}
+.spotlight-link{display:inline-block;margin-top:17px;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.spotlight-empty,.spotlight-loading{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:25px 28px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);font-size:13px;line-height:1.6}
+.spotlight-empty strong{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+.spotlight-empty a{color:var(--gold);white-space:nowrap;font-weight:800}
+.spotlight-pulse{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 7px rgba(210,173,93,.1);flex:0 0 auto}
+.spotlight-foot{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:20px;color:var(--muted);font-size:10px}
+.spotlight-foot a{color:var(--gold);font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+@media(max-width:900px){.spotlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spotlight-card:last-child:nth-child(odd){grid-column:1/-1}.spotlight-image{height:230px}}
+@media(max-width:600px){.player-spotlight{padding:76px 0}.spotlight-heading{align-items:flex-start;flex-direction:column;margin-top:36px}.spotlight-grid{grid-template-columns:1fr}.spotlight-card:last-child:nth-child(odd){grid-column:auto}.spotlight-image{height:250px}.spotlight-foot{align-items:flex-start;flex-direction:column}.spotlight-empty{align-items:flex-start;flex-direction:column}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -346,6 +377,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <details class="nav-more">
 <summary>More <span aria-hidden="true">⌄</span></summary>
 <div class="nav-more-menu">
+<a href="#spotlight">Player Spotlight</a>
 <a href="#news">News &amp; Updates</a>
 <a href="#contact">Contact</a>
 <a href="/media-admin/">Staff Login ↗</a>
@@ -433,6 +465,24 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 <div class="academy-join"><div><small>YOUR JOURNEY STARTS HERE</small><h3>Ready to wear the badge?</h3><p>Contact the academy for registration enquiries and information about our development groups.</p></div><a class="btn" href="#contact">Join the academy ↗</a></div>
 </div>
 </section>
+
+<section class="player-spotlight" id="spotlight">
+ <div class="wrap">
+  <div class="section-head">
+   <div><div class="eyebrow">The people behind the badge</div><h2>Meet The Royal Lions.</h2></div>
+   <p>Recognising player journeys, performances and progress across our academy. Every story shown here comes from an approved public Majesty Media collection.</p>
+  </div>
+  <div class="spotlight-heading">
+   <div><span class="spotlight-kicker">MUFA PLAYER SPOTLIGHT</span><h3>Talent deserves a platform.</h3></div>
+   <a class="text-link" href="/media/?category=player_spotlight">View all spotlights ↗</a>
+  </div>
+  <div class="spotlight-grid" id="mufa-player-spotlights" aria-live="polite">
+   <div class="spotlight-loading"><span class="spotlight-pulse"></span>Loading published player spotlights…</div>
+  </div>
+  <div class="spotlight-foot"><span id="mufa-spotlight-status">Only approved and published stories appear here.</span><a href="https://majesty-united-player-portal.pages.dev/" target="_blank" rel="noopener">Explore the Player Portal ↗</a></div>
+ </div>
+</section>
+
 <section id="pathway">
 <div class="wrap">
 <div class="section-head"><div><div class="eyebrow">Our philosophy</div><h2>Development comes first.</h2></div><p>We focus on long-term progress and the habits that help players improve on and off the pitch.</p></div>
@@ -541,5 +591,50 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
  })();
  </script>
  
+
+<script>
+(() => {
+ const grid=document.getElementById("mufa-player-spotlights");
+ const status=document.getElementById("mufa-spotlight-status");
+ if(!grid||!window.supabase)return;
+ const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ async function loadSpotlights(){
+  try{
+   const {data:albums,error}=await db.from("majesty_media_public_albums")
+    .select("id,title,slug,description,team_category,cover_asset_id,is_featured,published_at")
+    .eq("category","player_spotlight")
+    .order("is_featured",{ascending:false})
+    .order("published_at",{ascending:false})
+    .limit(3);
+   if(error)throw error;
+   if(!albums?.length){
+    grid.innerHTML='<div class="spotlight-empty"><div><strong>Player stories are on the way.</strong>Approved player spotlight collections will appear here as soon as staff publish them.</div><a href="/media/?category=player_spotlight">Open Player Spotlight ↗</a></div>';
+    status.textContent="Waiting for the first approved player spotlight.";
+    return;
+   }
+   const ids=albums.map(a=>a.cover_asset_id).filter(Boolean);
+   let urls={};
+   if(ids.length){
+    const {data,error:signError}=await db.functions.invoke("media-signed-urls",{body:{asset_ids:ids}});
+    if(signError)throw signError;
+    urls=data?.urls||{};
+   }
+   grid.innerHTML=albums.map(a=>{
+    const url=a.cover_asset_id?urls[a.cover_asset_id]?.url:"";
+    const category=a.team_category||"Majesty United";
+    return '<article class="spotlight-card"><div class="spotlight-image">'+(url?'<img loading="lazy" src="'+esc(url)+'" alt="'+esc(a.title)+'">':'<div class="spotlight-image-mark">MU</div>')+'<span class="spotlight-image-label">THE ROYAL LIONS</span></div><div class="spotlight-copy"><small>'+esc(category)+'</small><h4>'+esc(a.title)+'</h4><p>'+esc(a.description||"A player story from Majesty United Football Academy.")+'</p><a class="spotlight-link" href="/media/?category=player_spotlight">Read the story ↗</a></div></article>';
+   }).join("");
+   status.textContent="Published player spotlights · Updated automatically";
+  }catch(error){
+   console.error("MUFA player spotlight feed:",error);
+   grid.innerHTML='<div class="spotlight-empty"><div><strong>Player spotlights are temporarily unavailable.</strong>Please visit Majesty Media for the latest approved player stories.</div><a href="/media/?category=player_spotlight">Open Player Spotlight ↗</a></div>';
+   status.textContent="Visit Majesty Media for published player stories.";
+  }
+ }
+ loadSpotlights();
+})();
+</script>
+
 </body>
 </html>
