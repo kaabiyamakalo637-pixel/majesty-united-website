@@ -354,6 +354,49 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 @media(max-width:900px){.spotlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spotlight-card:last-child:nth-child(odd){grid-column:1/-1}.spotlight-image{height:230px}}
 @media(max-width:600px){.player-spotlight{padding:76px 0}.spotlight-heading{align-items:flex-start;flex-direction:column;margin-top:36px}.spotlight-grid{grid-template-columns:1fr}.spotlight-card:last-child:nth-child(odd){grid-column:auto}.spotlight-image{height:250px}.spotlight-foot{align-items:flex-start;flex-direction:column}.spotlight-empty{align-items:flex-start;flex-direction:column}}
 
+
+/* Stage 5: premium partners and sponsorship showcase */
+.partners-band{padding:112px 0;background:radial-gradient(ellipse at 88% 8%,rgba(133,21,31,.22),transparent 38%),linear-gradient(145deg,#10090b,#080809 72%);border-top:1px solid rgba(213,173,98,.22);border-bottom:1px solid rgba(213,173,98,.22)}
+.partners-showcase-head{display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:center;padding-bottom:86px}
+.partners-copy h2{font-size:clamp(42px,6.2vw,78px);line-height:.96;letter-spacing:-3.5px;margin:18px 0 22px}
+.partners-copy h2 span{color:var(--gold)}
+.partners-copy p{max-width:560px;color:var(--muted);line-height:1.85;margin-bottom:28px}
+.partners-impact-panel{position:relative;overflow:hidden;min-height:320px;padding:38px;background:linear-gradient(135deg,rgba(155,24,39,.9),rgba(31,11,15,.96) 65%);border:1px solid rgba(213,173,98,.38);box-shadow:0 25px 65px rgba(0,0,0,.28)}
+.partners-impact-panel:after{content:"MU";position:absolute;right:-8px;bottom:-58px;font-size:190px;line-height:1;font-weight:900;letter-spacing:-18px;color:rgba(255,255,255,.055);pointer-events:none}
+.impact-kicker{font-size:10px;letter-spacing:3px;color:#e5c88e}
+.partners-impact-panel>strong{display:block;font-size:clamp(42px,5vw,62px);line-height:.95;letter-spacing:-2px;margin:28px 0 16px}
+.partners-impact-panel p{max-width:340px;color:rgba(255,255,255,.76);line-height:1.7;font-size:13px}
+.impact-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:25px;position:relative;z-index:1}
+.impact-tags span{font-size:10px;padding:8px 11px;border:1px solid rgba(255,255,255,.2);color:#f4e9d8}
+.sponsor-section-label{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:25px}
+.sponsor-section-label h3,.sponsor-activation h3{font-size:clamp(25px,3vw,36px);letter-spacing:-1px;margin:9px 0 0}
+.sponsor-section-label>p{max-width:390px;color:var(--muted);font-size:12px;line-height:1.7;margin:0}
+.sponsor-tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.sponsor-tier{position:relative;display:flex;flex-direction:column;min-height:405px;padding:25px 23px;background:linear-gradient(155deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.12);transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.sponsor-tier:hover{transform:translateY(-5px);border-color:rgba(213,173,98,.58);background:linear-gradient(155deg,rgba(213,173,98,.09),rgba(255,255,255,.025))}
+.sponsor-tier-featured{border-color:rgba(213,173,98,.55);background:linear-gradient(155deg,rgba(133,21,31,.24),rgba(255,255,255,.025))}
+.tier-topline{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:9px;letter-spacing:1.6px;font-weight:700}
+.tier-mark{font-size:13px;color:#e9d4a9}
+.tier-symbol{display:grid;place-items:center;width:43px;height:43px;margin:29px 0 19px;border:1px solid rgba(213,173,98,.45);color:var(--gold);font-size:23px}
+.sponsor-tier h4{font-size:23px;letter-spacing:-.5px;margin:0 0 10px}
+.sponsor-tier>p{font-size:12px;line-height:1.7;color:var(--muted);min-height:61px;margin:0 0 17px}
+.sponsor-tier ul{list-style:none;padding:0;margin:0 0 25px}
+.sponsor-tier li{position:relative;padding:9px 0 9px 17px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;line-height:1.5;color:rgba(255,255,255,.78)}
+.sponsor-tier li:before{content:"+";position:absolute;left:0;color:var(--gold)}
+.sponsor-tier>a{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:15px;border-top:1px solid rgba(213,173,98,.28);font-size:11px;font-weight:700;color:#ead4a5;text-decoration:none}
+.sponsor-tier>a:hover{color:#fff}
+.sponsor-activation{display:grid;grid-template-columns:.75fr 1.25fr;gap:40px;padding:65px 0;margin-top:62px;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+.activation-list{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px}
+.activation-list>div{display:grid;grid-template-columns:25px 1fr;column-gap:12px;align-content:start}
+.activation-list>div>span{grid-row:span 2;color:var(--gold);font-size:10px;padding-top:2px}
+.activation-list strong{font-size:12px}
+.activation-list small{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}
+.sponsor-bottom-cta{display:flex;justify-content:space-between;align-items:center;gap:25px;padding-top:34px}
+.sponsor-bottom-cta>div{display:grid;gap:9px}
+.sponsor-bottom-cta strong{font-size:clamp(17px,2.4vw,24px);letter-spacing:-.5px}
+.sponsor-bottom-cta .btn{white-space:nowrap}
+@media(max-width:900px){.partners-showcase-head{gap:30px}.sponsor-tier{padding:22px 17px}.sponsor-activation{grid-template-columns:1fr;gap:25px}}
+@media(max-width:680px){.partners-band{padding:76px 0}.partners-showcase-head{grid-template-columns:1fr;gap:35px;padding-bottom:60px}.partners-copy h2{font-size:49px}.partners-impact-panel{min-height:280px;padding:27px}.sponsor-section-label{display:block}.sponsor-section-label>p{margin-top:12px}.sponsor-tier-grid{grid-template-columns:1fr}.sponsor-tier{min-height:0;padding:24px}.sponsor-tier>p{min-height:0}.sponsor-activation{padding:42px 0;margin-top:44px}.activation-list{grid-template-columns:1fr;gap:18px}.sponsor-bottom-cta{align-items:flex-start;flex-direction:column}.sponsor-bottom-cta .btn{white-space:normal}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -503,14 +546,58 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 </div>
 </section>
 <section class="partners-band" id="partners">
-  <div class="wrap partners-inner">
-    <div class="partners-copy"><div class="eyebrow">Build with The Royal Lions</div><h2>Good partners<br/><span>create lasting impact.</span></h2><p>We welcome organisations, businesses and individuals who share our commitment to youth development, education and community football.</p></div>
-    <div class="partners-offer">
-      <div class="partner-line"><span>01</span><div><strong>Club partnerships</strong><small>Support teams, equipment and development programmes</small></div></div>
-      <div class="partner-line"><span>02</span><div><strong>Community impact</strong><small>Help extend the work of Majesty United Foundation</small></div></div>
-      <div class="partner-line"><span>03</span><div><strong>Media and visibility</strong><small>Connect your organisation with our football community</small></div></div>
-      <a class="btn" href="#contact">Become a partner ↗</a>
+  <div class="wrap">
+    <div class="partners-showcase-head">
+      <div class="partners-copy">
+        <div class="eyebrow">Commercial partnerships · Community impact</div>
+        <h2>Put your brand<br/><span>behind the future.</span></h2>
+        <p>Partner with Majesty United Football Academy to support player development, grassroots football and opportunities for young people across The Gambia.</p>
+        <a class="btn" href="#contact">Discuss a partnership <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="partners-impact-panel">
+        <span class="impact-kicker">THE ROYAL LIONS</span>
+        <strong>More than<br/>matchday.</strong>
+        <p>Build a visible connection with football, youth development and community action.</p>
+        <div class="impact-tags"><span>Academy football</span><span>Player pathways</span><span>Community work</span></div>
+      </div>
     </div>
+    <div class="sponsor-section-label"><div><div class="eyebrow">Ways to work together</div><h3>Find your place in our journey.</h3></div><p>Partnership packages are tailored to your goals, contribution and preferred level of involvement.</p></div>
+    <div class="sponsor-tier-grid">
+      <article class="sponsor-tier sponsor-tier-featured">
+        <div class="tier-topline"><span>01 / LEAD PARTNERSHIP</span><span class="tier-mark">★</span></div>
+        <div class="tier-symbol" aria-hidden="true">✦</div>
+        <h4>Principal Partner</h4>
+        <p>For organisations seeking a leading association with Majesty United and its long-term development.</p>
+        <ul><li>Prominent brand placement opportunities</li><li>Featured recognition across selected club media</li><li>Association with key academy programmes</li><li>Joint campaigns and community activations</li></ul>
+        <a href="#contact">Explore lead partnership <span>↗</span></a>
+      </article>
+      <article class="sponsor-tier">
+        <div class="tier-topline"><span>02 / OFFICIAL PARTNERSHIP</span><span class="tier-mark">02</span></div>
+        <div class="tier-symbol" aria-hidden="true">◇</div>
+        <h4>Official Partner</h4>
+        <p>Support a defined part of the academy while building a strong connection with our football audience.</p>
+        <ul><li>Partner recognition on selected channels</li><li>Support for a team or development activity</li><li>Content and campaign opportunities</li><li>Recognition at agreed events</li></ul>
+        <a href="#contact">Explore official partnership <span>↗</span></a>
+      </article>
+      <article class="sponsor-tier">
+        <div class="tier-topline"><span>03 / COMMUNITY PARTNERSHIP</span><span class="tier-mark">03</span></div>
+        <div class="tier-symbol" aria-hidden="true">◎</div>
+        <h4>Community Supporter</h4>
+        <p>Make a practical contribution to young players, families and grassroots football in our community.</p>
+        <ul><li>Equipment and kit contributions</li><li>Education and player welfare support</li><li>Foundation and tournament initiatives</li><li>Community supporter acknowledgement</li></ul>
+        <a href="#contact">Support the community <span>↗</span></a>
+      </article>
+    </div>
+    <div class="sponsor-activation">
+      <div><div class="eyebrow">Partnership opportunities</div><h3>Make your support visible.</h3></div>
+      <div class="activation-list">
+        <div><span>01</span><strong>Team and kit support</strong><small>Help equip our academy categories and teams.</small></div>
+        <div><span>02</span><strong>Player development</strong><small>Back coaching, training resources and player pathways.</small></div>
+        <div><span>03</span><strong>Events and tournaments</strong><small>Support grassroots competitions and community events.</small></div>
+        <div><span>04</span><strong>Foundation projects</strong><small>Contribute to education, equipment and community support.</small></div>
+      </div>
+    </div>
+    <div class="sponsor-bottom-cta"><div><span class="eyebrow">Let's build something meaningful</span><strong>Your partnership starts with a conversation.</strong></div><a class="btn" href="#contact">Become a Majesty United partner <span aria-hidden="true">↗</span></a></div>
   </div>
 </section>
 <section class="media-hub" id="media">
