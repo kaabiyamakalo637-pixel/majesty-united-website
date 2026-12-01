@@ -18,6 +18,15 @@ drop policy if exists "Public can view active club partners" on public.club_part
 create policy "Public can view active club partners"
   on public.club_partners for select to anon, authenticated
   using (is_active = true);
+
+drop policy if exists "MUFA management can view all club partners" on public.club_partners;
+create policy "MUFA management can view all club partners"
+  on public.club_partners for select to authenticated
+  using (exists (
+    select 1 from public.staff_roles sr
+    where sr.user_id = auth.uid()
+      and sr.role in ('management','administrator')
+  ));
 drop policy if exists "MUFA management can manage club partners" on public.club_partners;
 create policy "MUFA management can manage club partners"
   on public.club_partners for all to authenticated
