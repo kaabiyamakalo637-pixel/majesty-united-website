@@ -40,6 +40,7 @@
   <button class="navbtn" data-view="upload">＋ Upload media</button>
   <button class="navbtn" data-view="review">✓ Review queue</button>
   <button class="navbtn" data-view="library">▧ Media library</button>\n  <button class="navbtn admin-only hidden" data-view="categories">⚽ Team categories</button>
+  <button class="navbtn admin-only hidden" data-view="messages">✉ Contact inbox</button>
   <a class="navbtn" href="/sponsorship-admin/" style="display:block;text-decoration:none">◇ Sponsorship Centre ↗</a>
  </aside>
  <main>
@@ -87,6 +88,11 @@
    <div class="panel"><h2>Albums awaiting review</h2><div id="pendingAlbums" class="tablewrap"><div class="empty">Loading…</div></div></div>
    <div class="panel section"><h2>Media awaiting review</h2><div id="pendingAssets" class="tablewrap"><div class="empty">Loading…</div></div></div>
   </section>
+  <section id="messages" class="view">
+   <div class="heading"><div><div class="eyebrow">Club communications</div><h1>Contact inbox</h1><div class="muted">Messages submitted through the public Majesty United website.</div></div><button class="btn" id="refreshMessages">Refresh inbox ↻</button></div>
+   <div id="messageInboxStatus" class="statusline" aria-live="polite"></div>
+   <div class="panel"><div id="contactMessages" class="tablewrap"><div class="empty">Loading messages…</div></div></div>
+  </section>
   <section id="categories" class="view">
    <div class="heading"><div><div class="eyebrow">Academy structure</div><h1>Team categories</h1><div class="muted">Rename teams, change their details, reorder or add new categories.</div></div></div>
    <div class="panel"><h2>Add a team category</h2><form id="categoryForm" class="category-form">
@@ -130,6 +136,7 @@
    if(name==="albums") loadAlbums();
    if(name==="upload") loadAlbums();
    if(name==="review") loadReview();\n   if(name==="categories"&&isAdmin()) loadCategories();
+   if(name==="messages"&&isAdmin()) loadContactMessages();
    if(name==="library") loadMediaLibrary();
  }
  document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
@@ -167,6 +174,31 @@
  $("signout").addEventListener("click",async()=>{await client.auth.signOut();location.reload();});
  client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!currentUser) setTimeout(()=>enter(session.user),0);});
 
+ async function loadContactMessages(){
+   if(!isAdmin()) return;
+   const host=$("contactMessages"),status=$("messageInboxStatus");
+   host.innerHTML='<div class="empty">Loading contact messages…</div>';
+   const {data,error}=await client.from("public_contact_messages")
+     .select("id,name,email,subject,message,status,created_at")
+     .order("created_at",{ascending:false}).limit(100);
+   if(error){
+     host.innerHTML='<div class="message error">'+escapeHtml(errorText(error))+'</div>';
+     status.textContent="Unable to load messages. Check management access and the contact-message policy.";
+     return;
+   }
+   status.textContent=(data||[]).length+" message(s), showing the latest 100.";
+   if(!data?.length){host.innerHTML='<div class="empty">Your inbox is clear. New website enquiries will appear here.</div>';return;}
+   host.innerHTML='<table><thead><tr><th>Received</th><th>Sender</th><th>Subject and message</th><th>Status</th><th>Update</th></tr></thead><tbody>'+
+     data.map(m=>'<tr><td>'+escapeHtml(new Date(m.created_at).toLocaleString())+'</td><td><strong>'+escapeHtml(m.name)+'</strong><br><a href="mailto:'+escapeHtml(m.email)+'">'+escapeHtml(m.email)+'</a></td><td><strong>'+escapeHtml(m.subject)+'</strong><p style="white-space:pre-wrap;max-width:460px">'+escapeHtml(m.message)+'</p></td><td><span class="pill">'+escapeHtml(m.status)+'</span></td><td><select data-message-status="'+m.id+'" aria-label="Update message status"><option value="new"'+(m.status==="new"?" selected":"")+'>New</option><option value="read"'+(m.status==="read"?" selected":"")+'>Read</option><option value="replied"'+(m.status==="replied"?" selected":"")+'>Replied</option><option value="archived"'+(m.status==="archived"?" selected":"")+'>Archived</option></select></td></tr>').join("")+
+     '</tbody></table>';
+   host.querySelectorAll("[data-message-status]").forEach(select=>select.addEventListener("change",async()=>{
+     select.disabled=true;
+     const {error}=await client.from("public_contact_messages").update({status:select.value}).eq("id",select.dataset.messageStatus);
+     if(error){showMessage("messageInboxStatus",errorText(error),"error");select.disabled=false;return;}
+     showMessage("messageInboxStatus","Message status updated.","ok");
+     await loadContactMessages();
+   }));
+ }
  async function loadCategories(){
   const host=$("categoryList");
   const {data,error}=await client.from("academy_categories").select("id,slug,name,stage,description,focus,display_order,is_active").order("display_order");
@@ -361,6 +393,7 @@
  $("libraryAlbum").addEventListener("change",loadMediaLibrary);
  $("refresh").addEventListener("click",async()=>{await loadOverview();await loadAlbums();});
  $("refreshReview").addEventListener("click",loadReview);
+ $("refreshMessages").addEventListener("click",loadContactMessages);
  (async()=>{const {data:{session}}=await client.auth.getSession();if(session?.user)await enter(session.user);})();
 })();
 </script>
