@@ -425,6 +425,105 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .faq-item[open] summary b{transform:rotate(45deg)}
 .faq-item p{max-width:680px;color:var(--muted);line-height:1.75;margin:0;padding:0 34px 21px 2px}
 @media(max-width:760px){.faq-layout{grid-template-columns:1fr;gap:28px}.faq-intro p{max-width:600px}.faq-item summary{padding:17px 2px}}
+
+/* FINAL DENSITY PASS: reduce dead space and make the homepage easier to scan */
+section{padding:62px 0}
+.hero{min-height:590px}
+.hero-content{padding:58px 0 48px}
+.hero-foot{margin-top:38px;gap:34px}
+.club-pulse{padding:42px 0 48px}
+.pulse-grid{gap:34px}
+.pulse-copy h2{font-size:clamp(38px,4.4vw,58px)}
+.pulse-feature{padding:15px 18px}
+.section-head{margin-bottom:28px}
+#teams{padding:64px 0}
+#teams .section-head{margin-bottom:28px}
+.team{min-height:188px;padding:19px}
+.team h3{margin:17px 0 5px}
+.team-note{margin-top:14px;padding:14px 17px}
+#pathway{padding:58px 0}
+#pathway .section-head{margin-bottom:25px}
+.path{min-height:170px;padding:23px 22px}
+.path h3{margin:20px 0 8px}
+.training-model{margin-top:24px;padding:25px}
+.training-steps{margin-top:16px}
+.training-step{padding:15px}
+.player-spotlight{padding:60px 0}
+.spotlight-heading{margin:28px 0 18px;padding-bottom:14px}
+.spotlight-image{height:190px}
+.spotlight-copy{padding:15px}
+.partners-band{padding:64px 0}
+.partners-showcase-head{padding-bottom:42px;gap:34px}
+.partners-impact-panel{min-height:245px;padding:27px}
+.partners-impact-panel>strong{margin:18px 0 12px}
+.sponsor-tier{min-height:320px;padding:20px 18px}
+.tier-symbol{margin:18px 0 13px}
+.sponsor-tier>p{min-height:0}
+.sponsor-tier li{padding:7px 0 7px 16px}
+.sponsor-activation{padding:38px 0;margin-top:38px;gap:28px}
+.partner-logo-showcase{margin-bottom:24px}
+.faq-section{padding:58px 0}
+.faq-item summary{padding:15px 2px}
+.media-hub{padding:58px 0}
+.media-category{min-height:130px;padding:18px}
+.live-media-feed{margin-top:34px;padding-top:25px}
+.foundation-grid{gap:36px}
+.foundation-card,.foundation-focus{padding:26px}
+.rtl{padding:62px 0}
+.rtl-box{padding:clamp(24px,4vw,48px)}
+.academy-join{margin-top:22px;padding:20px 24px}
+.contact{padding:62px 0}
+.contact-panel{padding:27px}
+footer{padding:25px 0}
+@media(max-width:900px){
+ .wrap{width:calc(100% - 44px)}
+ section{padding:48px 0}
+ .hero{min-height:540px;gap:18px}
+ .hero-content{padding:42px 0}
+ .hero h1{font-size:clamp(48px,7vw,76px);letter-spacing:-3px}
+ .hero-foot{margin-top:28px;gap:22px}
+ .pulse-grid{gap:24px}
+ .pulse-feature{padding:13px 15px}
+ .about-grid{gap:30px}
+ .about-photo{min-height:390px}
+ #teams{padding:50px 0}
+ .team{min-height:168px;padding:16px}
+ .team h3{font-size:27px;margin:14px 0 5px}
+ .path{min-height:150px;padding:18px}
+ .spotlight-grid{gap:12px}
+ .spotlight-image{height:165px}
+ .partners-showcase-head{padding-bottom:32px}
+ .sponsor-tier{min-height:295px;padding:17px 14px}
+ .sponsor-tier h4{font-size:19px}
+ .sponsor-tier li{font-size:10px}
+ .media-category-grid{gap:10px}
+ .media-category{min-height:112px;padding:14px}
+ .foundation-grid{gap:26px}
+}
+@media(max-width:680px){
+ section{padding:42px 0}
+ .hero{min-height:0;padding-bottom:24px}
+ .hero-content{padding:52px 0 30px}
+ .hero-showcase{margin-bottom:20px}
+ .club-pulse{padding:34px 0}
+ .pulse-grid{gap:20px}
+ .section-head{margin-bottom:22px}
+ #teams{padding:44px 0}
+ .team{min-height:155px}
+ .player-spotlight{padding:44px 0}
+ .spotlight-heading{margin:22px 0 15px}
+ .partners-band{padding:46px 0}
+ .partners-showcase-head{padding-bottom:28px}
+ .sponsor-tier{min-height:0}
+ .sponsor-activation{padding:28px 0;margin-top:28px}
+ .faq-section{padding:42px 0}
+ .media-hub{padding:42px 0}
+ .rtl{padding:44px 0}
+ .contact{padding:44px 0}
+ .about-photo{min-height:300px}
+ .academy-join{margin-top:16px;padding:18px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
