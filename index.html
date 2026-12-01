@@ -154,6 +154,16 @@ e */
     @media(max-width:1024px){.origin-layout{grid-template-columns:1fr}.origin-poster{max-width:380px;margin:0 auto}.origin-poster img{min-height:0;height:auto;max-height:520px;object-fit:contain}.origin-gallery{grid-template-rows:repeat(2,240px)}.origin-photo{height:240px}}
     @media(max-width:760px){.origin-heading{grid-template-columns:1fr;gap:17px}.origin-heading h2{font-size:46px}.origin-layout{grid-template-columns:1fr}.origin-poster{max-width:360px;margin:0 auto}.origin-poster img{min-height:0;height:auto;max-height:520px;object-fit:contain}.origin-gallery{min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,190px)}.origin-photo{height:190px}.origin-photo-featured{grid-column:auto;grid-row:auto}.origin-foot{grid-template-columns:1fr;gap:9px}}
     @media(max-width:420px){.origin-gallery{grid-template-rows:repeat(2,155px);gap:8px}.origin-photo{height:155px}.origin-photo figcaption{padding:10px;font-size:8px;letter-spacing:.8px}}
+
+    .origin-poster,.origin-photo{cursor:zoom-in}
+    .origin-poster:focus-within,.origin-photo:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+    .origin-lightbox{width:min(94vw,1100px);max-width:none;max-height:92vh;padding:0;border:1px solid rgba(201,163,75,.45);background:#090708;color:#fff;overflow:hidden}
+    .origin-lightbox::backdrop{background:rgba(0,0,0,.92);backdrop-filter:blur(5px)}
+    .origin-lightbox-inner{position:relative;display:flex;flex-direction:column;align-items:center;max-height:92vh;padding:14px}
+    .origin-lightbox img{display:block;max-width:100%;max-height:calc(92vh - 78px);width:auto;height:auto;object-fit:contain}
+    .origin-lightbox p{margin:12px 48px 2px;color:#e8dfd5;text-align:center;font-size:12px;letter-spacing:.7px}
+    .origin-lightbox-close{position:absolute;top:20px;right:20px;width:42px;height:42px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:2}
+    @media(max-width:600px){.origin-lightbox{width:96vw}.origin-lightbox-inner{padding:8px}.origin-lightbox img{max-height:82vh}.origin-lightbox-close{top:12px;right:12px}}
 </style>
 </head>
 <body>
@@ -370,6 +380,17 @@ e */
   </script>
 <script>
 (()=>{const grid=document.getElementById("mufa-partner-logos"),status=document.getElementById("partner-directory-status");if(!grid||!window.supabase)return;const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));async function load(){try{const {data,error}=await db.from("club_partners").select("name,tier,logo_path,website_url").eq("is_active",true).order("display_order").limit(20);if(error)throw error;if(!data?.length){grid.innerHTML='<div class="partner-logo-empty">We are preparing our official partner directory. Partner announcements will appear here.</div>';return;}grid.innerHTML=data.map(p=>{const url=p.logo_path?db.storage.from("partner-logos").getPublicUrl(p.logo_path).data.publicUrl:"";const card='<div class="partner-logo-card">'+(url?'<img loading="lazy" src="'+esc(url)+'" alt="'+esc(p.name)+' logo">':'<strong>'+esc(p.name)+'</strong>')+'<small>'+esc(p.tier)+'</small>'+(url?'<strong>'+esc(p.name)+'</strong>':'')+'</div>';return p.website_url?'<a href="'+esc(p.website_url)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">'+card+'</a>':card;}).join("");status.textContent="Organisations supporting The Royal Lions";}catch(e){console.error("MUFA partner directory",e);grid.innerHTML='<div class="partner-logo-empty">Partner information will be published here as the directory goes live.</div>';}}load();})();
+</script>
+
+<dialog class="origin-lightbox" id="origin-lightbox" aria-label="Expanded historical photograph">
+  <div class="origin-lightbox-inner">
+    <button class="origin-lightbox-close" type="button" aria-label="Close enlarged photograph">×</button>
+    <img id="origin-lightbox-image" alt=""/>
+    <p id="origin-lightbox-caption"></p>
+  </div>
+</dialog>
+<script>
+(()=>{const dialog=document.getElementById('origin-lightbox');if(!dialog)return;const large=dialog.querySelector('#origin-lightbox-image');const caption=dialog.querySelector('#origin-lightbox-caption');const close=dialog.querySelector('.origin-lightbox-close');document.querySelectorAll('#our-beginnings .origin-poster img,#our-beginnings .origin-photo img').forEach(img=>{img.setAttribute('tabindex','0');img.setAttribute('role','button');img.setAttribute('aria-label','View larger image: '+img.alt);const open=()=>{large.src=img.currentSrc||img.src;large.alt=img.alt;caption.textContent=img.closest('figure')?.querySelector('figcaption')?.textContent||img.alt;dialog.showModal();};img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});})();
 </script>
 </body>
 </html>
