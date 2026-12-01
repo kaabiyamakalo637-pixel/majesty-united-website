@@ -72,8 +72,9 @@
    <div class="heading"><div><div class="eyebrow">Content contribution</div><h1>Upload media</h1><div class="muted">Upload photos and videos into an album.</div></div></div>
    <div class="panel">
     <form id="uploadForm">
-     <div class="field"><label>Select album</label><select id="uploadAlbum" required><option value="">Choose an album</option></select></div>
-     <div class="uploadbox"><div class="field"><label>Choose photos or videos</label><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,video/mp4,video/webm,video/quicktime" multiple required></div><p class="small muted">Accepted: JPG, PNG, WebP, AVIF, HEIC, MP4, WebM and MOV. Files upload to private storage.</p></div>
+     <div class="field"><label>Choose where to save</label><select id="uploadAlbum" required><option value="">Choose an existing album</option><option value="__new">＋ Create a new album and upload</option></select></div>
+     <div id="quickAlbumFields" class="panel hidden"><h2>New album details</h2><div class="formgrid"><div class="field"><label>Album title</label><input id="quickAlbumTitle" maxlength="160" placeholder="e.g. U17 Saturday Match"></div><div class="field"><label>Media category</label><select id="quickAlbumCategory"><option value="matchday">Matchday</option><option value="training">Training</option><option value="tournaments">Tournaments</option><option value="teams">Teams</option><option value="player_spotlight">Player Spotlight</option><option value="foundation">Foundation</option><option value="community">Community</option><option value="club">Club</option></select></div></div><div class="formgrid"><div class="field"><label>Team</label><select id="quickAlbumTeam"><option value="">Not specified</option><option>2017</option><option>2015</option><option>2013</option><option>2011</option><option>2008/09</option><option>U23</option><option>Seniors</option><option>Women’s Team</option></select></div><div class="field"><label>Event date</label><input id="quickAlbumDate" type="date"></div></div><div class="field"><label>Description</label><input id="quickAlbumDescription" maxlength="500" placeholder="Optional short description"></div></div>
+     <div class="uploadbox" id="mediaDropzone"><div style="font-size:30px">＋</div><strong>Tap to choose photos or videos</strong><p class="small muted">Or drag files here. You may select multiple files at once.</p><input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,video/mp4,video/webm,video/quicktime" multiple required><div id="selectedFiles" class="file-preview"></div><p class="small muted">Accepted: JPG, PNG, WebP, AVIF, HEIC, MP4, WebM and MOV. Files upload to private storage.</p></div>
      <div class="field"><label>Shared caption (optional)</label><textarea id="mediaCaption" placeholder="Add a caption for this batch"></textarea></div>
      <button class="btn primary">Upload selected media</button>
     </form>
@@ -244,11 +245,29 @@
    const {error}=await client.from("majesty_media_albums").update({status:"published",published_at:now,reviewed_by:currentUser.id,reviewed_at:now}).eq("id",id);
    if(error){alert(errorText(error));return;}await loadAlbums();await loadReview();await loadOverview();
  }
+ $("uploadAlbum").addEventListener("change",()=>{$("quickAlbumFields").classList.toggle("hidden",$("uploadAlbum").value!=="__new");});
+ $("mediaDropzone").addEventListener("click",e=>{if(e.target.id!=="mediaFiles")$("mediaFiles").click();});
+ ["dragenter","dragover"].forEach(name=>$("mediaDropzone").addEventListener(name,e=>{e.preventDefault();$("mediaDropzone").classList.add("drag");}));
+ ["dragleave","drop"].forEach(name=>$("mediaDropzone").addEventListener(name,e=>{e.preventDefault();$("mediaDropzone").classList.remove("drag");if(name==="drop"){$("mediaFiles").files=e.dataTransfer.files;renderSelectedFiles();}}));
+ $("mediaFiles").addEventListener("change",renderSelectedFiles);
+ function renderSelectedFiles(){
+  const files=[...$("mediaFiles").files];$("selectedFiles").innerHTML=files.map(f=>'<span class="file-chip">'+escapeHtml(f.name)+' · '+(f.size/1048576).toFixed(1)+' MB</span>').join("");
+ }
  $("uploadForm").addEventListener("submit",async e=>{
-   e.preventDefault();const albumId=$("uploadAlbum").value,files=[...$("mediaFiles").files];
-   if(!albumId||!files.length)return;
-   const album=albumsCache.find(a=>a.id===albumId);if(!album){showMessage("uploadMessage","Please refresh and select an album you own.","error");return;}
-   $("uploadProgress").textContent="Preparing upload…";showMessage("uploadMessage","Uploading files. Keep this page open.");
+   e.preventDefault();const files=[...$("mediaFiles").files];if(!files.length){showMessage("uploadMessage","Choose at least one photo or video.","error");return;}
+   let albumId=$("uploadAlbum").value,album;
+   if(albumId==="__new"){
+    const title=$("quickAlbumTitle").value.trim(),slug=slugify(title);
+    if(!title){showMessage("uploadMessage","Enter a title for the new album.","error");return;}
+    const {data:existing}=await client.from("majesty_media_albums").select("id").eq("slug",slug).maybeSingle();
+    const finalSlug=existing?slug+"-"+Date.now().toString().slice(-6):slug;
+    const payload={title,slug:finalSlug,category:$("quickAlbumCategory").value,team_category:$("quickAlbumTeam").value||null,event_date:$("quickAlbumDate").value||null,description:$("quickAlbumDescription").value.trim()||null,created_by:currentUser.id,status:isAdmin()?"draft":"pending",is_featured:false};
+    const {data:newAlbum,error}=await client.from("majesty_media_albums").insert(payload).select("id,title,category,status").single();
+    if(error){showMessage("uploadMessage","Could not create album: "+errorText(error),"error");return;}
+    album=newAlbum;albumId=newAlbum.id;
+   }else{album=albumsCache.find(a=>a.id===albumId);}
+   if(!albumId||!album){showMessage("uploadMessage","Choose an existing album or create a new one.","error");return;}
+   $("uploadProgress").textContent="Preparing upload…";showMessage("uploadMessage","Uploading your media. Keep this page open.");
    let done=0,failed=[];
    for(const file of files){
      const type=file.type.startsWith("video/")?"video":"image";
@@ -256,17 +275,15 @@
      const objectPath=`${currentUser.id}/${albumId}/original/${crypto.randomUUID()}-${safeName}`;
      const {error:storageError}=await client.storage.from(BUCKET).upload(objectPath,file,{contentType:file.type,upsert:false});
      if(storageError){failed.push(file.name+": "+storageError.message);continue;}
-     const {error:rowError}=await client.from("majesty_media_assets").insert({
-       album_id:albumId,uploaded_by:currentUser.id,media_type:type,original_path:objectPath,
-       original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,
-       caption:$("mediaCaption").value.trim()||null,status:"pending",processing_status:"uploaded"
-     });
+     const {error:rowError}=await client.from("majesty_media_assets").insert({album_id:albumId,uploaded_by:currentUser.id,media_type:type,original_path:objectPath,original_filename:file.name,mime_type:file.type,file_size_bytes:file.size,caption:$("mediaCaption").value.trim()||null,status:"pending",processing_status:"uploaded"});
      if(rowError){failed.push(file.name+": "+rowError.message);continue;}
      done++;$("uploadProgress").textContent=`Uploaded ${done} of ${files.length}`;
    }
    if(failed.length)showMessage("uploadMessage",`${done} uploaded. ${failed.length} failed. ${failed.join(" | ")}`,"error");
-   else showMessage("uploadMessage",`${done} file(s) uploaded and submitted for review.`,"ok");
-   $("mediaFiles").value="";await loadOverview();await loadReview();
+   else showMessage("uploadMessage",`${done} file(s) uploaded to "${album.title}" and submitted for review.`,"ok");
+   $("mediaFiles").value="";$("selectedFiles").innerHTML="";$("mediaCaption").value="";
+   if($("uploadAlbum").value==="__new"){$("quickAlbumFields").classList.add("hidden");$("quickAlbumTitle").value="";}
+   await loadAlbums();await loadOverview();await loadReview();
  });
  async function loadReview(){
    const [ar,mr]=await Promise.all([
