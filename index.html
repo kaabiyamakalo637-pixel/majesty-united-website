@@ -62,6 +62,90 @@
     @media(max-width:850px){.media-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:480px){.media-category{min-height:130px;padding:15px}.media-category strong{font-size:16px}.media-hub{padding:62px 0}}
 
+
+/* Royal Lions homepage refresh */
+:root{--red:#a51622;--red2:#d02b38;--gold:#d2ad5d;--ink:#090708;--panel:#151012;--line:rgba(255,255,255,.14)}
+body{background:#090708}
+header{background:rgba(9,7,8,.91)}
+.nav{height:88px}
+.brand strong{font-size:15px;letter-spacing:1.8px}
+.links{gap:22px}
+.hero{min-height:min(790px,calc(100vh - 90px));background-position:center 43%}
+.hero-content{max-width:760px;padding:112px 0 82px}
+.hero h1{font-size:clamp(54px,8vw,104px);letter-spacing:-4px;line-height:.91}
+.hero p{font-size:18px;line-height:1.75;max-width:590px}
+.hero-foot{margin-top:72px;max-width:620px;gap:54px}
+.metric strong{font-size:31px}
+.ticker{background:linear-gradient(90deg,#790d17,#a51622 55%,#690b14)}
+.club-pulse{padding:76px 0 84px;background:radial-gradient(ellipse at 15% 50%,rgba(165,22,34,.22),transparent 52%),#100b0d;border-bottom:1px solid var(--line)}
+.pulse-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}
+.pulse-copy h2{font-size:clamp(42px,6vw,72px);line-height:.98;letter-spacing:-2.5px;margin:18px 0}
+.pulse-copy h2 span{color:var(--gold)}
+.pulse-copy p{max-width:470px;color:var(--muted);font-size:16px}
+.pulse-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
+.text-link{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pulse-side{display:grid;gap:10px}
+.pulse-feature{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 18px;padding:20px 22px;background:linear-gradient(110deg,rgba(141,23,32,.22),rgba(255,255,255,.025));border:1px solid var(--line);transition:.2s}
+.pulse-feature:hover{border-color:var(--gold);transform:translateX(4px)}
+.pulse-index{grid-column:1/-1;color:var(--gold);font-size:9px;letter-spacing:2px}
+.pulse-feature strong{font-size:19px}
+.pulse-feature small{grid-column:1;color:var(--muted);font-size:12px}
+.pulse-feature b{grid-column:2;grid-row:2/4;align-self:center;color:var(--gold);font-size:23px}
+section{padding:112px 0}
+.section-head{margin-bottom:48px}
+.section-head h2{font-size:clamp(34px,4.5vw,56px)}
+.about-grid{gap:82px}
+.about-photo{min-height:570px}
+.about-copy h2{font-size:clamp(36px,4vw,52px);letter-spacing:-1.5px}
+.academy-pillars{gap:9px}
+.pillar-mini{padding:18px 15px;background:linear-gradient(145deg,rgba(165,22,34,.12),rgba(255,255,255,.025))}
+.dark-section{background:linear-gradient(180deg,#130d0f,#0c090a)}
+.team-grid{gap:12px}
+.team{min-height:240px;position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(120,16,26,.35),rgba(20,13,15,.96));border-color:rgba(255,255,255,.1)}
+.team:after{content:"MUFA";position:absolute;right:-7px;bottom:16px;font-size:70px;font-weight:900;letter-spacing:-5px;color:rgba(255,255,255,.025);pointer-events:none}
+.team>*{position:relative;z-index:1}
+.team h3{font-size:29px;letter-spacing:-.7px}
+.team:hover{background:linear-gradient(145deg,rgba(165,22,34,.5),#1a1113)}
+.pathway{border-color:rgba(210,173,93,.22)}
+.path{padding:38px 32px}
+.path h3{font-size:24px}
+.training-model{background:linear-gradient(130deg,#1c1114,#100b0d);padding:38px}
+.rtl{padding:110px 0;background-position:center 45%}
+.rtl-box{max-width:720px}
+.rtl h2{font-size:clamp(42px,6vw,72px);letter-spacing:-2px}
+.rtl-details{gap:10px}
+.rtl-detail{background:rgba(9,7,8,.76);padding:20px}
+.foundation-card{background:linear-gradient(145deg,#201316,#110c0d);padding:42px}
+.media-hub{background:linear-gradient(180deg,#100b0d,#1b1013)}
+.media-category{min-height:180px;background:linear-gradient(145deg,rgba(141,23,32,.28),#100b0d 80%);padding:24px}
+.media-category strong{font-size:21px}
+.news{overflow:hidden;transition:.2s}
+.news:hover{transform:translateY(-5px);border-color:var(--gold)}
+.news-img{height:220px;background:linear-gradient(135deg,#65121a,#170e10)}
+.news-body{padding:26px}
+.news-body h3{font-size:22px}
+.news-cta{background:linear-gradient(100deg,rgba(141,23,32,.2),rgba(255,255,255,.025));padding:28px}
+.contact{background:linear-gradient(120deg,#241014,#100b0d)}
+.contact-panel{background:rgba(9,7,8,.65);padding:36px}
+footer{background:#060506}
+.btn{padding:14px 21px;letter-spacing:1.2px}
+.btn:hover,.nav-cta:hover{box-shadow:0 10px 30px rgba(165,22,34,.25)}
+@media(max-width:900px){.pulse-grid{gap:38px}.about-grid{gap:42px}.team{min-height:210px}}
+@media(max-width:680px){
+ .nav{height:72px}.hero{min-height:690px;background-position:64% center}
+ .hero-content{padding:82px 0 62px}.hero h1{font-size:clamp(48px,13vw,72px);letter-spacing:-2.5px}
+ .hero p{font-size:15px}.hero-foot{margin-top:48px;gap:22px;justify-content:space-between}
+ .metric strong{font-size:25px}.metric span{font-size:9px;letter-spacing:.8px}
+ .club-pulse{padding:66px 0}.pulse-grid{grid-template-columns:1fr;gap:30px}
+ .pulse-copy h2{font-size:52px}.pulse-feature{padding:17px}
+ section{padding:76px 0}.about-photo{min-height:360px}
+ .team{min-height:190px}.team h3{font-size:22px}
+ .path{padding:26px 22px}.training-model{padding:22px}
+ .rtl{padding:76px 0}.foundation-card{padding:26px}
+ .media-category{min-height:150px;padding:18px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -103,6 +187,39 @@
 </div>
 </section>
 <div class="ticker"><div class="wrap"><span>Majesty United Football Academy</span><span>The Royal Lions</span><span>Developing talent · Building futures</span></div></div>
+<section class="club-pulse" aria-label="Majesty United club highlights">
+  <div class="wrap pulse-grid">
+    <div class="pulse-copy">
+      <div class="eyebrow">The Royal Lions · Basse, The Gambia</div>
+      <h2>One badge.<br><span>Eight teams.</span><br>One family.</h2>
+      <p>From the youngest players to senior football, follow the people, progress and moments shaping Majesty United.</p>
+      <div class="pulse-actions">
+        <a class="btn" href="#teams">Meet the teams</a>
+        <a class="text-link" href="/media/">View club media ↗</a>
+      </div>
+    </div>
+    <div class="pulse-side">
+      <a class="pulse-feature" href="https://majesty-united-player-portal.pages.dev/" target="_blank" rel="noopener">
+        <span class="pulse-index">01 / OFFICIAL RECORDS</span>
+        <strong>Player Portal</strong>
+        <small>Player profiles, academy records and official updates</small>
+        <b>↗</b>
+      </a>
+      <a class="pulse-feature" href="/rtl/">
+        <span class="pulse-index">02 / REGIONAL FOOTBALL</span>
+        <strong>Rising Talents League</strong>
+        <small>Follow the regional youth football pathway</small>
+        <b>↗</b>
+      </a>
+      <a class="pulse-feature" href="/media/">
+        <span class="pulse-index">03 / CLUB STORIES</span>
+        <strong>Majesty Media</strong>
+        <small>Matchdays, training, tournaments and community</small>
+        <b>↗</b>
+      </a>
+    </div>
+  </div>
+</section>
 <section id="about">
 <div class="wrap about-grid">
 <div class="about-photo"><div class="photo-caption">The Royal Lions · Basse, Upper River Region</div></div>
