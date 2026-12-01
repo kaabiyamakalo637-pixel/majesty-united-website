@@ -288,6 +288,41 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(220px,.62fr);gap:18px;padding-right:24px}.hero-showcase{min-height:330px;padding:20px}.showcase-mark{font-size:105px;letter-spacing:-8px}.partners-inner{gap:35px}}
 @media(max-width:680px){.hero{display:block;padding-right:0}.hero-content{padding-right:0}.hero-showcase{min-height:265px;margin:0 16px 35px}.showcase-mark{font-size:112px;margin:25px 0}.academy-join{align-items:flex-start;flex-direction:column;padding:23px}.partners-band{padding:70px 0}.partners-inner{grid-template-columns:1fr;gap:30px}.partners-copy h2{font-size:48px}.partners-offer{padding-left:20px}}
 
+
+/* Academy teams and player pathway visual upgrade */
+#teams{padding-top:108px;padding-bottom:108px}
+#teams .section-head{margin-bottom:48px}
+.team-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.team{position:relative;isolation:isolate;overflow:hidden;min-height:252px;padding:22px;background:
+ radial-gradient(circle at 88% 12%,rgba(210,173,93,.16),transparent 35%),
+ linear-gradient(145deg,#301317 0%,#191012 58%,#0d0a0b 100%);
+ border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.team:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(135deg,transparent 42%,rgba(165,22,34,.18));opacity:.9}
+.team:after{content:attr(data-age);position:absolute;z-index:-1;right:8px;top:44px;color:rgba(255,255,255,.055);font-size:clamp(42px,5vw,68px);font-weight:900;letter-spacing:-4px;line-height:1;white-space:nowrap;transform:rotate(-8deg)}
+.team .num{display:inline-flex;align-items:center;gap:9px;color:var(--gold);font-size:9px;letter-spacing:1.7px}
+.team .num:before{content:"";width:18px;height:2px;background:var(--red2)}
+.team h3{font-size:clamp(25px,2.5vw,34px);letter-spacing:-1px;margin:26px 0 7px}
+.team p{max-width:190px;font-size:12px;line-height:1.6;color:#d0c7c1}
+.team .arrow{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(210,173,93,.45);border-radius:50%;font-size:17px;transition:transform .2s,background .2s}
+.team:hover{border-color:var(--gold);transform:translateY(-5px);box-shadow:0 18px 36px rgba(0,0,0,.3)}
+.team:hover .arrow{background:var(--red);transform:translate(2px,-2px)}
+.team-note{margin-top:24px;padding:20px 22px;border-left:3px solid var(--gold);background:linear-gradient(90deg,rgba(201,163,75,.09),rgba(255,255,255,.025));font-size:13px;line-height:1.7}
+#pathway{background:linear-gradient(180deg,#0b0809,#151012);border-top:1px solid var(--line)}
+#pathway .section-head{margin-bottom:44px}
+.pathway{gap:12px;background:transparent;border:0}
+.path{position:relative;min-height:220px;padding:28px 26px 26px;background:linear-gradient(150deg,#211518,#120e10);border:1px solid var(--line);overflow:hidden}
+.path:after{content:"";position:absolute;right:14px;top:10px;width:70px;height:70px;border:1px solid rgba(210,173,93,.16);border-radius:50%;box-shadow:0 0 0 12px rgba(210,173,93,.025),0 0 0 24px rgba(210,173,93,.02)}
+.path small{display:inline-block;padding:6px 9px;border:1px solid rgba(210,173,93,.3);background:rgba(210,173,93,.06)}
+.path h3{font-size:23px;letter-spacing:-.5px;margin:30px 0 10px}
+.path p{max-width:300px;line-height:1.7}
+.training-model{background:linear-gradient(135deg,#1d1316,#100c0e);border-color:rgba(210,173,93,.2);box-shadow:0 16px 34px rgba(0,0,0,.18)}
+.training-step{position:relative}
+.training-step small{font-weight:800;letter-spacing:2px}
+.training-step strong{font-size:16px}
+.assessment-note{line-height:1.7}
+@media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team{min-height:220px}.pathway{grid-template-columns:1fr 1fr}.path:last-child{grid-column:1/-1}}
+@media(max-width:600px){#teams{padding:76px 0}.team-grid{gap:10px}.team{min-height:196px;padding:17px}.team h3{font-size:25px;margin-top:22px}.team p{font-size:11px}.team:after{font-size:46px;right:5px}.pathway{grid-template-columns:1fr}.path:last-child{grid-column:auto}.path{min-height:185px;padding:23px}.training-steps{grid-template-columns:1fr 1fr}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -383,16 +418,16 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 </section>
 <section class="dark-section" id="teams">
 <div class="wrap">
-<div class="section-head"><div><div class="eyebrow">The academy</div><h2>One academy.<br/>Every stage of the journey.</h2></div><p>Our age groups provide a development pathway from early football experiences through youth and senior competition.</p></div>
+<div class="section-head"><div><div class="eyebrow">The academy · 2026/27</div><h2>Eight teams.<br/>One Royal Lions pathway.</h2></div><p>Explore every stage of the academy, from first touches to senior football. Each group has its own focus, coaching priorities and route for progression.</p></div>
 <div class="team-grid">
-<a class="team" href="#contact"><span class="num">01 / FOUNDATION</span><div><h3>2017</h3><p>Early-stage football and movement skills</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">02 / DEVELOPMENT</span><div><h3>2015</h3><p>Building technique and confidence</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">03 / DEVELOPMENT</span><div><h3>2013</h3><p>Growing game understanding</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">04 / DEVELOPMENT</span><div><h3>2011</h3><p>Progressing individual performance</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">05 / YOUTH</span><div><h3>2008/09</h3><p>Preparing players for the next level</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">06 / TRANSITION</span><div><h3>U23</h3><p>Supporting the move into senior football</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">07 / SENIOR</span><div><h3>Seniors</h3><p>Competition, leadership and standards</p></div><span class="arrow">↗</span></a>
-<a class="team" href="#contact"><span class="num">08 / WOMEN'S FOOTBALL</span><div><h3>Women</h3><p>Creating space and opportunity through football</p></div><span class="arrow">↗</span></a>
+<a class="team" data-age="2017" href="#contact"><span class="num">01 / FOUNDATION</span><div><h3>2017</h3><p>Early-stage football and movement skills</p></div><span class="arrow">↗</span></a>
+<a class="team" data-age="2015" href="#contact"><span class="num">02 / DEVELOPMENT</span><div><h3>2015</h3><p>Building technique and confidence</p></div><span class="arrow">↗</span></a>
+<a class="team" data-age="2013" href="#contact"><span class="num">03 / DEVELOPMENT</span><div><h3>2013</h3><p>Growing game understanding</p></div><span class="arrow">↗</span></a>
+<a class="team" data-age="2011" href="#contact"><span class="num">04 / DEVELOPMENT</span><div><h3>2011</h3><p>Progressing individual performance</p></div><span class="arrow">↗</span></a>
+<a class="team" data-age="2008/09" href="#contact"><span class="num">05 / YOUTH</span><div><h3>2008/09</h3><p>Preparing players for the next level</p></div><span class="arrow">↗</span></a>
+<a class="team" data-age="U23" href="#contact"><span class="num">06 / TRANSITION</span><div><h3>U23</h3><p>Supporting the move into senior football</p></div><span class="arrow">↗</span></a>
+<a class="team" data-age="Seniors" href="#contact"><span class="num">07 / SENIOR</span><div><h3>Seniors</h3><p>Competition, leadership and standards</p></div><span class="arrow">↗</span></a>
+<a class="team" data-age="Women" href="#contact"><span class="num">08 / WOMEN'S FOOTBALL</span><div><h3>Women</h3><p>Creating space and opportunity through football</p></div><span class="arrow">↗</span></a>
 </div>
 <div class="team-note">Each group follows an age-appropriate development programme. Player placement and progression are guided by development needs and academy assessment.</div>
 <div class="academy-join"><div><small>YOUR JOURNEY STARTS HERE</small><h3>Ready to wear the badge?</h3><p>Contact the academy for registration enquiries and information about our development groups.</p></div><a class="btn" href="#contact">Join the academy ↗</a></div>
