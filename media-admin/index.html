@@ -329,6 +329,51 @@
      return `<article class="media-card">${preview}<div class="media-info"><strong>${title}</strong><p>${album} · ${escapeHtml(a.media_type)}</p>${caption?`<p>${caption}</p>`:""}</div></article>`;
    }).join("");
  }
+
+ // Player Spotlight Studio.
+ const spotCanvas=$("spotCanvas"),spotCtx=spotCanvas.getContext("2d");let spotGenerated=false,spotImages={main:null,portrait:null,action:null};
+ function loadSpotImage(file){return new Promise((resolve,reject)=>{if(!file){resolve(null);return;}if(!/^image\/(png|jpeg|webp)$/.test(file.type)){reject(new Error("Use a PNG, JPG or WebP image."));return;}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("A selected photograph could not be opened."));};img.src=url;});}
+ function drawSpotImage(img,x,y,w,h,mode="contain"){if(!img)return;const scale=mode==="cover"?Math.max(w/img.width,h/img.height):Math.min(w/img.width,h/img.height),dw=img.width*scale,dh=img.height*scale;spotCtx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
+ function spotText(t,x,y,size,color,weight="800",align="left"){spotCtx.save();spotCtx.font=weight+" "+size+"px Arial,sans-serif";spotCtx.textAlign=align;spotCtx.textBaseline="alphabetic";spotCtx.shadowColor="rgba(0,0,0,.65)";spotCtx.shadowBlur=9;spotCtx.fillStyle=color;spotCtx.fillText(t,x,y);spotCtx.restore();}
+ function renderSpotlight(){
+  const ctx=spotCtx,name=$("spotName").value.trim().toUpperCase(),position=$("spotPosition").value.toUpperCase(),category=$("spotCategory").value.toUpperCase();
+  if(!name||!spotImages.main){showMessage("spotMessage","Enter the player name and upload the main photograph.","error");return false;}
+  ctx.clearRect(0,0,1080,1350);const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,"#09090b");bg.addColorStop(.55,"#171719");bg.addColorStop(1,"#050506");ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+  ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle="#fff";ctx.lineWidth=2;for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(0,760+i*48);ctx.lineTo(1080,520+i*48);ctx.stroke();}ctx.restore();
+  const glow=ctx.createRadialGradient(720,150,10,720,150,520);glow.addColorStop(0,"rgba(255,255,255,.22)");glow.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=glow;ctx.fillRect(200,0,880,650);
+  ctx.fillStyle="#8d1720";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(270,0);ctx.lineTo(0,235);ctx.closePath();ctx.fill();ctx.fillStyle="#b8202b";ctx.beginPath();ctx.moveTo(1080,860);ctx.lineTo(1080,1350);ctx.lineTo(760,1350);ctx.closePath();ctx.fill();ctx.strokeStyle="#d4ad57";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,225);ctx.lineTo(225,0);ctx.stroke();
+  if(spotImages.portrait){ctx.save();ctx.globalAlpha=.34;ctx.filter="grayscale(1) contrast(1.1)";drawSpotImage(spotImages.portrait,540,20,520,690,"cover");ctx.restore();}
+  const crest=$("officialCrest");const foreground=()=>{
+   ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=18;ctx.fillStyle="#f4f0e8";ctx.beginPath();ctx.arc(145,145,103,0,Math.PI*2);ctx.fill();ctx.restore();ctx.save();ctx.beginPath();ctx.arc(145,145,96,0,Math.PI*2);ctx.clip();ctx.drawImage(crest,49,49,192,192);ctx.restore();
+   spotText("MAJESTY UNITED",280,118,51,"#fff","900");spotText("FOOTBALL ACADEMY",282,166,28,"#e8bd58","800");spotText("PLAYER",55,335,82,"#fff","900");spotText("SPOTLIGHT",55,415,82,"#e8bd58","900");
+   ctx.save();ctx.translate(55,440);ctx.rotate(-.09);ctx.fillStyle="#d21f2e";ctx.fillRect(0,0,330,9);ctx.restore();
+   ctx.save();ctx.shadowColor="rgba(255,190,50,.28)";ctx.shadowBlur=35;drawSpotImage(spotImages.main,410,220,630,930,"contain");ctx.restore();
+   if(spotImages.action){ctx.save();ctx.fillStyle="#d4ad57";ctx.fillRect(825,780,220,365);ctx.fillStyle="#080808";ctx.fillRect(831,786,208,353);ctx.beginPath();ctx.rect(831,786,208,353);ctx.clip();drawSpotImage(spotImages.action,831,786,208,353,"cover");ctx.restore();}
+   ctx.save();ctx.fillStyle="rgba(8,8,10,.88)";ctx.fillRect(28,825,555,185);ctx.fillStyle="#a51e29";ctx.fillRect(28,825,13,185);ctx.restore();spotText(name.length>17?name.slice(0,17):name,62,905,name.length>13?55:72,"#fff","900");spotText(position,64,970,40,"#e9bc54","900");
+   ctx.save();ctx.strokeStyle="#d3ad58";ctx.lineWidth=3;ctx.strokeRect(48,1040,465,92);ctx.strokeRect(48,1148,465,92);ctx.restore();spotText("POSITION",75,1076,23,"#fff","700");spotText(position,75,1115,34,"#e9bc54","900");spotText("CATEGORY",75,1184,23,"#fff","700");spotText(category,75,1223,34,"#e9bc54","900");
+   ctx.fillStyle="#09090b";ctx.fillRect(0,1270,1080,80);ctx.fillStyle="#d3ad58";ctx.fillRect(0,1264,1080,5);ctx.save();ctx.font="800 24px Arial";ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(($("spotSlogan").value.trim()||"ONE ACADEMY. DEVELOPING TALENT. BUILDING FUTURES.").toUpperCase(),540,1310,1010);ctx.restore();
+   spotGenerated=true;$("spotDownload").disabled=false;$("spotSave").disabled=false;showMessage("spotMessage","Poster generated. Review the preview before saving.","ok");
+  };if(crest.complete&&crest.naturalWidth)foreground();else crest.onload=foreground;return true;
+ }
+ $("spotGenerate").addEventListener("click",async()=>{try{showMessage("spotMessage","Preparing photographs…");spotImages.main=await loadSpotImage($("spotMain").files[0]);spotImages.portrait=await loadSpotImage($("spotPortrait").files[0]);spotImages.action=await loadSpotImage($("spotAction").files[0]);renderSpotlight();}catch(e){showMessage("spotMessage",errorText(e),"error");}});
+ $("spotReset").addEventListener("click",()=>{["spotName","spotMain","spotPortrait","spotAction"].forEach(id=>$(id).value="");$("spotPosition").selectedIndex=0;$("spotCategory").value="Seniors";$("spotGuardianConsent").checked=false;$("spotManagementConfirm").checked=false;spotImages={main:null,portrait:null,action:null};spotGenerated=false;spotCtx.clearRect(0,0,1080,1350);spotCtx.fillStyle="#101012";spotCtx.fillRect(0,0,1080,1350);spotText("PLAYER SPOTLIGHT",540,650,64,"#d4ad57","900","center");$("spotDownload").disabled=true;$("spotSave").disabled=true;$("spotMessage").innerHTML="";});
+ $("spotManagementConfirm").addEventListener("change",e=>{if(e.target.checked&&!isAdmin()){e.target.checked=false;showMessage("spotMessage","Only Management or Administrator accounts may confirm public consent.","error");}});
+ $("spotDownload").addEventListener("click",()=>{if(!spotGenerated)return;spotCanvas.toBlob(blob=>{if(!blob){showMessage("spotMessage","Poster export failed. Generate the preview again.","error");return;}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(slugify($("spotName").value)||"player")+"-spotlight.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);},"image/png");});
+ $("spotSave").addEventListener("click",async()=>{
+  if(!spotGenerated||!isAdmin()){showMessage("spotMessage","Only Management or Administrator accounts may save a spotlight.","error");return;}
+  const player=$("spotName").value.trim(),hasConsent=$("spotGuardianConsent").checked&&$("spotManagementConfirm").checked;
+  if(!player){showMessage("spotMessage","Enter the player's name first.","error");return;}if($("spotManagementConfirm").checked&&!$("spotGuardianConsent").checked){showMessage("spotMessage","Confirm written player or guardian consent before management approval.","error");return;}
+  $("spotSave").disabled=true;showMessage("spotMessage","Saving poster to the private media library…");
+  try{
+   const slug=slugify(player),now=new Date().toISOString();
+   const {data:album,error:albumError}=await client.from("majesty_media_albums").insert({title:"Player Spotlight: "+player,slug:"player-spotlight-"+slug+"-"+Date.now().toString().slice(-6),category:"player_spotlight",team_category:$("spotCategory").value,event_date:null,description:"Official player spotlight. Position: "+$("spotPosition").value+". Category: "+$("spotCategory").value+".",created_by:currentUser.id,status:"draft",is_featured:false,public_consent_confirmed:hasConsent,public_consent_confirmed_by:hasConsent?currentUser.id:null,public_consent_confirmed_at:hasConsent?now:null}).select("id").single();if(albumError)throw albumError;
+   const blob=await new Promise((resolve,reject)=>spotCanvas.toBlob(b=>b?resolve(b):reject(new Error("Poster export failed.")),"image/png")),objectPath=currentUser.id+"/"+album.id+"/original/"+crypto.randomUUID()+"-"+slug+"-spotlight.png";
+   const {error:storageError}=await client.storage.from(BUCKET).upload(objectPath,blob,{contentType:"image/png",upsert:false});if(storageError)throw storageError;
+   const {error:assetError}=await client.from("majesty_media_assets").insert({album_id:album.id,uploaded_by:currentUser.id,media_type:"image",original_path:objectPath,original_filename:slug+"-spotlight.png",mime_type:"image/png",file_size_bytes:blob.size,caption:"Official Player Spotlight: "+player,status:"approved",processing_status:"not_required"});if(assetError)throw assetError;
+   showMessage("spotMessage",hasConsent?"Spotlight saved as Draft. Consent is confirmed. Publish it from Albums after final review.":"Spotlight saved as Draft. Consent is not confirmed, so the database will block publication.","ok");await loadAlbums();await loadOverview();
+  }catch(e){showMessage("spotMessage","Could not save spotlight: "+errorText(e),"error");}finally{$("spotSave").disabled=false;}
+ });
+
  $("refreshLibrary").addEventListener("click",loadMediaLibrary);
  $("libraryAlbum").addEventListener("change",loadMediaLibrary);
  $("refresh").addEventListener("click",async()=>{await loadOverview();await loadAlbums();});
