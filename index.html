@@ -165,6 +165,69 @@ footer{background:#060506}
  .live-story-placeholder{height:100%;display:grid;place-items:center;color:rgba(255,255,255,.28);font-weight:900;letter-spacing:3px;font-size:24px}
  @media(max-width:680px){.live-media-grid{grid-template-columns:1fr}.live-media-heading{align-items:flex-start;flex-direction:column}.live-story-image{height:230px}}
  
+
+/* ROYAL LIONS VISUAL REDESIGN */
+:root{--red:#a71925;--red2:#d12b39;--gold:#d5ad62;--ink:#090708;--panel:#151012;--paper:#f5f0e8;--muted:#b8ada7;--line:rgba(255,255,255,.12);--max:1280px}
+body{background:#090708;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.wrap{width:min(var(--max),calc(100% - 64px))}
+header{background:rgba(8,6,7,.92);border-bottom:1px solid rgba(213,173,98,.22)}
+.nav{height:88px}.crest-slot{width:60px;height:60px;flex-basis:60px}
+.brand strong{font-size:15px;letter-spacing:2px}.brand small{font-size:9px;letter-spacing:3px}
+.links{gap:21px;font-size:10px;font-weight:800;letter-spacing:1.35px}
+.nav-cta{padding:13px 18px;background:var(--red);border:1px solid var(--red);font-size:10px;letter-spacing:1.3px}
+.hero{min-height:min(820px,calc(100vh - 88px));background-position:center right;background-size:cover}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,4,5,.97) 0%,rgba(5,4,5,.88) 35%,rgba(5,4,5,.38) 72%,rgba(5,4,5,.12) 100%),linear-gradient(0deg,#090708 0%,transparent 28%)}
+.hero-content{z-index:2;max-width:760px;padding:120px 0 90px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:12px;padding:9px 14px;border:1px solid rgba(213,173,98,.35);background:rgba(8,6,7,.55);font-size:10px;letter-spacing:3px}
+.hero h1{font-size:clamp(58px,8.4vw,112px);line-height:.88;letter-spacing:-5px;margin:30px 0 24px;font-weight:950}
+.hero h1 span{color:var(--gold);text-shadow:0 8px 40px rgba(213,173,98,.12)}
+.hero p{font-size:16px;line-height:1.8;max-width:510px;color:#e1d9d4}
+.actions{gap:14px;margin-top:34px}.btn{padding:15px 22px;font-size:10px;letter-spacing:1.5px;font-weight:900}.btn.outline{border-color:rgba(255,255,255,.5);background:rgba(10,8,9,.38)}
+.hero-foot{max-width:610px;gap:55px;margin-top:72px;padding-top:25px;border-color:rgba(255,255,255,.2)}
+.metric strong{font-size:34px;line-height:1.1}.metric span{font-size:9px;letter-spacing:1.8px}
+.ticker{background:#a71925;padding:14px 0}.ticker .wrap{font-size:10px;letter-spacing:2.4px}
+section{padding:112px 0}
+.section-head{margin-bottom:52px;align-items:flex-end}.section-head h2{font-size:clamp(36px,5vw,62px);letter-spacing:-2px;line-height:.98}
+.section-head p{font-size:13px;line-height:1.8;max-width:390px}
+.dark-section{background:linear-gradient(180deg,#100c0e,#090708)}
+.team-grid{gap:14px}
+.team{min-height:275px;padding:26px;background:linear-gradient(145deg,rgba(34,18,21,.94),rgba(12,9,10,.98));border:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden}
+.team:before{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(213,173,98,.12);border-radius:50%;right:-65px;top:-75px;box-shadow:0 0 0 22px rgba(213,173,98,.025),0 0 0 44px rgba(213,173,98,.02)}
+.team:hover{border-color:var(--gold);background:linear-gradient(145deg,#3a171e,#130d0f)}
+.team .num{font-size:9px;letter-spacing:2.4px}.team h3{font-size:34px;letter-spacing:-1px;margin:22px 0 5px}.team p{font-size:11px;max-width:190px;line-height:1.6}
+.pathway{gap:1px;background:rgba(213,173,98,.24);border-color:rgba(213,173,98,.24)}
+.path{padding:36px 30px;background:linear-gradient(145deg,#171113,#0e0a0b)}
+.path h3{font-size:24px;letter-spacing:-.5px}.path p{line-height:1.8}
+.rtl{background-position:center;background-size:cover;border-top:1px solid rgba(213,173,98,.15);border-bottom:1px solid rgba(213,173,98,.15)}
+.rtl-box{padding:clamp(30px,6vw,76px);background:linear-gradient(120deg,rgba(10,7,8,.94),rgba(10,7,8,.72));border:1px solid rgba(213,173,98,.28)}
+.rtl-box h2{font-size:clamp(42px,7vw,78px);line-height:.9;letter-spacing:-3px}
+.foundation-grid{gap:70px;align-items:center}
+.foundation-card,.foundation-focus{background:linear-gradient(145deg,#1b1215,#0e0a0b);border:1px solid rgba(213,173,98,.2);padding:34px}
+.news-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:stretch}
+.news{background:linear-gradient(145deg,#1b1215,#0e0a0b);border:1px solid rgba(255,255,255,.1)}
+.match-centre-feature{border-color:rgba(213,173,98,.35)}
+.contact{background:linear-gradient(135deg,#211114,#0c090a);border-top:1px solid rgba(213,173,98,.2)}
+.contact h2{font-size:clamp(42px,6vw,68px);letter-spacing:-2px}
+.contact-panel{border-color:rgba(213,173,98,.25);background:#100b0d;padding:38px}
+footer{background:#060506;border-top:1px solid rgba(213,173,98,.2)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media(max-width:900px){.wrap{width:min(100% - 40px,var(--max))}.hero{min-height:700px}.hero h1{font-size:clamp(58px,10vw,88px)}.news-grid{grid-template-columns:1fr 1fr}.links{gap:13px}}
+@media(max-width:680px){
+ .wrap{width:calc(100% - 34px)}section{padding:76px 0}
+ .nav{height:72px}.crest-slot{width:49px;height:49px;flex-basis:49px}
+ .hero{min-height:760px;background-position:62% center}
+ .hero:after{background:linear-gradient(90deg,rgba(5,4,5,.94),rgba(5,4,5,.66)),linear-gradient(0deg,#090708 0%,transparent 48%)}
+ .hero-content{padding:90px 0 55px}.hero h1{font-size:clamp(54px,14vw,76px);letter-spacing:-3px;margin:25px 0 20px}
+ .hero p{font-size:14px;max-width:390px}.hero-foot{gap:24px;margin-top:48px;flex-wrap:wrap}.metric strong{font-size:28px}.metric span{font-size:8px}
+ .section-head{display:block;margin-bottom:32px}.section-head p{margin-top:18px}
+ .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.team{min-height:210px;padding:17px}.team h3{font-size:26px;margin-top:18px}.team p{font-size:10px}
+ .pathway{grid-template-columns:1fr}.path{padding:25px}
+ .rtl-box{padding:26px 20px}.rtl-details{grid-template-columns:1fr 1fr}
+ .foundation-grid{gap:28px}.foundation-card,.foundation-focus{padding:23px}
+ .news-grid{grid-template-columns:1fr}.news-cta{padding:19px}
+ .contact-grid{grid-template-columns:1fr;gap:30px}.contact-panel{padding:24px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
