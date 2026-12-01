@@ -397,6 +397,19 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .sponsor-bottom-cta .btn{white-space:nowrap}
 @media(max-width:900px){.partners-showcase-head{gap:30px}.sponsor-tier{padding:22px 17px}.sponsor-activation{grid-template-columns:1fr;gap:25px}}
 @media(max-width:680px){.partners-band{padding:76px 0}.partners-showcase-head{grid-template-columns:1fr;gap:35px;padding-bottom:60px}.partners-copy h2{font-size:49px}.partners-impact-panel{min-height:280px;padding:27px}.sponsor-section-label{display:block}.sponsor-section-label>p{margin-top:12px}.sponsor-tier-grid{grid-template-columns:1fr}.sponsor-tier{min-height:0;padding:24px}.sponsor-tier>p{min-height:0}.sponsor-activation{padding:42px 0;margin-top:44px}.activation-list{grid-template-columns:1fr;gap:18px}.sponsor-bottom-cta{align-items:flex-start;flex-direction:column}.sponsor-bottom-cta .btn{white-space:normal}}
+
+/* Public partner logo directory */
+.partner-logo-showcase{padding:24px;margin:0 0 42px;border:1px solid rgba(213,173,98,.22);background:rgba(255,255,255,.025)}
+.partner-logo-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:18px}
+.partner-logo-heading>span:last-child{font-size:10px;color:var(--muted)}
+.partner-logo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.partner-logo-card{min-height:108px;padding:14px;background:#f7f6f2;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.partner-logo-card img{width:100%;height:62px;object-fit:contain}
+.partner-logo-card strong{font-size:10px;color:#242124;line-height:1.35}
+.partner-logo-card small{font-size:8px;color:#6c6260;text-transform:uppercase;letter-spacing:.08em}
+.partner-logo-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:22px;text-align:center;border:1px dashed rgba(255,255,255,.16)}
+@media(max-width:800px){.partner-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.partner-logo-showcase{padding:15px}.partner-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.partner-logo-heading{align-items:flex-start;flex-direction:column}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -562,6 +575,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
       </div>
     </div>
     <div class="sponsor-section-label"><div><div class="eyebrow">Ways to work together</div><h3>Find your place in our journey.</h3></div><p>Partnership packages are tailored to your goals, contribution and preferred level of involvement.</p></div>
+    <div class="partner-logo-showcase" aria-label="Official Majesty United partners"><div class="partner-logo-heading"><span class="eyebrow">Our partners</span><span id="partner-directory-status">Organisations supporting The Royal Lions</span></div><div id="mufa-partner-logos" class="partner-logo-grid"><div class="partner-logo-empty">Partner announcements will appear here.</div></div></div>
     <div class="sponsor-tier-grid">
       <article class="sponsor-tier sponsor-tier-featured">
         <div class="tier-topline"><span>01 / LEAD PARTNERSHIP</span><span class="tier-mark">★</span></div>
@@ -723,5 +737,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 })();
 </script>
 
+
+<script>
+(()=>{const grid=document.getElementById("mufa-partner-logos"),status=document.getElementById("partner-directory-status");if(!grid||!window.supabase)return;const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));async function load(){try{const {data,error}=await db.from("club_partners").select("name,tier,logo_path,website_url").eq("is_active",true).order("display_order").limit(20);if(error)throw error;if(!data?.length){grid.innerHTML='<div class="partner-logo-empty">We are preparing our official partner directory. Partner announcements will appear here.</div>';return;}grid.innerHTML=data.map(p=>{const url=p.logo_path?db.storage.from("partner-logos").getPublicUrl(p.logo_path).data.publicUrl:"";const card='<div class="partner-logo-card">'+(url?'<img loading="lazy" src="'+esc(url)+'" alt="'+esc(p.name)+' logo">':'<strong>'+esc(p.name)+'</strong>')+'<small>'+esc(p.tier)+'</small>'+(url?'<strong>'+esc(p.name)+'</strong>':'')+'</div>';return p.website_url?'<a href="'+esc(p.website_url)+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none">'+card+'</a>':card;}).join("");status.textContent="Organisations supporting The Royal Lions";}catch(e){console.error("MUFA partner directory",e);grid.innerHTML='<div class="partner-logo-empty">Partner information will be published here as the directory goes live.</div>';}}load();})();
+</script>
 </body>
 </html>
