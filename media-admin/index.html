@@ -171,6 +171,8 @@
   const host=$("categoryList");
   const {data,error}=await client.from("academy_categories").select("id,slug,name,stage,description,focus,display_order,is_active").order("display_order");
   if(error){host.innerHTML='<div class="message error">Categories table is not ready. Apply the academy categories migration in Supabase.</div>';return;}
+  const teamOptions='<option value="">Not specified</option>'+(data||[]).filter(c=>c.is_active).map(c=>'<option>'+escapeHtml(c.name)+'</option>').join("");
+  ["albumTeam","quickAlbumTeam"].forEach(id=>{const el=$(id);if(el){const previous=el.value;el.innerHTML=teamOptions;el.value=previous;}});
   host.innerHTML=(data||[]).map(c=>`<form class="category-row" data-category-id="${c.id}">
    <div class="field"><label>Team name</label><input name="name" maxlength="60" required value="${escapeHtml(c.name)}"></div>
    <div class="field"><label>Stage</label><input name="stage" maxlength="60" required value="${escapeHtml(c.stage)}"></div>
