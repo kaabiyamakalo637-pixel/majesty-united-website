@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080606">
 <title>Academy Team | Majesty United Football Academy</title>
-<meta name="description" content="Explore the academy teams and player development pathway at Majesty United Football Academy, The Royal Lions.">\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="description" content="Explore the academy teams and player development pathway at Majesty United Football Academy, The Royal Lions.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#080606;--panel:#140909;--panel2:#1b0a0a;--red:#850b0b;--gold:#b99a57;--white:#f7f4f0;--muted:#a69b98;--line:rgba(185,154,87,.2)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
@@ -30,35 +31,48 @@ footer{border-top:1px solid rgba(255,255,255,.08);padding:24px 0;color:#827774;f
 </main>
 <footer><div class="wrap">© 2026 Majesty United Football Academy · The Royal Lions</div></footer>
 <script>
-const groups={
-"2017":{stage:"01 · Foundation",focus:"Early-stage football, movement skills, coordination and enjoyment",intro:"The starting point of the Royal Lions pathway. Players build confidence, movement skills and a positive relationship with the ball."},
-"2015":{stage:"02 · Development",focus:"Ball mastery, passing, receiving and confidence",intro:"A development group focused on building strong technical foundations and confidence in football."},
-"2013":{stage:"03 · Development",focus:"Technical ability, awareness and basic game understanding",intro:"Players develop their technical skills and begin to apply them with greater awareness in game situations."},
-"2011":{stage:"04 · Development",focus:"Individual performance, decision-making and teamwork",intro:"A stage for improving individual performance, understanding team roles and making better decisions."},
-"2008/09":{stage:"05 · Youth",focus:"Competitive preparation, consistency and progression",intro:"A youth group preparing players for higher levels of competition and the next stage of their football journey."},
-"U23":{stage:"06 · Transition",focus:"Senior football preparation, match performance and leadership",intro:"The transition pathway supporting young adults as they progress towards senior football."},
-"Seniors":{stage:"07 · Senior football",focus:"Competition, leadership, discipline and performance standards",intro:"The senior team represents the club in competition and sets standards for commitment, leadership and performance."},
-"Women":{stage:"08 · Women's football",focus:"Access, player development, confidence and opportunity",intro:"A pathway creating space for women and girls to develop, compete and contribute through football."}
-};
-const params=new URLSearchParams(location.search);const key=(params.get("group")||"").replace(/\\/g,"/");const item=groups[key];
-if(!item){document.getElementById("teamName").textContent="Team not found";document.getElementById("teamIntro").textContent="Choose one of the academy teams to view its profile.";}
-else{document.getElementById("teamName").textContent=key==="Women"?"Women's Team":key;document.getElementById("teamIntro").textContent=item.intro;document.getElementById("stage").textContent=item.stage;document.getElementById("focus").textContent=item.focus;document.title=(key==="Women"?"Women's Team":key)+" | Majesty United Football Academy";}
-</script>
-
-<script>
 (async()=>{
- const key=new URLSearchParams(location.search).get("group");
- if(!key||!window.supabase)return;
+ const params=new URLSearchParams(location.search);
+ const key=params.get("group");
+ const nameEl=document.getElementById("teamName");
+ const introEl=document.getElementById("teamIntro");
+ const stageEl=document.getElementById("stage");
+ const focusEl=document.getElementById("focus");
+ if(!key){
+  nameEl.textContent="Choose an academy team";
+  introEl.textContent="Return to the academy teams section and select a team to view its development pathway.";
+  stageEl.textContent="Academy pathway";
+  focusEl.textContent="Technical growth, game understanding and teamwork";
+  return;
+ }
+ if(!window.supabase){
+  nameEl.textContent=key;
+  introEl.textContent="Team information is temporarily unavailable. Please try again shortly.";
+  return;
+ }
  try{
   const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");
-  const {data,error}=await db.from("academy_categories").select("name,stage,description,focus").eq("is_active",true).eq("name",key).maybeSingle();
-  if(error||!data)return;
-  document.getElementById("teamName").textContent=data.name;
-  document.getElementById("teamIntro").textContent=data.description||"A team within the Majesty United player development pathway.";
-  document.getElementById("stage").textContent=data.stage||"Academy pathway";
-  document.getElementById("focus").textContent=data.focus||"Technical growth, game understanding and teamwork";
+  const {data,error}=await db.from("academy_categories")
+   .select("name,stage,description,focus")
+   .eq("is_active",true).eq("name",key).maybeSingle();
+  if(error) throw error;
+  if(!data){
+   nameEl.textContent="Team not found";
+   introEl.textContent="This team is unavailable or is no longer published. Explore the active academy teams.";
+   stageEl.textContent="Not published";
+   focusEl.textContent="Contact the academy for more information.";
+   return;
+  }
+  nameEl.textContent=data.name;
+  introEl.textContent=data.description||"A team within the Majesty United player development pathway.";
+  stageEl.textContent=data.stage||"Academy pathway";
+  focusEl.textContent=data.focus||"Technical growth, game understanding and teamwork";
   document.title=data.name+" | Majesty United Football Academy";
- }catch(error){console.error("MUFA team category profile",error);}
+ }catch(error){
+  console.error("MUFA team category profile",error);
+  nameEl.textContent=key;
+  introEl.textContent="We could not load this team's latest development profile. Please refresh the page.";
+ }
 })();
 </script>
 
