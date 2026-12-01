@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080606">
 <title>Academy Team | Majesty United Football Academy</title>
-<meta name="description" content="Explore the academy teams and player development pathway at Majesty United Football Academy, The Royal Lions.">
+<meta name="description" content="Explore the academy teams and player development pathway at Majesty United Football Academy, The Royal Lions.">\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#080606;--panel:#140909;--panel2:#1b0a0a;--red:#850b0b;--gold:#b99a57;--white:#f7f4f0;--muted:#a69b98;--line:rgba(185,154,87,.2)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
@@ -44,4 +44,22 @@ const params=new URLSearchParams(location.search);const key=(params.get("group")
 if(!item){document.getElementById("teamName").textContent="Team not found";document.getElementById("teamIntro").textContent="Choose one of the academy teams to view its profile.";}
 else{document.getElementById("teamName").textContent=key==="Women"?"Women's Team":key;document.getElementById("teamIntro").textContent=item.intro;document.getElementById("stage").textContent=item.stage;document.getElementById("focus").textContent=item.focus;document.title=(key==="Women"?"Women's Team":key)+" | Majesty United Football Academy";}
 </script>
+
+<script>
+(async()=>{
+ const key=new URLSearchParams(location.search).get("group");
+ if(!key||!window.supabase)return;
+ try{
+  const db=window.supabase.createClient("https://uisdxifqkhjuwyxdvwwm.supabase.co","sb_publishable_aHGKUAa1V3-SZ44MWwLC8Q_I_vKN9yA");
+  const {data,error}=await db.from("academy_categories").select("name,stage,description,focus").eq("is_active",true).eq("name",key).maybeSingle();
+  if(error||!data)return;
+  document.getElementById("teamName").textContent=data.name;
+  document.getElementById("teamIntro").textContent=data.description||"A team within the Majesty United player development pathway.";
+  document.getElementById("stage").textContent=data.stage||"Academy pathway";
+  document.getElementById("focus").textContent=data.focus||"Technical growth, game understanding and teamwork";
+  document.title=data.name+" | Majesty United Football Academy";
+ }catch(error){console.error("MUFA team category profile",error);}
+})();
+</script>
+
 </body></html>
