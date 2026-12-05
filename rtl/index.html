@@ -2593,6 +2593,7 @@ async function loadPublicLineups() {
               </p>
 
               <strong>Formation: ${rtlSafe(first.formation)}</strong>
+              <p class="public-lineup-coach">${first.coach_name ? 'Coach: ' + rtlSafe(first.coach_name) : ''}</p>
 
               <div class="public-lineup-pitch">
                 ${shape.map((line, r) => `
@@ -2719,7 +2720,8 @@ function rtlRenderLineups(rows,match){
       return `<div class="rtl-public-pitch-player ${player?.is_goalkeeper?'is-gk':''}"><span class="rtl-public-pitch-shirt">${player?rtlSafe(player.shirt_number??'·'):'·'}</span><span>${player?rtlSafe(player.player_name||'Player'):rtlSafe(position)}${player?.is_captain?' (C)':''}${player?.is_goalkeeper?' (GK)':''}</span></div>`;
     }).join('')}</div>`).join('');
     const bench=subs.length?`<h5>${rtlSafe(name)} · Substitutes</h5><div class="rtl-public-bench">${subs.map(p=>`<span>${rtlSafe(p.shirt_number??'')} ${rtlSafe(p.player_name||'Player')}</span>`).join('')}</div>`:'';
-    return `<div class="rtl-lineup-team"><h5>${rtlSafe(name)} · Starting XI · ${rtlSafe(formation)}</h5><div class="rtl-public-pitch">${pitch}</div>${bench}</div>`;
+    const coachName=teamRows.find(p=>p.coach_name)?.coach_name;
+    return `<div class="rtl-lineup-team"><h5>${rtlSafe(name)} · Starting XI · ${rtlSafe(formation)}</h5>${coachName?`<p class="rtl-lineup-coach">Coach: ${rtlSafe(coachName)}</p>`:''}<div class="rtl-public-pitch">${pitch}</div>${bench}</div>`;
   }).join('');
 }
 function rtlRenderH2H(match,matches){
