@@ -2107,7 +2107,6 @@ html, body {
       <button type="button" onclick="openRTLSection('chat')">Manage Live Chat</button>
     </article>
 
-    <div class="rtl-admin-group-label">People & Access</div>
     <article class="card">
       <h3>Staff Management</h3>
       <p>Manage administrators, referees and academy staff.</p>
@@ -2122,6 +2121,7 @@ html, body {
     <article class="card"><h3>Newsroom & Journalists</h3><p>Review accreditation and publish official coverage.</p><button type="button" onclick="openRTLSection('newsroom')">Manage Newsroom</button></article>
     <article class="card"><h3>Partners & Promotions</h3><p>Manage partner profiles and advertising campaigns.</p><button type="button" onclick="openRTLSection('promotions')">Manage Promotions</button></article>
     <article class="card"><h3>Hosted Tournaments</h3><p>Create independent Majesty Group events.</p><button type="button" onclick="openRTLSection('hosted')">Manage Tournaments</button></article>
+    <div class="rtl-admin-group-label">People & Access</div>
     <div class="rtl-admin-group-label">Platform Settings</div>
     <article class="card" id="rtl-competition-settings-card"><h3>Competition Settings</h3><p>Update the season year, edition and tournament name shown across the public website.</p><button type="button" onclick="openRTLSection('competition-settings')">Edit Competition Identity</button></article>
   </div>
@@ -4421,32 +4421,3 @@ async function rtlLoadJournalistDesk(){
  try{
   const check=await fetch(`${RTL_DATA_URL}/rest/v1/rpc/rtl_is_accredited_journalist`,{method:'POST',headers:rtlAuthHeaders({'Content-Type':'application/json'}),body:'{}'});
   if(!check.ok)throw new Error('Unable to verify journalist accreditation.');
-  const accredited=await check.json();
-  if(accredited!==true){status.textContent='Your account is not yet accredited as an RTL journalist.';form.hidden=true;return;}
-  const uid=await rtlCurrentUserId();
-  const rows=await rtlRequest('rtl_news_articles',`?select=id,title,article_type,status,created_at,published_at&author_id=eq.${encodeURIComponent(uid)}&order=created_at.desc`);
-  status.textContent='Accreditation verified. You may prepare and submit articles.';form.hidden=false;
-  list.innerHTML=rows.length?rows.map(a=>`<article class="team-slot"><strong>${rtlEsc(a.title)}</strong><p>${rtlEsc(a.article_type)} · ${rtlEsc(a.status)} · ${new Date(a.created_at).toLocaleDateString()}</p></article>`).join(''):'<p>You have not submitted any stories yet.</p>';
- }catch(e){status.textContent='Journalist desk unavailable: '+e.message;form.hidden=true;}
-}
-document.getElementById('rtl-article-title')?.addEventListener('input',e=>{const slug=document.getElementById('rtl-article-slug');if(!slug.dataset.edited)slug.value=e.target.value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,180);});
-document.getElementById('rtl-article-slug')?.addEventListener('input',e=>e.target.dataset.edited='1');
-document.getElementById('rtl-journalist-article-form')?.addEventListener('submit',async e=>{
- e.preventDefault();const msg=document.getElementById('rtl-article-feedback');
- try{
-  const uid=await rtlCurrentUserId();
-  const title=document.getElementById('rtl-article-title').value.trim();
-  const slugBase=document.getElementById('rtl-article-slug').value.trim().toLowerCase();
-  const slug=`${slugBase}-${crypto.randomUUID().slice(0,8)}`;
-  const payload={author_id:uid,title,slug,summary:document.getElementById('rtl-article-summary').value.trim(),body:document.getElementById('rtl-article-body').value.trim(),article_type:document.getElementById('rtl-article-type').value,division:document.getElementById('rtl-article-division').value||null,cover_image_url:document.getElementById('rtl-article-cover').value.trim()||null,status:'submitted'};
-  await rtlRequest('rtl_news_articles','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload)});
-  msg.textContent='Story submitted. It will appear publicly after editorial approval.';e.target.reset();document.getElementById('rtl-article-slug').dataset.edited='';await rtlLoadJournalistDesk();
- }catch(x){msg.textContent='Unable to submit story: '+x.message;}
-});
-rtlLoadJournalistDesk();
-rtlLoadPublicPlatform();
-
-</script>
-
-</body>
-</html>
