@@ -2176,13 +2176,8 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
       <button type="button" onclick="openRTLSection('matches')">Manage Matches</button>
     </article>
 
-    <div class="rtl-admin-group-label">Community & Media</div>
-    <article class="card">
-      <h3>Live Chat Moderation</h3>
-      <p>Publish official announcements and moderate the public chat.</p>
-      <button type="button" onclick="openRTLSection('chat')">Manage Live Chat</button>
-    </article>
 
+    <div class="rtl-admin-group-label">People & Access</div>
     <article class="card">
       <h3>Staff Management</h3>
       <p>Manage administrators, referees and academy staff.</p>
@@ -2194,10 +2189,15 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
     Manage Players
   </button>
     </article>
+    <div class="rtl-admin-group-label">Community & Media</div>
+    <article class="card">
+      <h3>Live Chat Moderation</h3>
+      <p>Publish official announcements and moderate the public chat.</p>
+      <button type="button" onclick="openRTLSection('chat')">Manage Live Chat</button>
+    </article>
     <article class="card"><h3>Newsroom & Journalists</h3><p>Review accreditation and publish official coverage.</p><button type="button" onclick="openRTLSection('newsroom')">Manage Newsroom</button></article>
     <article class="card"><h3>Partners & Promotions</h3><p>Manage partner profiles and advertising campaigns.</p><button type="button" onclick="openRTLSection('promotions')">Manage Promotions</button></article>
     <article class="card"><h3>Hosted Tournaments</h3><p>Create independent Majesty Group events.</p><button type="button" onclick="openRTLSection('hosted')">Manage Tournaments</button></article>
-    <div class="rtl-admin-group-label">People & Access</div>
     <div class="rtl-admin-group-label">Platform Settings</div>
     <article class="card" id="rtl-competition-settings-card"><h3>Competition Settings</h3><p>Update the season year, edition and tournament name shown across the public website.</p><button type="button" onclick="openRTLSection('competition-settings')">Edit Competition Identity</button></article>
     <article class="card" id="rtl-theme-manager-card"><h3>Event Theme Manager</h3><p>Change website colours for finals, celebrations and special events. Themes return to RTL colours automatically.</p><button type="button" onclick="openRTLSection('theme-manager')">Manage Event Theme</button></article>
@@ -2658,7 +2658,7 @@ function openRTLSection(section) {
     return;
   }
   if (adminOnly.includes(section) && role !== 'admin') {
-    alert('You are not authorised to access Player Management.');
+    alert('This section is reserved for the main RTL Admin.');
     return;
   }
   const ids = {
@@ -4698,13 +4698,3 @@ document.getElementById('rtl-journalist-login-form')?.addEventListener('submit',
   sessionStorage.setItem('rtlAccessToken',data.access_token);sessionStorage.setItem('rtlStaffRole','journalist');sessionStorage.setItem('rtlStaffName',data.user.email||'Journalist');
   document.getElementById('rtl-journalist-login-form').hidden=true;document.getElementById('rtl-journalist-logout').hidden=false;await rtlLoadJournalistDesk();
  }catch(err){status.textContent=err.message;}
-});
-document.getElementById('rtl-journalist-logout')?.addEventListener('click',()=>{sessionStorage.removeItem('rtlAccessToken');sessionStorage.removeItem('rtlStaffRole');sessionStorage.removeItem('rtlStaffName');document.getElementById('rtl-journalist-login-form').hidden=false;document.getElementById('rtl-journalist-logout').hidden=true;document.getElementById('rtl-journalist-article-form').hidden=true;document.getElementById('rtl-journalist-desk-status').textContent='You have signed out.';document.getElementById('rtl-journalist-my-articles').textContent='Sign in to view your stories.';});
-async function rtlLoadJournalistDesk(){
- const status=document.getElementById('rtl-journalist-desk-status'),form=document.getElementById('rtl-journalist-article-form'),list=document.getElementById('rtl-journalist-my-articles');
- if(!status||!form||!list)return;
- const token=sessionStorage.getItem('rtlAccessToken');
- if(!token){status.textContent='Please sign in first. Only accredited journalist accounts have access.';form.hidden=true;return;}
- try{
-  const check=await fetch(`${RTL_DATA_URL}/rest/v1/rpc/rtl_is_accredited_journalist`,{method:'POST',headers:rtlAuthHeaders({'Content-Type':'application/json'}),body:'{}'});
-  if(!check.ok)throw new Error('Unable to verify journalist accreditation.');
