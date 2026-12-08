@@ -2301,6 +2301,41 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
  #urr-third-division-public .urrfa-public-card h3{font-size:23px!important}
 }
 </style>
+
+<style id="rtl-management-centre-redesign">
+/* Scoped management-centre refresh. Public Flashscore-style pages remain unchanged. */
+#rtl-admin-dashboard.rtl-management-dashboard{width:100%;max-width:1180px;margin:0 auto;padding:clamp(14px,2.2vw,28px);color:#f4f6f8}
+#rtl-admin-dashboard .rtl-management-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:clamp(18px,3vw,30px);margin:0 0 18px;border:1px solid #273241;border-radius:14px;background:linear-gradient(115deg,#111b28 0%,#080e17 72%);box-shadow:0 12px 34px rgba(0,0,0,.22)}
+#rtl-admin-dashboard .rtl-management-kicker{margin:0 0 5px;color:#d5ad61;font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+#rtl-admin-dashboard .rtl-management-heading h2{margin:0;color:#fff;font-size:clamp(27px,4vw,38px);line-height:1.08;font-weight:850;letter-spacing:-.6px}
+#rtl-admin-dashboard .rtl-management-heading p:last-child{margin:8px 0 0;color:#9ca8b7;font-size:14px}
+#rtl-admin-dashboard .rtl-management-signout{flex:0 0 auto;min-height:42px;padding:9px 16px;border:1px solid #e21b2d;border-radius:7px;background:#c81020;color:#fff;font-weight:800}
+#rtl-admin-dashboard .rtl-management-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 12px}
+#rtl-admin-dashboard .rtl-management-section-heading h3{margin:0;color:#f5f7fa;font-size:clamp(19px,2.5vw,24px);line-height:1.15}
+#rtl-admin-dashboard .rtl-management-season,#rtl-admin-dashboard .rtl-management-tool-count{padding:6px 9px;border:1px solid #344252;border-radius:5px;color:#b8c2ce;font-size:10px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+#rtl-admin-dashboard .rtl-overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#rtl-admin-dashboard .rtl-stat-card{min-width:0;padding:15px 16px;border:1px solid #293746;border-radius:9px;background:linear-gradient(150deg,#121d2a,#0b111a)}
+#rtl-admin-dashboard .rtl-stat-card span{color:#9ca8b7;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+#rtl-admin-dashboard .rtl-stat-card strong{display:block;margin-top:8px;color:#f4f6f8;font-size:clamp(24px,3vw,32px);line-height:1;font-variant-numeric:tabular-nums}
+#rtl-admin-dashboard .rtl-recent-updates{margin-top:12px;padding:15px 17px;border:1px solid #293746;border-radius:9px;background:#0c131d}
+#rtl-admin-dashboard .rtl-recent-updates h3{margin:0 0 8px;color:#f4f6f8;font-size:15px}
+#rtl-admin-dashboard .rtl-management-tools-heading{margin-top:28px;padding-bottom:10px;border-bottom:1px solid #263241}
+#rtl-admin-dashboard #rtl-admin-grid.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#rtl-admin-dashboard #rtl-admin-grid>.rtl-management-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:174px;height:100%;margin:0;padding:19px 20px 17px 23px;overflow:hidden;border:1px solid #293746;border-radius:10px;background:linear-gradient(145deg,#121d2a 0%,#0a111a 100%);box-shadow:0 7px 18px rgba(0,0,0,.16)}
+#rtl-admin-dashboard #rtl-admin-grid>.rtl-management-card:before{position:absolute;top:0;bottom:0;left:0;width:3px;background:#c81020;content:""}
+#rtl-admin-dashboard .rtl-management-card-index{position:absolute;top:14px;right:15px;color:#738093;font-size:11px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#rtl-admin-dashboard .rtl-management-card h3{max-width:calc(100% - 32px);margin:0 0 8px;color:#f4f6f8;font-size:18px;line-height:1.2;font-weight:800}
+#rtl-admin-dashboard .rtl-management-card p{flex:1;margin:0 0 15px;color:#9ca8b7;font-size:13px;line-height:1.5}
+#rtl-admin-dashboard .rtl-management-card button{min-height:40px;margin-top:auto;padding:9px 14px;border:1px solid #d7192d;border-radius:6px;background:#c81020;color:#fff;font-size:13px;font-weight:800;line-height:1.2}
+#rtl-admin-dashboard .rtl-management-card button:hover,#rtl-admin-dashboard .rtl-management-signout:hover{background:#e0182a;filter:none}
+#rtl-admin-dashboard #rtl-theme-manager-card{border-color:rgba(213,173,97,.55);background:linear-gradient(145deg,#211d18 0%,#10141b 88%)}
+#rtl-admin-dashboard #rtl-theme-manager-card:before{background:#d5ad61}
+#rtl-admin-dashboard .rtl-management-card-label{display:inline-block;margin:0 0 8px;padding:3px 7px;border:1px solid rgba(213,173,97,.5);border-radius:4px;color:#e4c47f;font-size:9px;font-weight:900;letter-spacing:1px}
+#rtl-admin-dashboard #rtl-admin-grid[hidden]{display:none!important}
+#rtl-admin-dashboard .rtl-management-card[hidden]{display:none!important}
+@media(max-width:760px){#rtl-admin-dashboard .rtl-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#rtl-admin-dashboard #rtl-admin-grid.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#rtl-admin-dashboard.rtl-management-dashboard{padding:12px}#rtl-admin-dashboard .rtl-management-heading{align-items:flex-start;padding:17px 15px}#rtl-admin-dashboard .rtl-management-heading h2{font-size:28px}#rtl-admin-dashboard .rtl-management-signout{padding:8px 10px;font-size:12px}#rtl-admin-dashboard .rtl-management-section-heading{align-items:flex-end}#rtl-admin-dashboard #rtl-admin-grid.admin-grid{grid-template-columns:minmax(0,1fr);gap:9px}#rtl-admin-dashboard #rtl-admin-grid>.rtl-management-card{min-height:148px;padding:17px 17px 15px 20px}#rtl-admin-dashboard .rtl-stat-card{padding:13px}#rtl-admin-dashboard .rtl-stat-card span{font-size:10px}}
+</style>
 </head>
 <body>
 
@@ -2784,83 +2819,121 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
     <p id="rtl-staff-recovery-message" role="status" aria-live="polite"></p>
   </form>
     </div>
-    <div id="rtl-admin-dashboard" hidden>
-  <h2>RTL Administration Dashboard</h2>
-  <p>Welcome to the Rising Talents League management centre.</p><button type="button" onclick="rtlLogout()">Sign out</button>
-
-  <section id="rtl-admin-overview" class="rtl-admin-overview" aria-label="League overview">
-    <h3>League Overview</h3>
-    <div class="rtl-overview-stats">
-      <article class="rtl-stat-card"><span>Registered Academies</span><strong id="rtl-stat-academies">Loading</strong></article>
-      <article class="rtl-stat-card"><span>Registered Players</span><strong id="rtl-stat-players">Loading</strong></article>
-      <article class="rtl-stat-card"><span>Pending Approvals</span><strong id="rtl-stat-pending">Loading</strong></article>
-      <article class="rtl-stat-card"><span>Upcoming Fixtures</span><strong id="rtl-stat-fixtures">Loading</strong></article>
+    <div id="rtl-admin-dashboard" class="rtl-management-dashboard" hidden>
+    <div class="rtl-management-heading">
+      <div>
+        <p class="rtl-management-kicker">COMPETITION MANAGEMENT</p>
+        <h2>Admin Centre</h2>
+        <p>Manage the Rising Talents League from one place.</p>
+      </div>
+      <button type="button" class="rtl-management-signout" onclick="rtlLogout()">Sign out</button>
     </div>
-    <div class="rtl-recent-updates">
-      <h3>Recent Academy Updates</h3>
-      <div id="rtl-recent-updates-list" aria-live="polite">Loading recent applications...</div>
+
+    <section id="rtl-admin-overview" class="rtl-admin-overview" aria-label="League overview">
+      <div class="rtl-management-section-heading">
+        <div><p class="rtl-management-kicker">LEAGUE AT A GLANCE</p><h3>Competition overview</h3></div>
+        <span class="rtl-management-season">2027 SEASON</span>
+      </div>
+      <div class="rtl-overview-stats">
+        <article class="rtl-stat-card"><span>Registered Academies</span><strong id="rtl-stat-academies">Loading</strong></article>
+        <article class="rtl-stat-card"><span>Registered Players</span><strong id="rtl-stat-players">Loading</strong></article>
+        <article class="rtl-stat-card"><span>Pending Approvals</span><strong id="rtl-stat-pending">Loading</strong></article>
+        <article class="rtl-stat-card"><span>Upcoming Fixtures</span><strong id="rtl-stat-fixtures">Loading</strong></article>
+      </div>
+      <div class="rtl-recent-updates">
+        <h3>Recent Academy Updates</h3>
+        <div id="rtl-recent-updates-list" aria-live="polite">Loading recent applications...</div>
+      </div>
+    </section>
+
+    <div class="rtl-management-section-heading rtl-management-tools-heading">
+      <div><p class="rtl-management-kicker">ADMINISTRATION DESK</p><h3>Management tools</h3></div>
+      <span class="rtl-management-tool-count">16 MODULES</span>
     </div>
-  </section>
 
-  <div class="admin-grid" id="rtl-admin-grid">
-    <article class="card">
-      <h3>Academy Management</h3>
-      <p>Review and approve academy registrations.</p>
-      <button type="button" onclick="openRTLSection('academies')">
-  Manage Academies
-      </button>
-    </article>
-
-    <article class="card">
-      <h3>Team Entries</h3>
-      <p>Manage U17 and U19 academy entries.</p>
-      <button type="button" onclick="openRTLSection('entries')">Manage Entries</button>
-    </article>
-
-    <article class="card">
-      <h3>Fixture Management</h3>
-      <p>Create fixtures, assign dates, venues and referees.</p>
-      <button type="button" onclick="openRTLSection('fixtures')">Manage Fixtures</button>
-    </article>
-
-    <article class="card">
-      <h3>Match Line-ups</h3>
-      <p>Review team line-ups and correction requests.</p>
-      <button type="button" onclick="openRTLSection('lineups')">Manage Line-ups</button>
-    </article>
-
-    <article class="card">
-      <h3>Live Match Centre</h3>
-      <p>Manage match events and live scores.</p>
-      <button type="button" onclick="openRTLSection('matches')">Manage Matches</button>
-    </article>
-
-    <article class="card">
-      <h3>Live Chat Moderation</h3>
-      <p>Publish official announcements and moderate the public chat.</p>
-      <button type="button" onclick="openRTLSection('chat')">Manage Live Chat</button>
-    </article>
-
-    <article class="card">
-      <h3>Staff Management</h3>
-      <p>Manage administrators, referees and academy staff.</p>
-      <button type="button" onclick="openRTLSection('staff')">Manage Staff</button>
-    </article>
-  <article class="card"><h3>Player Management</h3>
-  <p>Register players, manage profiles, photos and age verification.</p>
-  <button type="button" onclick="openRTLSection('players')">
-    Manage Players
-  </button>
-    </article>
-    <article class="card"><h3>Newsroom & Journalists</h3><p>Review accreditation and publish official coverage.</p><button type="button" onclick="openRTLSection('newsroom')">Manage Newsroom</button></article>
-    <article class="card"><h3>Partners & Promotions</h3><p>Manage partner profiles and advertising campaigns.</p><button type="button" onclick="openRTLSection('promotions')">Manage Promotions</button></article>
-    <article class="card"><h3>Hosted Tournaments</h3><p>Create independent Majesty Group events.</p><button type="button" onclick="openRTLSection('hosted')">Manage Tournaments</button></article>
-    <article class="card" id="rtl-senior-competition-card"><h3>URR Third Division</h3><p>Manage senior clubs, player registrations, squads, fixtures, match events and referees separately from youth competitions.</p><button type="button" onclick="openRTLSection('senior-competition')">Manage Third Division</button></article>
-    <article class="card" id="rtl-competition-settings-card"><h3>Competition Settings</h3><p>Update the season year, edition and tournament name shown across the public website.</p><button type="button" onclick="openRTLSection('competition-settings')">Edit Competition Identity</button></article>
-    <article class="card" id="rtl-category-manager-card"><h3>Competition Categories</h3><p>Create, edit and activate competition categories. This does not change existing league records.</p><button type="button" onclick="openRTLSection('categories')">Manage Categories</button></article>
-
-    <article class="card" id="rtl-theme-manager-card"><h3>Event Theme Manager</h3><p>Change website colours for finals, celebrations and special events. Themes return to RTL colours automatically.</p><button type="button" onclick="openRTLSection('theme-manager')">Manage Event Theme</button></article>
-    <article class="card" id="rtl-vote-manager-card"><h3>Live Vote Management</h3><p>Manage the Fan Vote and Man of the Match voting period.</p><button type="button" onclick="openRTLSection('vote-manager')">Manage Live Vote</button></article>
+    <div class="admin-grid" id="rtl-admin-grid" aria-label="RTL management tools">
+      <article class="card rtl-management-card" id="rtl-academy-manager-card">
+        <span class="rtl-management-card-index">01</span><h3>Academy Management</h3>
+        <p>Review, approve and manage academy registrations.</p>
+        <button type="button" onclick="openRTLSection('academies')">Manage Academies</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-entry-manager-card">
+        <span class="rtl-management-card-index">02</span><h3>Team Entries</h3>
+        <p>Manage U17 and U19 academy entries.</p>
+        <button type="button" onclick="openRTLSection('entries')">Manage Entries</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-fixture-manager-card">
+        <span class="rtl-management-card-index">03</span><h3>Fixture Management</h3>
+        <p>Create fixtures, assign dates, venues and referees.</p>
+        <button type="button" onclick="openRTLSection('fixtures')">Manage Fixtures</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-lineup-manager-card">
+        <span class="rtl-management-card-index">04</span><h3>Match Line-ups</h3>
+        <p>Review team line-ups and correction requests.</p>
+        <button type="button" onclick="openRTLSection('lineups')">Manage Line-ups</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-live-match-manager-card">
+        <span class="rtl-management-card-index">05</span><h3>Live Match Centre</h3>
+        <p>Manage match events, match status and live scores.</p>
+        <button type="button" onclick="openRTLSection('matches')">Manage Matches</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-chat-manager-card">
+        <span class="rtl-management-card-index">06</span><h3>Live Chat Moderation</h3>
+        <p>Publish official announcements and moderate public chat.</p>
+        <button type="button" onclick="openRTLSection('chat')">Manage Live Chat</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-staff-manager-card">
+        <span class="rtl-management-card-index">07</span><h3>Staff Management</h3>
+        <p>Manage administrators, referees and academy staff.</p>
+        <button type="button" onclick="openRTLSection('staff')">Manage Staff</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-player-manager-card">
+        <span class="rtl-management-card-index">08</span><h3>Player Management</h3>
+        <p>Register players, manage profiles, photos and age verification.</p>
+        <button type="button" onclick="openRTLSection('players')">Manage Players</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-newsroom-manager-card">
+        <span class="rtl-management-card-index">09</span><h3>Newsroom & Journalists</h3>
+        <p>Review accreditation and publish official coverage.</p>
+        <button type="button" onclick="openRTLSection('newsroom')">Manage Newsroom</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-promotions-manager-card">
+        <span class="rtl-management-card-index">10</span><h3>Partners & Promotions</h3>
+        <p>Manage partner profiles and advertising campaigns.</p>
+        <button type="button" onclick="openRTLSection('promotions')">Manage Promotions</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-hosted-manager-card">
+        <span class="rtl-management-card-index">11</span><h3>Hosted Tournaments</h3>
+        <p>Create and manage independent Majesty Group events.</p>
+        <button type="button" onclick="openRTLSection('hosted')">Manage Tournaments</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-senior-competition-card">
+        <span class="rtl-management-card-index">12</span><h3>URR Third Division</h3>
+        <p>Manage senior clubs, player registrations, squads, fixtures and match officials.</p>
+        <button type="button" onclick="openRTLSection('senior-competition')">Manage Third Division</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-competition-settings-card">
+        <span class="rtl-management-card-index">13</span><h3>Competition Settings</h3>
+        <p>Update the season year, edition and tournament name shown across the public website.</p>
+        <button type="button" onclick="openRTLSection('competition-settings')">Edit Competition Identity</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-category-manager-card">
+        <span class="rtl-management-card-index">14</span><h3>Competition Categories</h3>
+        <p>Create, edit and activate competition categories.</p>
+        <button type="button" onclick="openRTLSection('categories')">Manage Categories</button>
+      </article>
+      <article class="card rtl-management-card rtl-management-card-featured" id="rtl-theme-manager-card">
+        <span class="rtl-management-card-index">15</span><span class="rtl-management-card-label">EVENT CONTROL</span>
+        <h3>Event Theme Manager</h3>
+        <p>Change website colours for finals, celebrations and special events. RTL colours return automatically when the event ends.</p>
+        <button type="button" onclick="openRTLSection('theme-manager')">Manage Event Theme</button>
+      </article>
+      <article class="card rtl-management-card" id="rtl-vote-manager-card">
+        <span class="rtl-management-card-index">16</span><h3>Live Vote Management</h3>
+        <p>Manage the Fan Vote and Man of the Match voting period.</p>
+        <button type="button" onclick="openRTLSection('vote-manager')">Manage Live Vote</button>
+      </article>
+    </div>
   </div>
       <section id="rtl-categories-section" class="admin-section" hidden>
         <h2>Competition Category Management</h2>
