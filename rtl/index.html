@@ -2016,6 +2016,237 @@ body.rtl-event-theme img,body.rtl-event-theme video,body.rtl-event-theme canvas 
 @media(max-width:600px){.rtl-pro-match-card{padding:13px 13px 12px 15px;border-radius:11px}.rtl-pro-date{margin-bottom:10px}.rtl-pro-topline{margin-bottom:12px}.rtl-pro-teams{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:7px;min-height:38px}.rtl-pro-team{font-size:12px;line-height:1.22}.rtl-pro-score{min-height:35px;padding:5px 3px;font-size:18px}.rtl-pro-meta{gap:5px 10px;margin-top:10px;font-size:10px}.rtl-pro-details{margin-top:11px;padding-top:8px}.rtl-pro-details>summary{font-size:11px}.rtl-pro-details>summary span{display:none}.rtl-pro-clock{margin-top:7px;font-size:10px}}
 @media(max-width:370px){.rtl-pro-teams{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:5px}.rtl-pro-team{font-size:11px}.rtl-pro-score{font-size:16px}}
 
+
+/* RTL MANAGEMENT REDESIGN v1.0. Scoped to the authenticated management area only. */
+#rtl-admin-dashboard{
+  --rtl-admin-panel:#0d2419;
+  --rtl-admin-panel-2:#112f20;
+  --rtl-admin-line:rgba(255,255,255,.11);
+  width:min(1320px,100%);
+  margin:0 auto;
+  padding:clamp(18px,3vw,34px);
+  color:#f5f8f5;
+}
+#rtl-admin-dashboard>h2{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin:0 0 5px;
+  padding:0 0 18px;
+  border-bottom:1px solid var(--rtl-admin-line);
+  color:#fff;
+  font-size:clamp(25px,3vw,34px);
+  line-height:1.2;
+  letter-spacing:-.6px;
+}
+#rtl-admin-dashboard>h2::before{
+  content:"";
+  display:block;
+  flex:0 0 58px;
+  width:58px;
+  height:58px;
+  background:url("rtl-crest.webp") center/contain no-repeat;
+}
+#rtl-admin-dashboard>p{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin:0 0 25px;
+  padding:12px 0 18px;
+  color:#aebfb3;
+  border-bottom:1px solid var(--rtl-admin-line);
+}
+#rtl-admin-dashboard>p button{
+  flex:0 0 auto;
+  min-height:40px;
+  padding:8px 16px;
+  border-radius:7px;
+  background:#bd0715;
+  border-color:#d51a28;
+  color:#fff;
+}
+#rtl-admin-overview{
+  margin:0 0 26px;
+  padding:22px;
+  border:1px solid var(--rtl-admin-line);
+  border-radius:14px;
+  background:linear-gradient(135deg,#102b1d,#091b12);
+}
+#rtl-admin-overview>h3{
+  margin:0 0 16px;
+  color:#fff;
+  font-size:20px;
+}
+#rtl-admin-dashboard .rtl-overview-stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+#rtl-admin-dashboard .rtl-stat-card{
+  min-width:0;
+  padding:17px;
+  border:1px solid var(--rtl-admin-line);
+  border-radius:10px;
+  background:rgba(255,255,255,.035);
+}
+#rtl-admin-dashboard .rtl-stat-card span{
+  display:block;
+  color:#aebfb3;
+  font-size:12px;
+  font-weight:700;
+}
+#rtl-admin-dashboard .rtl-stat-card strong{
+  display:block;
+  margin-top:7px;
+  color:#fff;
+  font-size:clamp(23px,3vw,31px);
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+#rtl-admin-dashboard .rtl-recent-updates{
+  margin-top:18px;
+  padding-top:17px;
+  border-top:1px solid var(--rtl-admin-line);
+}
+#rtl-admin-dashboard .rtl-recent-updates h3{
+  margin:0 0 10px;
+  color:#fff;
+  font-size:16px;
+}
+#rtl-admin-grid.admin-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  margin:0 0 28px;
+}
+#rtl-admin-grid>.card{
+  position:relative;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-height:168px;
+  margin:0;
+  padding:21px;
+  overflow:hidden;
+  border:1px solid var(--rtl-admin-line);
+  border-radius:13px;
+  background:linear-gradient(145deg,#102b1e 0%,#081a11 100%);
+  box-shadow:0 8px 22px rgba(0,0,0,.14);
+  transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+#rtl-admin-grid>.card::before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3px;
+  background:#ce1126;
+  opacity:.9;
+}
+#rtl-admin-grid>.card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(206,17,38,.55);
+  box-shadow:0 12px 28px rgba(0,0,0,.22);
+}
+#rtl-admin-grid>.card h3{
+  margin:0 0 7px;
+  color:#fff;
+  font-size:17px;
+  line-height:1.35;
+}
+#rtl-admin-grid>.card p{
+  flex:1;
+  margin:0 0 17px;
+  color:#aebfb3;
+  font-size:13px;
+  line-height:1.55;
+}
+#rtl-admin-grid>.card button{
+  min-height:42px;
+  padding:9px 16px;
+  border:1px solid #ce1126;
+  border-radius:7px;
+  background:#ce1126;
+  color:#fff;
+  font-size:13px;
+  font-weight:800;
+}
+#rtl-admin-dashboard .admin-section,
+#rtl-admin-dashboard>div[id$="-section"],
+#rtl-admin-dashboard>section[id$="-section"]{
+  margin:18px 0 28px;
+  padding:clamp(16px,2.5vw,26px);
+  border:1px solid var(--rtl-admin-line);
+  border-radius:14px;
+  background:linear-gradient(150deg,#0d2419,#07170f);
+  box-shadow:0 10px 28px rgba(0,0,0,.16);
+}
+#rtl-admin-dashboard .admin-section h2,
+#rtl-admin-dashboard>div[id$="-section"]>h2,
+#rtl-admin-dashboard>section[id$="-section"]>h2{
+  margin:0 0 9px;
+  color:#fff;
+  font-size:clamp(21px,2.5vw,28px);
+}
+#rtl-admin-dashboard .admin-section h3,
+#rtl-admin-dashboard>div[id$="-section"] h3,
+#rtl-admin-dashboard>section[id$="-section"] h3{
+  color:#f4f7f4;
+}
+#rtl-admin-dashboard .admin-section>button,
+#rtl-admin-dashboard>div[id$="-section"]>button,
+#rtl-admin-dashboard>section[id$="-section"]>button{
+  margin:8px 0 18px;
+  min-height:40px;
+  padding:8px 14px;
+  border-radius:7px;
+  background:#263b30;
+  border-color:#496252;
+  color:#fff;
+}
+#rtl-admin-dashboard .admin-section .card,
+#rtl-admin-dashboard>div[id$="-section"] .card,
+#rtl-admin-dashboard>section[id$="-section"] .card{
+  border-color:var(--rtl-admin-line);
+  border-radius:11px;
+  background:#0b2016;
+}
+#rtl-admin-dashboard .admin-section input,
+#rtl-admin-dashboard .admin-section select,
+#rtl-admin-dashboard .admin-section textarea,
+#rtl-admin-dashboard>div[id$="-section"] input,
+#rtl-admin-dashboard>div[id$="-section"] select,
+#rtl-admin-dashboard>div[id$="-section"] textarea{
+  border-color:rgba(255,255,255,.15);
+  border-radius:7px;
+  background:#091b12;
+  color:#f5f8f5;
+}
+#rtl-admin-dashboard .admin-section button,
+#rtl-admin-dashboard>div[id$="-section"] button,
+#rtl-admin-dashboard>section[id$="-section"] button{
+  border-radius:7px;
+  font-weight:750;
+}
+#rtl-admin-dashboard [hidden]{display:none!important}
+@media(max-width:850px){
+  #rtl-admin-dashboard .rtl-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  #rtl-admin-dashboard{padding:15px 12px 28px}
+  #rtl-admin-dashboard>h2{gap:10px;font-size:23px}
+  #rtl-admin-dashboard>h2::before{flex-basis:46px;width:46px;height:46px}
+  #rtl-admin-dashboard>p{align-items:flex-start;flex-direction:column;font-size:14px}
+  #rtl-admin-grid.admin-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  #rtl-admin-grid>.card{min-height:0;padding:17px}
+  #rtl-admin-dashboard #rtl-admin-overview{padding:16px}
+  #rtl-admin-dashboard .rtl-stat-card{padding:13px}
+  #rtl-admin-dashboard .rtl-stat-card span{font-size:11px}
+  #rtl-admin-dashboard .admin-section,
+  #rtl-admin-dashboard>div[id$="-section"],
+  #rtl-admin-dashboard>section[id$="-section"]{padding:15px 12px;border-radius:11px}
+}
+
 </style>
 
 <style>
