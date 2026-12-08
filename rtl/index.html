@@ -1676,6 +1676,82 @@ html, body {
 @media(max-width:700px){#rtl-admin-dashboard{padding:14px 0 30px}#rtl-admin-overview{padding:13px;margin:16px 0 20px}#rtl-admin-grid.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#rtl-admin-grid article.card{padding:13px 12px 13px 15px}#rtl-admin-grid article.card h3{font-size:14px;line-height:1.35}#rtl-admin-grid article.card p{font-size:11px;line-height:1.4;margin-bottom:10px}#rtl-admin-grid article.card button{width:100%;min-height:40px;padding:8px 5px;font-size:11px}}
 @media(max-width:390px){#rtl-admin-grid.admin-grid{grid-template-columns:1fr}#rtl-admin-grid article.card button{width:auto;min-width:145px}}
 </style>
+
+<style id="rtl-event-theme-styles">
+#rtl-theme-manager-section{max-width:1040px;margin:0 auto;padding-left:clamp(14px,3vw,28px);padding-right:clamp(14px,3vw,28px)}
+#rtl-theme-manager-section>h2{text-align:center;font-size:clamp(26px,4vw,36px);letter-spacing:-.5px;margin:4px 0 8px}
+#rtl-theme-manager-section>p{text-align:center;max-width:680px;margin:0 auto 18px;color:var(--muted)}
+#rtl-theme-manager-section>button{display:block;margin:0 auto}
+#rtl-theme-manager-form{max-width:900px;margin:22px auto 0!important;padding:clamp(18px,3vw,30px);border-radius:18px;background:linear-gradient(145deg,rgba(13,39,27,.98),rgba(5,19,13,.98));border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 44px rgba(0,0,0,.24)}
+#rtl-theme-manager-form>label{margin:13px 0 5px;font-size:13px;color:#e1ece5}
+#rtl-theme-manager-form select,#rtl-theme-manager-form input[type="search"],#rtl-theme-manager-form input[type="datetime-local"]{min-height:48px;border-radius:10px;padding:12px 14px;background:#102b1e;border:1px solid rgba(255,255,255,.16);color:#fff}
+#rtl-theme-manager-form select:focus-visible,#rtl-theme-manager-form input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#rtl-theme-colour-search{margin:5px 0 8px!important}
+#rtl-theme-auto-options>p{text-align:center;color:var(--muted);font-size:12px}
+#rtl-theme-auto-options .rtl-theme-swatches{justify-content:center;gap:14px;margin:14px 0 20px}
+#rtl-theme-auto-options .rtl-theme-swatch{width:42px;height:42px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#rtl-theme-manager-form .rtl-theme-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;text-align:center;padding:26px 20px;margin:20px 0;border-radius:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.16)}
+#rtl-theme-preview strong{display:block;font-size:clamp(21px,3vw,27px);letter-spacing:-.3px}
+#rtl-theme-preview p{max-width:600px;margin:12px auto 0;font-size:clamp(15px,2vw,18px);line-height:1.6}
+#rtl-theme-manager-form>button{min-height:48px;margin:7px 8px 0 0;padding:12px 18px;border-radius:9px}
+#rtl-theme-feedback{margin:14px 0 0;padding:10px 12px;border-radius:8px;text-align:center;color:var(--muted);background:rgba(255,255,255,.035);overflow-wrap:anywhere}
+@media(max-width:600px){#rtl-theme-manager-section{padding-left:12px;padding-right:12px}#rtl-theme-manager-form{padding:16px;margin-top:16px!important}#rtl-theme-manager-form>button{display:block;width:100%;margin:9px 0 0}#rtl-theme-manager-form .rtl-theme-preview{min-height:132px;padding:20px 14px}#rtl-theme-manager-form select{font-size:15px}}
+
+/* RTL event themes with automatic accessible text contrast */
+body.rtl-event-theme {
+  --bg: var(--rtl-theme-bg);
+  --panel: var(--rtl-theme-panel);
+  --panel2: var(--rtl-theme-panel2);
+  --accent: var(--rtl-theme-primary);
+  --red: var(--rtl-theme-primary);
+  --line: var(--rtl-theme-line);
+  --text: var(--rtl-theme-text, #ffffff);
+  --muted: var(--rtl-theme-muted, #e5e7eb);
+  color: var(--text);
+  background: var(--bg);
+}
+body.rtl-event-theme header { background: color-mix(in srgb, var(--rtl-theme-bg) 96%, transparent) !important; color:var(--text) !important; }
+body.rtl-event-theme :is(h1,h2,h3,h4,h5,h6,strong,b,th,.brand,.nav a,.section-title) { color:var(--text) !important; }
+body.rtl-event-theme :is(p,label,small,figcaption,.muted,.description,.card p) { color:var(--rtl-theme-muted) !important; }
+body.rtl-event-theme :is(.card,.admin-section,.match-sheet,.rtl-match-card,.rtl-news-card,.rtl-chat-card,.pathway .card,#fixtures .card,.rtl-standings-wrap) {
+  background:var(--rtl-theme-panel) !important;
+  color:var(--text) !important;
+  border-color:var(--rtl-theme-line) !important;
+}
+body.rtl-event-theme :is(input,select,textarea,.team-slot select) {
+  background:var(--rtl-theme-panel2) !important;
+  color:var(--rtl-theme-text) !important;
+  border-color:var(--rtl-theme-line) !important;
+}
+body.rtl-event-theme input::placeholder, body.rtl-event-theme textarea::placeholder { color:var(--rtl-theme-muted) !important; opacity:1; }
+body.rtl-event-theme button, body.rtl-event-theme .button, body.rtl-event-theme a.button {
+  background:var(--rtl-theme-primary) !important;
+  border-color:var(--rtl-theme-accent) !important;
+  color:var(--rtl-theme-button-text, #ffffff) !important;
+}
+body.rtl-event-theme :is(.rtl-match-score,.rtl-match-status,.card-number,.brand-mark) { color:var(--rtl-theme-primary) !important; }
+body.rtl-event-theme .rtl-theme-preview { background:var(--rtl-theme-panel) !important; color:var(--rtl-theme-text) !important; border-color:var(--rtl-theme-accent) !important; }
+body.rtl-event-theme :is(main,section,footer,.feature,.feature-card,.container,.content-section,.admin-section,.admin-dashboard,.portal-section,.match-centre,.match-card,.match-sheet,.fixture-card,.lineup-card,.line-up-card,.pitch,.football-pitch,.team-lineup,.standings,.table-wrap,.rtl-chat-messages,.rtl-chat-announcement,.rtl-news-card,.rtl-player-card,.player-card,.academy-card,.stat-card,.dashboard-card,.modal-content,.dropdown-menu,.nav-menu) {
+  color:var(--rtl-theme-text) !important;
+  border-color:var(--rtl-theme-line) !important;
+}
+body.rtl-event-theme :is(.feature,.feature-card,.admin-section,.portal-section,.match-centre,.match-sheet,.fixture-card,.lineup-card,.line-up-card,.standings,.table-wrap,.rtl-chat-card,.rtl-news-card,.rtl-player-card,.player-card,.academy-card,.stat-card,.dashboard-card) {
+  background-color:var(--rtl-theme-panel) !important;
+}
+body.rtl-event-theme :is(.pitch,.football-pitch,.team-lineup) { background-color:color-mix(in srgb,var(--rtl-theme-bg) 78%, #087A35) !important; }
+body.rtl-event-theme :is(a:not(.button),.nav a,.footer-inner a) { color:var(--rtl-theme-accent) !important; }
+body.rtl-event-theme :is(td,th,li,.status,.eyebrow,.section-heading,.section-heading p,.feature p,.feature-card p) { color:var(--rtl-theme-muted) !important; }
+body.rtl-event-theme :is(input,select,textarea) { accent-color:var(--rtl-theme-primary); }
+body.rtl-event-theme :is(header,footer,.site-header,.navbar,.nav-inner) { background:var(--rtl-theme-bg) !important; }
+body.rtl-event-theme :is(.hero,.hero-section,.hero-content) { color:var(--rtl-theme-text) !important; }
+body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme-bg) !important; }
+
+.rtl-theme-swatches { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 18px; }
+.rtl-theme-swatch { width:34px; height:34px; border-radius:50%; border:2px solid rgba(255,255,255,.55); }
+.rtl-theme-preview { border:1px solid var(--line); border-radius:12px; padding:18px; margin:12px 0; background:var(--panel); }
+.rtl-theme-colours { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+@media(max-width:520px){.rtl-theme-colours{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -2124,7 +2200,165 @@ html, body {
     <div class="rtl-admin-group-label">People & Access</div>
     <div class="rtl-admin-group-label">Platform Settings</div>
     <article class="card" id="rtl-competition-settings-card"><h3>Competition Settings</h3><p>Update the season year, edition and tournament name shown across the public website.</p><button type="button" onclick="openRTLSection('competition-settings')">Edit Competition Identity</button></article>
+    <article class="card" id="rtl-theme-manager-card"><h3>Event Theme Manager</h3><p>Change website colours for finals, celebrations and special events. Themes return to RTL colours automatically.</p><button type="button" onclick="openRTLSection('theme-manager')">Manage Event Theme</button></article>
   </div>
+<section id="rtl-theme-manager-section" class="admin-section" hidden>
+        <h2>Event Theme Manager</h2>
+        <p>Choose a preset or enter custom colours. Set an end time for automatic restoration of the original RTL colours.</p>
+        <button type="button" onclick="openRTLSection('dashboard')">Back to Dashboard</button>
+        <form id="rtl-theme-manager-form" class="card" style="margin-top:18px">
+          <label for="rtl-theme-mode">How would you like to choose colours?</label>
+          <select id="rtl-theme-mode">
+            <option value="ready">Ready-made themes</option>
+            <option value="auto">Simple colour themes</option>
+            <option value="custom">Choose all three colours manually</option>
+          </select>
+          <div id="rtl-theme-ready-options">
+            <label for="rtl-theme-preset">Choose a ready-made theme</label>
+            <select id="rtl-theme-preset">
+              <option value="original">Original RTL</option><option value="gold-silver">Gold & Silver Final</option>
+              <option value="purple-gold">Royal Purple & Gold</option><option value="black-platinum">Black & Platinum</option>
+              <option value="emerald-gold">Emerald & Gold</option><option value="blue-silver">Royal Blue & Silver</option><option value="red-black">Red & Black Event</option><option value="orange-charcoal">Orange & Charcoal</option><option value="pink-rose">Pink Celebration</option><option value="violet-night">Violet Night</option>
+            </select>
+          </div>
+          <div id="rtl-theme-auto-options" hidden>
+            <label for="rtl-theme-one-colour">Choose from 113 colours</label>
+            <input id="rtl-theme-colour-search" type="search" autocomplete="off" placeholder="Search colours, for example teal, gold or blue" aria-label="Search the 113 colour options">
+            <select id="rtl-theme-one-colour">
+              <option value="#FF0000">Red</option>
+              <option value="#F0F8FF">Aliceblue</option>
+              <option value="#FAEBD7">Antiquewhite</option>
+              <option value="#00FFFF">Aqua</option>
+              <option value="#7FFFD4">Aquamarine</option>
+              <option value="#F0FFFF">Azure</option>
+              <option value="#F5F5DC">Beige</option>
+              <option value="#FFE4C4">Bisque</option>
+              <option value="#000000">Black</option>
+              <option value="#FFEBCD">Blanchedalmond</option>
+              <option value="#0000FF">Blue</option>
+              <option value="#8A2BE2">Blueviolet</option>
+              <option value="#A52A2A">Brown</option>
+              <option value="#DEB887">Burlywood</option>
+              <option value="#5F9EA0">Cadetblue</option>
+              <option value="#7FFF00">Chartreuse</option>
+              <option value="#D2691E">Chocolate</option>
+              <option value="#FF7F50">Coral</option>
+              <option value="#6495ED">Cornflowerblue</option>
+              <option value="#FFF8DC">Cornsilk</option>
+              <option value="#DC143C">Crimson</option>
+              <option value="#00008B">Darkblue</option>
+              <option value="#008B8B">Darkcyan</option>
+              <option value="#B8860B">Darkgoldenrod</option>
+              <option value="#A9A9A9">Darkgray</option>
+              <option value="#006400">Darkgreen</option>
+              <option value="#BDB76B">Darkkhaki</option>
+              <option value="#8B008B">Darkmagenta</option>
+              <option value="#556B2F">Darkolivegreen</option>
+              <option value="#FF8C00">Darkorange</option>
+              <option value="#9932CC">Darkorchid</option>
+              <option value="#8B0000">Darkred</option>
+              <option value="#E9967A">Darksalmon</option>
+              <option value="#8FBC8F">Darkseagreen</option>
+              <option value="#483D8B">Darkslateblue</option>
+              <option value="#2F4F4F">Darkslategray</option>
+              <option value="#00CED1">Darkturquoise</option>
+              <option value="#9400D3">Darkviolet</option>
+              <option value="#FF1493">Deeppink</option>
+              <option value="#00BFFF">Deepskyblue</option>
+              <option value="#696969">Dimgray</option>
+              <option value="#1E90FF">Dodgerblue</option>
+              <option value="#B22222">Firebrick</option>
+              <option value="#FFFAF0">Floralwhite</option>
+              <option value="#228B22">Forestgreen</option>
+              <option value="#FF00FF">Fuchsia</option>
+              <option value="#DCDCDC">Gainsboro</option>
+              <option value="#F8F8FF">Ghostwhite</option>
+              <option value="#FFD700">Gold</option>
+              <option value="#DAA520">Goldenrod</option>
+              <option value="#808080">Gray</option>
+              <option value="#008000">Green</option>
+              <option value="#ADFF2F">Greenyellow</option>
+              <option value="#F0FFF0">Honeydew</option>
+              <option value="#FF69B4">Hotpink</option>
+              <option value="#CD5C5C">Indianred</option>
+              <option value="#4B0082">Indigo</option>
+              <option value="#FFFFF0">Ivory</option>
+              <option value="#F0E68C">Khaki</option>
+              <option value="#E6E6FA">Lavender</option>
+              <option value="#FFF0F5">Lavenderblush</option>
+              <option value="#7CFC00">Lawngreen</option>
+              <option value="#FFFACD">Lemonchiffon</option>
+              <option value="#ADD8E6">Lightblue</option>
+              <option value="#F08080">Lightcoral</option>
+              <option value="#E0FFFF">Lightcyan</option>
+              <option value="#FAFAD2">Lightgoldenrodyellow</option>
+              <option value="#D3D3D3">Lightgray</option>
+              <option value="#90EE90">Lightgreen</option>
+              <option value="#FFB6C1">Lightpink</option>
+              <option value="#FFA07A">Lightsalmon</option>
+              <option value="#20B2AA">Lightseagreen</option>
+              <option value="#87CEFA">Lightskyblue</option>
+              <option value="#778899">Lightslategray</option>
+              <option value="#B0C4DE">Lightsteelblue</option>
+              <option value="#FFFFE0">Lightyellow</option>
+              <option value="#00FF00">Lime</option>
+              <option value="#32CD32">Limegreen</option>
+              <option value="#FAF0E6">Linen</option>
+              <option value="#800000">Maroon</option>
+              <option value="#66CDAA">Mediumaquamarine</option>
+              <option value="#0000CD">Mediumblue</option>
+              <option value="#BA55D3">Mediumorchid</option>
+              <option value="#9370DB">Mediumpurple</option>
+              <option value="#3CB371">Mediumseagreen</option>
+              <option value="#7B68EE">Mediumslateblue</option>
+              <option value="#00FA9A">Mediumspringgreen</option>
+              <option value="#48D1CC">Mediumturquoise</option>
+              <option value="#C71585">Mediumvioletred</option>
+              <option value="#191970">Midnightblue</option>
+              <option value="#F5FFFA">Mintcream</option>
+              <option value="#FFE4E1">Mistyrose</option>
+              <option value="#FFE4B5">Moccasin</option>
+              <option value="#FFDEAD">Navajowhite</option>
+              <option value="#000080">Navy</option>
+              <option value="#FDF5E6">Oldlace</option>
+              <option value="#808000">Olive</option>
+              <option value="#6B8E23">Olivedrab</option>
+              <option value="#FFA500">Orange</option>
+              <option value="#FF4500">Orangered</option>
+              <option value="#DA70D6">Orchid</option>
+              <option value="#EEE8AA">Palegoldenrod</option>
+              <option value="#98FB98">Palegreen</option>
+              <option value="#AFEEEE">Paleturquoise</option>
+              <option value="#DB7093">Palevioletred</option>
+              <option value="#FFEFD5">Papayawhip</option>
+              <option value="#FFDAB9">Peachpuff</option>
+              <option value="#CD853F">Peru</option>
+              <option value="#FFC0CB">Pink</option>
+              <option value="#DDA0DD">Plum</option>
+              <option value="#B0E0E6">Powderblue</option>
+              <option value="#800080">Purple</option>
+              <option value="#663399">Rebeccapurple</option>
+            </select>
+            <p>RTL automatically creates matching backgrounds, accents and readable text colours.</p>
+            <div class="rtl-theme-swatches" aria-label="Generated colour palette"><span class="rtl-theme-swatch" id="rtl-theme-auto-primary"></span><span class="rtl-theme-swatch" id="rtl-theme-auto-secondary"></span><span class="rtl-theme-swatch" id="rtl-theme-auto-accent"></span></div>
+          </div>
+          <div id="rtl-theme-custom-options" hidden>
+            <div class="rtl-theme-colours">
+              <div><label for="rtl-theme-primary">Primary colour</label><input id="rtl-theme-primary" type="color" value="#CE1126"></div>
+              <div><label for="rtl-theme-secondary">Secondary colour</label><input id="rtl-theme-secondary" type="color" value="#071b12"></div>
+              <div><label for="rtl-theme-accent">Accent colour</label><input id="rtl-theme-accent" type="color" value="#D4AF37"></div>
+            </div>
+          </div>
+          <label for="rtl-theme-start">Start date and time</label><input id="rtl-theme-start" type="datetime-local">
+          <label for="rtl-theme-end">End date and time</label><input id="rtl-theme-end" type="datetime-local">
+          <p>For a champion celebration, set the end time to 24 hours after the start time.</p>
+          <div class="rtl-theme-preview" id="rtl-theme-preview"><strong>Theme preview</strong><p>Rising Talents League. Developing Talent. Building Futures.</p></div>
+          <button type="submit">Save and Schedule Theme</button>
+          <button type="button" onclick="rtlClearEventTheme()">Restore Original RTL Colours Now</button>
+          <p id="rtl-theme-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
       <section id="rtl-competition-settings-section" class="admin-section" hidden>
         <h2>Competition Settings</h2>
         <p>Change the public competition identity when a new season, edition or tournament is announced. Changes update the homepage labels for every visitor.</p>
@@ -2418,7 +2652,7 @@ html, body {
 function openRTLSection(section) {
   const role = sessionStorage.getItem('rtlStaffRole');
   const managerSections = ['academies','entries','fixtures','lineups','matches','chat','newsroom','promotions','hosted'];
-  const adminOnly = ['staff','players','competition-settings'];
+  const adminOnly = ['staff','players','competition-settings','theme-manager'];
   if (managerSections.includes(section) && !['admin','rtl_staff'].includes(role)) {
     alert('This section is reserved for RTL administrators.');
     return;
@@ -2431,7 +2665,7 @@ function openRTLSection(section) {
     dashboard:'rtl-admin-grid', fixtures:'rtl-fixtures-section',
     players:'rtl-player-registration', academies:'rtl-academies-section',
     entries:'rtl-entries-section', lineups:'rtl-lineups-section',
-    matches:'rtl-matches-section', chat:'rtl-chat-section', staff:'rtl-staff-section', newsroom:'rtl-newsroom-section', promotions:'rtl-promotions-section', hosted:'rtl-hosted-section', 'competition-settings':'rtl-competition-settings-section'
+    matches:'rtl-matches-section', chat:'rtl-chat-section', staff:'rtl-staff-section', newsroom:'rtl-newsroom-section', promotions:'rtl-promotions-section', hosted:'rtl-hosted-section', 'competition-settings':'rtl-competition-settings-section', 'theme-manager':'rtl-theme-manager-section'
   };
   document.getElementById('rtl-admin-dashboard').hidden = false;
   document.getElementById('rtl-academy-portal').hidden = true;
@@ -2451,6 +2685,7 @@ function openRTLSection(section) {
   if(section==='staff') loadAdminStaff();
   if(section==='players') loadPlayerAcademies();
   if(section==='competition-settings') loadRTLCompetitionSettings();
+  if(section==='theme-manager') loadRTLThemeSettings();
 }
 
 function showDivision(division, button) {
@@ -3461,6 +3696,58 @@ async function loadRTLAcademies() {
 const rtlApi = (table, query='') => `${RTL_DATA_URL}/rest/v1/${table}${query}`;
 function rtlAuthHeaders(extra={}) { const token=sessionStorage.getItem('rtlAccessToken'); return {apikey:RTL_DATA_KEY, Authorization:`Bearer ${token||RTL_DATA_KEY}`, ...extra}; }
 async function rtlRequest(table, query='', options={}) { const r=await fetch(rtlApi(table,query),{...options,headers:rtlAuthHeaders(options.headers||{})}); if(!r.ok) throw new Error(await r.text()); const t=await r.text(); return t?JSON.parse(t):null; }
+
+const RTL_THEME_DEFAULT = {name:'Original RTL',primary:'#CE1126',secondary:'#071b12',accent:'#D4AF37'};
+const RTL_THEME_PRESETS = {
+  original:{name:'Original RTL',primary:'#CE1126',secondary:'#071b12',accent:'#D4AF37'},
+  'gold-silver':{name:'Gold & Silver Final',primary:'#C9A227',secondary:'#171717',accent:'#C0C0C0'},
+  'purple-gold':{name:'Royal Purple & Gold',primary:'#51247A',secondary:'#160D22',accent:'#D4AF37'},
+  'black-platinum':{name:'Black & Platinum',primary:'#BFC5CC',secondary:'#090B0E',accent:'#E5E4E2'},
+  'emerald-gold':{name:'Emerald & Gold',primary:'#087A55',secondary:'#061B14',accent:'#D4AF37'},
+  'blue-silver':{name:'Royal Blue & Silver',primary:'#1746A2',secondary:'#071329',accent:'#C0C0C0'},
+  'red-black':{name:'Red & Black Event',primary:'#E11D2E',secondary:'#12090B',accent:'#FCA5A5'},
+  'orange-charcoal':{name:'Orange & Charcoal',primary:'#F97316',secondary:'#17120D',accent:'#FDBA74'},
+  'pink-rose':{name:'Pink Celebration',primary:'#EC4899',secondary:'#1B0B16',accent:'#F9A8D4'},
+  'violet-night':{name:'Violet Night',primary:'#7C3AED',secondary:'#100A1D',accent:'#C4B5FD'}
+};
+function rtlThemeIsActive(row){const now=Date.now();return !!row && (!row.starts_at || new Date(row.starts_at).getTime()<=now) && (!row.ends_at || new Date(row.ends_at).getTime()>now) && row.theme_name!=='Original RTL';}
+let rtlThemeTransitionTimer=null;
+function rtlHexLuminance(hex){const raw=String(hex||'#000000').replace('#','');if(!/^[0-9a-f]{6}$/i.test(raw))return 0;const rgb=[0,2,4].map(i=>parseInt(raw.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];}
+function rtlContrastText(hex){return rtlHexLuminance(hex)>.179?'#101820':'#FFFFFF';}
+function rtlApplyEventTheme(row){
+  if(rtlThemeTransitionTimer) clearTimeout(rtlThemeTransitionTimer);
+  const active=rtlThemeIsActive(row), t=active?row:RTL_THEME_DEFAULT, root=document.documentElement;
+  const primary=t.primary_color||t.primary||RTL_THEME_DEFAULT.primary;
+  const secondary=t.secondary_color||t.secondary||RTL_THEME_DEFAULT.secondary;
+  const accent=t.accent_color||t.accent||RTL_THEME_DEFAULT.accent;
+  const panel=t.panel_color||`color-mix(in srgb, ${secondary} 86%, white)`;
+  const panel2=t.panel2_color||`color-mix(in srgb, ${secondary} 72%, white)`;
+  root.style.setProperty('--rtl-theme-primary',primary);
+  root.style.setProperty('--rtl-theme-bg',secondary);
+  root.style.setProperty('--rtl-theme-panel',panel);
+  root.style.setProperty('--rtl-theme-panel2',panel2);
+  root.style.setProperty('--rtl-theme-accent',accent);
+  root.style.setProperty('--rtl-theme-text',rtlContrastText(secondary));
+  root.style.setProperty('--rtl-theme-muted',rtlHexLuminance(secondary)>.42?'#303840':'#D5DCE3');
+  root.style.setProperty('--rtl-theme-button-text',rtlContrastText(primary));
+  root.style.setProperty('--rtl-theme-line',accent+'88');
+  document.body.classList.toggle('rtl-event-theme',active);
+  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=active?(t.secondary_color||t.secondary):'#101820';
+  if(row){const now=Date.now(), transitions=[row.starts_at,row.ends_at].filter(Boolean).map(v=>new Date(v).getTime()).filter(v=>v>now);if(transitions.length){const delay=Math.max(1000,Math.min(2147480000,Math.min(...transitions)-now+1200));rtlThemeTransitionTimer=setTimeout(rtlFetchCurrentTheme,delay);}}
+}
+async function rtlFetchCurrentTheme(){try{const rows=await rtlRequest('rtl_site_theme_settings','?select=*&id=eq.true&limit=1');const row=rows?.[0]||null;rtlApplyEventTheme(row);return row;}catch(e){console.error('RTL theme load failed:',e);rtlApplyEventTheme(null);return null;}}
+function rtlSetThemeColours(t){document.getElementById('rtl-theme-primary').value=t.primary;document.getElementById('rtl-theme-secondary').value=t.secondary;document.getElementById('rtl-theme-accent').value=t.accent;rtlUpdateThemePreview();}
+function rtlThemePresetChanged(){const key=document.getElementById('rtl-theme-preset').value;const t=RTL_THEME_PRESETS[key];if(!t)return;rtlSetThemeColours(t);}
+function rtlHexToHsl(hex){const n=hex.replace('#','');let r=parseInt(n.slice(0,2),16)/255,g=parseInt(n.slice(2,4),16)/255,b=parseInt(n.slice(4,6),16)/255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,s=0,l=(max+min)/2;if(d){s=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4;}h*=60;if(h<0)h+=360;}return [h,s,l];}
+function rtlHslToHex(h,s,l){h=((h%360)+360)%360;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return '#'+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase();}
+function rtlGenerateThemeFromOneColour(colour){const [h,s,l]=rtlHexToHsl(colour);const secondary=rtlHslToHex(h,Math.max(.22,Math.min(.58,s*.62)),.105);const accent=rtlHslToHex((h+((l>.72)?-18:24)+360)%360,Math.max(.28,Math.min(.72,s*.72)),Math.max(.58,Math.min(.78,l>.72?l-.08:.68)));return {name:'Auto '+colour.toUpperCase(),primary:colour.toUpperCase(),secondary,accent};}
+function rtlApplyThemeMode(){const mode=document.getElementById('rtl-theme-mode').value;document.getElementById('rtl-theme-ready-options').hidden=mode!=='ready';document.getElementById('rtl-theme-auto-options').hidden=mode!=='auto';document.getElementById('rtl-theme-custom-options').hidden=mode!=='custom';if(mode==='auto')rtlAutoColourChanged();else if(mode==='ready')rtlThemePresetChanged();rtlUpdateThemePreview();}
+function rtlAutoColourChanged(){const colour=document.getElementById('rtl-theme-one-colour').value,t=rtlGenerateThemeFromOneColour(colour);rtlSetThemeColours(t);['primary','secondary','accent'].forEach(k=>{const sw=document.getElementById('rtl-theme-auto-'+k);if(sw)sw.style.background=t[k];});}
+function rtlUpdateThemePreview(){const p=document.getElementById('rtl-theme-primary')?.value||'#CE1126',s=document.getElementById('rtl-theme-secondary')?.value||'#071b12',a=document.getElementById('rtl-theme-accent')?.value||'#D4AF37',box=document.getElementById('rtl-theme-preview');if(box){box.style.background=s;box.style.borderColor=a;box.style.color=rtlContrastText(s);box.querySelector('strong').style.color=rtlContrastText(p);const para=box.querySelector('p');if(para)para.style.color=rtlContrastText(s);}}
+async function loadRTLThemeSettings(){const feedback=document.getElementById('rtl-theme-feedback');if(feedback)feedback.textContent='Loading current theme...';const row=await rtlFetchCurrentTheme();if(row){const match=Object.keys(RTL_THEME_PRESETS).find(k=>{const t=RTL_THEME_PRESETS[k];return t.primary===row.primary_color&&t.secondary===row.secondary_color&&t.accent===row.accent_color;});document.getElementById('rtl-theme-mode').value=match?'ready':'custom';document.getElementById('rtl-theme-preset').value=match||'original';rtlSetThemeColours({primary:row.primary_color,secondary:row.secondary_color,accent:row.accent_color});document.getElementById('rtl-theme-start').value=row.starts_at?new Date(row.starts_at).toISOString().slice(0,16):'';document.getElementById('rtl-theme-end').value=row.ends_at?new Date(row.ends_at).toISOString().slice(0,16):'';}else{document.getElementById('rtl-theme-mode').value='ready';document.getElementById('rtl-theme-preset').value='original';}rtlApplyThemeMode();rtlUpdateThemePreview();if(feedback)feedback.textContent=row&&rtlThemeIsActive(row)?`Active theme: ${row.theme_name}`:'Original RTL colours are active.';}
+async function rtlSaveTheme(event){event.preventDefault();const feedback=document.getElementById('rtl-theme-feedback');const mode=document.getElementById('rtl-theme-mode').value;const preset=document.getElementById('rtl-theme-preset').value;const chosen=mode==='ready'?RTL_THEME_PRESETS[preset]:(mode==='auto'?rtlGenerateThemeFromOneColour(document.getElementById('rtl-theme-one-colour').value):{name:'Custom Event Theme'});const start=document.getElementById('rtl-theme-start').value;const end=document.getElementById('rtl-theme-end').value;if(start&&end&&new Date(end)<=new Date(start)){feedback.textContent='End time must be later than start time.';return;}if(!start&&end&&new Date(end)<=new Date()){feedback.textContent='End time must be in the future.';return;}const payload={id:true,theme_name:chosen.name,primary_color:document.getElementById('rtl-theme-primary').value,secondary_color:document.getElementById('rtl-theme-secondary').value,accent_color:document.getElementById('rtl-theme-accent').value,starts_at:start?new Date(start).toISOString():new Date().toISOString(),ends_at:end?new Date(end).toISOString():null,updated_at:new Date().toISOString()};feedback.textContent='Saving theme...';try{await rtlRequest('rtl_site_theme_settings','?on_conflict=id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(payload)});await rtlFetchCurrentTheme();feedback.textContent='Theme saved. It will activate at the scheduled start time and revert automatically after the end time.';}catch(e){feedback.textContent='Unable to save theme: '+e.message;}}
+async function rtlClearEventTheme(){const feedback=document.getElementById('rtl-theme-feedback');try{await rtlRequest('rtl_site_theme_settings','?id=eq.true',{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({theme_name:'Original RTL',primary_color:RTL_THEME_DEFAULT.primary,secondary_color:RTL_THEME_DEFAULT.secondary,accent_color:RTL_THEME_DEFAULT.accent,starts_at:new Date().toISOString(),ends_at:new Date().toISOString(),updated_at:new Date().toISOString()})});rtlApplyEventTheme(null);feedback.textContent='Original RTL colours restored.';}catch(e){feedback.textContent='Unable to restore theme: '+e.message;}}
+document.addEventListener('DOMContentLoaded',()=>{rtlFetchCurrentTheme();const startInput=document.getElementById('rtl-theme-start');const endInput=document.getElementById('rtl-theme-end');const localStamp=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,16);};if(startInput&&!startInput.value)startInput.value=localStamp(new Date());if(endInput&&!endInput.value){const d=new Date();d.setHours(d.getHours()+24);endInput.value=localStamp(d);}document.getElementById('rtl-theme-mode')?.addEventListener('change',rtlApplyThemeMode);document.getElementById('rtl-theme-preset')?.addEventListener('change',rtlThemePresetChanged);document.getElementById('rtl-theme-one-colour')?.addEventListener('change',rtlAutoColourChanged);const colourSearch=document.getElementById('rtl-theme-colour-search');const colourSelect=document.getElementById('rtl-theme-one-colour');if(colourSearch&&colourSelect){const allColourOptions=Array.from(colourSelect.options);colourSearch.addEventListener('input',()=>{const q=colourSearch.value.trim().toLowerCase();const selected=colourSelect.value;colourSelect.replaceChildren(...allColourOptions.filter(o=>!q||o.text.toLowerCase().includes(q)||o.value.toLowerCase().includes(q)).map(o=>o.cloneNode(true)));if(Array.from(colourSelect.options).some(o=>o.value===selected))colourSelect.value=selected;else if(colourSelect.options.length){colourSelect.selectedIndex=0;rtlAutoColourChanged();}});}['rtl-theme-primary','rtl-theme-secondary','rtl-theme-accent'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{document.getElementById('rtl-theme-mode').value='custom';rtlApplyThemeMode();rtlUpdateThemePreview();}));document.getElementById('rtl-theme-manager-form')?.addEventListener('submit',rtlSaveTheme);rtlApplyThemeMode();});
 
 // Public competition identity. The public site reads the single settings row.
 // Only the main Admin is offered the editor, and Supabase RLS enforces write access.
