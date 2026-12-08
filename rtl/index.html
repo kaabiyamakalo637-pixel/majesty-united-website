@@ -1651,6 +1651,31 @@ html, body {
 }
 
 </style>
+
+<style id="rtl-admin-centre-redesign">
+/* Management-only visual refresh. Public RTL pages and match centre remain unchanged. */
+#rtl-admin-dashboard{max-width:1180px;margin:0 auto;padding:22px 0 44px}
+#rtl-admin-dashboard>h2{font-size:clamp(27px,4vw,38px);font-weight:900;letter-spacing:-.7px;margin:0 0 4px}
+#rtl-admin-dashboard>p{color:var(--muted);margin:0 0 12px}
+#rtl-admin-dashboard>button{background:#17251e;border-color:rgba(255,255,255,.18);color:#fff;padding:8px 14px}
+#rtl-admin-overview{margin:22px 0 26px;padding:18px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:linear-gradient(135deg,rgba(16,43,30,.96),rgba(5,17,12,.96))}
+#rtl-admin-overview>h3{font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#e7bd55;margin:0 0 14px}
+#rtl-admin-overview .rtl-stat-card{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.13);border-radius:10px}
+#rtl-admin-overview .rtl-stat-card strong{color:#f2c45b;font-size:30px}
+#rtl-admin-overview .rtl-recent-updates{background:rgba(0,0,0,.16);border-radius:10px}
+#rtl-admin-grid.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+#rtl-admin-grid .rtl-admin-group-label{grid-column:1/-1;margin:14px 0 0;padding:0 2px 8px;border-bottom:1px solid rgba(255,255,255,.13);color:#e7bd55;font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+#rtl-admin-grid article.card{position:relative;min-width:0;margin:0;padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:linear-gradient(145deg,rgba(13,39,26,.98),rgba(5,19,12,.98));box-shadow:0 8px 22px rgba(0,0,0,.16);transition:border-color .18s ease,transform .18s ease}
+#rtl-admin-grid article.card:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 4px 4px 0;background:#ce1126}
+#rtl-admin-grid article.card h3{margin:0 0 6px;font-size:17px;font-weight:850}
+#rtl-admin-grid article.card p{margin:0 0 13px;color:#aebbb3;font-size:13px;line-height:1.5}
+#rtl-admin-grid article.card button{min-height:42px;padding:9px 14px;border-radius:7px;background:#c8102e;border-color:#c8102e;font-size:13px}
+#rtl-admin-grid article.card button:hover{filter:brightness(1.12)}
+#rtl-admin-dashboard .admin-section{border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(7,27,18,.96);padding:20px}
+@media(hover:hover){#rtl-admin-grid article.card:hover{transform:translateY(-2px);border-color:rgba(231,189,85,.55)}}
+@media(max-width:700px){#rtl-admin-dashboard{padding:14px 0 30px}#rtl-admin-overview{padding:13px;margin:16px 0 20px}#rtl-admin-grid.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#rtl-admin-grid article.card{padding:13px 12px 13px 15px}#rtl-admin-grid article.card h3{font-size:14px;line-height:1.35}#rtl-admin-grid article.card p{font-size:11px;line-height:1.4;margin-bottom:10px}#rtl-admin-grid article.card button{width:100%;min-height:40px;padding:8px 5px;font-size:11px}}
+@media(max-width:390px){#rtl-admin-grid.admin-grid{grid-template-columns:1fr}#rtl-admin-grid article.card button{width:auto;min-width:145px}}
+</style>
 </head>
 <body>
 
@@ -2042,6 +2067,7 @@ html, body {
   </section>
 
   <div class="admin-grid" id="rtl-admin-grid">
+    <div class="rtl-admin-group-label">Competition Operations</div>
     <article class="card">
       <h3>Academy Management</h3>
       <p>Review and approve academy registrations.</p>
@@ -2074,12 +2100,14 @@ html, body {
       <button type="button" onclick="openRTLSection('matches')">Manage Matches</button>
     </article>
 
+    <div class="rtl-admin-group-label">Community & Media</div>
     <article class="card">
       <h3>Live Chat Moderation</h3>
       <p>Publish official announcements and moderate the public chat.</p>
       <button type="button" onclick="openRTLSection('chat')">Manage Live Chat</button>
     </article>
 
+    <div class="rtl-admin-group-label">People & Access</div>
     <article class="card">
       <h3>Staff Management</h3>
       <p>Manage administrators, referees and academy staff.</p>
@@ -2094,6 +2122,7 @@ html, body {
     <article class="card"><h3>Newsroom & Journalists</h3><p>Review accreditation and publish official coverage.</p><button type="button" onclick="openRTLSection('newsroom')">Manage Newsroom</button></article>
     <article class="card"><h3>Partners & Promotions</h3><p>Manage partner profiles and advertising campaigns.</p><button type="button" onclick="openRTLSection('promotions')">Manage Promotions</button></article>
     <article class="card"><h3>Hosted Tournaments</h3><p>Create independent Majesty Group events.</p><button type="button" onclick="openRTLSection('hosted')">Manage Tournaments</button></article>
+    <div class="rtl-admin-group-label">Platform Settings</div>
     <article class="card" id="rtl-competition-settings-card"><h3>Competition Settings</h3><p>Update the season year, edition and tournament name shown across the public website.</p><button type="button" onclick="openRTLSection('competition-settings')">Edit Competition Identity</button></article>
   </div>
       <section id="rtl-competition-settings-section" class="admin-section" hidden>
