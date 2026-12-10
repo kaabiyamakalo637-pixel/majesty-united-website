@@ -3241,7 +3241,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
     <form id="academy-player-form">
       <label>Player full name</label><input id="roster-player-name" required>
       <div class="grid">
-        <div><label>Shirt number</label><input id="roster-player-number" type="number" min="1" max="99" required></div>
+        <div><label>Shirt number (optional)</label><input id="roster-player-number" type="number" min="1" max="99"></div>
         <div><label>Position</label><select id="roster-player-position"><option value="">Select position</option><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option></select></div>
       </div>
       <div class="grid">
@@ -3258,7 +3258,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
     <form id="academy-lineup-form">
       <div class="lineup-step"><span>1</span> Match details</div>
       <label for="academy-lineup-fixture">Fixture</label><select id="academy-lineup-fixture" required><option value="">Select your fixture</option></select>
-      <label for="academy-lineup-entry">Team entry</label><select id="academy-lineup-entry" required><option value="">Select your team</option></select>
+      <label for="academy-lineup-entry">Your team</label><select id="academy-lineup-entry" required><option value="">Select your team</option></select>
       <label for="academy-lineup-coach">Coach name</label><input id="academy-lineup-coach" autocomplete="name" placeholder="Enter coach full name" required>
       <div class="lineup-step"><span>2</span> Select your squad</div>
       <p class="lineup-intro">Tap Starter or Sub. Tap again to remove a player. Select 11 starters.</p>
@@ -4202,7 +4202,7 @@ if (!loginResponse.ok) {
 }
 
       const staffResponse = await fetch(
-        `${RTL_DATA_URL}/rest/v1/rtl_staff?select=full_name,role,active,academy_id&user_id=eq.${loginData.user.id}&active=eq.true`,
+        `${RTL_DATA_URL}/rest/v1/rtl_staff?select=role,is_active,organization_id&user_id=eq.${loginData.user.id}&is_active=eq.true`,
         {
           headers: {
             apikey: RTL_DATA_KEY,
@@ -4221,11 +4221,21 @@ if (!loginResponse.ok) {
         throw new Error('This account is not registered as active RTL staff.');
       }
 
+      const staff = staffRecords[0];
+      let staffName = loginData.user.email || 'RTL Staff';
+      if (staff.organization_id) {
+        const orgRows = await fetch(`${RTL_DATA_URL}/rest/v1/rtl_organizations?select=id,name,contact_name& id=eq.${staff.organization_id}`.replace('& id=', '&id='), {
+          headers: { apikey: RTL_DATA_KEY, Authorization: `Bearer ${loginData.access_token}` }
+        }).then(async response => { if (!response.ok) throw new Error('Unable to load your organisation profile.'); return response.json(); });
+        if (orgRows[0]) staffName = orgRows[0].contact_name || orgRows[0].name || staffName;
+        sessionStorage.setItem('rtlStaffOrganizationId', staff.organization_id);
+      } else {
+        sessionStorage.removeItem('rtlStaffOrganizationId');
+      }
       sessionStorage.setItem('rtlAccessToken', loginData.access_token);
-      sessionStorage.setItem('rtlStaffRole', staffRecords[0].role);
-      sessionStorage.setItem('rtlStaffName', staffRecords[0].full_name);
-sessionStorage.setItem('rtlStaffAcademyId', staffRecords[0].academy_id || '');
-      message.textContent = `Welcome ${staffRecords[0].full_name}.`;
+      sessionStorage.setItem('rtlStaffRole', staff.role);
+      sessionStorage.setItem('rtlStaffName', staffName);
+      message.textContent = `Welcome ${staffName}.`;
       // Release the mobile keyboard before hiding the login form.
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
@@ -4931,9 +4941,10 @@ async function loadRTLAdminOverview() {
 }
 
 function showRTLPortal(role) {
+  const isClubManager = role === 'club_manager' || role === 'academy_staff';
   document.getElementById('rtl-admin-dashboard').hidden = !['admin','rtl_staff'].includes(role);
-  document.getElementById('rtl-academy-portal').hidden = role!=='academy_staff';
-  document.getElementById('rtl-referee-portal').hidden = role!=='referee';
+  document.getElementById('rtl-academy-portal').hidden = !isClubManager;
+  document.getElementById('rtl-referee-portal').hidden = !['referee','match_official'].includes(role);
   if(role==='admin' || role==='rtl_staff') {
     const staffCard = document.querySelector('#rtl-admin-grid article:has(button[onclick*="openRTLSection(\'staff\')"])');
     if(staffCard) staffCard.hidden = role !== 'admin';
@@ -4949,12 +4960,12 @@ function showRTLPortal(role) {
     openRTLSection('dashboard');
     loadRTLAdminOverview();
   }
-  else if(role==='academy_staff') loadAcademyPortal();
-  else if(role==='referee') loadRefereePortal();
+  else if(isClubManager) loadAcademyPortal();
+  else if(role==='referee' || role==='match_official') loadRefereePortal();
   else { alert('This staff role is not supported. Contact RTL administration.'); rtlLogout(); }
   const portalTarget = role === 'admin' || role === 'rtl_staff'
     ? document.getElementById('rtl-admin-dashboard')
-    : role === 'academy_staff'
+    : isClubManager
       ? document.getElementById('rtl-academy-portal')
       : document.getElementById('rtl-referee-portal');
   const headerAccess = document.getElementById('rtl-header-access');
@@ -5385,24 +5396,15 @@ document.getElementById('rtl-staff-form')?.addEventListener('submit',async e=>{
  }catch(err){m.textContent='Could not create staff account: '+err.message;}
 });
 let rtlAcademyRoster = [];
+let rtlAcademyTeams = [];
+let rtlAcademyFixtures = [];
+let rtlPitchAssignments = {};
+let rtlEditingLineupId = null;
+let rtlCurrentTeamSheetId = null;
 function rosterPhoto(url,name){
-  if(url) return `<img class="player-photo" src="${rtlSafe(url)}" alt="${rtlSafe(name)}" loading="lazy" onerror="this.style.display='none'">`;
-  return `<div class="player-placeholder">${rtlSafe((name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase())}</div>`;
+  if(url) return \`<img class="player-photo" src="\${rtlSafe(url)}" alt="\${rtlSafe(name)}" loading="lazy" onerror="this.style.display='none'">\`;
+  return \`<div class="player-placeholder">\${rtlSafe((name||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase())}</div>\`;
 }
-function renderAcademyRoster(){
-  const box=document.getElementById('academy-player-roster');
-  const eligible=document.getElementById('lineup-eligible-players');
-  if(!box) return;
-  box.innerHTML=rtlAcademyRoster.length?rtlAcademyRoster.map(p=>`<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.position||'Position not set')} · ${p.date_of_birth?rtlSafe(p.date_of_birth):'Date of birth not set'}</small><span class="sheet-status">${p.active?'Active':'Inactive'}</span></div><div class="player-number">${rtlSafe(p.shirt_number)}</div><button type="button" onclick="toggleRosterPlayer('${p.id}',${!p.active})">${p.active?'Deactivate':'Activate'}</button></div>`).join(''):'<p>No players registered yet. Add your squad above.</p>';
-  if(eligible){
-    const active=rtlAcademyRoster.filter(p=>p.active);
-    eligible.innerHTML=active.length?active.map(p=>`<div class="player-row" data-player-id="${p.id}">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.position||'Position not set')}</small></div><div class="player-number">${rtlSafe(p.shirt_number)}</div><select class="lineup-status" aria-label="Match status for ${rtlSafe(p.full_name)}"><option value="">Not selected</option><option value="starter">Starting XI</option><option value="substitute">Substitute</option></select><div class="player-pick-actions"><button type="button" data-pick="starter" onclick="setLineupPlayerStatus('${p.id}','starter')">STARTER</button><button type="button" data-pick="substitute" onclick="setLineupPlayerStatus('${p.id}','substitute')">SUB</button></div></div>`).join(''):'<p>No active eligible players. Register players first.</p>';
-    eligible.querySelectorAll('.lineup-status').forEach(sel=>sel.addEventListener('change',renderSelectedLineup));
-  }
-  renderSelectedLineup();
-}
-let rtlPitchAssignments={};
-let rtlEditingLineupId=null;
 const RTL_FORMATIONS={
  '4-2-3-1':[['GK'],['LB','CB','CB','RB'],['DM','DM'],['LW','AM','RW'],['ST']],
  '4-4-2':[['GK'],['LB','CB','CB','RB'],['LM','CM','CM','RM'],['ST','ST']],
@@ -5413,163 +5415,163 @@ const RTL_FORMATIONS={
  '4-1-4-1':[['GK'],['LB','CB','CB','RB'],['DM'],['LM','CM','CM','RM'],['ST']],
  '4-4-1-1':[['GK'],['LB','CB','CB','RB'],['LM','CM','CM','RM'],['AM'],['ST']]
 };
+function selectedLineupPlayers(status){
+ return [...document.querySelectorAll('#lineup-eligible-players .player-row')].filter(row=>row.querySelector('.lineup-status')?.value===status).map(row=>rtlAcademyRoster.find(p=>p.id===row.dataset.playerId)).filter(Boolean);
+}
 function setLineupPlayerStatus(playerId,status){
- const row=document.querySelector(`#lineup-eligible-players .player-row[data-player-id="${playerId}"]`);
+ const row=document.querySelector(\`#lineup-eligible-players .player-row[data-player-id="\${playerId}"]\`);
  if(!row)return;
- const select=row.querySelector('.lineup-status');
- if(!select)return;
+ const select=row.querySelector('.lineup-status'); if(!select)return;
  select.value=select.value===status?'':status;
  row.querySelectorAll('.player-pick-actions button').forEach(button=>button.classList.toggle('is-active',button.dataset.pick===select.value));
  renderSelectedLineup();
 }
-function syncLineupPlayerPickButtons(){
- document.querySelectorAll('#lineup-eligible-players .player-row').forEach(row=>{
-  const status=row.querySelector('.lineup-status')?.value||'';
-  row.querySelectorAll('.player-pick-actions button').forEach(button=>button.classList.toggle('is-active',button.dataset.pick===status));
- });
-}
-function selectedLineupPlayers(status){
- return [...document.querySelectorAll('#lineup-eligible-players .player-row')].filter(row=>row.querySelector('.lineup-status')?.value===status).map(row=>rtlAcademyRoster.find(p=>p.id===row.dataset.playerId)).filter(Boolean);
-}
-function renderSelectedLineupSummary(){
- const starters=selectedLineupPlayers('starter'),subs=selectedLineupPlayers('substitute');
- const counts={ 'lineup-starter-count':`${starters.length}/11`, 'lineup-sub-count':String(subs.length), 'lineup-available-count':String(rtlAcademyRoster.filter(p=>p.active).length) };
- Object.entries(counts).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
-}
 function renderSelectedLineup(){
  const starters=selectedLineupPlayers('starter'),subs=selectedLineupPlayers('substitute');
- renderSelectedLineupSummary();
- const formation=document.getElementById('lineup-formation')?.value||'4-2-3-1';
+ const countMap={'lineup-starter-count':\`\${starters.length}/11\`,'lineup-sub-count':String(subs.length),'lineup-available-count':String(rtlAcademyRoster.length)};
+ Object.entries(countMap).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+ const formation=document.getElementById('lineup-formation')?.value||'4-3-3';
  const rows=document.getElementById('lineup-pitch-rows');
  if(rows){
-  const shape=RTL_FORMATIONS[formation]||RTL_FORMATIONS['4-2-3-1'];
-  rows.innerHTML=shape.map((line,r)=>`<div class="pitch-row">${line.map((pos,i)=>{const slot=`${r}-${i}`;return `<div class="pitch-slot"><small>${pos}</small><select class="pitch-player" data-slot="${slot}"><option value="">Select player</option>${starters.map(p=>`<option value="${p.id}" ${rtlPitchAssignments[slot]===p.id?'selected':''}>#${rtlSafe(p.shirt_number)} · ${rtlSafe(p.full_name)}</option>`).join('')}</select></div>`;}).join('')}</div>`).join('');
+  const shape=RTL_FORMATIONS[formation]||RTL_FORMATIONS['4-3-3'];
+  rows.innerHTML=shape.map((line,r)=>\`<div class="pitch-row">\${line.map((pos,i)=>{const slot=\`\${r}-\${i}\`;return \`<div class="pitch-slot"><small>\${pos}</small><select class="pitch-player" data-slot="\${slot}"><option value="">Select player</option>\${starters.map(p=>\`<option value="\${p.id}" \${rtlPitchAssignments[slot]===p.id?'selected':''}>#\${rtlSafe(p.shirt_number??'')} · \${rtlSafe(p.full_name)}</option>\`).join('')}</select></div>\`;}).join('')}</div>\`).join('');
   rows.querySelectorAll('.pitch-player').forEach(sel=>sel.addEventListener('change',()=>{const chosen=sel.value;Object.keys(rtlPitchAssignments).forEach(k=>{if(k!==sel.dataset.slot&&rtlPitchAssignments[k]===chosen)rtlPitchAssignments[k]='';});rtlPitchAssignments[sel.dataset.slot]=chosen;renderSelectedLineup();}));
  }
- const chosen=[...document.querySelectorAll('.pitch-player')].map(x=>({slot:x.dataset.slot,player:rtlAcademyRoster.find(p=>p.id===x.value)})).filter(x=>x.player);
- const captainSelect=document.getElementById('lineup-captain'),keeperSelect=document.getElementById('lineup-goalkeeper');
- const optionHTML='<option value="">Select player</option>'+starters.map(p=>`<option value="${p.id}">${rtlSafe(p.shirt_number)} ${rtlSafe(p.full_name)}</option>`).join('');
- if(captainSelect){const old=captainSelect.value;captainSelect.innerHTML='<option value="">Select captain from Starting XI</option>'+starters.map(p=>`<option value="${p.id}">${rtlSafe(p.shirt_number)} ${rtlSafe(p.full_name)}</option>`).join('');if(starters.some(p=>p.id===old))captainSelect.value=old;}
- if(keeperSelect){const old=keeperSelect.value;keeperSelect.innerHTML='<option value="">Select goalkeeper from Starting XI</option>'+starters.map(p=>`<option value="${p.id}">${rtlSafe(p.shirt_number)} ${rtlSafe(p.full_name)}</option>`).join('');if(starters.some(p=>p.id===old))keeperSelect.value=old;}
+ const chosen=Object.values(rtlPitchAssignments);
+ const captain=document.getElementById('lineup-captain'),keeper=document.getElementById('lineup-goalkeeper');
+ [captain,keeper].forEach((el,index)=>{if(!el)return;const old=el.value;el.innerHTML=\`<option value="">Select \${index?'goalkeeper':'captain'} from Starting XI</option>\`+starters.map(p=>\`<option value="\${p.id}">\${rtlSafe(p.shirt_number??'')} \${rtlSafe(p.full_name)}</option>\`).join('');if(starters.some(p=>p.id===old))el.value=old;});
  const startersBox=document.getElementById('lineup-starters'),subsBox=document.getElementById('lineup-subs');
- if(startersBox)startersBox.innerHTML=starters.length?starters.map(p=>{const slot=chosen.find(x=>x.player.id===p.id);return `<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.position||'Position not set')}</small></div><div class="player-number">${rtlSafe(p.shirt_number)}</div><span class="sheet-status">${slot?'POSITION ASSIGNED':'POSITION TO ASSIGN'}</span></div>`;}).join(''):'<p>Select your starting 11 above.</p>';
- if(subsBox)subsBox.innerHTML=subs.length?subs.map(p=>`<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.position||'Position not set')}</small></div><div class="player-number">${rtlSafe(p.shirt_number)}</div><span class="sheet-status">SUBSTITUTE</span></div>`).join(''):'<p>No substitutes selected.</p>';
+ if(startersBox)startersBox.innerHTML=starters.length?starters.map(p=>\`<div class="player-row">\${rosterPhoto(p.player_photo_path,p.full_name)}<div class="player-meta"><strong>\${rtlSafe(p.full_name)}</strong><small>\${rtlSafe(p.primary_position||'Position not set')}</small></div><div class="player-number">\${rtlSafe(p.shirt_number??'')}</div><span class="sheet-status">\${chosen.includes(p.id)?'POSITION ASSIGNED':'POSITION TO ASSIGN'}</span></div>\`).join(''):'<p>Select your starting eleven above.</p>';
+ if(subsBox)subsBox.innerHTML=subs.length?subs.map(p=>\`<div class="player-row">\${rosterPhoto(p.player_photo_path,p.full_name)}<div class="player-meta"><strong>\${rtlSafe(p.full_name)}</strong><small>\${rtlSafe(p.primary_position||'Position not set')}</small></div><div class="player-number">\${rtlSafe(p.shirt_number??'')}</div><span class="sheet-status">SUBSTITUTE</span></div>\`).join(''):'<p>No substitutes selected.</p>';
 }
-document.getElementById('lineup-formation')?.addEventListener('change',()=>{rtlPitchAssignments={};renderSelectedLineup();});
-async function loadAcademyRoster(academyId){
-  rtlAcademyRoster=await rtlRequest('rtl_players',`?select=*&academy_id=eq.${academyId}&order=shirt_number.asc,full_name.asc`);
-  renderAcademyRoster();
+function renderAcademyRoster(){
+ const box=document.getElementById('academy-player-roster'),eligible=document.getElementById('lineup-eligible-players');
+ if(!box)return;
+ box.innerHTML=rtlAcademyRoster.length?rtlAcademyRoster.map(p=>\`<div class="player-row">\${rosterPhoto(p.player_photo_path,p.full_name)}<div class="player-meta"><strong>\${rtlSafe(p.full_name)}</strong><small>\${rtlSafe(p.primary_position||'Position not set')} · \${p.date_of_birth?rtlSafe(p.date_of_birth):'Date of birth not set'}</small><span class="sheet-status">\${rtlSafe(p.registration_status||'pending')}\${p.public_profile_approved?' · Public approved':''}</span></div><div class="player-number">\${rtlSafe(p.shirt_number??'')}</div></div>\`).join(''):'<p>No players registered yet. Add your squad above.</p>';
+ if(eligible){
+  const approved=rtlAcademyRoster.filter(p=>p.registration_status==='approved');
+  eligible.innerHTML=approved.length?approved.map(p=>\`<div class="player-row" data-player-id="\${p.id}">\${rosterPhoto(p.player_photo_path,p.full_name)}<div class="player-meta"><strong>\${rtlSafe(p.full_name)}</strong><small>\${rtlSafe(p.primary_position||'Position not set')}</small></div><div class="player-number">\${rtlSafe(p.shirt_number??'')}</div><select class="lineup-status" aria-label="Match status for \${rtlSafe(p.full_name)}"><option value="">Not selected</option><option value="starter">Starting XI</option><option value="substitute">Substitute</option></select><div class="player-pick-actions"><button type="button" data-pick="starter" onclick="setLineupPlayerStatus('\${p.id}','starter')">STARTER</button><button type="button" data-pick="substitute" onclick="setLineupPlayerStatus('\${p.id}','substitute')">SUB</button></div></div>\`).join(''):'<p>No approved players are eligible for selection yet.</p>';
+  eligible.querySelectorAll('.lineup-status').forEach(sel=>sel.addEventListener('change',renderSelectedLineup));
+ }
+ renderSelectedLineup();
+}
+async function loadAcademyRoster(teamId){
+ const squad=await rtlRequest('rtl_team_squads',\`?select=player_id,shirt_number&team_id=eq.\${teamId}\`);
+ if(!squad.length){rtlAcademyRoster=[];renderAcademyRoster();return;}
+ const ids=squad.map(x=>x.player_id);
+ const players=await rtlRequest('rtl_players',\`?select=id,organization_id,full_name,date_of_birth,nationality,primary_position,player_photo_path,registration_status,public_profile_approved&id=in.(\${ids.join(',')})&order=full_name.asc\`);
+ rtlAcademyRoster=players.map(p=>({...p,shirt_number:squad.find(x=>x.player_id===p.id)?.shirt_number??null}));
+ renderAcademyRoster();
 }
 async function loadAcademyPortal(){
-  const aid=sessionStorage.getItem('rtlStaffAcademyId');
-  document.getElementById('academy-portal-welcome').textContent='Welcome '+(sessionStorage.getItem('rtlStaffName')||'');
-  if(!aid){document.getElementById('academy-portal-profile').textContent='Your account has no academy assigned. Contact RTL administration.';return;}
-  try{
-    const [a,entries,fixtures,lineups]=await Promise.all([
-      rtlRequest('rtl_academies',`?select=*&id=eq.${aid}`),
-      rtlRequest('rtl_entries',`?select=*&academy_id=eq.${aid}&season=eq.2027`),
-      rtlRequest('rtl_public_fixtures','?select=id,division,match_date,kick_off,home_academy,away_academy&season=eq.2027&order=match_date.asc'),
-      rtlRequest('rtl_match_lineups','?select=*&order=submitted_at.desc')
-    ]);
-    const academy=a[0];
-    document.getElementById('academy-portal-profile').innerHTML=academy?`<strong>${rtlSafe(academy.academy_name)}</strong><p>${rtlSafe(academy.location)}</p><p>Status: ${rtlSafe(academy.registration_status)}</p>`:'Academy record unavailable.';
-    document.getElementById('academy-portal-entries').innerHTML=entries.length?entries.map(x=>`<p>${rtlSafe(x.division)} | Group ${rtlSafe(x.group_name)} | Entry ${rtlSafe(x.entry_number)}</p>`).join(''):'No approved entries listed.';
-    const entrySel=document.getElementById('academy-lineup-entry');
-    entrySel.innerHTML='<option value="">Select entry</option>'+entries.map(x=>`<option value="${x.id}">${rtlSafe(x.division)} Group ${rtlSafe(x.group_name)}</option>`).join('');
-    const fxSel=document.getElementById('academy-lineup-fixture');
-    fxSel.innerHTML='<option value="">Select fixture</option>'+fixtures.map(x=>`<option value="${x.id}">${rtlSafe(x.match_date)} ${rtlSafe(x.division)}: ${rtlSafe(x.home_academy)} vs ${rtlSafe(x.away_academy)}</option>`).join('');
-    const mine=lineups.filter(x=>entries.some(en=>en.id===x.academy_entry_id));
-    document.getElementById('academy-lineup-history').innerHTML=mine.length?mine.map(x=>`<div class="lineup-history-item"><div><strong>${rtlSafe(x.coach_name)}</strong><p>${rtlSafe(x.status)} · ${rtlSafe(x.submitted_at||x.created_at)} · Public request: ${x.public_requested?'Yes':'No'}</p></div><button type="button" onclick="editAcademyLineup('${x.id}')">Edit line-up</button></div>`).join(''):'No line-up submissions yet.';
-    await loadAcademyRoster(aid);
-  }catch(e){document.getElementById('academy-portal-profile').textContent='Unable to load academy data: '+e.message;}
+ const orgId=sessionStorage.getItem('rtlStaffOrganizationId');
+ document.getElementById('academy-portal-welcome').textContent='Welcome '+(sessionStorage.getItem('rtlStaffName')||'Club Manager');
+ if(!orgId){document.getElementById('academy-portal-profile').textContent='Your staff account has no organisation assigned. Contact RTL administration.';return;}
+ try{
+  const [orgs,teams]=await Promise.all([
+   rtlRequest('rtl_organizations',\`?select=id,name,home_village,status,organization_type&id=eq.\${orgId}\`),
+   rtlRequest('rtl_teams',\`?select=id,competition_id,display_name,competition_age_category_id,group_name&organization_id=eq.\${orgId}&is_active=eq.true&order=display_name.asc\`)
+  ]);
+  const org=orgs[0]; rtlAcademyTeams=teams;
+  document.getElementById('academy-portal-profile').innerHTML=org?\`<strong>\${rtlSafe(org.name)}</strong><p>\${rtlSafe(org.home_village||'')}</p><p>Status: \${rtlSafe(org.status)}</p>\`:'Organisation record unavailable.';
+  document.getElementById('academy-portal-entries').innerHTML=teams.length?teams.map(t=>\`<p>\${rtlSafe(t.display_name)} \${rtlSafe(t.group_name||'')}</p>\`).join(''):'No active teams are linked to this organisation.';
+  const teamSel=document.getElementById('academy-lineup-entry');
+  teamSel.innerHTML='<option value="">Select your team</option>'+teams.map(t=>\`<option value="\${t.id}">\${rtlSafe(t.display_name)}</option>\`).join('');
+  const compIds=[...new Set(teams.map(t=>t.competition_id).filter(Boolean))];
+  let competitions=[];
+  if(compIds.length) competitions=await rtlRequest('rtl_competitions',\`?select=id,name,season_id&id=in.(\${compIds.join(',')})\`);
+  const fxIds=teams.map(t=>t.id);
+  let fixtures=[];
+  if(fxIds.length) fixtures=await rtlRequest('rtl_fixtures',\`?select=id,competition_id,home_team_id,away_team_id,round_label,venue,kickoff_at,status,home_score,away_score&or=(home_team_id.in.(\${fxIds.join(',')}),away_team_id.in.(\${fxIds.join(',')}))&order=kickoff_at.asc\`);
+  rtlAcademyFixtures=fixtures;
+  const fixtureSel=document.getElementById('academy-lineup-fixture');
+  fixtureSel.innerHTML='<option value="">Select your fixture</option>'+fixtures.map(f=>{const home=teams.find(t=>t.id===f.home_team_id)?.display_name||'Home team';const away=teams.find(t=>t.id===f.away_team_id)?.display_name||'Away team';const comp=competitions.find(c=>c.id===f.competition_id)?.name||'';return \`<option value="\${f.id}">\${rtlSafe(f.round_label||comp)} · \${rtlSafe(home)} vs \${rtlSafe(away)} · \${f.kickoff_at?rtlSafe(new Date(f.kickoff_at).toLocaleString()):'Date TBC'}</option>\`;}).join('');
+  document.getElementById('academy-lineup-history').innerHTML='Select a team and fixture to prepare a matchday line-up.';
+  await loadAcademyRoster(teams[0]?.id||'');
+  await loadTeamSheetHistory(teams[0]?.id||'');
+ }catch(e){document.getElementById('academy-portal-profile').textContent='Unable to load organisation data: '+e.message;}
 }
+document.getElementById('academy-lineup-entry')?.addEventListener('change',async e=>{try{rtlPitchAssignments={};await loadAcademyRoster(e.target.value);await loadTeamSheetHistory(e.target.value);}catch(err){document.getElementById('academy-player-message').textContent='Unable to load squad: '+err.message;}});
+document.getElementById('lineup-formation')?.addEventListener('change',()=>{rtlPitchAssignments={};renderSelectedLineup();});
 document.getElementById('academy-player-form')?.addEventListener('submit',async e=>{
-  e.preventDefault();const msg=document.getElementById('academy-player-message');
-  try{
-    const academyId=sessionStorage.getItem('rtlStaffAcademyId');
-    await rtlRequest('rtl_players','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({
-      academy_id:academyId,full_name:document.getElementById('roster-player-name').value.trim(),
-      shirt_number:Number(document.getElementById('roster-player-number').value),
-      position:document.getElementById('roster-player-position').value||null,
-      date_of_birth:document.getElementById('roster-player-dob').value||null,
-      photo_url:document.getElementById('roster-player-photo').value.trim()||null,
-      active:true,created_by:await rtlCurrentUserId()
-    })});
-    msg.textContent='Player added to your academy roster.';e.target.reset();await loadAcademyRoster(academyId);
-  }catch(err){msg.textContent='Unable to add player: '+err.message;}
+ e.preventDefault();const msg=document.getElementById('academy-player-message');
+ try{
+  const orgId=sessionStorage.getItem('rtlStaffOrganizationId');
+  const teamId=document.getElementById('academy-lineup-entry').value;
+  if(!orgId)throw new Error('Your account has no organisation assigned.');
+  if(!teamId)throw new Error('Select your team before registering players.');
+  const result=await rtlRequest('rtl_players','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({
+   organization_id:orgId,full_name:document.getElementById('roster-player-name').value.trim(),
+   primary_position:document.getElementById('roster-player-position').value||null,
+   date_of_birth:document.getElementById('roster-player-dob').value||null,
+   player_photo_path:document.getElementById('roster-player-photo').value.trim()||null,
+   registration_status:'pending',public_profile_approved:false
+  })});
+  const player=result?.[0]; if(!player)throw new Error('Player registration was not returned by the database.');
+  await rtlRequest('rtl_team_squads','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({team_id:teamId,player_id:player.id,shirt_number:document.getElementById('roster-player-number').value?Number(document.getElementById('roster-player-number').value):null})});
+  msg.textContent='Player registered. Status: Pending RTL approval.';e.target.reset();await loadAcademyRoster(teamId);
+ }catch(err){msg.textContent='Unable to register player: '+err.message;}
 });
-async function toggleRosterPlayer(id,active){
-  try{await rtlRequest('rtl_players',`?id=eq.${id}`,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({active})});await loadAcademyRoster(sessionStorage.getItem('rtlStaffAcademyId'));}
-  catch(e){alert('Unable to update player: '+e.message);}
+async function loadTeamSheetHistory(teamId){
+ const box=document.getElementById('academy-lineup-history');if(!box)return;
+ if(!teamId){box.textContent='Select your team to view matchday line-ups.';return;}
+ try{
+  const sheets=await rtlRequest('rtl_fixture_team_sheets',\`?select=id,fixture_id,team_id,formation,coach_name,created_at&team_id=eq.\${teamId}&order=created_at.desc\`);
+  box.innerHTML=sheets.length?sheets.map(x=>{const f=rtlAcademyFixtures.find(y=>y.id===x.fixture_id);return \`<div class="lineup-history-item"><div><strong>\${rtlSafe(f?.round_label||'Matchday line-up')}</strong><p>\${rtlSafe(f?.kickoff_at?new Date(f.kickoff_at).toLocaleString():'Fixture')} · \${rtlSafe(x.formation||'4-3-3')}</p></div><button type="button" onclick="editAcademyLineup('\${x.id}')">Edit line-up</button></div>\`;}).join(''):'No line-ups submitted yet.';
+ }catch(e){box.textContent='Unable to load line-up history: '+e.message;}
 }
-async function editAcademyLineup(id){
+async function editAcademyLineup(sheetId){
  const msg=document.getElementById('academy-lineup-message');
  try{
-  const [rows,players]=await Promise.all([
-   rtlRequest('rtl_match_lineups',`?select=*&id=eq.${id}`),
-   rtlRequest('rtl_lineup_players',`?select=*&lineup_id=eq.${id}&order=sort_order.asc`)
-  ]);
-  const row=rows[0];if(!row)throw new Error('Line-up not found.');
-  rtlEditingLineupId=id;
-  document.getElementById('academy-lineup-fixture').value=row.fixture_id;
-  document.getElementById('academy-lineup-entry').value=row.academy_entry_id;
-  document.getElementById('academy-lineup-coach').value=row.coach_name||'';
-  document.getElementById('lineup-formation').value=row.formation||'4-2-3-1';
-  document.getElementById('lineup-public-request').checked=!!row.public_requested;
-  await loadAcademyRoster(sessionStorage.getItem('rtlStaffAcademyId'));
-  document.querySelectorAll('#lineup-eligible-players .player-row').forEach(el=>{
-   const playerId=el.dataset.playerId;const saved=players.find(x=>x.player_id===playerId);
-   const select=el.querySelector('.lineup-status');if(select)select.value=saved?.selection_status||'none';
-  });
-  rtlPitchAssignments=Object.fromEntries(players.filter(x=>x.selection_status==='starter'&&x.position_slot).map(x=>[x.position_slot,x.player_id]));
-  syncLineupPlayerPickButtons();
+  const sheets=await rtlRequest('rtl_fixture_team_sheets',\`?select=*&id=eq.\${sheetId}\`),sheet=sheets[0];if(!sheet)throw new Error('Team sheet not found.');
+  rtlEditingLineupId=sheetId;rtlCurrentTeamSheetId=sheetId;
+  document.getElementById('academy-lineup-fixture').value=sheet.fixture_id;
+  document.getElementById('academy-lineup-entry').value=sheet.team_id;
+  await loadAcademyRoster(sheet.team_id);
+  document.getElementById('lineup-formation').value=sheet.formation||'4-3-3';
+  const rows=await rtlRequest('rtl_fixture_team_sheet_players',\`?select=*&team_sheet_id=eq.\${sheetId}&order=sort_order.asc\`);
+  document.querySelectorAll('#lineup-eligible-players .player-row').forEach(row=>{const saved=rows.find(x=>x.player_id===row.dataset.playerId);if(saved)row.querySelector('.lineup-status').value=saved.is_starting?'starter':'substitute';});
+  rtlPitchAssignments=Object.fromEntries(rows.filter(x=>x.is_starting&&x.position_label).map(x=>[x.position_label,x.player_id]));
   renderSelectedLineup();
-  const captain=document.getElementById('lineup-captain'),keeper=document.getElementById('lineup-goalkeeper');
-  if(captain)captain.value=row.captain_player_id||'';if(keeper)keeper.value=row.goalkeeper_player_id||'';
-  document.getElementById('lineup-editing-banner').hidden=false;
-  document.getElementById('lineup-cancel-edit').hidden=false;
+  const captain=rows.find(x=>x.is_captain),keeper=rows.find(x=>x.is_goalkeeper);
+  if(captain)document.getElementById('lineup-captain').value=captain.player_id;
+  if(keeper)document.getElementById('lineup-goalkeeper').value=keeper.player_id;
+  document.getElementById('lineup-editing-banner').hidden=false;document.getElementById('lineup-cancel-edit').hidden=false;
   document.querySelector('#academy-lineup-form .lineup-submit').textContent='Save corrected line-up';
   msg.textContent='';document.getElementById('academy-lineup-form').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(err){msg.textContent='Unable to open line-up: '+err.message;}
 }
-function cancelAcademyLineupEdit(){rtlEditingLineupId=null;rtlPitchAssignments={};const form=document.getElementById('academy-lineup-form');form.reset();document.getElementById('lineup-editing-banner').hidden=true;document.getElementById('lineup-cancel-edit').hidden=true;form.querySelector('.lineup-submit').textContent='Submit Match Line-up';renderSelectedLineup();document.getElementById('academy-lineup-message').textContent='Editing cancelled.';}
+function cancelAcademyLineupEdit(){rtlEditingLineupId=null;rtlCurrentTeamSheetId=null;rtlPitchAssignments={};const form=document.getElementById('academy-lineup-form');form.reset();document.getElementById('lineup-editing-banner').hidden=true;document.getElementById('lineup-cancel-edit').hidden=true;form.querySelector('.lineup-submit').textContent='Submit Match Line-up';renderSelectedLineup();document.getElementById('academy-lineup-message').textContent='Editing cancelled.';}
 document.getElementById('academy-lineup-form')?.addEventListener('submit',async e=>{
  e.preventDefault();const msg=document.getElementById('academy-lineup-message');
  try{
+  const fixtureId=document.getElementById('academy-lineup-fixture').value,teamId=document.getElementById('academy-lineup-entry').value;
+  const fixture=rtlAcademyFixtures.find(f=>f.id===fixtureId);
+  if(!fixture||![fixture.home_team_id,fixture.away_team_id].includes(teamId))throw new Error('Choose a fixture involving your selected team.');
   const starters=selectedLineupPlayers('starter'),subs=selectedLineupPlayers('substitute');
-  const slots=[...document.querySelectorAll('.pitch-player')].map(x=>({slot:x.dataset.slot,player:rtlAcademyRoster.find(p=>p.id===x.value)})).filter(x=>x.player);
+  const captainId=document.getElementById('lineup-captain').value,keeperId=document.getElementById('lineup-goalkeeper').value;
   if(starters.length!==11)throw new Error('Select exactly 11 starting players.');
-  const captainId=document.getElementById('lineup-captain').value;
-  const goalkeeperId=document.getElementById('lineup-goalkeeper').value;
-  if(!captainId)throw new Error('Select a captain from the Starting XI.');
-  if(!goalkeeperId)throw new Error('Select a goalkeeper from the Starting XI.');
-  if(!starters.some(p=>p.id===captainId)||!starters.some(p=>p.id===goalkeeperId))throw new Error('Captain and goalkeeper must be selected in the Starting XI.');
-  const keeperSlot=slots.find(x=>x.slot==='0-0');
-  if(!keeperSlot||keeperSlot.player.id!==goalkeeperId)throw new Error('Place the selected goalkeeper in the GK position on the pitch.');
-  if(!slots.some(x=>x.player.id===captainId))throw new Error('The captain must occupy a position on the pitch.');
-  if(slots.length!==11)throw new Error('Assign all 11 starting players to positions on the pitch.');
-  if(new Set(slots.map(x=>x.player.id)).size!==11)throw new Error('Each starting player must occupy one position only.');
-  if(slots.some(x=>!starters.some(p=>p.id===x.player.id)))throw new Error('Only selected starting players are allowed on the pitch.');
-  const lineupPayload={fixture_id:document.getElementById('academy-lineup-fixture').value,academy_entry_id:document.getElementById('academy-lineup-entry').value,
-   coach_name:document.getElementById('academy-lineup-coach').value.trim(),formation:document.getElementById('lineup-formation').value,
-   captain_player_id:captainId,goalkeeper_player_id:goalkeeperId,
-   public_requested:document.getElementById('lineup-public-request').checked,status:'submitted',created_by:await rtlCurrentUserId(),submitted_at:new Date().toISOString()};
-  let lineup;
-  if(rtlEditingLineupId){
-   const id=rtlEditingLineupId;
-   await rtlRequest('rtl_match_lineups',`?id=eq.${id}`,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(lineupPayload)});
-   await rtlRequest('rtl_lineup_players',`?lineup_id=eq.${id}`,{method:'DELETE',headers:{Prefer:'return=minimal'}});
-   lineup={id};
+  if(!captainId||!keeperId)throw new Error('Select a captain and goalkeeper.');
+  if(!starters.some(p=>p.id===captainId)||!starters.some(p=>p.id===keeperId))throw new Error('Captain and goalkeeper must be in the Starting XI.');
+  const slots=Object.entries(rtlPitchAssignments).filter(([slot,id])=>id);
+  if(slots.length!==11||new Set(slots.map(x=>x[1])).size!==11)throw new Error('Assign all 11 starting players to separate pitch positions.');
+  if(!slots.some(([slot,id])=>slot==='0-0'&&id===keeperId))throw new Error('Place the selected goalkeeper in the GK position.');
+  if(!slots.some(([,id])=>id===captainId))throw new Error('Place the captain on the pitch.');
+  const sheetPayload={fixture_id:fixtureId,team_id:teamId,formation:document.getElementById('lineup-formation').value,coach_name:document.getElementById('academy-lineup-coach').value.trim(),created_by:await rtlCurrentUserId()};
+  let sheetId=rtlEditingLineupId;
+  if(sheetId){
+   await rtlRequest('rtl_fixture_team_sheets',\`?id=eq.\${sheetId}\`,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(sheetPayload)});
+   await rtlRequest('rtl_fixture_team_sheet_players',\`?team_sheet_id=eq.\${sheetId}\`,{method:'DELETE',headers:{Prefer:'return=minimal'}});
   }else{
-   const lineupRows=await rtlRequest('rtl_match_lineups','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(lineupPayload)});
-   lineup=lineupRows[0];
+   const existing=await rtlRequest('rtl_fixture_team_sheets',\`?select=id&fixture_id=eq.\${fixtureId}&team_id=eq.\${teamId}\`);
+   if(existing.length){sheetId=existing[0].id;await rtlRequest('rtl_fixture_team_sheets',\`?id=eq.\${sheetId}\`,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(sheetPayload)});await rtlRequest('rtl_fixture_team_sheet_players',\`?team_sheet_id=eq.\${sheetId}\`,{method:'DELETE',headers:{Prefer:'return=minimal'}});}
+   else {const created=await rtlRequest('rtl_fixture_team_sheets','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(sheetPayload)});sheetId=created?.[0]?.id;if(!sheetId)throw new Error('Team sheet was not created.');}
   }
-  const players=[...slots.map((x,i)=>({lineup_id:lineup.id,player_id:x.player.id,player_name:x.player.full_name,shirt_number:x.player.shirt_number,selection_status:'starter',position_slot:x.slot,is_captain:x.player.id===captainId,is_goalkeeper:x.player.id===goalkeeperId,sort_order:i+1})),...subs.map((p,i)=>({lineup_id:lineup.id,player_id:p.id,player_name:p.full_name,shirt_number:p.shirt_number,selection_status:'substitute',position_slot:null,sort_order:i+12}))];
-  if(players.length)await rtlRequest('rtl_lineup_players','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(players)});
-  msg.textContent=rtlEditingLineupId?'Corrected line-up saved and returned to RTL for review.':'Line-up submitted. RTL will review it before any public display.';rtlEditingLineupId=null;rtlPitchAssignments={};e.target.reset();document.getElementById('lineup-editing-banner').hidden=true;document.getElementById('lineup-cancel-edit').hidden=true;e.target.querySelector('.lineup-submit').textContent='Submit Match Line-up';renderSelectedLineup();await loadAcademyPortal();
- }catch(err){msg.textContent='Line-up submission failed: '+err.message;}
+  const teamRows=[...slots.map(([slot,playerId],i)=>({team_sheet_id:sheetId,player_id:playerId,shirt_number:rtlAcademyRoster.find(p=>p.id===playerId)?.shirt_number??null,position_label:slot,is_starting:true,is_captain:playerId===captainId,is_goalkeeper:playerId===keeperId,sort_order:i+1})),...subs.map((p,i)=>({team_sheet_id:sheetId,player_id:p.id,shirt_number:p.shirt_number??null,position_label:null,is_starting:false,is_captain:false,is_goalkeeper:false,sort_order:i+12}))];
+  await rtlRequest('rtl_fixture_team_sheet_players','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(teamRows)});
+  msg.textContent='Matchday line-up saved.';rtlEditingLineupId=null;rtlCurrentTeamSheetId=null;rtlPitchAssignments={};e.target.reset();document.getElementById('lineup-editing-banner').hidden=true;document.getElementById('lineup-cancel-edit').hidden=true;e.target.querySelector('.lineup-submit').textContent='Submit Match Line-up';renderSelectedLineup();await loadAcademyRoster(teamId);await loadTeamSheetHistory(teamId);
+ }catch(err){msg.textContent='Line-up save failed: '+err.message;}
 });
-async function rtlCurrentUserId(){const r=await fetch(`${RTL_DATA_URL}/auth/v1/user`,{headers:rtlAuthHeaders()});if(!r.ok)throw new Error('Session expired. Sign in again.');const u=await r.json();return u.id;}
 async function loadRefereePortal(){document.getElementById('referee-portal-welcome').textContent='Welcome '+(sessionStorage.getItem('rtlStaffName')||'');try{const uid=await rtlCurrentUserId();const [assigned,publicFixtures,reports,hostedAssigned]=await Promise.all([rtlRequest('rtl_fixtures',`?select=*&season=eq.2027&referee_user_id=eq.${uid}&order=match_date.asc`),rtlRequest('rtl_public_fixtures','?select=*'),rtlRequest('rtl_referee_reports',`?select=*&referee_user_id=eq.${uid}&order=submitted_at.desc`),rtlRequest('rtl_hosted_referee_fixtures','?select=*&order=match_date.asc.nullslast,kick_off.asc')]);const fixtures=assigned.map(f=>({...f,...(publicFixtures.find(p=>p.id===f.id)||{})}));const list=document.getElementById('referee-fixture-list'),sel=document.getElementById('referee-fixture');list.innerHTML=fixtures.length?fixtures.map(f=>`<div class="team-slot"><strong>${rtlSafe(f.division)} | ${rtlSafe(f.home_academy||f.home_entry_id)} vs ${rtlSafe(f.away_academy||f.away_entry_id)}</strong><p>${rtlSafe(f.match_date)} ${rtlSafe(f.kick_off)} | ${rtlSafe(f.venue)}</p></div>`).join(''):'<p>No fixtures assigned to your account.</p>';sel.innerHTML='<option value="">Select assigned fixture</option>'+fixtures.map(f=>`<option value="${f.id}">${rtlSafe(f.match_date)} ${rtlSafe(f.home_academy||f.home_entry_id)} vs ${rtlSafe(f.away_academy||f.away_entry_id)}</option>`).join('');const hostedList=document.getElementById('referee-hosted-fixture-list');if(hostedList)hostedList.innerHTML=hostedAssigned.length?hostedAssigned.map(f=>`<div class="team-slot"><strong>${rtlSafe(f.tournament_name)} | ${rtlSafe(f.home_team)} vs ${rtlSafe(f.away_team)}</strong><p>${rtlSafe(f.match_date||'Date TBC')} ${rtlSafe(f.kick_off||'')} | ${rtlSafe(f.venue||'Venue TBC')} | ${rtlSafe(f.stage)} | ${rtlSafe(f.status)}</p></div>`).join(''):'<p>No hosted tournament fixtures assigned to your account.</p>';document.getElementById('referee-report-history').innerHTML=reports.length?reports.map(r=>`<p>${rtlSafe(r.submitted_at)} | ${rtlSafe(r.status)} | ${rtlSafe(r.home_score)}-${rtlSafe(r.away_score)}</p>`).join(''):'No reports submitted yet.';}catch(e){document.getElementById('referee-fixture-list').textContent='Unable to load assigned fixtures: '+e.message;}}
 document.getElementById('referee-report-form')?.addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('referee-report-message');try{const uid=await rtlCurrentUserId(),fixture=document.getElementById('referee-fixture').value;await rtlRequest('rtl_referee_reports','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({fixture_id:fixture,referee_user_id:uid,home_score:Number(document.getElementById('referee-home-score').value),away_score:Number(document.getElementById('referee-away-score').value),report_text:document.getElementById('referee-report-text').value.trim(),status:'submitted',submitted_at:new Date().toISOString()})});const eventLines=document.getElementById('referee-events').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const events=eventLines.map(line=>{const p=line.split(',').map(x=>x.trim());return {fixture_id:fixture,minute:Number(p[0]),event_type:p[1],player_name:p[2]||null,academy_entry_id:p[3]||null};});if(events.length)await rtlRequest('rtl_match_events','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(events)});msg.textContent='Match report submitted.';e.target.reset();loadRefereePortal();}catch(err){msg.textContent='Report submission failed: '+err.message;}});
 
