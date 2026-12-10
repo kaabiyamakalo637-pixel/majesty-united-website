@@ -5447,20 +5447,21 @@ function renderSelectedLineup(){
 function renderAcademyRoster(){
  const box=document.getElementById('academy-player-roster'),eligible=document.getElementById('lineup-eligible-players');
  if(!box)return;
- box.innerHTML=rtlAcademyRoster.length?rtlAcademyRoster.map(p=>`<div class="player-row">${rosterPhoto(p.player_photo_path,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.primary_position||'Position not set')} · ${p.date_of_birth?rtlSafe(p.date_of_birth):'Date of birth not set'}</small><span class="sheet-status">${rtlSafe(p.registration_status||'pending')}${p.public_profile_approved?' · Public approved':''}</span></div><div class="player-number">${rtlSafe(p.shirt_number??'')}</div></div>`).join(''):'<p>No players registered yet. Add your squad above.</p>';
+ box.innerHTML=rtlAcademyRoster.length?rtlAcademyRoster.map(p=>`<div class="player-row">${rosterPhoto(p.player_photo_path,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.primary_position||'Position not set')} · ${p.date_of_birth?rtlSafe(p.date_of_birth):'Date of birth not set'}</small><span class="sheet-status">${rtlSafe(p.registration_status||'pending')}${p.public_profile_approved?' · Public approved':''}${p.in_team?' · In team squad':''}</span></div><div class="player-number">${rtlSafe(p.shirt_number??'')}</div>${p.registration_status==='approved'&&!p.in_team?`<button type="button" onclick="addPlayerToTeamSquad('${p.id}')">Add to team squad</button>`:''}</div>`).join(''):'<p>No players registered yet. Add your squad above.</p>';
  if(eligible){
-  const approved=rtlAcademyRoster.filter(p=>p.registration_status==='approved');
+  const approved=rtlAcademyRoster.filter(p=>p.registration_status==='approved'&&p.in_team);
   eligible.innerHTML=approved.length?approved.map(p=>`<div class="player-row" data-player-id="${p.id}">${rosterPhoto(p.player_photo_path,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.primary_position||'Position not set')}</small></div><div class="player-number">${rtlSafe(p.shirt_number??'')}</div><select class="lineup-status" aria-label="Match status for ${rtlSafe(p.full_name)}"><option value="">Not selected</option><option value="starter">Starting XI</option><option value="substitute">Substitute</option></select><div class="player-pick-actions"><button type="button" data-pick="starter" onclick="setLineupPlayerStatus('${p.id}','starter')">STARTER</button><button type="button" data-pick="substitute" onclick="setLineupPlayerStatus('${p.id}','substitute')">SUB</button></div></div>`).join(''):'<p>No approved players are eligible for selection yet.</p>';
   eligible.querySelectorAll('.lineup-status').forEach(sel=>sel.addEventListener('change',renderSelectedLineup));
  }
  renderSelectedLineup();
 }
 async function loadAcademyRoster(teamId){
- const squad=await rtlRequest('rtl_team_squads',`?select=player_id,shirt_number&team_id=eq.${teamId}`);
- if(!squad.length){rtlAcademyRoster=[];renderAcademyRoster();return;}
- const ids=squad.map(x=>x.player_id);
- const players=await rtlRequest('rtl_players',`?select=id,organization_id,full_name,date_of_birth,nationality,primary_position,player_photo_path,registration_status,public_profile_approved&id=in.(${ids.join(',')})&order=full_name.asc`);
- rtlAcademyRoster=players.map(p=>({...p,shirt_number:squad.find(x=>x.player_id===p.id)?.shirt_number??null}));
+ const orgId=sessionStorage.getItem('rtlStaffOrganizationId');
+ const [players,squad]=await Promise.all([
+  rtlRequest('rtl_players',`?select=id,organization_id,full_name,date_of_birth,nationality,primary_position,player_photo_path,registration_status,public_profile_approved&organization_id=eq.${orgId}&order=full_name.asc`),
+  teamId?rtlRequest('rtl_team_squads',`?select=player_id,shirt_number&team_id=eq.${teamId}`):Promise.resolve([])
+ ]);
+ rtlAcademyRoster=players.map(p=>{const membership=squad.find(x=>x.player_id===p.id);return {...p,shirt_number:membership?.shirt_number??null,in_team:!!membership};});
  renderAcademyRoster();
 }
 async function loadAcademyPortal(){
@@ -5497,9 +5498,7 @@ document.getElementById('academy-player-form')?.addEventListener('submit',async 
  e.preventDefault();const msg=document.getElementById('academy-player-message');
  try{
   const orgId=sessionStorage.getItem('rtlStaffOrganizationId');
-  const teamId=document.getElementById('academy-lineup-entry').value;
   if(!orgId)throw new Error('Your account has no organisation assigned.');
-  if(!teamId)throw new Error('Select your team before registering players.');
   const result=await rtlRequest('rtl_players','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({
    organization_id:orgId,full_name:document.getElementById('roster-player-name').value.trim(),
    primary_position:document.getElementById('roster-player-position').value||null,
@@ -5507,11 +5506,19 @@ document.getElementById('academy-player-form')?.addEventListener('submit',async 
    player_photo_path:document.getElementById('roster-player-photo').value.trim()||null,
    registration_status:'pending',public_profile_approved:false
   })});
-  const player=result?.[0]; if(!player)throw new Error('Player registration was not returned by the database.');
-  await rtlRequest('rtl_team_squads','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({team_id:teamId,player_id:player.id,shirt_number:document.getElementById('roster-player-number').value?Number(document.getElementById('roster-player-number').value):null})});
-  msg.textContent='Player registered. Status: Pending RTL approval.';e.target.reset();await loadAcademyRoster(teamId);
+  if(!result?.[0])throw new Error('Player registration was not returned by the database.');
+  msg.textContent='Player registered. Status: Pending RTL approval.';e.target.reset();await loadAcademyRoster(document.getElementById('academy-lineup-entry').value);
  }catch(err){msg.textContent='Unable to register player: '+err.message;}
 });
+async function addPlayerToTeamSquad(playerId){
+ try{
+  const teamId=document.getElementById('academy-lineup-entry').value;
+  if(!teamId)throw new Error('Select your team first.');
+  await rtlRequest('rtl_team_squads','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({team_id:teamId,player_id:playerId,shirt_number:null})});
+  await loadAcademyRoster(teamId);
+  document.getElementById('academy-player-message').textContent='Approved player added to the team squad.';
+ }catch(e){document.getElementById('academy-player-message').textContent='Unable to add player to squad: '+e.message;}
+}
 async function loadTeamSheetHistory(teamId){
  const box=document.getElementById('academy-lineup-history');if(!box)return;
  if(!teamId){box.textContent='Select your team to view matchday line-ups.';return;}
