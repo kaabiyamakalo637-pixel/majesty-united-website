@@ -4224,7 +4224,7 @@ if (!loginResponse.ok) {
       const staff = staffRecords[0];
       let staffName = loginData.user.email || 'RTL Staff';
       if (staff.organization_id) {
-        const orgRows = await fetch(`${RTL_DATA_URL}/rest/v1/rtl_organizations?select=id,name,contact_name& id=eq.${staff.organization_id}`.replace('& id=', '&id='), {
+        const orgRows = await fetch(`${RTL_DATA_URL}/rest/v1/rtl_organizations?select=id,name,contact_name&id=eq.${staff.organization_id}`, {
           headers: { apikey: RTL_DATA_KEY, Authorization: `Bearer ${loginData.access_token}` }
         }).then(async response => { if (!response.ok) throw new Error('Unable to load your organisation profile.'); return response.json(); });
         if (orgRows[0]) staffName = orgRows[0].contact_name || orgRows[0].name || staffName;
@@ -5514,7 +5514,11 @@ async function addPlayerToTeamSquad(playerId){
  try{
   const teamId=document.getElementById('academy-lineup-entry').value;
   if(!teamId)throw new Error('Select your team first.');
-  await rtlRequest('rtl_team_squads','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({team_id:teamId,player_id:playerId,shirt_number:null})});
+  const entered=window.prompt('Shirt number (optional). Leave blank if not assigned yet.','');
+  if(entered===null)return;
+  const number=entered.trim()===''?null:Number(entered);
+  if(number!==null&&(!Number.isInteger(number)||number<1||number>99))throw new Error('Shirt number must be between 1 and 99.');
+  await rtlRequest('rtl_team_squads','',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({team_id:teamId,player_id:playerId,shirt_number:number})});
   await loadAcademyRoster(teamId);
   document.getElementById('academy-player-message').textContent='Approved player added to the team squad.';
  }catch(e){document.getElementById('academy-player-message').textContent='Unable to add player to squad: '+e.message;}
