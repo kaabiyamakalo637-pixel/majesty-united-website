@@ -537,7 +537,19 @@
 </div>
      <div class="admin-panel" id="rtl-championship-groups-panel" hidden>
   <h2>U19 Test Competition · Group Management</h2>
-  <p class="muted">Manage the existing U19 test category. Registered teams are loaded automatically. Player registrations and team records remain unchanged.</p>
+  <p class="muted">Manage the U19 test category. Register several test teams in one batch, generate a balanced draw, then change any assignment for a physical ballot. Player registrations remain untouched.</p>
+  <section class="admin-panel" id="rtl-bulk-test-team-registration">
+    <h3>Bulk register test teams</h3>
+    <p class="muted">Choose an organisation with an approved entry in this competition. Enter one team name per line. Teams will be added to the RTL team database used by Group Management.</p>
+    <label>Approved organisation
+      <select id="rtl-bulk-test-team-organization"><option value="">Loading approved organisations...</option></select>
+    </label>
+    <label>Team names, one per line
+      <textarea id="rtl-bulk-test-team-names" rows="6" maxlength="12000" placeholder="Test Club Alpha&#10;Test Club Bravo&#10;Test Club Charlie"></textarea>
+    </label>
+    <button type="button" id="rtl-bulk-test-team-submit">Register test teams</button>
+    <p id="rtl-bulk-test-team-message" class="muted" aria-live="polite"></p>
+  </section>
   <div class="formgrid">
     <label>Number of groups
       <select id="rtl-test-group-count">
@@ -7551,6 +7563,96 @@ const rtlTestGroupMessage=document.getElementById("rtl-test-group-message");
 const rtlTestGroupCount=document.getElementById("rtl-test-group-count");
 let rtlTestGroups=[];
 let rtlTestTeams=[];
+let rtlTestCompetitionId=null;
+async function rtlLoadBulkTestTeamOrganizations(){
+  const select=document.getElementById("rtl-bulk-test-team-organization");
+  if(!select)return;
+  select.innerHTML='<option value="">Loading approved organisations...</option>';
+  try{
+    const {data:ageLink,error:ageLinkError}=await supabaseClient.schema("public")
+      .from("rtl_competition_age_categories")
+      .select("id,competition_id").eq("id",RTL_TEST_GROUP_LINK_ID).maybeSingle();
+    if(ageLinkError)throw ageLinkError;
+    if(!ageLink?.competition_id)throw new Error("The U19 test competition link could not be found.");
+    rtlTestCompetitionId=ageLink.competition_id;
+    const {data:entries,error:entryError}=await supabaseClient.schema("public")
+      .from("rtl_competition_entries").select("organization_id")
+      .eq("competition_id",rtlTestCompetitionId).eq("entry_status","approved");
+    if(entryError)throw entryError;
+    const organizationIds=[...new Set((entries||[]).map(row=>row.organization_id).filter(Boolean).map(String))];
+    if(!organizationIds.length){
+      select.innerHTML='<option value="">No approved organisations in this competition</option>';
+      return;
+    }
+    const {data:organizations,error:organizationError}=await supabaseClient.schema("public")
+      .from("rtl_organizations").select("id,name,status")
+      .in("id",organizationIds).eq("status","approved").order("name");
+    if(organizationError)throw organizationError;
+    select.innerHTML='<option value="">Select approved organisation</option>'+
+      (organizations||[]).map(org=>'<option value="'+escapeText(org.id)+'">'+escapeText(org.name)+'</option>').join("");
+    if(!organizations?.length)select.innerHTML='<option value="">No approved organisations available</option>';
+  }catch(error){
+    console.error("Bulk test-team organisation list failed:",error);
+    select.innerHTML='<option value="">Could not load organisations</option>';
+    const status=document.getElementById("rtl-bulk-test-team-message");
+    if(status)status.textContent="Organisation list could not be loaded: "+(error?.message||"Database error");
+  }
+}
+const rtlBulkTestTeamButton=document.getElementById("rtl-bulk-test-team-submit");
+if(rtlBulkTestTeamButton)rtlBulkTestTeamButton.addEventListener("click",async()=>{
+  if(currentAdminRole!=="main_admin"){
+    document.getElementById("rtl-bulk-test-team-message").textContent="Main Admin access is required.";
+    return;
+  }
+  const organizationId=document.getElementById("rtl-bulk-test-team-organization").value;
+  const namesText=document.getElementById("rtl-bulk-test-team-names").value;
+  const status=document.getElementById("rtl-bulk-test-team-message");
+  const names=[...new Set(namesText.split(/\\r?\\n/).map(name=>name.trim()).filter(Boolean))];
+  if(!organizationId){status.textContent="Select an approved organisation first.";return;}
+  if(!names.length){status.textContent="Enter at least one team name, one per line.";return;}
+  if(names.length>100){status.textContent="Register up to 100 teams per batch.";return;}
+  if(!rtlTestGroups.length){
+    status.textContent="Create the groups first, then register the teams.";
+    return;
+  }
+  const existing=new Set(rtlTestTeams.map(team=>String(team.display_name||"").trim().toLowerCase()));
+  const fresh=names.filter(name=>!existing.has(name.toLowerCase()));
+  const duplicates=names.length-fresh.length;
+  if(!fresh.length){status.textContent="All entered team names already exist in this test category.";return;}
+  if(!window.confirm("Register "+fresh.length+" new test teams under the selected organisation? Existing teams and player records will remain unchanged."))return;
+  rtlBulkTestTeamButton.disabled=true;
+  let created=0;
+  const failures=[];
+  status.textContent="Registering test teams...";
+  try{
+    for(let index=0;index<fresh.length;index++){
+      const name=fresh[index];
+      const group=rtlTestGroups[index%rtlTestGroups.length];
+      const {error}=await supabaseClient.schema("public").rpc("rtl_register_organization_team",{
+        p_organization_id:organizationId,
+        p_competition_id:rtlTestCompetitionId,
+        p_competition_age_category_id:RTL_TEST_GROUP_LINK_ID,
+        p_display_name:name,
+        p_group_id:group.id
+      });
+      if(error)failures.push(name+": "+(error.message||"Registration failed"));
+      else created++;
+      status.textContent="Registered "+created+" of "+fresh.length+" teams...";
+    }
+    await rtlLoadTestGroupBoard();
+    const parts=["Registered "+created+" teams."];
+    if(duplicates)parts.push("Skipped "+duplicates+" duplicate names.");
+    if(failures.length)parts.push(failures.length+" failed: "+failures.slice(0,5).join(" | "));
+    status.textContent=parts.join(" ");
+    if(created===fresh.length)document.getElementById("rtl-bulk-test-team-names").value="";
+  }catch(error){
+    console.error("Bulk test-team registration failed:",error);
+    status.textContent="Batch stopped after "+created+" successful registrations. "+(error?.message||"Refresh the board before retrying.");
+    await rtlLoadTestGroupBoard();
+  }finally{
+    rtlBulkTestTeamButton.disabled=false;
+  }
+});
 async function rtlLoadTestGroupBoard(){
   if(!rtlTestGroupBoard)return;
   rtlTestGroupBoard.innerHTML='<p class="muted">Loading registered teams and groups...</p>';
@@ -7665,7 +7767,10 @@ if(rtlAutoAllocateButton)rtlAutoAllocateButton.addEventListener("click",async()=
 });
 const rtlRefreshGroupBoardButton=document.getElementById("rtl-refresh-test-group-board");
 if(rtlRefreshGroupBoardButton)rtlRefreshGroupBoardButton.addEventListener("click",rtlLoadTestGroupBoard);
-if(rtlTestGroupBoard&&currentAdminRole==="main_admin")rtlLoadTestGroupBoard();
+if(rtlTestGroupBoard&&currentAdminRole==="main_admin"){
+  rtlLoadTestGroupBoard();
+  rtlLoadBulkTestTeamOrganizations();
+}
 
 })();
 
