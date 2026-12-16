@@ -7625,9 +7625,14 @@ if(rtlBulkTestTeamButton)rtlBulkTestTeamButton.addEventListener("click",async()=
   const failures=[];
   status.textContent="Registering test teams...";
   try{
+    const groupLoads=new Map(rtlTestGroups.map(group=>[
+      String(group.id),rtlTestTeams.filter(team=>team.group_name===group.group_label).length
+    ]));
     for(let index=0;index<fresh.length;index++){
       const name=fresh[index];
-      const group=rtlTestGroups[index%rtlTestGroups.length];
+      const group=[...rtlTestGroups].sort((a,b)=>
+        (groupLoads.get(String(a.id))||0)-(groupLoads.get(String(b.id))||0)
+      )[0];
       const {error}=await supabaseClient.schema("public").rpc("rtl_register_organization_team",{
         p_organization_id:organizationId,
         p_competition_id:rtlTestCompetitionId,
@@ -7636,7 +7641,7 @@ if(rtlBulkTestTeamButton)rtlBulkTestTeamButton.addEventListener("click",async()=
         p_group_id:group.id
       });
       if(error)failures.push(name+": "+(error.message||"Registration failed"));
-      else created++;
+      else {created++;groupLoads.set(String(group.id),(groupLoads.get(String(group.id))||0)+1);}
       status.textContent="Registered "+created+" of "+fresh.length+" teams...";
     }
     await rtlLoadTestGroupBoard();
