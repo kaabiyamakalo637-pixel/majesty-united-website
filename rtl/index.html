@@ -535,25 +535,31 @@
   </div>
   <p id="competition-management-message" class="muted" aria-live="polite"></p>
 </div>
-     <div class="admin-panel" id="rtl-group-test-panel" hidden>
-  <h2>Temporary group generation test</h2>
-  <p class="muted">Admin-only test for the unpublished RTL GROUP TEST 2027 competition. This creates Group A, B and C.</p>
-  <button type="button" id="rtl-run-group-test" hidden>Generate test groups</button>
-  <p id="rtl-group-test-message" class="muted" aria-live="polite"></p>
-</div>
      <div class="admin-panel" id="rtl-championship-groups-panel" hidden>
-  <h2>U17 and U19 Group Management</h2>
-  <p class="muted">Create or restore the two groups for each official RTL championship. Main Admin access is required.</p>
-  <div class="admin-panel">
-    <h3>U17 Championship</h3>
-    <button type="button" id="rtl-create-u17-groups">Create or verify Group A and Group B</button>
-    <p id="rtl-u17-groups-message" class="muted" aria-live="polite"></p>
+  <h2>U19 Test Competition · Group Management</h2>
+  <p class="muted">Manage the existing U19 test category. Registered teams are loaded automatically. Player registrations and team records remain unchanged.</p>
+  <div class="formgrid">
+    <label>Number of groups
+      <select id="rtl-test-group-count">
+        <option value="2">2 groups</option><option value="3" selected>3 groups</option>
+        <option value="4">4 groups</option><option value="5">5 groups</option>
+        <option value="6">6 groups</option><option value="7">7 groups</option>
+        <option value="8">8 groups</option><option value="9">9 groups</option>
+        <option value="10">10 groups</option><option value="11">11 groups</option>
+        <option value="12">12 groups</option><option value="13">13 groups</option>
+        <option value="14">14 groups</option><option value="15">15 groups</option>
+        <option value="16">16 groups</option>
+      </select>
+    </label>
+    <div><button type="button" id="rtl-configure-test-groups">Create / update groups</button></div>
   </div>
-  <div class="admin-panel">
-    <h3>U19 Championship</h3>
-    <button type="button" id="rtl-create-u19-groups">Create or verify Group A and Group B</button>
-    <p id="rtl-u19-groups-message" class="muted" aria-live="polite"></p>
+  <p id="rtl-test-group-message" class="muted" aria-live="polite"></p>
+  <div class="fixture-actions">
+    <button type="button" id="rtl-auto-allocate-test-teams">Generate balanced allocation</button>
+    <button type="button" class="secondary-button" id="rtl-refresh-test-group-board">Refresh teams</button>
   </div>
+  <p class="muted">Automatic allocation distributes registered teams as evenly as possible. You may then change any team's group before confirming the draw.</p>
+  <div id="rtl-test-group-board" class="admin-list"><p class="muted">Loading group management...</p></div>
 </div>
 <div class="admin-panel" id="rtl-competition-entry-panel" hidden>
   <h2>Competition Entries</h2>
@@ -7537,6 +7543,129 @@ document.getElementById("staff-role").addEventListener("change",async function()
     renderHome();
     showPublicDataError("RTL data could not be loaded. " + (error?.message || "Check the browser console."));
   });
+/* U19 test competition group allocation. Uses existing group and assignment RPCs. */
+const RTL_TEST_GROUP_LINK_ID="e81e14f6-9d62-4d78-bd40-50edb4a1367e";
+const rtlTestGroupBoard=document.getElementById("rtl-test-group-board");
+const rtlTestGroupMessage=document.getElementById("rtl-test-group-message");
+const rtlTestGroupCount=document.getElementById("rtl-test-group-count");
+let rtlTestGroups=[];
+let rtlTestTeams=[];
+async function rtlLoadTestGroupBoard(){
+  if(!rtlTestGroupBoard)return;
+  rtlTestGroupBoard.innerHTML='<p class="muted">Loading registered teams and groups...</p>';
+  try{
+    const [{data:groups,error:groupError},{data:teams,error:teamError}]=await Promise.all([
+      supabaseClient.schema("public").from("rtl_competition_groups")
+        .select("id,competition_age_category_id,group_label,is_active")
+        .eq("competition_age_category_id",RTL_TEST_GROUP_LINK_ID).eq("is_active",true).order("group_label"),
+      supabaseClient.schema("public").from("rtl_teams")
+        .select("id,display_name,group_name,is_active,organization_id")
+        .eq("competition_age_category_id",RTL_TEST_GROUP_LINK_ID).eq("is_active",true).order("display_name")
+    ]);
+    if(groupError)throw groupError;
+    if(teamError)throw teamError;
+    rtlTestGroups=groups||[];
+    rtlTestTeams=teams||[];
+    const count=rtlTestGroups.length;
+    if(count)rtlTestGroupCount.value=String(count);
+    if(!count){
+      rtlTestGroupBoard.innerHTML='<p class="muted">No groups exist yet. Choose a group count and select Create / update groups.</p>';
+      return;
+    }
+    if(!rtlTestTeams.length){
+      rtlTestGroupBoard.innerHTML='<p class="muted">No active teams are registered in this U19 test category yet. Register teams first. You do not need to register players for group allocation.</p>';
+      return;
+    }
+    rtlTestGroupBoard.innerHTML=rtlTestGroups.map(group=>{
+      const members=rtlTestTeams.filter(team=>team.group_name===group.group_label);
+      return '<section class="admin-panel"><h3>'+escapeText(group.group_label)+' <span class="muted">('+members.length+' teams)</span></h3>'+
+        (members.length?members.map(team=>'<div class="admin-list-row"><strong>'+escapeText(team.display_name||"Unnamed team")+'</strong></div>').join(""):'<p class="muted">No teams assigned yet.</p>')+
+        '</section>';
+    }).join("")+
+    '<section class="admin-panel"><h3>Manual team allocation</h3>'+
+    rtlTestTeams.map(team=>'<div class="admin-list-row"><strong>'+escapeText(team.display_name||"Unnamed team")+'</strong>'+
+      '<label>Group<select data-rtl-test-team-group="'+escapeText(team.id)+'"><option value="">Not assigned</option>'+
+      rtlTestGroups.map(group=>'<option value="'+escapeText(group.id)+'" '+(team.group_name===group.group_label?'selected':'')+'>'+escapeText(group.group_label)+'</option>').join("")+
+      '</select></label><button type="button" data-rtl-save-test-team-group="'+escapeText(team.id)+'">Save team group</button></div>').join("")+
+    '</section>';
+    rtlTestGroupBoard.querySelectorAll("[data-rtl-save-test-team-group]").forEach(button=>button.addEventListener("click",async()=>{
+      if(currentAdminRole!=="main_admin")return;
+      const teamId=button.dataset.rtlSaveTestTeamGroup;
+      const select=rtlTestGroupBoard.querySelector('[data-rtl-test-team-group="'+teamId+'"]');
+      if(!select?.value){rtlTestGroupMessage.textContent="Choose a group before saving.";return;}
+      button.disabled=true;
+      rtlTestGroupMessage.textContent="Saving team assignment...";
+      try{
+        const {data,error}=await supabaseClient.schema("public").rpc("rtl_assign_team_to_competition_group",{p_team_id:teamId,p_group_id:select.value});
+        if(error)throw error;
+        rtlTestGroupMessage.textContent=data||"Team group saved.";
+        await rtlLoadTestGroupBoard();
+      }catch(error){
+        rtlTestGroupMessage.textContent="Could not save this team: "+(error?.message||"Unknown error");
+        button.disabled=false;
+      }
+    }));
+  }catch(error){
+    console.error("RTL test group board failed:",error);
+    rtlTestGroupBoard.innerHTML='<p class="muted">Could not load group management. '+escapeText(error?.message||"Check database access.")+'</p>';
+  }
+}
+const rtlConfigureTestGroupsButton=document.getElementById("rtl-configure-test-groups");
+if(rtlConfigureTestGroupsButton)rtlConfigureTestGroupsButton.addEventListener("click",async()=>{
+  if(currentAdminRole!=="main_admin"){rtlTestGroupMessage.textContent="Main Admin access is required.";return;}
+  const count=Number(rtlTestGroupCount?.value||3);
+  if(!Number.isInteger(count)||count<2||count>16){rtlTestGroupMessage.textContent="Choose between 2 and 16 groups.";return;}
+  rtlConfigureTestGroupsButton.disabled=true;
+  rtlTestGroupMessage.textContent="Creating or checking groups...";
+  try{
+    const {data,error}=await supabaseClient.schema("public").rpc("rtl_configure_competition_groups",{
+      p_competition_age_category_id:RTL_TEST_GROUP_LINK_ID,p_group_count:count
+    });
+    if(error)throw error;
+    rtlTestGroupMessage.textContent="Groups ready: "+(data||[]).map(group=>group.group_label).join(", ")+".";
+    await rtlLoadTestGroupBoard();
+  }catch(error){
+    rtlTestGroupMessage.textContent="Could not configure groups: "+(error?.message||"Unknown error");
+  }finally{rtlConfigureTestGroupsButton.disabled=false;}
+});
+const rtlAutoAllocateButton=document.getElementById("rtl-auto-allocate-test-teams");
+if(rtlAutoAllocateButton)rtlAutoAllocateButton.addEventListener("click",async()=>{
+  if(currentAdminRole!=="main_admin"){rtlTestGroupMessage.textContent="Main Admin access is required.";return;}
+  if(!rtlTestGroups.length||!rtlTestTeams.length){rtlTestGroupMessage.textContent="Create groups and register teams first.";return;}
+  const hasAssignments=rtlTestTeams.some(team=>team.group_name);
+  const prompt=hasAssignments
+    ?"This will replace the current group assignments for all active teams in this U19 test category. Team and player records will remain unchanged. Continue?"
+    :"This will distribute all active registered teams across the groups as evenly as possible. Continue?";
+  if(!window.confirm(prompt))return;
+  rtlAutoAllocateButton.disabled=true;
+  rtlTestGroupMessage.textContent="Preparing balanced allocation...";
+  try{
+    const shuffled=[...rtlTestTeams];
+    for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+    const assignments=shuffled.map((team,index)=>({team,group:rtlTestGroups[index%rtlTestGroups.length]}));
+    let completed=0;
+    const concurrency=8;
+    for(let i=0;i<assignments.length;i+=concurrency){
+      const batch=assignments.slice(i,i+concurrency);
+      const results=await Promise.all(batch.map(item=>supabaseClient.schema("public").rpc("rtl_assign_team_to_competition_group",{
+        p_team_id:item.team.id,p_group_id:item.group.id
+      })));
+      const failed=results.find(result=>result.error);
+      if(failed)throw failed.error;
+      completed+=batch.length;
+      rtlTestGroupMessage.textContent="Allocating teams: "+completed+" of "+assignments.length+"...";
+    }
+    rtlTestGroupMessage.textContent="Success. "+completed+" teams allocated across "+rtlTestGroups.length+" groups. Review the draw and edit any team before confirming it.";
+    await rtlLoadTestGroupBoard();
+  }catch(error){
+    rtlTestGroupMessage.textContent="Allocation stopped. Some assignments might have been saved. Refresh the board and review it before continuing. "+(error?.message||"Unknown error");
+    await rtlLoadTestGroupBoard();
+  }finally{rtlAutoAllocateButton.disabled=false;}
+});
+const rtlRefreshGroupBoardButton=document.getElementById("rtl-refresh-test-group-board");
+if(rtlRefreshGroupBoardButton)rtlRefreshGroupBoardButton.addEventListener("click",rtlLoadTestGroupBoard);
+if(rtlTestGroupBoard&&currentAdminRole==="main_admin")rtlLoadTestGroupBoard();
+
 })();
 
 </script>
