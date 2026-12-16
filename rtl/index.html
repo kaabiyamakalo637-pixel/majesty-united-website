@@ -2984,7 +2984,7 @@ function activateStaffWorkspace(assignment) {
   updateStaffManagementAccess();
   updateGroupTestButtonAccess();
   updateChampionshipGroupPanelAccess();
-  if (assignment.role === "main_admin" && typeof rtlLoadTestGroupBoard === "function") rtlLoadTestGroupBoard();
+  if (assignment.role === "main_admin" && typeof rtlLoadTestGroupBoard === "function") { rtlLoadTestGroupBoard(); if (typeof rtlLoadBulkTestTeamOrganizations === "function") rtlLoadBulkTestTeamOrganizations(); }
 
   if (["main_admin", "rtl_staff"].includes(assignment.role)) {
     loadCompetitionEntryManager();
