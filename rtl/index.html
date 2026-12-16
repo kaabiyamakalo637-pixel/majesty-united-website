@@ -7607,7 +7607,7 @@ if(rtlBulkTestTeamButton)rtlBulkTestTeamButton.addEventListener("click",async()=
   const organizationId=document.getElementById("rtl-bulk-test-team-organization").value;
   const namesText=document.getElementById("rtl-bulk-test-team-names").value;
   const status=document.getElementById("rtl-bulk-test-team-message");
-  const names=[...new Set(namesText.split(/\\r?\\n/).map(name=>name.trim()).filter(Boolean))];
+  const names=[...new Set(namesText.split(/\r?\n/).map(name=>name.trim()).filter(Boolean).filter((name,index,list)=>list.findIndex(other=>other.toLowerCase()===name.toLowerCase())===index).map(name=>name.trim()).filter(Boolean))];
   if(!organizationId){status.textContent="Select an approved organisation first.";return;}
   if(!names.length){status.textContent="Enter at least one team name, one per line.";return;}
   if(names.length>100){status.textContent="Register up to 100 teams per batch.";return;}
