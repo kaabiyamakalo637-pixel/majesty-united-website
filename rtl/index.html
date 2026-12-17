@@ -7684,75 +7684,35 @@ async function rtlLoadTestGroupBoard(){
       rtlTestGroupBoard.innerHTML='<p class="muted">No active teams are registered in this U19 test category yet. Register teams first. You do not need to register players for group allocation.</p>';
       return;
     }
-    const groupCards=rtlTestGroups.map(group=>{
+    rtlTestGroupBoard.innerHTML=rtlTestGroups.map(group=>{
       const members=rtlTestTeams.filter(team=>team.group_name===group.group_label);
-      return '<details class="admin-panel rtl-group-summary" open><summary><strong>'+escapeText(group.group_label)+'</strong> <span class="muted">'+members.length+' teams</span></summary>'+
-        '<div class="rtl-group-summary-teams">'+(members.length?members.map(team=>'<span class="rtl-team-chip">'+escapeText(team.display_name||"Unnamed team")+'</span>').join(""):'<span class="muted">No teams assigned</span>')+'</div></details>';
-    }).join("");
-    rtlTestGroupBoard.innerHTML=
-      '<style>.rtl-group-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0 14px}.rtl-group-summary{padding:10px 12px;margin:0 0 8px}.rtl-group-summary summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center}.rtl-group-summary-teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}.rtl-team-chip{display:flex;align-items:center;min-height:38px;min-width:0;font-size:.82rem;line-height:1.25;padding:7px 9px;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:7px;overflow-wrap:anywhere}@media(max-width:760px){.rtl-group-summary-teams{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){.rtl-group-summary-teams{grid-template-columns:1fr}}.rtl-manual-allocation{margin-top:12px}.rtl-allocation-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0}.rtl-allocation-toolbar input{max-width:280px;margin:0}.rtl-allocation-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,190px) auto;align-items:center;gap:8px;padding:6px 8px;margin:0 0 5px;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:8px}.rtl-allocation-row strong{font-size:.9rem;min-width:0;overflow-wrap:anywhere}.rtl-allocation-row label{margin:0}.rtl-allocation-row select{margin:0;padding:7px 9px;min-height:36px}.rtl-allocation-row button{margin:0;padding:7px 11px;min-height:36px}.rtl-allocation-row.is-dirty{border-color:var(--accent,#CE1126)}.rtl-allocation-row[hidden]{display:none!important}@media(max-width:560px){.rtl-allocation-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.rtl-allocation-row strong{grid-column:1/-1}.rtl-allocation-row label{grid-column:1}.rtl-allocation-row button{grid-column:2;grid-row:2}}</style>'+
-      '<div class="rtl-group-overview">'+rtlTestGroups.map(group=>'<div class="admin-panel" style="padding:10px;margin:0"><strong>'+escapeText(group.group_label)+'</strong><div class="muted">'+rtlTestTeams.filter(team=>team.group_name===group.group_label).length+' teams</div></div>').join("")+'</div>'+
-      '<div class="rtl-group-cards">'+groupCards+'</div>'+
-      '<section class="admin-panel rtl-manual-allocation"><h3>Manual group adjustments</h3>'+
-      '<div class="rtl-allocation-toolbar"><span class="muted">'+rtlTestTeams.length+' teams · change groups and save</span><input type="search" id="rtl-test-team-search" placeholder="Search teams..." aria-label="Search teams">'+
-      '<button type="button" id="rtl-save-all-test-team-groups">Save all changes</button></div>'+
-      '<p class="muted" id="rtl-test-allocation-pending" aria-live="polite">No unsaved changes.</p>'+
-      '<div id="rtl-test-allocation-rows">'+rtlTestTeams.map(team=>'<div class="rtl-allocation-row" data-rtl-allocation-row="'+escapeText(team.id)+'"><strong>'+escapeText(team.display_name||"Unnamed team")+'</strong>'+
-      '<label><select aria-label="Group for '+escapeText(team.display_name||"team")+'" data-rtl-test-team-group="'+escapeText(team.id)+'" data-original-group="'+escapeText(rtlTestGroups.find(group=>group.group_label===team.group_name)?.id||"")+'"><option value="">Not assigned</option>'+
+      return '<section class="admin-panel"><h3>'+escapeText(group.group_label)+' <span class="muted">('+members.length+' teams)</span></h3>'+
+        (members.length?members.map(team=>'<div class="admin-list-row"><strong>'+escapeText(team.display_name||"Unnamed team")+'</strong></div>').join(""):'<p class="muted">No teams assigned yet.</p>')+
+        '</section>';
+    }).join("")+
+    '<section class="admin-panel"><h3>Manual team allocation</h3>'+
+    rtlTestTeams.map(team=>'<div class="admin-list-row"><strong>'+escapeText(team.display_name||"Unnamed team")+'</strong>'+
+      '<label>Group<select data-rtl-test-team-group="'+escapeText(team.id)+'"><option value="">Not assigned</option>'+
       rtlTestGroups.map(group=>'<option value="'+escapeText(group.id)+'" '+(team.group_name===group.group_label?'selected':'')+'>'+escapeText(group.group_label)+'</option>').join("")+
-      '</select></label><button type="button" data-rtl-save-test-team-group="'+escapeText(team.id)+'">Save</button></div>').join("")+'</div></section>';
-    const updatePending=()=>{
-      const dirty=[...rtlTestGroupBoard.querySelectorAll("[data-rtl-test-team-group]")].filter(select=>select.value!==select.dataset.originalGroup);
-      rtlTestGroupBoard.querySelectorAll("[data-rtl-allocation-row]").forEach(row=>row.classList.toggle("is-dirty",dirty.some(select=>select.dataset.rtlTestTeamGroup===row.dataset.rtlAllocationRow)));
-      const pending=rtlTestGroupBoard.querySelector("#rtl-test-allocation-pending");
-      if(pending)pending.textContent=dirty.length?dirty.length+" unsaved change"+(dirty.length===1?"":"s")+".":"No unsaved changes.";
-      const saveAll=rtlTestGroupBoard.querySelector("#rtl-save-all-test-team-groups");
-      if(saveAll)saveAll.disabled=!dirty.length;
-    };
-    rtlTestGroupBoard.querySelectorAll("[data-rtl-test-team-group]").forEach(select=>select.addEventListener("change",updatePending));
-    const search=rtlTestGroupBoard.querySelector("#rtl-test-team-search");
-    search?.addEventListener("input",()=>{
-      const query=search.value.trim().toLowerCase();
-      rtlTestGroupBoard.querySelectorAll("[data-rtl-allocation-row]").forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(query));
-    });
-    const saveOne=async(button)=>{
-      if(currentAdminRole!=="main_admin")throw new Error("Main Admin access is required.");
+      '</select></label><button type="button" data-rtl-save-test-team-group="'+escapeText(team.id)+'">Save team group</button></div>').join("")+
+    '</section>';
+    rtlTestGroupBoard.querySelectorAll("[data-rtl-save-test-team-group]").forEach(button=>button.addEventListener("click",async()=>{
+      if(currentAdminRole!=="main_admin")return;
       const teamId=button.dataset.rtlSaveTestTeamGroup;
       const select=rtlTestGroupBoard.querySelector('[data-rtl-test-team-group="'+teamId+'"]');
-      if(!select?.value)throw new Error("Choose a group before saving.");
+      if(!select?.value){rtlTestGroupMessage.textContent="Choose a group before saving.";return;}
       button.disabled=true;
-      const {data,error}=await supabaseClient.schema("public").rpc("rtl_assign_team_to_competition_group",{p_team_id:teamId,p_group_id:select.value});
-      if(error)throw error;
-      select.dataset.originalGroup=select.value;
-      updatePending();
-      button.disabled=false;
-      return data||"Saved";
-    };
-    rtlTestGroupBoard.querySelectorAll("[data-rtl-save-test-team-group]").forEach(button=>button.addEventListener("click",async()=>{
       rtlTestGroupMessage.textContent="Saving team assignment...";
-      try{rtlTestGroupMessage.textContent=await saveOne(button);await rtlLoadTestGroupBoard();}
-      catch(error){rtlTestGroupMessage.textContent="Could not save this team: "+(error?.message||"Unknown error");button.disabled=false;}
-    }));
-    rtlTestGroupBoard.querySelector("#rtl-save-all-test-team-groups")?.addEventListener("click",async()=>{
-      if(currentAdminRole!=="main_admin"){rtlTestGroupMessage.textContent="Main Admin access is required.";return;}
-      const changed=[...rtlTestGroupBoard.querySelectorAll("[data-rtl-test-team-group]")].filter(select=>select.value!==select.dataset.originalGroup);
-      if(!changed.length)return;
-      const saveAll=rtlTestGroupBoard.querySelector("#rtl-save-all-test-team-groups");
-      saveAll.disabled=true;
-      let saved=0;const failed=[];
-      rtlTestGroupMessage.textContent="Saving "+changed.length+" group changes...";
-      for(const select of changed){
-        const teamId=select.dataset.rtlTestTeamGroup;
-        try{
-          const {data,error}=await supabaseClient.schema("public").rpc("rtl_assign_team_to_competition_group",{p_team_id:teamId,p_group_id:select.value});
-          if(error)throw error;
-          select.dataset.originalGroup=select.value;saved++;
-        }catch(error){failed.push((rtlTestTeams.find(team=>String(team.id)===String(teamId))?.display_name||teamId)+": "+(error?.message||"Save failed"));}
+      try{
+        const {data,error}=await supabaseClient.schema("public").rpc("rtl_assign_team_to_competition_group",{p_team_id:teamId,p_group_id:select.value});
+        if(error)throw error;
+        rtlTestGroupMessage.textContent=data||"Team group saved.";
+        await rtlLoadTestGroupBoard();
+      }catch(error){
+        rtlTestGroupMessage.textContent="Could not save this team: "+(error?.message||"Unknown error");
+        button.disabled=false;
       }
-      await rtlLoadTestGroupBoard();
-      rtlTestGroupMessage.textContent="Saved "+saved+" of "+changed.length+" changes."+(failed.length?" Failed: "+failed.slice(0,4).join(" | "):"");
-    });
-    updatePending();
+    }));
   }catch(error){
     console.error("RTL test group board failed:",error);
     rtlTestGroupBoard.innerHTML='<p class="muted">Could not load group management. '+escapeText(error?.message||"Check database access.")+'</p>';
