@@ -374,4 +374,46 @@ using (
   )
 );
 
+
+-- Batch 66 review-only: match player ratings.
+create table if not exists public.rtl_match_player_ratings (
+  id uuid primary key default gen_random_uuid(),
+  fixture_id uuid not null references public.rtl_fixtures(id) on delete cascade,
+  team_id uuid not null references public.rtl_teams(id) on delete cascade,
+  player_id uuid not null references public.rtl_players(id) on delete cascade,
+  rating numeric(3,1) not null check (rating >= 1.0 and rating <= 10.0),
+  rated_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (fixture_id, player_id)
+);
+alter table public.rtl_match_player_ratings enable row level security;
+revoke all on public.rtl_match_player_ratings from anon, authenticated;
+grant select on public.rtl_match_player_ratings to anon, authenticated;
+grant insert, update on public.rtl_match_player_ratings to authenticated;
+drop policy if exists rtl_match_player_ratings_public_read on public.rtl_match_player_ratings;
+create policy rtl_match_player_ratings_public_read
+on public.rtl_match_player_ratings for select to anon, authenticated
+using (exists (
+  select 1 from public.rtl_fixtures f
+  join public.rtl_competitions c on c.id=f.competition_id
+  where f.id=rtl_match_player_ratings.fixture_id
+    and f.published_at is not null and c.is_published is true
+));
+drop policy if exists rtl_match_player_ratings_staff_insert on public.rtl_match_player_ratings;
+create policy rtl_match_player_ratings_staff_insert
+on public.rtl_match_player_ratings for insert to authenticated
+with check (
+  rated_by=auth.uid()
+  and (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id))
+);
+drop policy if exists rtl_match_player_ratings_staff_update on public.rtl_match_player_ratings;
+create policy rtl_match_player_ratings_staff_update
+on public.rtl_match_player_ratings for update to authenticated
+using (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id))
+with check (
+  rated_by=auth.uid()
+  and (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id))
+);
+
 rollback;
