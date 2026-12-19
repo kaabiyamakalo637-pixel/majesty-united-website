@@ -7,7 +7,6 @@ create table if not exists public.rtl_knockout_qualification_rules (
   competition_age_category_id uuid not null references public.rtl_competition_age_categories(id) on delete cascade,
   qualifiers_per_group integer not null check (qualifiers_per_group between 1 and 5),
   best_third_place_qualifiers integer not null default 0 check (best_third_place_qualifiers between 0 and 16),
-  knockout_team_count integer generated always as (null) stored,
   tiebreak_order text[] not null default array['points','goal_difference','goals_for','head_to_head','fair_play','draw'],
   third_place_match_required boolean not null default false,
   is_active boolean not null default true,
