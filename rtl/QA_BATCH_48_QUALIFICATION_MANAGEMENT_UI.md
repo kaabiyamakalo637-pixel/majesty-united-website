@@ -130,3 +130,25 @@ Result: PASS for the standard 8+16 mapping.
 - The standard round-of-16 mapping is implemented only for 8 direct plus 16 play-off places. Other totals require an explicit bracket policy.
 - Tie-breaks still use points, goal difference, goals scored and team name. Head-to-head and fair-play remain pending.
 - No browser/mobile runtime tests, database writes or deployment.
+
+
+## Batch 55: Flexible organiser qualification settings
+
+### Implemented in the league-phase preview
+- Direct qualification places are configurable from zero upwards.
+- Play-off places are configurable independently, up to 100, and are validated against the actual ranked team count.
+- Supports competitions with different team totals. No fixed 24-team assumption remains in the qualification helper.
+- Supports two organiser-selected pairing methods: highest seed versus lowest seed, or adjacent seeds.
+- Supports an odd number of play-off qualifiers by assigning the highest-ranked play-off team a bye.
+- Supports zero play-off places when teams qualify directly.
+- Rejects a single play-off place and rejects qualification totals exceeding the ranked teams.
+
+### Validation
+- Source checks cover configurable limits, both pairing methods, bye handling, zero play-offs, team-count bounds and preview-only behaviour.
+- These are source-level checks. No browser runtime test was performed.
+
+### Access and persistence
+- The current panel is the League Organiser preview. Main Admin access to the same settings is not yet verified.
+- Settings are preview inputs only. They are not persisted to the database.
+- Actual bracket fixture creation, leg configuration, and round-by-round advancement remain pending.
+- League-phase format remains blocked by the existing database competition-format constraint. No database changes were made.
