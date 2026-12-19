@@ -334,4 +334,34 @@ grant execute on function public.rtl_record_match_event_atomic(uuid,uuid,text,uu
 alter publication supabase_realtime add table public.rtl_fixtures;
 alter publication supabase_realtime add table public.rtl_match_events;
 
+
+-- Batch 63 review-only: allow public signed reads only for approved player
+-- photos attached to an approved, public lineup in a published fixture.
+-- The underlying rtl-player-photos bucket remains private.
+drop policy if exists "Public read consented published lineup player photos" on storage.objects;
+create policy "Public read consented published lineup player photos"
+on storage.objects for select to anon, authenticated
+using (
+  bucket_id = 'rtl-player-photos'
+  and exists (
+    select 1
+    from public.rtl_players p
+    join public.rtl_matchday_selections ms on ms.player_id = p.id
+    join public.rtl_fixture_team_sheets sh
+      on sh.fixture_id = ms.fixture_id and sh.team_id = ms.team_id
+    join public.rtl_fixtures f on f.id = ms.fixture_id
+    join public.rtl_competitions c on c.id = f.competition_id
+    where p.player_photo_path = storage.objects.name
+      and p.public_profile_approved = true
+      and (
+        (p.date_of_birth is not null and p.date_of_birth <= current_date - interval '18 years')
+        or p.guardian_consent_at is not null
+      )
+      and sh.review_status = 'approved'
+      and sh.is_public = true
+      and f.published_at is not null
+      and c.is_published = true
+  )
+);
+
 rollback;
