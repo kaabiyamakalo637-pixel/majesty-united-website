@@ -3097,6 +3097,8 @@ let supabaseClient = null;
 let adminAuthorized = false;
 let currentAdminRole = null;
 let currentStaffOrganizationId = null;
+let currentStaffGroupId = null;
+let currentStaffCompetitionId = null;
 let currentStaffAssignments = [];
 
 function staffRoleLabel(role) {
@@ -3235,6 +3237,8 @@ function activateStaffWorkspace(assignment) {
   if (!assignment) return;
   currentAdminRole = assignment.role;
   currentStaffOrganizationId = assignment.organizationId || null;
+  currentStaffGroupId = assignment.groupId || null;
+  currentStaffCompetitionId = assignment.competitionId || null;
   adminAuthorized = true;
   updateAdminAccess();
   updateStaffManagementAccess();
@@ -7613,6 +7617,10 @@ async function checkAdminAccess() {
     adminAuthorized = false;
     currentAdminRole = null;
     currentStaffOrganizationId = null;
+  currentStaffGroupId = null;
+  currentStaffCompetitionId = null;
+    currentStaffGroupId = null;
+    currentStaffCompetitionId = null;
     currentStaffAssignments = [];
     await supabaseClient.auth.signOut();
     updateAdminAccess();
