@@ -24,3 +24,18 @@ Status: QA branch UI implementation committed. No Supabase migration executed.
 - Browser execution and responsive mobile interaction tests not run.
 - No Supabase changes.
 - No production deployment.
+
+
+## Batch 49 extension: Qualification ranking preview
+The preview now:
+- selects the configured number of direct qualifiers from each group;
+- collects each group's next-ranked team as a best-third candidate;
+- ranks best-third candidates by points, goal difference, goals scored, then team name;
+- displays direct qualifiers and best-third qualifiers separately;
+- reports the total number of qualifiers and whether it maps to a 4, 8 or 16-team bracket.
+
+### Tie-break limitations
+The current organiser group table ranks by points, goal difference, goals scored and team name. It does not calculate head-to-head or fair-play data. The rule table's configurable tiebreak_order is not yet applied by the UI. The preview must therefore be treated as a provisional ranking until those additional tie-break inputs and deterministic rules are implemented.
+
+### Verification
+Source-level checks cover direct group selection, third-place candidate selection, best-third sorting, total bracket count and explicit bracket-size validation. Synthetic test cases are documented in the Batch 49 report. No browser or database runtime tests were run.
