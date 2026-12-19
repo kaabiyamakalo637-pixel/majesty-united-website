@@ -8,6 +8,32 @@ alter table public.rtl_senior_match_states
   add column paused_from_period text
   check (paused_from_period in ('first_half','second_half','extra_time_first_half','extra_time_second_half'));
 
+-- 1b. Competition-configurable substitution limits.
+alter table public.rtl_senior_match_states
+  add column max_substitutions_per_team integer not null default 5 check (max_substitutions_per_team between 0 and 15),
+  add column max_substitution_windows integer not null default 3 check (max_substitution_windows between 0 and 10),
+  add column max_extra_time_substitutions integer not null default 1 check (max_extra_time_substitutions between 0 and 5);
+
+-- Enforce that each selected player belongs to the club on the parent sheet.
+create or replace function public.rtl_senior_guard_team_sheet_player_club()
+returns trigger language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare sheet_club uuid;
+declare player_club uuid;
+begin
+  select club_id into sheet_club from public.rtl_senior_team_sheets where id=new.team_sheet_id;
+  select club_id into player_club from public.rtl_senior_players where id=new.player_id;
+  if sheet_club is null or player_club is null or sheet_club<>player_club then
+    raise exception 'Selected player must belong to the team sheet club.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists rtl_senior_team_sheet_player_club_guard on public.rtl_senior_team_sheet_players;
+create trigger rtl_senior_team_sheet_player_club_guard
+before insert or update of team_sheet_id,player_id on public.rtl_senior_team_sheet_players
+for each row execute function public.rtl_senior_guard_team_sheet_player_club();
+
 -- 2. Track active players. Starting XI active at approval; bench players inactive.
 alter table public.rtl_senior_team_sheet_players
   add column is_active boolean not null default false,
@@ -200,6 +226,10 @@ declare off_row public.rtl_senior_team_sheet_players%rowtype;
 declare on_row public.rtl_senior_team_sheet_players%rowtype;
 declare elapsed integer;
 declare result_row public.rtl_senior_match_substitutions%rowtype;
+declare used_subs integer;
+declare used_windows integer;
+declare extra_subs integer;
+declare is_extra boolean;
 begin
   if not public.rtl_senior_can_control_fixture(p_fixture_id) then raise exception 'Not authorised for this fixture.'; end if;
   if p_client_event_id is null or p_player_off=p_player_on then raise exception 'Invalid substitution request.'; end if;
@@ -220,6 +250,21 @@ begin
   end if;
   if exists(select 1 from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and (player_off_id=p_player_off or player_on_id=p_player_on)) then
     raise exception 'A player in this substitution has already been substituted.';
+  end if;
+  is_extra:=st.period_code in ('extra_time_first_half','extra_time_second_half');
+  select count(*),count(distinct period_code) filter(where period_code in ('first_half','second_half')),
+    count(*) filter(where period_code in ('extra_time_first_half','extra_time_second_half'))
+    into used_subs,used_windows,extra_subs
+    from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and club_id=p_club_id;
+  if used_subs>=st.max_substitutions_per_team+case when is_extra then st.max_extra_time_substitutions else 0 end then
+    raise exception 'Team substitution limit reached.';
+  end if;
+  if is_extra and extra_subs>=st.max_extra_time_substitutions then
+    raise exception 'Extra-time substitution allowance reached.';
+  end if;
+  if not is_extra and not exists(select 1 from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and club_id=p_club_id and period_code=st.period_code)
+     and used_windows>=st.max_substitution_windows then
+    raise exception 'Substitution window limit reached.';
   end if;
   elapsed:=st.elapsed_seconds+case when st.clock_started_at is null then 0 else greatest(0,floor(extract(epoch from(clock_timestamp()-st.clock_started_at)))::integer) end;
   update public.rtl_senior_team_sheet_players set is_active=false,left_at_seconds=elapsed where id=off_row.id;
@@ -322,7 +367,6 @@ begin
     raise exception 'Kicker is not in the eligible approved squad.';
   end if;
   select count(*)+1 into team_no from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id and club_id=p_club_id;
-  if team_no>n_home then team_no:=((team_no-1)%n_home)+1; end if;
   rnd:=team_no;
   if exists(select 1 from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id and club_id=p_club_id and team_kick_number=team_no) then
     raise exception 'Player order or kick number already used.';
