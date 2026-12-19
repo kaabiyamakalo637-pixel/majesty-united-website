@@ -192,3 +192,36 @@ Result: PASS for the standard 8+16 mapping.
 - Database enforcement for Main Admin versus League Organiser writes has not been verified. Do not treat cross-workspace permissions as security-tested.
 - League-phase direct/play-off settings remain preview-only and are not persisted by this editor.
 - No database changes, migrations or production deployment.
+
+
+## Batch 58: Qualification rules database permission review
+
+### Staging evidence
+Read-only inspection of newer staging project `rmftoabjghnhqmueyvos` found:
+- `public.rtl_knockout_qualification_rules` does not exist yet. Therefore no table grants, RLS state or policies currently exist for it.
+- The Batch 47 migration draft creates the table but did not enable RLS or define access policies.
+- `rtl_competition_age_categories` already has RLS policies for Main Admin and League Organiser. The organiser policy resolves ownership through `rtl_competitions.owner_organization_id`.
+- `rtl_is_league_organiser_for_organization(uuid)` checks the authenticated user's active `rtl_staff` row, role `league_organiser`, matching organisation ID, and approved organisation status. It is SECURITY DEFINER with pinned `search_path = public, pg_temp`.
+- `rtl_is_competition_manager()` delegates to the active staff-role helper for Main Admin and RTL Staff.
+- `rtl_competitions.owner_organization_id` has a foreign key to `rtl_organizations.id`.
+
+### Implemented in QA migration draft only
+The Batch 47 migration draft now includes:
+- RLS enabled on the proposed qualification rules table.
+- Explicitly removes anon and authenticated table privileges, then grants authenticated SELECT, INSERT and UPDATE only.
+- SELECT policy for Main Admin/RTL Staff globally and League Organisers only for their approved organisation's competitions.
+- INSERT policy with the same ownership check.
+- UPDATE policy with both USING and WITH CHECK, preventing an organiser from moving a rule row to a competition outside their organisation.
+- No DELETE policy or DELETE grant.
+- No changes to existing helper functions or existing staging policies.
+
+### Security assessment
+The ownership path is grounded in the live schema and existing role helpers. The proposed policies follow the same organisation ownership model as `rtl_competition_age_categories`. The helper definitions inspected use SECURITY DEFINER and pinned search paths. No recursive lookup of the qualification table is involved.
+
+### QA status and limits
+- Read-only database catalog inspection completed.
+- Migration draft updated and committed to isolated GitHub QA branch.
+- No SQL migration was executed. The qualification rules table remains absent from staging.
+- No authenticated role-session tests were run. Cross-organisation denial, Main Admin global access, RTL Staff global access and organiser own-organisation access remain unverified at runtime.
+- The organiser editor's save/readback remains unavailable until the proposed table is installed in an isolated database environment.
+- No production deployment or database changes.
