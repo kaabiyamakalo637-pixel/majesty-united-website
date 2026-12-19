@@ -1315,9 +1315,9 @@ let supabaseClient = null;
       supabaseClient.schema("public").from("rtl_fixture_team_sheets")
         .select("team_id,formation,coach_name,review_status,is_public").eq("fixture_id",fixtureId).eq("review_status","approved").eq("is_public",true).in("team_id",teamIds),
       supabaseClient.schema("public").from("rtl_match_events")
-        .select("team_id,event_type,player_id,related_player_id,notes,minute,added_minute,created_at")
+        .select("team_id,event_type,player_id,related_player_id,notes,minute,added_minute,event_second,created_at")
         .eq("fixture_id",fixtureId).eq("event_type","substitution")
-        .order("minute",{ascending:true}).order("created_at",{ascending:true})
+        .order("minute",{ascending:true}).order("added_minute",{ascending:true}).order("event_second",{ascending:true}).order("created_at",{ascending:true})
     ]);
     if(teamError||selectionError){console.error("Public RTL line-up load failed:",teamError||selectionError);box.innerHTML='<h2>Team line-ups</h2><p class="muted">Line-ups could not be loaded. Check public read permissions for RTL matchday tables.</p>';return;}
     if(sheetError)console.warn("Optional RTL formation details unavailable:",sheetError);
@@ -1405,7 +1405,7 @@ let supabaseClient = null;
         .select("home_team_id,away_team_id,match_period").eq("id",fixtureId).maybeSingle(),
       supabaseClient.schema("public").from("rtl_match_events")
         .select("team_id,player_id,related_player_id,event_type,minute,added_minute,event_second,notes,created_at")
-        .eq("fixture_id",fixtureId).order("minute",{ascending:true}).order("created_at",{ascending:true})
+        .eq("fixture_id",fixtureId).order("minute",{ascending:true}).order("added_minute",{ascending:true}).order("event_second",{ascending:true}).order("created_at",{ascending:true})
     ]);
     if(fixtureError||eventError||!fixture){
       console.error("Public RTL match events failed:",fixtureError||eventError);
@@ -2089,7 +2089,7 @@ let supabaseClient = null;
         .select("player_id,selection_type,shirt_number").eq("fixture_id",fixtureId).eq("team_id",teamId),
       supabaseClient.schema("public").from("rtl_match_events")
         .select("player_id,related_player_id,minute,created_at").eq("fixture_id",fixtureId).eq("team_id",teamId)
-        .eq("event_type","substitution").order("minute",{ascending:true}).order("created_at",{ascending:true})
+        .eq("event_type","substitution").order("minute",{ascending:true}).order("added_minute",{ascending:true}).order("event_second",{ascending:true}).order("created_at",{ascending:true})
     ]);
     if(selectionError||subsError){
       const error=selectionError||subsError;
@@ -2184,7 +2184,7 @@ let supabaseClient = null;
     const [{data:events,error:eventError},{data:teams,error:teamError}]=await Promise.all([
       supabaseClient.schema("public").from("rtl_match_events")
         .select("team_id,player_id,related_player_id,event_type,minute,added_minute,event_second,notes,created_at")
-        .eq("fixture_id",fixtureId).order("minute",{ascending:true}).order("created_at",{ascending:true}),
+        .eq("fixture_id",fixtureId).order("minute",{ascending:true}).order("added_minute",{ascending:true}).order("event_second",{ascending:true}).order("created_at",{ascending:true}),
       supabaseClient.schema("public").from("rtl_fixtures").select("home_team_id,away_team_id").eq("id",fixtureId).maybeSingle()
     ]);
     if(eventError||teamError||!teams){box.innerHTML='<p class="muted">RTL events could not be loaded: '+escapeText((eventError||teamError)?.message||"Fixture unavailable")+'</p>';return;}
