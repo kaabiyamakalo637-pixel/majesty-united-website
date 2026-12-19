@@ -2130,6 +2130,50 @@ let supabaseClient = null;
     document.getElementById("match-event-message").textContent=
       "Loaded "+ordered.length+" matchday players for "+document.getElementById("match-event-team").selectedOptions[0]?.textContent+".";
   }
+  async function renderAdminPlayerRatings(fixtureId){
+    const box=document.getElementById("match-player-ratings-list"),message=document.getElementById("match-ratings-message");
+    if(!box||!fixtureId){if(box)box.innerHTML="<p>Select a fixture to load players.</p>";return;}
+    box.innerHTML="<p>Loading matchday players...</p>";
+    const {data:fixture,error:fixtureError}=await supabaseClient.schema("public").from("rtl_fixtures").select("home_team_id,away_team_id").eq("id",fixtureId).maybeSingle();
+    if(fixtureError||!fixture){box.textContent="Fixture could not be loaded.";return;}
+    const teamIds=[fixture.home_team_id,fixture.away_team_id].filter(Boolean);
+    const [{data:selections,error:selectionError},{data:teams,error:teamError},{data:ratings,error:ratingError}]=await Promise.all([
+      supabaseClient.schema("public").from("rtl_matchday_selections").select("team_id,player_id,shirt_number,selection_type").eq("fixture_id",fixtureId).in("team_id",teamIds),
+      supabaseClient.schema("public").from("rtl_teams").select("id,display_name").in("id",teamIds),
+      supabaseClient.schema("public").from("rtl_match_player_ratings").select("player_id,rating").eq("fixture_id",fixtureId)
+    ]);
+    if(selectionError||teamError){box.textContent="Line-up players could not be loaded.";message.textContent=(selectionError||teamError).message;return;}
+    if(ratingError){box.textContent="Rating storage is not installed. Batch 66 migration is required.";message.textContent=ratingError.message;return;}
+    const ids=[...new Set((selections||[]).map(row=>row.player_id).filter(Boolean))];
+    const {data:players,error:playerError}=ids.length?await supabaseClient.schema("public").from("rtl_players").select("id,full_name").in("id",ids):{data:[],error:null};
+    if(playerError){box.textContent="Player names could not be loaded.";return;}
+    const names=new Map((players||[]).map(row=>[String(row.id),row.full_name||"Player"]));
+    const teamNames=new Map((teams||[]).map(row=>[String(row.id),row.display_name||"Team"]));
+    const saved=new Map((ratings||[]).map(row=>[String(row.player_id),Number(row.rating)]));
+    box.innerHTML=(selections||[]).map(row=>"<label class=rtl-rating-row><span><b>"+escapeText(names.get(String(row.player_id))||"Player")+"</b><small>"+escapeText(teamNames.get(String(row.team_id))||"Team")+" · #"+escapeText(row.shirt_number??"-")+" · "+(row.selection_type==="starting_xi"?"Starter":"Substitute")+"</small></span><input type=number min=1 max=10 step=0.1 data-rating-player="+escapeText(row.player_id)+" value="+(saved.has(String(row.player_id))?saved.get(String(row.player_id)).toFixed(1):"")+" placeholder=1-10></label>").join("")||"<p>No saved matchday players found.</p>";
+    message.textContent=(ratings||[]).length+" saved rating(s).";
+  }
+  async function saveAdminPlayerRatings(){
+    const fixtureId=document.getElementById("lineup-fixture").value,message=document.getElementById("match-ratings-message"),button=document.getElementById("match-ratings-save");
+    if(!adminAuthorized||!fixtureId){message.textContent="Sign in and select a fixture first.";return;}
+    const entries=[...document.querySelectorAll("[data-rating-player]")].filter(input=>input.value.trim()!=="");
+    if(!entries.length){message.textContent="Enter at least one player rating.";return;}
+    if(entries.some(input=>!Number.isFinite(Number(input.value))||Number(input.value)<1||Number(input.value)>10)){message.textContent="Ratings must be between 1.0 and 10.0.";return;}
+    const playerIds=entries.map(input=>input.dataset.ratingPlayer);
+    const {data:selections,error:selectionError}=await supabaseClient.schema("public").from("rtl_matchday_selections").select("team_id,player_id").eq("fixture_id",fixtureId).in("player_id",playerIds);
+    if(selectionError){message.textContent=selectionError.message;return;}
+    const teamByPlayer=new Map((selections||[]).map(row=>[String(row.player_id),row.team_id]));
+    const userResult=await supabaseClient.auth.getUser(),userId=userResult.data.user?.id;
+    if(!userId){message.textContent="Staff session expired. Sign in again.";return;}
+    const rows=entries.map(input=>({fixture_id:fixtureId,team_id:teamByPlayer.get(String(input.dataset.ratingPlayer)),player_id:input.dataset.ratingPlayer,rating:Number(Number(input.value).toFixed(1)),rated_by:userId,updated_at:new Date().toISOString()}));
+    if(rows.some(row=>!row.team_id)){message.textContent="A player is not in this fixture line-up. Reload the list.";return;}
+    button.disabled=true;message.textContent="Saving player ratings...";
+    const {error}=await supabaseClient.schema("public").from("rtl_match_player_ratings").upsert(rows,{onConflict:"fixture_id,player_id"});
+    button.disabled=false;
+    if(error){message.textContent="Rating save failed: "+error.message;return;}
+    message.textContent=rows.length+" player rating(s) saved.";
+    if(activeClockFixtureId===fixtureId)refreshPublicMatchLiveData();
+  }
   async function renderAdminMatchEvents(fixtureId){
     const box=document.getElementById("match-event-admin-list");
     const [{data:events,error:eventError},{data:teams,error:teamError}]=await Promise.all([
