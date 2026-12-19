@@ -6104,6 +6104,90 @@ async function loadLeagueOrganiserDashboard(organizationId) {
     standingsHtml += '</section>';
     fixtureArchive.insertAdjacentHTML("beforebegin", standingsHtml);
 
+    // Configurable knockout qualification controls. The panel degrades safely until
+    // the reviewed qualification-rule migration is installed in an isolated DB.
+    const knockoutLinks=(ageLinkRows||[]).filter(link=>
+      competitionsForOrg.some(comp=>String(comp.id)===String(link.competition_id)) &&
+      link.is_active!==false && String(link.competition_format)==="group_stage_knockout");
+    let qualificationRules=[];
+    let qualificationRulesAvailable=true;
+    if(knockoutLinks.length){
+      const {data:ruleRows,error:ruleError}=await supabaseClient.schema("public")
+        .from("rtl_knockout_qualification_rules")
+        .select("id,competition_age_category_id,qualifiers_per_group,best_third_place_qualifiers,tiebreak_order,third_place_match_required,is_active")
+        .in("competition_age_category_id",knockoutLinks.map(link=>link.id));
+      if(ruleError){qualificationRulesAvailable=false;console.info("Knockout qualification settings are awaiting the reviewed database migration.",ruleError);}
+      else qualificationRules=ruleRows||[];
+    }
+    let qualificationHtml='<section class="admin-panel organiser-qualification-panel"><h3>Knockout qualification settings</h3><p class="muted">Set how many teams advance from each group. Qualification previews use completed group matches only.</p>';
+    if(!knockoutLinks.length){
+      qualificationHtml+='<p class="muted">No active group-stage plus knockout age categories are configured.</p>';
+    }else if(!qualificationRulesAvailable){
+      qualificationHtml+='<p class="muted">Qualification settings are not available yet. The reviewed database migration must be installed before saving these rules.</p>';
+    }else{
+      knockoutLinks.forEach(link=>{
+        const comp=competitionsForOrg.find(item=>String(item.id)===String(link.competition_id));
+        const rule=qualificationRules.find(item=>String(item.competition_age_category_id)===String(link.id));
+        const cat=ageCategoryRows.find(item=>String(item.id)===String(link.age_category_id));
+        qualificationHtml+='<div class="admin-list-row" data-qualification-link="'+escapeText(link.id)+'">'+
+          '<div><strong>'+escapeText(comp?.name||"Competition")+' · '+escapeText(cat?.name||"Age category")+'</strong></div>'+
+          '<div class="club-manager-controls">'+
+          '<label>Qualifiers per group<select data-qualifiers-per-group><option value="1" '+(Number(rule?.qualifiers_per_group||2)===1?"selected":"")+'>1</option><option value="2" '+(Number(rule?.qualifiers_per_group||2)===2?"selected":"")+'>2</option><option value="3" '+(Number(rule?.qualifiers_per_group||2)===3?"selected":"")+'>3</option><option value="4" '+(Number(rule?.qualifiers_per_group||2)===4?"selected":"")+'>4</option><option value="5" '+(Number(rule?.qualifiers_per_group||2)===5?"selected":"")+'>5</option></select></label>'+
+          '<label>Best third-place qualifiers<input type="number" min="0" max="16" step="1" data-best-third value="'+escapeText(rule?.best_third_place_qualifiers??0)+'"></label>'+
+          '<label><input type="checkbox" data-third-place-required '+(rule?.third_place_match_required?"checked":"")+'> Play third-place match</label></div>'+
+          '<button type="button" data-save-qualification>Save qualification rules</button>'+
+          '<p class="muted" data-qualification-message aria-live="polite"></p>'+
+          '<div data-qualification-preview class="muted"></div></div>';
+      });
+    }
+    qualificationHtml+='</section>';
+    matchdayPanel.querySelectorAll(".organiser-qualification-panel").forEach(panel=>panel.remove());
+    const standingsPanel=matchdayPanel.querySelector(".organiser-standings-panel");
+    if(standingsPanel)standingsPanel.insertAdjacentHTML("afterend",qualificationHtml);
+    else fixtureArchive.insertAdjacentHTML("beforebegin",qualificationHtml);
+    matchdayPanel.querySelectorAll("[data-qualification-link]").forEach(card=>{
+      const linkId=card.dataset.qualificationLink;
+      const link=knockoutLinks.find(item=>String(item.id)===String(linkId));
+      const rule=qualificationRules.find(item=>String(item.competition_age_category_id)===String(linkId));
+      const message=card.querySelector("[data-qualification-message]");
+      const preview=card.querySelector("[data-qualification-preview]");
+      const renderPreview=()=>{
+        const groups=tableByCompetition.get(String(link.competition_id))||[];
+        const count=Number(card.querySelector("[data-qualifiers-per-group]").value);
+        const rows=groups.filter(group=>group.label!=="Overall").flatMap(group=>group.rows.slice(0,count).map((row,index)=>({group:group.label,position:index+1,team:row.team,points:row.points,gd:row.gf-row.ga})));
+        preview.textContent=rows.length
+          ? "Preview: "+rows.map(row=>row.group+" #"+row.position+" "+row.team+" ("+row.points+" pts, GD "+row.gd+")").join(" · ")
+          : "No completed group results are available for a qualification preview.";
+        const third=Number(card.querySelector("[data-best-third]").value);
+        if(third>0)preview.textContent+=" Best third-place comparison is not included in this preview yet.";
+      };
+      card.querySelector("[data-qualifiers-per-group]").addEventListener("change",renderPreview);
+      card.querySelector("[data-best-third]").addEventListener("input",renderPreview);
+      renderPreview();
+      card.querySelector("[data-save-qualification]").addEventListener("click",async buttonEvent=>{
+        const button=buttonEvent.currentTarget;
+        const qualifiers=Number(card.querySelector("[data-qualifiers-per-group]").value);
+        const bestThird=Number(card.querySelector("[data-best-third]").value);
+        const thirdRequired=card.querySelector("[data-third-place-required]").checked;
+        if(!Number.isInteger(bestThird)||bestThird<0||bestThird>16){message.textContent="Best third-place qualifiers must be between 0 and 16.";return;}
+        button.disabled=true;message.textContent="Saving qualification settings...";
+        const payload={competition_age_category_id:linkId,qualifiers_per_group:qualifiers,best_third_place_qualifiers:bestThird,third_place_match_required:thirdRequired,is_active:true};
+        const {error:saveError}=await supabaseClient.schema("public").from("rtl_knockout_qualification_rules")
+          .upsert(payload,{onConflict:"competition_age_category_id"});
+        if(saveError){message.textContent="Settings were not saved. "+saveError.message;button.disabled=false;return;}
+        const {data:verified,error:verifyError}=await supabaseClient.schema("public").from("rtl_knockout_qualification_rules")
+          .select("qualifiers_per_group,best_third_place_qualifiers,third_place_match_required,is_active")
+          .eq("competition_age_category_id",linkId).maybeSingle();
+        if(verifyError||!verified||Number(verified.qualifiers_per_group)!==qualifiers||
+          Number(verified.best_third_place_qualifiers)!==bestThird||!!verified.third_place_match_required!==thirdRequired){
+          message.textContent="Saved settings could not be verified. "+(verifyError?.message||"Returned values differ.");
+        }else{
+          message.textContent="Qualification settings saved and verified. Automatic fixture generation remains disabled until bracket mapping QA passes.";
+        }
+        button.disabled=false;
+      });
+    });
+
     fixtureList.innerHTML = fixtureRows.map(fixture => {
       const comp = competitionsForOrg.find(item => String(item.id) === String(fixture.competition_id));
       const dateLabel = fixture.kickoff_at ? new Date(fixture.kickoff_at).toLocaleString() : "Kick-off not set";
