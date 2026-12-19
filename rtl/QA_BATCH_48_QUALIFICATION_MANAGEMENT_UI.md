@@ -39,3 +39,45 @@ The current organiser group table ranks by points, goal difference, goals scored
 
 ### Verification
 Source-level checks cover direct group selection, third-place candidate selection, best-third sorting, total bracket count and explicit bracket-size validation. Synthetic test cases are documented in the Batch 49 report. No browser or database runtime tests were run.
+
+
+## Batch 50: League-phase format foundation
+
+Read-only inspection of the newer staging database confirmed that `rtl_competition_age_categories.competition_format` currently permits only `league`, `group_stage`, `knockout` and `group_stage_knockout`. Its group-count constraint also needs extension for a league-phase value.
+
+The organiser selector now displays `League phase + knockout` as disabled and clearly marked database support pending. This prevents organisers selecting a format which the current database rejects.
+
+### Migration draft for review only
+```sql
+begin;
+alter table public.rtl_competition_age_categories
+  drop constraint if exists rtl_competition_age_categories_competition_format_check;
+alter table public.rtl_competition_age_categories
+  add constraint rtl_competition_age_categories_competition_format_check
+  check (competition_format = any (array[
+    'league'::text,'group_stage'::text,'knockout'::text,
+    'group_stage_knockout'::text,'league_phase'::text
+  ]));
+alter table public.rtl_competition_age_categories
+  drop constraint if exists rtl_competition_age_categories_group_count_check;
+alter table public.rtl_competition_age_categories
+  add constraint rtl_competition_age_categories_group_count_check
+  check (
+    (competition_format in ('group_stage','group_stage_knockout')
+      and group_count between 2 and 16)
+    or
+    (competition_format in ('league','knockout','league_phase')
+      and group_count is null)
+  );
+rollback;
+```
+Not executed. It remains a review draft, not an applied migration.
+
+### Remaining league-phase work
+- Single combined standings table.
+- Opponent allocation and balanced home/away fixtures.
+- No repeat opponents in the league phase.
+- Fixture generation and schedule validation.
+- Tie-break rules and qualification places.
+- Direct round-of-16 qualification and configurable play-off bracket.
+- Tests for postponed, abandoned and incomplete fixtures.
