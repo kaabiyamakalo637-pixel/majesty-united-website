@@ -6024,7 +6024,8 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         if (!groupedTeams.has(label)) groupedTeams.set(label, []);
         groupedTeams.get(label).push(team);
       });
-      const pointsForWin = Number.isInteger(Number(comp.points_for_win)) && Number(comp.points_for_win) >= 0
+      const pointsForWin = comp.points_for_win !== null && comp.points_for_win !== undefined &&
+        Number.isInteger(Number(comp.points_for_win)) && Number(comp.points_for_win) >= 0
         ? Number(comp.points_for_win) : 3;
       const groupTables = [];
       groupedTeams.forEach((groupTeams, groupLabel) => {
