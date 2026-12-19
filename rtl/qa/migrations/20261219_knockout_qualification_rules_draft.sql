@@ -152,8 +152,9 @@ from anon, authenticated;
 -- change authenticated role writes, which need a separate role mapping audit.
 
 drop policy if exists "Public view match events" on rtl_app.match_events;
+drop policy if exists "Authenticated users view match events" on rtl_app.match_events;
 create policy "Public view published fixture match events"
-on rtl_app.match_events for select to anon
+on rtl_app.match_events for select to anon, authenticated
 using (exists (
   select 1 from rtl_app.fixtures f
   where f.id = match_events.fixture_id
@@ -161,6 +162,7 @@ using (exists (
 ));
 
 drop policy if exists "Public can view match lineups" on rtl_app.match_lineups;
+drop policy if exists "Authenticated users view lineups" on rtl_app.match_lineups;
 create policy "Public can view lineups for published fixtures"
 on rtl_app.match_lineups for select to anon, authenticated
 using (exists (
@@ -170,8 +172,9 @@ using (exists (
 ));
 
 drop policy if exists "Public view substitutions" on rtl_app.match_substitutions;
+drop policy if exists "Authenticated users view substitutions" on rtl_app.match_substitutions;
 create policy "Public view substitutions for published fixtures"
-on rtl_app.match_substitutions for select to anon
+on rtl_app.match_substitutions for select to anon, authenticated
 using (exists (
   select 1 from rtl_app.fixtures f
   where f.id = match_substitutions.fixture_id
