@@ -15,9 +15,13 @@ alter table public.rtl_senior_match_states
   add column max_extra_time_substitutions integer not null default 1 check (max_extra_time_substitutions between 0 and 5);
 
 -- Enforce that each selected player belongs to the club on the parent sheet.
-create or replace function public.rtl_senior_guard_team_sheet_player_club()
+create schema if not exists rtl_private authorization postgres;
+revoke all on schema rtl_private from public, anon;
+grant usage on schema rtl_private to authenticated;
+
+create or replace function rtl_private.guard_senior_team_sheet_player_club()
 returns trigger language plpgsql security definer set search_path = ''
-as $$
+as $
 declare sheet_club uuid;
 declare player_club uuid;
 begin
@@ -29,10 +33,11 @@ begin
   return new;
 end;
 $$;
+revoke all on function rtl_private.guard_senior_team_sheet_player_club() from public, anon, authenticated;
 drop trigger if exists rtl_senior_team_sheet_player_club_guard on public.rtl_senior_team_sheet_players;
 create trigger rtl_senior_team_sheet_player_club_guard
 before insert or update of team_sheet_id,player_id on public.rtl_senior_team_sheet_players
-for each row execute function public.rtl_senior_guard_team_sheet_player_club();
+for each row execute function rtl_private.guard_senior_team_sheet_player_club();
 
 -- 2. Track active players. Starting XI active at approval; bench players inactive.
 alter table public.rtl_senior_team_sheet_players
@@ -418,6 +423,20 @@ revoke all on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid
 grant execute on function public.rtl_senior_resume_match(uuid,bigint) to authenticated;
 grant execute on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) to authenticated;
 revoke all on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) from public,anon;
+grant execute on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) to authenticated;
+
+-- Explicitly limit all privileged match RPCs to authenticated callers.
+revoke all on function public.rtl_senior_resume_match(uuid,bigint) from public, anon;
+revoke all on function public.rtl_senior_transition_match(uuid,text,bigint) from public, anon;
+revoke all on function public.rtl_senior_review_team_sheet(uuid,text,text,boolean) from public, anon;
+revoke all on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) from public, anon;
+revoke all on function public.rtl_senior_set_shootout_toss(uuid,uuid,text) from public, anon;
+revoke all on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) from public, anon;
+grant execute on function public.rtl_senior_resume_match(uuid,bigint) to authenticated;
+grant execute on function public.rtl_senior_transition_match(uuid,text,bigint) to authenticated;
+grant execute on function public.rtl_senior_review_team_sheet(uuid,text,text,boolean) to authenticated;
+grant execute on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) to authenticated;
+grant execute on function public.rtl_senior_set_shootout_toss(uuid,uuid,text) to authenticated;
 grant execute on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) to authenticated;
 
 commit;
