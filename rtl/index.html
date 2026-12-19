@@ -2061,7 +2061,7 @@ let supabaseClient = null;
     const box=document.getElementById("match-event-admin-list");
     const [{data:events,error:eventError},{data:teams,error:teamError}]=await Promise.all([
       supabaseClient.schema("public").from("rtl_match_events")
-        .select("team_id,player_id,related_player_id,event_type,minute,added_minute,notes,created_at")
+        .select("team_id,player_id,related_player_id,event_type,minute,added_minute,event_second,notes,created_at")
         .eq("fixture_id",fixtureId).order("minute",{ascending:true}).order("created_at",{ascending:true}),
       supabaseClient.schema("public").from("rtl_fixtures").select("home_team_id,away_team_id").eq("id",fixtureId).maybeSingle()
     ]);
