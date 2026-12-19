@@ -2842,18 +2842,25 @@ let supabaseClient = null;
         payload.player_id=playerId;
         if(type==="own_goal")payload.notes="Own goal";
       }
-      const {error:insertError}=await supabaseClient.schema("public").from("rtl_match_events").insert(payload);
-      if(insertError)throw insertError;
-      if(["goal","penalty_scored","own_goal"].includes(type)){
-        const {data:row,error:readError}=await supabaseClient.schema("public").from("rtl_fixtures")
-          .select("home_team_id,away_team_id,home_score,away_score").eq("id",fixtureId).single();
-        if(readError||!row)throw readError||new Error("Fixture score could not be loaded.");
-        const scoringTeam=type==="own_goal"?(String(teamId)===String(row.home_team_id)?row.away_team_id:row.home_team_id):teamId;
-        const patch=String(scoringTeam)===String(row.home_team_id)?{home_score:(Number(row.home_score)||0)+1}:{away_score:(Number(row.away_score)||0)+1};
-        const {error:scoreError}=await supabaseClient.schema("public").from("rtl_fixtures").update(patch).eq("id",fixtureId);
-        if(scoreError)throw scoreError;
+      const eventSignature=JSON.stringify({fixtureId,type,teamId,player_id:payload.player_id||null,related_player_id:payload.related_player_id||null,minute,notes:payload.notes||null});
+      if(window.__rtlPendingMatchEvent?.signature!==eventSignature){
+        window.__rtlPendingMatchEvent={id:crypto.randomUUID(),signature:eventSignature};
       }
-      status.textContent="Event saved at "+minute+":"+String(eventSecond).padStart(2,"0")+".";
+      const {data:saveResult,error:saveError}=await supabaseClient.schema("public").rpc("rtl_record_match_event_atomic",{
+        p_client_event_id:window.__rtlPendingMatchEvent.id,
+        p_fixture_id:fixtureId,
+        p_event_type:type,
+        p_team_id:teamId,
+        p_player_id:payload.player_id||null,
+        p_related_player_id:payload.related_player_id||null,
+        p_minute:minute,
+        p_added_minute:0,
+        p_notes:payload.notes||null
+      });
+      if(saveError)throw saveError;
+      window.__rtlPendingMatchEvent=null;
+      const saved=Array.isArray(saveResult)?saveResult[0]:saveResult;
+      status.textContent="Event saved at "+minute+":"+String(eventSecond).padStart(2,"0")+". Score "+(saved?.home_score??fixture.homeGoals??0)+" : "+(saved?.away_score??fixture.awayGoals??0)+".";
       await renderAdminMatchEvents(fixtureId);
       await renderPublicMatchEvents(fixtureId);
       await loadMatchEventPlayers();
