@@ -1691,16 +1691,23 @@ let supabaseClient = null;
   let publicClockSyncBusy=false;
   async function syncPublicClock(){if(!supabaseClient||!activeClockFixtureId||publicClockSyncBusy)return;publicClockSyncBusy=true;try{const {data:row,error}=await supabaseClient.schema("public").from("rtl_fixtures").select("status,clock_elapsed_seconds,clock_started_at,match_period,home_score,away_score").eq("id",activeClockFixtureId).maybeSingle();if(error)throw error;if(row){const data=getData(),f=data.fixtures.find(x=>String(x.id)===String(activeClockFixtureId));if(f){f.status=row.status||f.status;f.clockElapsed=Number(row.clock_elapsed_seconds)||0;f.clockStartedAt=row.clock_started_at||null;f.matchPeriod=row.match_period||"not_started";f.homeGoals=row.home_score??0;f.awayGoals=row.away_score??0;saveData(data);document.getElementById("detail-score").textContent=f.homeGoals+" : "+f.awayGoals;}}}catch(error){console.warn("Public clock sync failed:",error);}finally{publicClockSyncBusy=false;}renderPublicClock();}
   let publicMatchRefreshBusy=false;
+  let publicMatchRefreshPending=false;
   async function refreshPublicMatchLiveData(){
-    if(!activeClockFixtureId||publicMatchRefreshBusy||document.getElementById("match-detail")?.hidden!==false)return;
+    if(!activeClockFixtureId||document.getElementById("match-detail")?.hidden!==false)return;
+    if(publicMatchRefreshBusy){publicMatchRefreshPending=true;return;}
     publicMatchRefreshBusy=true;
     try{
-      await Promise.all([
-        renderPublicMatchEvents(activeClockFixtureId),
-        renderPublicLineups(activeClockFixtureId),
-        loadPublicMatchCrests(activeClockFixtureId)
-      ]);
-      if(document.getElementById("detail-stats")?.hidden===false)await renderPublicMatchStats(activeClockFixtureId);
+      do{
+        publicMatchRefreshPending=false;
+        const fixtureId=activeClockFixtureId;
+        if(!fixtureId||document.getElementById("match-detail")?.hidden!==false)break;
+        await Promise.all([
+          renderPublicMatchEvents(fixtureId),
+          renderPublicLineups(fixtureId),
+          loadPublicMatchCrests(fixtureId)
+        ]);
+        if(document.getElementById("detail-stats")?.hidden===false)await renderPublicMatchStats(fixtureId);
+      }while(publicMatchRefreshPending);
     }catch(error){console.warn("Public live match refresh failed:",error);}
     finally{publicMatchRefreshBusy=false;}
   }
@@ -2942,12 +2949,28 @@ let supabaseClient = null;
   setInterval(()=>{renderAdminClock();renderPublicClock();renderHome();},1000);
   setInterval(()=>{syncHomeLiveFixtures();if(document.getElementById("match-detail")?.hidden===false){syncPublicClock();refreshPublicMatchLiveData();}},3000);
   let rtlLiveRealtimeChannel=null;
+  let rtlLiveRealtimeStatus="DISCONNECTED";
   if(supabaseClient&&typeof supabaseClient.channel==="function"){
     rtlLiveRealtimeChannel=supabaseClient.channel("rtl-public-live-match-updates")
       .on("postgres_changes",{event:"*",schema:"public",table:"rtl_fixtures"},()=>{syncHomeLiveFixtures();if(document.getElementById("match-detail")?.hidden===false){syncPublicClock();refreshPublicMatchLiveData();}})
       .on("postgres_changes",{event:"*",schema:"public",table:"rtl_match_events"},payload=>{if(document.getElementById("match-detail")?.hidden===false&&String(payload.new?.fixture_id||payload.old?.fixture_id||"")===String(activeClockFixtureId||""))refreshPublicMatchLiveData();})
-      .subscribe();
+      .subscribe(status=>{
+        rtlLiveRealtimeStatus=status;
+        if(status==="SUBSCRIBED"){
+          console.info("RTL public live updates connected.");
+          syncHomeLiveFixtures();
+          if(document.getElementById("match-detail")?.hidden===false){syncPublicClock();refreshPublicMatchLiveData();}
+        }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+          console.warn("RTL Realtime unavailable. Three-second polling remains active.",status);
+        }
+      });
   }
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible"){
+      syncHomeLiveFixtures();
+      if(document.getElementById("match-detail")?.hidden===false){syncPublicClock();refreshPublicMatchLiveData();}
+    }
+  });
   document.getElementById("player-competition").addEventListener("change",refreshPlayerTeamOptions);
   document.getElementById("roster-competition").addEventListener("change",renderTeamRosters);
   document.getElementById("fixture-league").addEventListener("change",()=>fillTeamSelects(getData(),document.getElementById("fixture-league").value));
