@@ -81,3 +81,26 @@ Not executed. It remains a review draft, not an applied migration.
 - Tie-break rules and qualification places.
 - Direct round-of-16 qualification and configurable play-off bracket.
 - Tests for postponed, abandoned and incomplete fixtures.
+
+
+## Batch 53: League-phase standings and qualification preview
+
+### Implemented
+- Added a shared league table calculator using played, won, drawn, lost, goals for, goals against, goal difference and points.
+- League-phase preview now shows current standings from existing fixtures.
+- Added organiser preview inputs for direct qualification places and play-off places.
+- Teams receive a preview route: direct qualification, play-off or outside qualification places.
+- Uses the competition's configured points for a win.
+- Standings now recognise completed, full_time and finished fixture statuses. Scheduled fixtures remain excluded.
+
+### QA
+- Source checks passed for table calculation, completed status handling, configured points, qualification inputs and route labels.
+- Synthetic test passed for full_time/completed/finished inclusion, scheduled exclusion, configurable win points and deterministic points/GD/GF/name ordering.
+- Existing staging data inspection confirmed the database currently contains a full_time fixture, so the prior completed-only standings filter omitted at least one valid completed result. The source now includes full_time.
+
+### Limitations
+- Head-to-head and fair-play are not included.
+- Qualification inputs are preview-only, not persisted.
+- Standings preview depends on league_phase format becoming selectable after a reviewed schema migration.
+- No browser runtime or mobile test was run.
+- No database changes and no production deployment.
