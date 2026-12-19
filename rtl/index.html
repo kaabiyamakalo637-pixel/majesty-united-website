@@ -3670,6 +3670,15 @@ async function loadClubManagerDashboard(organizationId) {
       p_organization_id:organizationId
     })
   ]);
+  const competitionSeasonIds=[...new Set((openCompetitions||[]).map(item=>item.season_id).filter(Boolean).map(String))];
+  let competitionSeasonRows=[];
+  if(competitionSeasonIds.length){
+    const {data:seasonRows,error:seasonRowsError}=await supabaseClient.schema("public")
+      .from("rtl_seasons").select("id,eligibility_cutoff_date").in("id",competitionSeasonIds);
+    if(seasonRowsError) console.error("Club Manager season eligibility dates failed to load:",seasonRowsError);
+    else competitionSeasonRows=seasonRows||[];
+  }
+  const competitionSeasonById=new Map(competitionSeasonRows.map(item=>[String(item.id),item]));
   let competitionAgeLinks=[];
   let ageCategoryNames=[];
   if(!openCompetitionsError && (openCompetitions||[]).length){
@@ -3974,15 +3983,25 @@ async function loadClubManagerDashboard(organizationId) {
       const ownTeam = teams.find(team => String(team.id) === String(ownTeamId));
       const savedSheet = existingSheets.find(sheet => String(sheet.fixture_id) === String(fixture.id) && String(sheet.team_id) === String(ownTeamId));
       const savedPlayers = existingMatchdaySelections.filter(row => String(row.fixture_id) === String(fixture.id) && String(row.team_id) === String(ownTeamId));
-      const ageCategoryName=String(ageNameById.get(String(ownTeam?.competition_age_category_id))||"").toLowerCase();
-      const ageCutoff=ageCategoryName.includes("u17")?"2010-01-01":ageCategoryName.includes("u19")?"2008-01-01":null;
+      const ageCategoryName=String(ageNameById.get(String(ownTeam?.competition_age_category_id))||"");
+      const ageLimitMatch=ageCategoryName.match(/(?:U|under\\s*)(\\d{1,2})/i);
+      const ownCompetition=openCompetitions?.find(item=>String(item.id)===String(ownTeam?.competition_id));
+      const eligibilityCutoff=competitionSeasonById.get(String(ownCompetition?.season_id))?.eligibility_cutoff_date||null;
       const eligible = squadRows.filter(row => teams.some(sourceTeam =>
           String(sourceTeam.id)===String(row.team_id) && String(sourceTeam.competition_id)===String(ownTeam?.competition_id)))
         .map(row => ({...playersById.get(String(row.player_id)),shirt_number:row.shirt_number,registered_team_id:row.team_id}))
-        .filter(player => player.id && String(player.registration_status).toLowerCase() === "approved" &&
-          String(player.admin_status||"active").toLowerCase() === "active" &&
-          String(player.record_classification||"").toLowerCase() === "confirmed_player" &&
-          player.date_of_birth && ageCutoff && String(player.date_of_birth).slice(0,10)>=ageCutoff);
+        .filter(player => {
+          if(!player.id || String(player.registration_status).toLowerCase()!=="approved" ||
+            String(player.admin_status||"active").toLowerCase()!=="active" ||
+            String(player.record_classification||"").toLowerCase()!=="confirmed_player" ||
+            !player.date_of_birth || !eligibilityCutoff || !ageLimitMatch) return false;
+          const birth=new Date(String(player.date_of_birth).slice(0,10)+"T00:00:00");
+          const cutoff=new Date(String(eligibilityCutoff).slice(0,10)+"T00:00:00");
+          if(Number.isNaN(birth.getTime())||Number.isNaN(cutoff.getTime())||birth>cutoff)return false;
+          let age=cutoff.getFullYear()-birth.getFullYear();
+          if(cutoff.getMonth()<birth.getMonth()||(cutoff.getMonth()===birth.getMonth()&&cutoff.getDate()<birth.getDate()))age--;
+          return age<=Number(ageLimitMatch[1]);
+        });
       const playerRowsHtml = eligible.map((player,index) => {
         const saved = savedPlayers.find(row => String(row.player_id) === String(player.id));
         const role = saved ? (saved.selection_type === "starting_xi" ? "starter" : "sub") : "";
