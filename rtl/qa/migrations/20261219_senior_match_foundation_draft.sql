@@ -9,7 +9,7 @@ begin;
 create or replace function public.rtl_senior_can_manage_fixture(p_fixture_id uuid)
 returns boolean
 language sql stable security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select exists (
     select 1
@@ -26,7 +26,7 @@ $$;
 create or replace function public.rtl_senior_can_manage_club(p_club_id uuid)
 returns boolean
 language sql stable security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select exists (
     select 1
@@ -47,11 +47,20 @@ $$;
 create or replace function public.rtl_senior_can_control_fixture(p_fixture_id uuid)
 returns boolean
 language sql stable security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select public.rtl_senior_can_manage_fixture(p_fixture_id)
       or public.rtl_is_assigned_senior_official(p_fixture_id);
 $$;
+
+-- SECURITY DEFINER helper functions are callable only by authenticated callers.
+-- RLS policies use these helpers. Anonymous and PUBLIC execution are denied.
+revoke all on function public.rtl_senior_can_manage_fixture(uuid) from public, anon;
+revoke all on function public.rtl_senior_can_manage_club(uuid) from public, anon;
+revoke all on function public.rtl_senior_can_control_fixture(uuid) from public, anon;
+grant execute on function public.rtl_senior_can_manage_fixture(uuid) to authenticated;
+grant execute on function public.rtl_senior_can_manage_club(uuid) to authenticated;
+grant execute on function public.rtl_senior_can_control_fixture(uuid) to authenticated;
 
 -- 2. Match state. Fixture lifecycle status remains unchanged.
 create table public.rtl_senior_match_states (
@@ -247,9 +256,12 @@ using (
     select 1 from public.rtl_senior_team_sheets s
     join public.rtl_senior_fixtures f on f.id=s.fixture_id
     join public.rtl_competitions c on c.id=f.competition_id
+    join public.rtl_senior_players p on p.id = public.rtl_senior_team_sheet_players.player_id
     where s.id=team_sheet_id and s.review_status='approved'
       and s.is_public and c.is_published
       and f.status in ('scheduled','live','half_time','completed')
+      and p.public_profile_approved is true
+      and p.guardian_consent_at is not null
   )
 );
 
