@@ -144,4 +144,48 @@ revoke truncate on table
 from anon, authenticated;
 
 
+
+-- Batch 60: rtl_app public match-data visibility hardening.
+-- Review draft only. Do not apply until rtl_app is confirmed as the active
+-- match architecture and the public publication contract is approved.
+-- Public reads are limited to fixtures marked published. This does not
+-- change authenticated role writes, which need a separate role mapping audit.
+
+drop policy if exists "Public view match events" on rtl_app.match_events;
+create policy "Public view published fixture match events"
+on rtl_app.match_events for select to anon
+using (exists (
+  select 1 from rtl_app.fixtures f
+  where f.id = match_events.fixture_id
+    and f.publication_status = 'published'
+));
+
+drop policy if exists "Public can view match lineups" on rtl_app.match_lineups;
+create policy "Public can view lineups for published fixtures"
+on rtl_app.match_lineups for select to anon, authenticated
+using (exists (
+  select 1 from rtl_app.fixtures f
+  where f.id = match_lineups.fixture_id
+    and f.publication_status = 'published'
+));
+
+drop policy if exists "Public view substitutions" on rtl_app.match_substitutions;
+create policy "Public view substitutions for published fixtures"
+on rtl_app.match_substitutions for select to anon
+using (exists (
+  select 1 from rtl_app.fixtures f
+  where f.id = match_substitutions.fixture_id
+    and f.publication_status = 'published'
+));
+
+drop policy if exists "Public view shootout kicks" on rtl_app.match_shootout_kicks;
+create policy "Public view shootout kicks for published fixtures"
+on rtl_app.match_shootout_kicks for select to anon, authenticated
+using (exists (
+  select 1 from rtl_app.fixtures f
+  where f.id = match_shootout_kicks.fixture_id
+    and f.publication_status = 'published'
+));
+
+
 rollback;
