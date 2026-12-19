@@ -1102,6 +1102,27 @@ let supabaseClient = null;
     }
     return rounds;
   }
+  // Shared points and goal-difference ranking for a single league-phase table.
+  function rtlCalculateLeagueTable(teamRows,fixtureRows,pointsForWin=3){
+    const rows=new Map((teamRows||[]).map(team=>[String(team.id),{
+      team:String(team.display_name||team.name||"Team"),team_id:String(team.id),
+      played:0,won:0,drawn:0,lost:0,gf:0,ga:0,points:0
+    }]));
+    (fixtureRows||[]).forEach(fixture=>{
+      if(!["completed","full_time","finished"].includes(String(fixture.status||"").toLowerCase()))return;
+      if(fixture.home_score===null||fixture.away_score===null)return;
+      const home=rows.get(String(fixture.home_team_id)),away=rows.get(String(fixture.away_team_id));
+      if(!home||!away)return;
+      const hs=Number(fixture.home_score),as=Number(fixture.away_score);
+      if(!Number.isInteger(hs)||!Number.isInteger(as)||hs<0||as<0)return;
+      home.played++;away.played++;home.gf+=hs;home.ga+=as;away.gf+=as;away.ga+=hs;
+      if(hs>as){home.won++;away.lost++;home.points+=Number(pointsForWin);}
+      else if(hs<as){away.won++;home.lost++;away.points+=Number(pointsForWin);}
+      else{home.drawn++;away.drawn++;home.points++;away.points++;}
+    });
+    return [...rows.values()].sort((a,b)=>b.points-a.points||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.team.localeCompare(b.team))
+      .map((row,index)=>({...row,position:index+1,goal_difference:row.gf-row.ga}));
+  }
   function labelLeague(id){
     const key=String(id??"").toLowerCase();
     const competition=competitions.find(item =>
@@ -6163,7 +6184,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           gf: 0, ga: 0, points: 0
         }]));
         (fixtureRows || []).filter(row => String(row.competition_id) === String(comp.id) &&
-          row.status === "completed" && row.home_score !== null && row.away_score !== null &&
+          ["completed","full_time","finished"].includes(String(row.status||"").toLowerCase()) && row.home_score !== null && row.away_score !== null &&
           teamIdsInGroup.has(String(row.home_team_id)) && teamIdsInGroup.has(String(row.away_team_id)))
           .forEach(row => {
             const home = table.get(String(row.home_team_id));
