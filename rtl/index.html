@@ -6279,7 +6279,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
       if(ruleError){qualificationRulesAvailable=false;console.info("Knockout qualification settings are awaiting the reviewed database migration.",ruleError);}
       else qualificationRules=ruleRows||[];
     }
-    let qualificationHtml='<section class="admin-panel organiser-qualification-panel"><h3>Knockout qualification settings</h3><p class="muted">Set how many teams advance from each group. Qualification previews use completed group matches only.</p>';
+    let qualificationHtml='<section class="admin-panel organiser-qualification-panel" id="organiser-qualification-panel"><h3>Knockout qualification settings</h3><p class="muted">Set how many teams advance from each group. Qualification previews use completed group matches only.</p>';
     if(!knockoutLinks.length){
       qualificationHtml+='<p class="muted">No active group-stage plus knockout age categories are configured.</p>';
     }else if(!qualificationRulesAvailable){
