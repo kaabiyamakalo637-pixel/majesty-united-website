@@ -4788,6 +4788,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           '<option value="group_stage" ' + (format === "group_stage" ? "selected" : "") + '>Group stage</option>' +
           '<option value="knockout" ' + (format === "knockout" ? "selected" : "") + '>Knockout</option>' +
           '<option value="group_stage_knockout" ' + (format === "group_stage_knockout" ? "selected" : "") + '>Group stage + knockout</option>' +
+          '<option value="league_phase" disabled>League phase + knockout (database support pending)</option>' +
           '</select></label>' +
           '<label data-group-count-wrap="' + escapeText(category.id) + '">Number of groups<select data-age-groups="' + escapeText(category.id) + '">' +
           groupLetters.slice(1).map((letter,index) => '<option value="' + (index+2) + '" ' + (groupCount === index+2 ? "selected" : "") + '>' + (index+2) + ' groups</option>').join("") +
