@@ -202,14 +202,14 @@ begin
   if p_club_id not in (f.home_club_id,f.away_club_id) then raise exception 'Club is not a fixture participant.'; end if;
   select id into sid from public.rtl_senior_team_sheets where fixture_id=p_fixture_id and club_id=p_club_id and review_status='approved' for update;
   if sid is null then raise exception 'Approved team sheet not found.'; end if;
+  if exists(select 1 from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and client_event_id=p_client_event_id) then
+    select * into result_row from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and client_event_id=p_client_event_id;
+    return result_row;
+  end if;
   select * into off_row from public.rtl_senior_team_sheet_players where team_sheet_id=sid and player_id=p_player_off for update;
   select * into on_row from public.rtl_senior_team_sheet_players where team_sheet_id=sid and player_id=p_player_on for update;
   if off_row.id is null or on_row.id is null or not off_row.is_active or on_row.is_active or on_row.is_starting then
     raise exception 'Outgoing player must be active and incoming player must be an unused substitute.';
-  end if;
-  if exists(select 1 from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and client_event_id=p_client_event_id) then
-    select * into result_row from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and client_event_id=p_client_event_id;
-    return result_row;
   end if;
   if exists(select 1 from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and (player_off_id=p_player_off or player_on_id=p_player_on)) then
     raise exception 'A player in this substitution has already been substituted.';
