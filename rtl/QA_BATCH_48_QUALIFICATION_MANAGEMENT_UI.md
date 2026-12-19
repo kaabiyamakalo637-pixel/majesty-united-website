@@ -395,3 +395,31 @@ Read-only inspection of newer staging project `rmftoabjghnhqmueyvos` confirmed:
 - Anonymous/authenticated storage policy tests: pending.
 - Realtime event delivery under live staff/organiser sessions: pending.
 - No database changes or deployment were performed.
+
+
+## Batch 64: Public player-photo and live-event permission hardening
+
+### Changes committed
+- Replaced approximate 365.2425-day age calculation with calendar birthday logic in both public lineup and event rendering. The browser gate now matches the database policy's 18th-birthday rule.
+- Public substitution timeline entries now display consent-approved photos for both the player coming on and the player going off when those player records are available.
+- Made the two Realtime publication additions conditional on current publication membership. Reapplying the review draft no longer fails solely because either table is already published.
+- Tightened the proposed private-photo SELECT policy. It requires an exact non-empty stored path, public profile approval, adult status or guardian consent, an approved public team sheet, and a published fixture and competition.
+- Kept the photo bucket private. Public delivery still depends on the signed URL request being authorised by the proposed storage SELECT policy.
+
+### Read-only database findings
+- anon has table-level SELECT on public.rtl_players. Existing RLS includes a public policy limited to players in approved, public team sheets for published fixtures and competitions.
+- Existing storage policies permit authenticated club managers and RTL staff to read private player photos. No public player-photo SELECT policy exists in the inspected staging database.
+- The inspected schema contains the columns and relations referenced by the proposed storage policy.
+- The publication membership check needs a separate read-only confirmation before any future migration review. No publication change was made.
+
+### Verification
+- 7/7 source assertions passed after fetching the committed HTML and SQL draft back from GitHub.
+- Verified calendar-age helper, removal of approximate age arithmetic, both substitution-player photo paths, event photo rendering, conditional Realtime publication statements, private-photo policy gates and retained rollback.
+- No browser runtime test, anonymous signed-URL test, authenticated role test or live Realtime delivery test was run.
+- No SQL was executed as a migration. No database, production branch or Cloudflare deployment was changed.
+
+### Outstanding
+- Test signed photo URLs as anon and authenticated roles after the policy is installed in an isolated database.
+- Confirm supabase_realtime membership and publication privileges before applying any publication DDL.
+- Confirm the rtl_players RLS policy and storage policy interaction with actual anon sessions.
+- Browser-test lineup and event photo layout on narrow mobile screens.
