@@ -1,0 +1,334 @@
+-- RTL Batch 34: senior match integrity corrections.
+-- REVIEW ONLY. Apply only after Batch 32 and Batch 33 are independently reviewed
+-- and installed in a disposable QA database. Never run on either existing project.
+begin;
+
+-- 1. Preserve the running period when paused. Keep elapsed time frozen.
+alter table public.rtl_senior_match_states
+  add column paused_from_period text
+  check (paused_from_period in ('first_half','second_half','extra_time_first_half','extra_time_second_half'));
+
+-- 2. Track active players. Starting XI active at approval; bench players inactive.
+alter table public.rtl_senior_team_sheet_players
+  add column is_active boolean not null default false,
+  add column entered_at_seconds integer check (entered_at_seconds is null or entered_at_seconds >= 0),
+  add column left_at_seconds integer check (left_at_seconds is null or left_at_seconds >= 0);
+
+-- One active XI per approved sheet, enforced by review and substitution RPC.
+-- Shootout team kick number is independent for each club and round.
+alter table public.rtl_senior_match_shootout_kicks
+  add column team_kick_number integer,
+  add column shootout_starter_club_id uuid references public.rtl_senior_clubs(id),
+  add column is_sudden_death boolean not null default false;
+create unique index rtl_senior_shootout_team_kick_uidx
+  on public.rtl_senior_match_shootout_kicks(fixture_id,club_id,team_kick_number)
+  where team_kick_number is not null;
+
+-- Keep shootout outcome separate from regulation score.
+alter table public.rtl_senior_match_states
+  add column shootout_home_score integer not null default 0 check (shootout_home_score >= 0),
+  add column shootout_away_score integer not null default 0 check (shootout_away_score >= 0),
+  add column shootout_winner_club_id uuid references public.rtl_senior_clubs(id);
+
+-- Resume exactly the period from which the match paused.
+create or replace function public.rtl_senior_resume_match(
+  p_fixture_id uuid,p_expected_version bigint
+) returns public.rtl_senior_match_states
+language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare s public.rtl_senior_match_states%rowtype;
+begin
+  if not public.rtl_senior_can_control_fixture(p_fixture_id) then
+    raise exception 'Not authorised for this fixture.';
+  end if;
+  select * into s from public.rtl_senior_match_states
+    where fixture_id=p_fixture_id for update;
+  if not found or s.period_code<>'paused' or s.paused_from_period is null then
+    raise exception 'Paused period is missing. Match cannot resume safely.';
+  end if;
+  if s.state_version<>p_expected_version then
+    raise exception 'Match state changed on another device. Refresh and retry.';
+  end if;
+  update public.rtl_senior_match_states
+  set period_code=paused_from_period,paused_from_period=null,
+      clock_started_at=clock_timestamp(),state_version=state_version+1,
+      updated_by=auth.uid(),updated_at=clock_timestamp()
+  where fixture_id=p_fixture_id returning * into s;
+  update public.rtl_senior_fixtures set status='live',updated_at=clock_timestamp()
+    where id=p_fixture_id;
+  return s;
+end;
+$$;
+
+-- Replace transition function so pause stores its origin and all other transitions
+-- clear it. The existing function's validation rules remain in force.
+create or replace function public.rtl_senior_transition_match(
+  p_fixture_id uuid,p_action text,p_expected_version bigint
+) returns public.rtl_senior_match_states
+language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare s public.rtl_senior_match_states%rowtype;
+declare next_period text;
+declare next_status text:='live';
+declare elapsed_now integer;
+declare prior_period text;
+begin
+  if not public.rtl_senior_can_control_fixture(p_fixture_id) then
+    raise exception 'Not authorised for this fixture.';
+  end if;
+  insert into public.rtl_senior_match_states(fixture_id)
+    values(p_fixture_id) on conflict(fixture_id) do nothing;
+  select * into s from public.rtl_senior_match_states
+    where fixture_id=p_fixture_id for update;
+  if s.state_version<>p_expected_version then
+    raise exception 'Match state changed on another device. Refresh and retry.';
+  end if;
+  elapsed_now:=s.elapsed_seconds;
+  if s.clock_started_at is not null then
+    elapsed_now:=elapsed_now+greatest(0,floor(extract(epoch from(clock_timestamp()-s.clock_started_at)))::integer);
+  end if;
+  prior_period:=s.period_code;
+  next_period:=s.period_code;
+  case p_action
+    when 'kickoff_first' then
+      if s.period_code<>'scheduled' then raise exception 'First-half kickoff is invalid.'; end if;
+      next_period:='first_half'; elapsed_now:=0;
+    when 'pause' then
+      if s.period_code not in ('first_half','second_half','extra_time_first_half','extra_time_second_half') then raise exception 'Only a running period can pause.'; end if;
+      next_period:='paused';
+    when 'half_time' then
+      if s.period_code<>'first_half' or elapsed_now<s.first_half_minutes*60 then raise exception 'First-half duration has not elapsed.'; end if;
+      next_period:='half_time';
+    when 'kickoff_second' then
+      if s.period_code<>'half_time' then raise exception 'Second-half kickoff requires half-time.'; end if;
+      next_period:='second_half';
+    when 'end_normal' then
+      if s.period_code<>'second_half' or elapsed_now<(s.first_half_minutes+s.second_half_minutes)*60 then raise exception 'Normal time has not elapsed.'; end if;
+      next_period:='normal_time_end';
+    when 'start_extra_time' then
+      if s.period_code<>'normal_time_end' then raise exception 'Extra time follows normal time.'; end if;
+      next_period:='extra_time_first_half';
+    when 'extra_time_half_time' then
+      if s.period_code<>'extra_time_first_half' or elapsed_now<(s.first_half_minutes+s.second_half_minutes+s.extra_time_period_minutes)*60 then raise exception 'First extra-time period has not elapsed.'; end if;
+      next_period:='extra_time_half_time';
+    when 'extra_time_second' then
+      if s.period_code<>'extra_time_half_time' then raise exception 'Second extra-time kickoff requires extra-time half-time.'; end if;
+      next_period:='extra_time_second_half';
+    when 'end_extra_time' then
+      if s.period_code<>'extra_time_second_half' or elapsed_now<(s.first_half_minutes+s.second_half_minutes+2*s.extra_time_period_minutes)*60 then raise exception 'Extra time has not elapsed.'; end if;
+      next_period:='extra_time_end';
+    when 'start_penalties' then
+      if s.period_code not in ('normal_time_end','extra_time_end') then raise exception 'Shootout follows normal time or extra time.'; end if;
+      next_period:='penalties';
+    when 'finish' then
+      if s.period_code not in ('normal_time_end','extra_time_end','penalties') then raise exception 'Match cannot finish in this phase.'; end if;
+      if s.period_code='penalties' and s.shootout_winner_club_id is null then raise exception 'Shootout has no confirmed winner.'; end if;
+      next_period:='completed'; next_status:='completed';
+    else raise exception 'Unknown action. Use rtl_senior_resume_match to resume a paused match.';
+  end case;
+  update public.rtl_senior_match_states
+  set period_code=next_period,
+      paused_from_period=case when p_action='pause' then prior_period else null end,
+      elapsed_seconds=elapsed_now,
+      clock_started_at=case when next_period in ('first_half','second_half','extra_time_first_half','extra_time_second_half') then clock_timestamp() else null end,
+      state_version=state_version+1,updated_by=auth.uid(),updated_at=clock_timestamp()
+  where fixture_id=p_fixture_id returning * into s;
+  update public.rtl_senior_fixtures
+  set status=case when next_period='half_time' then 'half_time' when next_status='completed' then 'completed' else 'live' end,
+      updated_at=clock_timestamp() where id=p_fixture_id;
+  return s;
+end;
+$$;
+
+-- Team-sheet approval initialises active state from the starting XI.
+create or replace function public.rtl_senior_review_team_sheet(
+  p_team_sheet_id uuid,p_decision text,p_note text default null,p_publish boolean default false
+) returns public.rtl_senior_team_sheets
+language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare s public.rtl_senior_team_sheets%rowtype;
+declare ns integer; declare nc integer; declare ng integer;
+begin
+  select * into s from public.rtl_senior_team_sheets where id=p_team_sheet_id for update;
+  if not found then raise exception 'Team sheet not found.'; end if;
+  perform 1 from public.rtl_senior_fixtures where id=s.fixture_id for update;
+  if not public.rtl_senior_can_manage_fixture(s.fixture_id) then raise exception 'Not authorised to review this team sheet.'; end if;
+  if p_decision not in ('approved','rejected','rectification_requested') then raise exception 'Invalid review decision.'; end if;
+  if p_decision<>'approved' and nullif(trim(coalesce(p_note,'')),'') is null then raise exception 'A review note is required.'; end if;
+  if p_decision='approved' then
+    select count(*) filter(where is_starting),count(*) filter(where is_captain),count(*) filter(where is_goalkeeper)
+      into ns,nc,ng from public.rtl_senior_team_sheet_players where team_sheet_id=p_team_sheet_id;
+    if ns<>11 or nc<>1 or ng<>1 then raise exception 'Sheet requires 11 starters, one captain and one goalkeeper.'; end if;
+    if exists(
+      select 1 from public.rtl_senior_team_sheet_players a
+      join public.rtl_senior_team_sheets sa on sa.id=a.team_sheet_id
+      join public.rtl_senior_team_sheet_players b on b.player_id=a.player_id and b.team_sheet_id<>a.team_sheet_id
+      join public.rtl_senior_team_sheets sb on sb.id=b.team_sheet_id and sb.fixture_id=sa.fixture_id
+      where a.team_sheet_id=p_team_sheet_id
+    ) then raise exception 'A player appears in both team sheets.'; end if;
+    update public.rtl_senior_team_sheet_players set is_active=is_starting,
+      entered_at_seconds=case when is_starting then 0 else null end,left_at_seconds=null
+      where team_sheet_id=p_team_sheet_id;
+  end if;
+  update public.rtl_senior_team_sheets
+  set review_status=p_decision,is_public=(p_decision='approved' and p_publish),
+    reviewed_by=auth.uid(),reviewed_at=clock_timestamp(),review_note=p_note,updated_at=clock_timestamp()
+  where id=p_team_sheet_id returning * into s;
+  return s;
+end;
+$$;
+
+-- Transactional substitution. Both players must belong to the approved sheet.
+-- Outgoing must be active. Incoming must be an inactive selected substitute.
+create or replace function public.rtl_senior_record_substitution(
+  p_fixture_id uuid,p_club_id uuid,p_player_off uuid,p_player_on uuid,
+  p_client_event_id uuid,p_minute integer,p_added_time integer default 0
+) returns public.rtl_senior_match_substitutions
+language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare f public.rtl_senior_fixtures%rowtype;
+declare st public.rtl_senior_match_states%rowtype;
+declare sid uuid;
+declare off_row public.rtl_senior_team_sheet_players%rowtype;
+declare on_row public.rtl_senior_team_sheet_players%rowtype;
+declare elapsed integer;
+declare result_row public.rtl_senior_match_substitutions%rowtype;
+begin
+  if not public.rtl_senior_can_control_fixture(p_fixture_id) then raise exception 'Not authorised for this fixture.'; end if;
+  if p_client_event_id is null or p_player_off=p_player_on then raise exception 'Invalid substitution request.'; end if;
+  select * into f from public.rtl_senior_fixtures where id=p_fixture_id for update;
+  select * into st from public.rtl_senior_match_states where fixture_id=p_fixture_id for update;
+  if st.period_code not in ('first_half','second_half','extra_time_first_half','extra_time_second_half') then raise exception 'Substitutions require a running match period.'; end if;
+  if p_club_id not in (f.home_club_id,f.away_club_id) then raise exception 'Club is not a fixture participant.'; end if;
+  select id into sid from public.rtl_senior_team_sheets where fixture_id=p_fixture_id and club_id=p_club_id and review_status='approved' for update;
+  if sid is null then raise exception 'Approved team sheet not found.'; end if;
+  select * into off_row from public.rtl_senior_team_sheet_players where team_sheet_id=sid and player_id=p_player_off for update;
+  select * into on_row from public.rtl_senior_team_sheet_players where team_sheet_id=sid and player_id=p_player_on for update;
+  if off_row.id is null or on_row.id is null or not off_row.is_active or on_row.is_active or on_row.is_starting then
+    raise exception 'Outgoing player must be active and incoming player must be an unused substitute.';
+  end if;
+  if exists(select 1 from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and client_event_id=p_client_event_id) then
+    select * into result_row from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and client_event_id=p_client_event_id;
+    return result_row;
+  end if;
+  if exists(select 1 from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and (player_off_id=p_player_off or player_on_id=p_player_on)) then
+    raise exception 'A player in this substitution has already been substituted.';
+  end if;
+  elapsed:=st.elapsed_seconds+case when st.clock_started_at is null then 0 else greatest(0,floor(extract(epoch from(clock_timestamp()-st.clock_started_at)))::integer) end;
+  update public.rtl_senior_team_sheet_players set is_active=false,left_at_seconds=elapsed where id=off_row.id;
+  update public.rtl_senior_team_sheet_players set is_active=true,entered_at_seconds=elapsed where id=on_row.id;
+  insert into public.rtl_senior_match_substitutions(fixture_id,club_id,player_off_id,player_on_id,period_code,elapsed_seconds,minute,added_time_minute,client_event_id,recorded_by)
+  values(p_fixture_id,p_club_id,p_player_off,p_player_on,st.period_code,elapsed,p_minute,coalesce(p_added_time,0),p_client_event_id,auth.uid())
+  returning * into result_row;
+  return result_row;
+end;
+$$;
+
+-- Shootout: one kick per eligible player in each round. Each side has its own
+-- team_kick_number. Teams alternate, home kicks first. Team with more eligible
+-- players must nominate a reduced list equal to the smaller eligible squad.
+-- After five kicks each, sudden death is decided only after both sides complete
+-- the same round. Early clinch is calculated after each kick.
+create or replace function public.rtl_senior_record_shootout_kick(
+  p_fixture_id uuid,p_club_id uuid,p_player_id uuid,p_result text,p_client_event_id uuid
+) returns public.rtl_senior_match_shootout_kicks
+language plpgsql security definer set search_path=public,pg_temp
+as $$
+declare f public.rtl_senior_fixtures%rowtype;
+declare st public.rtl_senior_match_states%rowtype;
+declare k public.rtl_senior_match_shootout_kicks%rowtype;
+declare last_k public.rtl_senior_match_shootout_kicks%rowtype;
+declare starter uuid;
+declare expected_club uuid;
+declare n_home integer; declare n_away integer;
+declare home_taken integer; declare away_taken integer;
+declare home_goals integer; declare away_goals integer;
+declare team_no integer; declare rnd integer;
+declare home_remaining integer; declare away_remaining integer;
+declare winner uuid;
+begin
+  if not public.rtl_senior_can_control_fixture(p_fixture_id) then raise exception 'Not authorised for this fixture.'; end if;
+  if p_client_event_id is null or p_result not in ('scored','missed','saved','woodwork') then raise exception 'Invalid kick request.'; end if;
+  select * into f from public.rtl_senior_fixtures where id=p_fixture_id for update;
+  select * into st from public.rtl_senior_match_states where fixture_id=p_fixture_id for update;
+  if st.period_code<>'penalties' then raise exception 'Fixture is not in penalty shootout.'; end if;
+  select * into k from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id and client_event_id=p_client_event_id;
+  if found then return k; end if;
+  if p_club_id not in (f.home_club_id,f.away_club_id) then raise exception 'Kicking club is not a fixture participant.'; end if;
+  select * into last_k from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id order by sequence_number desc limit 1;
+  select shootout_starter_club_id into starter from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id order by sequence_number limit 1;
+  if starter is null then starter:=f.home_club_id; end if;
+  expected_club:=case when last_k.id is null then starter when last_k.club_id=f.home_club_id then f.away_club_id else f.home_club_id end;
+  if p_club_id<>expected_club then raise exception 'Wrong team. Shootout order must alternate, home team starts.'; end if;
+  select count(*) into n_home from public.rtl_senior_team_sheet_players x join public.rtl_senior_team_sheets s on s.id=x.team_sheet_id
+    where s.fixture_id=p_fixture_id and s.club_id=f.home_club_id and s.review_status='approved' and not exists
+      (select 1 from public.rtl_senior_match_substitutions z where z.fixture_id=p_fixture_id and z.player_off_id=x.player_id);
+  select count(*) into n_away from public.rtl_senior_team_sheet_players x join public.rtl_senior_team_sheets s on s.id=x.team_sheet_id
+    where s.fixture_id=p_fixture_id and s.club_id=f.away_club_id and s.review_status='approved' and not exists
+      (select 1 from public.rtl_senior_match_substitutions z where z.fixture_id=p_fixture_id and z.player_off_id=x.player_id);
+  if n_home=0 or n_away=0 then raise exception 'Both teams require eligible kickers.'; end if;
+  if n_home<>n_away then raise exception 'Teams must confirm equal eligible kicker lists before the shootout starts.'; end if;
+  if not exists(select 1 from public.rtl_senior_team_sheet_players x join public.rtl_senior_team_sheets s on s.id=x.team_sheet_id
+    where s.fixture_id=p_fixture_id and s.club_id=p_club_id and s.review_status='approved' and x.player_id=p_player_id
+      and not exists(select 1 from public.rtl_senior_match_substitutions z where z.fixture_id=p_fixture_id and z.player_off_id=x.player_id)) then
+    raise exception 'Kicker is not in the eligible approved squad.';
+  end if;
+  select count(*)+1 into team_no from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id and club_id=p_club_id;
+  if team_no>n_home then team_no:=((team_no-1)%n_home)+1; end if;
+  rnd:=team_no;
+  if exists(select 1 from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id and club_id=p_club_id and team_kick_number=team_no) then
+    raise exception 'Player order or kick number already used.';
+  end if;
+  if exists(select 1 from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id and club_id=p_club_id and player_id=p_player_id) then
+    if (select count(*) from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id and club_id=p_club_id)<n_home then
+      raise exception 'Every eligible player must kick once before any player repeats.';
+    end if;
+  end if;
+  insert into public.rtl_senior_match_shootout_kicks(fixture_id,sequence_number,round_number,club_id,player_id,result,client_event_id,recorded_by,team_kick_number,shootout_starter_club_id,is_sudden_death)
+  values(p_fixture_id,coalesce(last_k.sequence_number,0)+1,rnd,p_club_id,p_player_id,p_result,p_client_event_id,auth.uid(),team_no,starter,team_no>5)
+  returning * into k;
+  select count(*) filter(where club_id=f.home_club_id),count(*) filter(where club_id=f.away_club_id),
+    count(*) filter(where club_id=f.home_club_id and result='scored'),count(*) filter(where club_id=f.away_club_id and result='scored')
+    into home_taken,away_taken,home_goals,away_goals from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id;
+  if home_taken>=5 and away_taken>=5 then
+    if home_taken=away_taken and home_goals<>away_goals then winner:=case when home_goals>away_goals then f.home_club_id else f.away_club_id end; end if;
+  else
+    home_remaining:=greatest(0,5-home_taken);
+    away_remaining:=greatest(0,5-away_taken);
+    if home_goals>away_goals+away_remaining then winner:=f.home_club_id;
+    elsif away_goals>home_goals+home_remaining then winner:=f.away_club_id;
+    end if;
+  end if;
+  if winner is not null then
+    update public.rtl_senior_match_states set shootout_home_score=home_goals,shootout_away_score=away_goals,
+      shootout_winner_club_id=winner,state_version=state_version+1,updated_at=clock_timestamp()
+      where fixture_id=p_fixture_id;
+  else
+    update public.rtl_senior_match_states set shootout_home_score=home_goals,shootout_away_score=away_goals,
+      state_version=state_version+1,updated_at=clock_timestamp() where fixture_id=p_fixture_id;
+  end if;
+  return k;
+end;
+$$;
+
+revoke all on function public.rtl_senior_resume_match(uuid,bigint) from public,anon;
+revoke all on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) from public,anon;
+grant execute on function public.rtl_senior_resume_match(uuid,bigint) to authenticated;
+grant execute on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) to authenticated;
+revoke all on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) from public,anon;
+grant execute on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) to authenticated;
+
+commit;
+
+-- Mandatory QA cases before any deployment:
+-- pause/resume each of four running periods; stale version; clock freeze/resume.
+-- XI active initialisation; valid substitution; duplicate retry; inactive outgoing;
+-- already-used incoming; double substitution; cross-club player; concurrency.
+-- Shootout: home-first alternation; equal eligible lists; reject unequal lists;
+-- all players kick once before repeats; exclude substituted-off players;
+-- normal-time early clinch; sudden death paired-round winner; tie remains open.
+-- IMPORTANT: review required. This draft assumes all players in the approved sheet
+-- are eligible kickers except those substituted off. It does not implement the
+-- IFAB reduction-to-equate procedure. It instead rejects unequal eligible counts.
+-- It also requires a client/UI step to persist and display the shootout starting
+-- club consistently. A production-grade review must test all edge cases.
