@@ -3046,6 +3046,46 @@ async function getStaffAccess(userId) {
   return { ok: true, assignments: validAssignments, ...validAssignments[0] };
 }
 
+async function loadAdminQualificationCentre(){
+  const panel=document.getElementById("rtl-admin-qualification-centre");
+  if(!panel||!supabaseClient||!["main_admin","rtl_staff"].includes(currentAdminRole))return;
+  panel.innerHTML='<h2>Qualification and Play-off Management</h2><p class="muted">Central competition settings. Main Admin and authorised RTL Staff manage qualification rules across competitions.</p><div data-admin-qualification-list><p class="muted">Loading competition rules...</p></div>';
+  const list=panel.querySelector("[data-admin-qualification-list]");
+  const {data:links,error:linkError}=await supabaseClient.schema("public").from("rtl_competition_age_categories").select("id,competition_id,age_category_id,competition_format,is_active").eq("is_active",true);
+  if(linkError){list.textContent="Competition categories could not be loaded. "+linkError.message;return;}
+  const eligible=(links||[]).filter(link=>link.competition_format==="group_stage_knockout");
+  if(!eligible.length){list.textContent="No active group-stage plus knockout categories are configured.";return;}
+  const competitionIds=[...new Set(eligible.map(link=>String(link.competition_id)))],ageIds=[...new Set(eligible.map(link=>String(link.age_category_id)))];
+  const [{data:comps,error:compError},{data:ages,error:ageError},{data:rules,error:ruleError}]=await Promise.all([
+    supabaseClient.schema("public").from("rtl_competitions").select("id,name").in("id",competitionIds),
+    supabaseClient.schema("public").from("rtl_age_categories").select("id,name").in("id",ageIds),
+    supabaseClient.schema("public").from("rtl_knockout_qualification_rules").select("id,competition_age_category_id,qualifiers_per_group,best_third_place_qualifiers,third_place_match_required,is_active").in("competition_age_category_id",eligible.map(link=>link.id))
+  ]);
+  if(compError||ageError){list.textContent="Competition names could not be loaded.";return;}
+  if(ruleError){list.textContent="Qualification rule storage is unavailable. The reviewed migration must be installed before editing. "+ruleError.message;return;}
+  const compMap=new Map((comps||[]).map(row=>[String(row.id),row.name])),ageMap=new Map((ages||[]).map(row=>[String(row.id),row.name]));
+  list.innerHTML=eligible.map(link=>{
+    const rule=(rules||[]).find(row=>String(row.competition_age_category_id)===String(link.id));
+    return '<article class="admin-list-row" data-admin-qualification-link="'+escapeText(link.id)+'"><div><strong>'+escapeText(compMap.get(String(link.competition_id))||"Competition")+' · '+escapeText(ageMap.get(String(link.age_category_id))||"Category")+'</strong><small>Central Main Admin workspace</small></div><div class="club-manager-controls"><label>Qualifiers per group<select data-admin-qpg>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(Number(rule?.qualifiers_per_group||2)===n?"selected":"")+'>'+n+'</option>').join("")+'</select></label><label>Best third-place qualifiers<input type="number" min="0" max="16" step="1" data-admin-third value="'+escapeText(rule?.best_third_place_qualifiers??0)+'"></label><label><input type="checkbox" data-admin-third-match '+(rule?.third_place_match_required?"checked":"")+'> Play third-place match</label></div><button type="button" data-admin-save-qualification>Save central rules</button><p class="muted" data-admin-qualification-status aria-live="polite"></p></article>';
+  }).join("");
+  list.querySelectorAll("[data-admin-qualification-link]").forEach(card=>{
+    card.querySelector("[data-admin-save-qualification]").addEventListener("click",async event=>{
+      const button=event.currentTarget,status=card.querySelector("[data-admin-qualification-status]");
+      if(!adminAuthorized||!["main_admin","rtl_staff"].includes(currentAdminRole)){status.textContent="Your role is not authorised to change central rules.";return;}
+      const qpg=Number(card.querySelector("[data-admin-qpg]").value),third=Number(card.querySelector("[data-admin-third]").value),thirdMatch=card.querySelector("[data-admin-third-match]").checked;
+      if(!Number.isInteger(third)||third<0||third>16){status.textContent="Best third-place qualifiers must be between 0 and 16.";return;}
+      button.disabled=true;status.textContent="Saving and verifying...";
+      const payload={competition_age_category_id:card.dataset.adminQualificationLink,qualifiers_per_group:qpg,best_third_place_qualifiers:third,third_place_match_required:thirdMatch,is_active:true};
+      const {error}=await supabaseClient.schema("public").from("rtl_knockout_qualification_rules").upsert(payload,{onConflict:"competition_age_category_id"});
+      if(error){status.textContent="Save rejected. "+error.message;button.disabled=false;return;}
+      const {data:check,error:checkError}=await supabaseClient.schema("public").from("rtl_knockout_qualification_rules").select("qualifiers_per_group,best_third_place_qualifiers,third_place_match_required").eq("competition_age_category_id",card.dataset.adminQualificationLink).maybeSingle();
+      const ok=!checkError&&check&&Number(check.qualifiers_per_group)===qpg&&Number(check.best_third_place_qualifiers)===third&&!!check.third_place_match_required===thirdMatch;
+      status.textContent=ok?"Central qualification rules saved and verified.":"Save verification failed. "+(checkError?.message||"Returned values differ.");
+      button.disabled=false;
+    });
+  });
+}
+
 function activateStaffWorkspace(assignment) {
   if (!assignment) return;
   currentAdminRole = assignment.role;
@@ -3062,6 +3102,7 @@ function activateStaffWorkspace(assignment) {
     loadRtlRegisteredPlayersDatabase();
     initAdminCentreNavigation();
     initAdminDashboardCards();
+    loadAdminQualificationCentre();
   } else if (assignment.role === "club_manager") {
     loadClubManagerDashboard(assignment.organizationId);
   } else if (assignment.role === "league_organiser") {
