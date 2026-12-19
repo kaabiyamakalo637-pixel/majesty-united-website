@@ -3984,7 +3984,7 @@ async function loadClubManagerDashboard(organizationId) {
       const savedSheet = existingSheets.find(sheet => String(sheet.fixture_id) === String(fixture.id) && String(sheet.team_id) === String(ownTeamId));
       const savedPlayers = existingMatchdaySelections.filter(row => String(row.fixture_id) === String(fixture.id) && String(row.team_id) === String(ownTeamId));
       const ageCategoryName=String(ageNameById.get(String(ownTeam?.competition_age_category_id))||"");
-      const ageLimitMatch=ageCategoryName.match(/(?:U|under\\s*)(\\d{1,2})/i);
+      const ageLimitMatch=ageCategoryName.match(/(?:U|under\s*)(\d{1,2})/i);
       const ownCompetition=openCompetitions?.find(item=>String(item.id)===String(ownTeam?.competition_id));
       const eligibilityCutoff=competitionSeasonById.get(String(ownCompetition?.season_id))?.eligibility_cutoff_date||null;
       const eligible = squadRows.filter(row => teams.some(sourceTeam =>
