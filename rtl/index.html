@@ -374,6 +374,11 @@
         <select id="staff-workspace-select"></select>
       </label>
     </div>
+    <div class="admin-panel" id="urr-staffs-dashboard" hidden>
+      <h2>URR STAFFS Senior Competition Centre</h2>
+      <p class="muted" id="urr-staffs-competition">Competition scope will appear here.</p>
+      <div id="urr-staffs-content" aria-live="polite"><p class="muted">Loading senior competition data...</p></div>
+    </div>
     <div class="admin-panel" id="match-official-dashboard" hidden>
       <h2>Match Official Workspace</h2>
       <p class="muted">Your RTL account is active. Match assignments and match reporting will appear here once the Match Official tools are enabled.</p>
@@ -3129,6 +3134,10 @@ function updateAdminAccess() {
       child.hidden = !adminAuthorized;
       return;
     }
+    if (child.id === "urr-staffs-dashboard") {
+      child.hidden = !adminAuthorized || currentAdminRole !== "urr_staffs_manager";
+      return;
+    }
     if (child.id === "match-official-dashboard") {
       child.hidden = !adminAuthorized || currentAdminRole !== "match_official";
       return;
@@ -3190,6 +3199,41 @@ async function getStaffAccess(userId) {
   const priority={main_admin:0,rtl_staff:1,match_official:2,league_organiser:3,club_manager:4,urr_staffs_manager:5};
   validAssignments.sort((a,b)=>(priority[a.role]??9)-(priority[b.role]??9));
   return {ok:true,assignments:validAssignments,...validAssignments[0]};
+}
+
+async function loadSeniorManagementDashboard(competitionId, competitionName) {
+  const panel=document.getElementById("urr-staffs-dashboard");
+  const content=document.getElementById("urr-staffs-content");
+  const heading=document.getElementById("urr-staffs-competition");
+  if(!panel||!content||!competitionId||currentAdminRole!=="urr_staffs_manager"||String(currentStaffCompetitionId)!==String(competitionId))return;
+  panel.hidden=false;
+  heading.textContent=(competitionName||"Senior competition")+" · Competition-scoped access";
+  content.innerHTML='<p class="muted">Loading clubs, players and fixtures...</p>';
+  const [clubsResult,playersResult,fixturesResult]=await Promise.all([
+    supabaseClient.schema("public").from("rtl_senior_clubs").select("id,club_name,short_name,location,status").eq("competition_id",competitionId).order("club_name"),
+    supabaseClient.schema("public").from("rtl_senior_players").select("id,club_id,full_name,date_of_birth,position,shirt_number,status").order("full_name"),
+    supabaseClient.schema("public").from("rtl_senior_fixtures").select("id,round_label,home_club_id,away_club_id,scheduled_at,venue,status,home_score,away_score").eq("competition_id",competitionId).order("scheduled_at")
+  ]);
+  if(currentAdminRole!=="urr_staffs_manager"||String(currentStaffCompetitionId)!==String(competitionId))return;
+  const errors=[clubsResult.error,playersResult.error,fixturesResult.error].filter(Boolean);
+  if(errors.length){
+    console.error("Senior competition workspace data unavailable:",errors);
+    content.innerHTML='<p class="muted">Senior management data is not available for this account yet. The database access migration and URR STAFFS assignment must be installed before records appear. No changes have been made.</p>';
+    return;
+  }
+  const clubs=clubsResult.data||[],players=playersResult.data||[],fixtures=fixturesResult.data||[];
+  const clubById=new Map(clubs.map(x=>[String(x.id),x]));
+  const playerCountByClub=new Map();
+  players.forEach(p=>playerCountByClub.set(String(p.club_id),(playerCountByClub.get(String(p.club_id))||0)+1));
+  const safe=(v)=>escapeText(v??"");
+  const clubRows=clubs.length?clubs.map(club=>'<tr><td>'+safe(club.club_name)+'</td><td>'+safe(club.short_name||"")+'</td><td>'+safe(club.location||"")+'</td><td>'+safe(club.status||"")+'</td><td>'+Number(playerCountByClub.get(String(club.id))||0)+'</td></tr>').join(""):'<tr><td colspan="5">No senior clubs are registered for this competition.</td></tr>';
+  const playerRows=players.length?players.map(player=>'<tr><td>'+safe(player.full_name)+'</td><td>'+safe(clubById.get(String(player.club_id))?.club_name||"Unlinked club")+'</td><td>'+safe(player.date_of_birth||"")+'</td><td>'+safe(player.position||"")+'</td><td>'+safe(player.shirt_number??"")+'</td><td>'+safe(player.status||"")+'</td></tr>').join(""):'<tr><td colspan="6">No senior player records are available.</td></tr>';
+  const fixtureRows=fixtures.length?fixtures.map(fixture=>'<tr><td>'+safe(fixture.round_label||"")+'</td><td>'+safe(clubById.get(String(fixture.home_club_id))?.club_name||"Home club")+'</td><td>'+safe(fixture.home_score??"")+' - '+safe(fixture.away_score??"")+'</td><td>'+safe(clubById.get(String(fixture.away_club_id))?.club_name||"Away club")+'</td><td>'+safe(fixture.scheduled_at?new Date(fixture.scheduled_at).toLocaleString():"Not scheduled")+'</td><td>'+safe(fixture.status||"")+'</td></tr>').join(""):'<tr><td colspan="6">No fixtures have been created for this competition.</td></tr>';
+  content.innerHTML='<div class="admin-dashboard-grid"><article class="admin-dashboard-card"><h3>Registered clubs</h3><p>'+clubs.length+'</p></article><article class="admin-dashboard-card"><h3>Player records</h3><p>'+players.length+'</p></article><article class="admin-dashboard-card"><h3>Fixtures</h3><p>'+fixtures.length+'</p></article></div>'+
+    '<h3>Senior clubs</h3><div class="table-wrap"><table><thead><tr><th>Club</th><th>Short name</th><th>Location</th><th>Status</th><th>Players</th></tr></thead><tbody>'+clubRows+'</tbody></table></div>'+
+    '<h3>Player register</h3><div class="table-wrap"><table><thead><tr><th>Player</th><th>Club</th><th>Date of birth</th><th>Position</th><th>Number</th><th>Status</th></tr></thead><tbody>'+playerRows+'</tbody></table></div>'+
+    '<h3>Fixtures</h3><div class="table-wrap"><table><thead><tr><th>Round</th><th>Home</th><th>Score</th><th>Away</th><th>Kick-off</th><th>Status</th></tr></thead><tbody>'+fixtureRows+'</tbody></table></div>'+
+    '<p class="muted">Read-only workspace. Club registration, player approval, fixture editing and live match controls remain disabled until the reviewed senior database migrations pass isolated PostgreSQL testing.</p>';
 }
 
 async function loadAdminQualificationCentre(){
@@ -3258,6 +3302,8 @@ function activateStaffWorkspace(assignment) {
     loadLeagueOrganiserDashboard(assignment.organizationId);
   } else if (assignment.role === "match_official") {
     loadMatchOfficialDashboard();
+  } else if (assignment.role === "urr_staffs_manager") {
+    loadSeniorManagementDashboard(assignment.competitionId, assignment.competitionName);
   }
 }
 
