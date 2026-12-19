@@ -106,6 +106,42 @@ insert into rtl_qa_case_results values
  (select not is_active from qa_active_players where player_id=1)
  and (select is_active from qa_active_players where player_id=12),'Temporary state simulation only');
 
+-- Explicit substitution windows: multiple substitutions at one stoppage
+-- count as one window; a later stoppage consumes another window.
+create temporary table qa_substitution_windows(
+  window_number integer not null,
+  player_off integer not null,
+  player_on integer not null
+);
+insert into qa_substitution_windows values (1,1,12),(1,2,13),(2,3,14);
+insert into rtl_qa_case_results values
+ ('SUB-002','substitution','Two substitutions in one stoppage consume one window',
+  (select count(distinct window_number)::text from qa_substitution_windows),
+  (select count(distinct window_number)=2 and count(*)=3 from qa_substitution_windows),
+  'Synthetic explicit-window check');
+
+-- Regulation windows are bounded to the configured limit. Extra time uses
+-- one separate window numbered max_substitution_windows + 1.
+create temporary table qa_window_rules(
+  max_windows integer,
+  window_number integer,
+  is_extra_time boolean,
+  accepted boolean
+);
+insert into qa_window_rules values
+ (3,1,false,true),(3,3,false,true),(3,4,false,false),
+ (3,4,true,true),(3,3,true,false);
+insert into rtl_qa_case_results
+select 'SUB-'||row_number() over()+2,'substitution',
+ 'Regulation and extra-time windows follow separate limits',
+ case when accepted=case when is_extra_time then window_number=max_windows+1
+                         else window_number between 1 and max_windows end
+      then 'correct' else 'incorrect' end,
+ accepted=case when is_extra_time then window_number=max_windows+1
+               else window_number between 1 and max_windows end,
+ 'Synthetic window-boundary check'
+from qa_window_rules;
+
 -- Validate toss mapping for both clubs and both choices.
 create temporary table qa_toss(home_id integer,away_id integer,winner_id integer,choice text,first_id integer);
 insert into qa_toss values
