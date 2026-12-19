@@ -6189,38 +6189,630 @@ async function loadLeagueOrganiserDashboard(organizationId) {
             return;
           }
           button.disabled=true;
-          const eventType=String(data.get("event_type"));
-        const eventTeam=String(data.get("team_id"));
-        const playerOn=String(data.get("player_on")||"");
-        const playerOff=String(data.get("player_off")||"");
-        const playerId=eventType==="substitution"?playerOn:String(data.get("player_id")||"");
-        const relatedPlayerId=eventType==="substitution"?playerOff:(eventType==="goal"?String(data.get("player_assist")||""): "");
-        if(!eventTeam||!playerId){fixtureMessage.textContent="Select the team and player first.";button.disabled=false;return;}
-        if(eventType==="substitution"&&(!playerOn||!playerOff||playerOn===playerOff)){fixtureMessage.textContent="Choose two different players for the substitution.";button.disabled=false;return;}
-        if(eventType==="goal"&&relatedPlayerId===playerId){fixtureMessage.textContent="The scorer and assister must be different.";button.disabled=false;return;}
-        const minute=Number(data.get("minute")),addedMinute=Number(data.get("added_minute")||0);
-        if(!Number.isInteger(minute)||minute<0||minute>150||!Number.isInteger(addedMinute)||addedMinute<0||addedMinute>30){fixtureMessage.textContent="Enter a valid match minute and added time.";button.disabled=false;return;}
-        const note=String(data.get("notes")||"").trim();
-        const onName=playerById.get(playerOn)?.full_name||"Player coming on";
-        const offName=playerById.get(playerOff)?.full_name||"Player going off";
-        const notes=eventType==="substitution"?["ON: "+onName,"OFF: "+offName,note].filter(Boolean).join(" · "):(note||null);
-        const eventPayload={fixtureId:form.dataset.organiserEvent,eventType,eventTeam,playerId,relatedPlayerId,minute,addedMinute,notes};
-        const eventSignature=JSON.stringify(eventPayload);
-        if(form.__rtlPendingEvent?.signature!==eventSignature)form.__rtlPendingEvent={id:crypto.randomUUID(),signature:eventSignature};
-        const {data:saveResult,error:insertError}=await supabaseClient.schema("public").rpc("rtl_record_match_event_atomic",{
-          p_client_event_id:form.__rtlPendingEvent.id,
-          p_fixture_id:form.dataset.organiserEvent,
-          p_event_type:eventType,
-          p_team_id:eventTeam,
-          p_player_id:playerId,
-          p_related_player_id:relatedPlayerId||null,
-          p_minute:minute,
-          p_added_minute:addedMinute,
-          p_notes:notes,
-          p_event_second:0
+          const {data:{user}}=await supabaseClient.auth.getUser();
+          const selectedOutcome=button.dataset.organiserShootoutOutcome;
+          const outcomeNote=selectedOutcome==="penalty_saved"?"Saved by goalkeeper · Penalty shootout":selectedOutcome==="penalty_missed"?"Missed · Penalty shootout":"Scored · Penalty shootout";
+          const {error:saveError}=await supabaseClient.schema("public").from("rtl_match_events").insert({
+            fixture_id:fixture.id,event_type:selectedOutcome,team_id:teamId,
+            player_id:playerId,minute:120,notes:outcomeNote,recorded_by:user?.id||null
+          });
+          if(saveError){
+            if(shootoutMessage)shootoutMessage.textContent="Penalty could not be recorded. "+saveError.message;
+            button.disabled=false;return;
+          }
+          if(shootoutMessage)shootoutMessage.textContent="Kick saved. Loading the next team and player...";
+          fixtureMessage.textContent="Penalty kick recorded.";
+          await refreshOrganiserFixtures();
+        }));
+      }
+      const countFor=(teamId,types)=>selectedEvents.filter(row=>String(row.team_id)===String(teamId)&&types.includes(String(row.event_type))).length;
+      const eventStatRows=[
+        ["Goals",["goal","own_goal","penalty_scored"]],
+        ["Yellow cards",["yellow_card"]],
+        ["Red cards",["red_card"]],
+        ["Substitutions",["substitution"]],
+        ["Penalties scored",["penalty_scored"]],
+        ["Penalties missed",["penalty_missed","penalty_saved"]]
+      ];
+      const enteredStats=[
+        ["Possession",savedStats?.home_possession,savedStats?.away_possession,"%"],
+        ["Shots",savedStats?.home_shots,savedStats?.away_shots,""],
+        ["Shots on target",savedStats?.home_shots_on_target,savedStats?.away_shots_on_target,""],
+        ["Corners",savedStats?.home_corners,savedStats?.away_corners,""]
+      ];
+      const statRows=[
+        ...enteredStats.map(([label,home,away,suffix])=>({label,home:home===null||home===undefined?"—":String(home)+suffix,away:away===null||away===undefined?"—":String(away)+suffix,available:home!==null&&home!==undefined&&away!==null&&away!==undefined})),
+        ...eventStatRows.map(([label,types])=>({label,home:countFor(fixture?.home_team_id,types),away:countFor(fixture?.away_team_id,types),available:true}))
+      ];
+      const statBar=(home,away)=>{
+        const total=Number(home)+Number(away),homeWidth=total?Number(home)/total*100:0,awayWidth=total?Number(away)/total*100:0;
+        return '<div class="organiser-stat-bars"><div class="organiser-stat-track"><span class="home" style="width:'+homeWidth+'%"></span></div><div class="organiser-stat-track"><span class="away" style="width:'+awayWidth+'%"></span></div></div>';
+      };
+      liveCentrePanel.querySelector("#organiser-centre-stat-grid").innerHTML=
+        '<h3 class="organiser-stats-title">Match statistics</h3>'+
+        '<div class="organiser-stats-table"><div class="organiser-stats-heading"><span>'+escapeText(homeName)+'</span><span>MATCH STAT</span><span>'+escapeText(awayName)+'</span></div>'+
+        statRows.map(row=>'<div class="organiser-stats-row"><b class="'+(row.available?'':'not-entered')+'">'+row.home+'</b><span>'+escapeText(row.label)+'</span><b class="'+(row.available?'':'not-entered')+'">'+row.away+'</b>'+(row.available?statBar(row.home,row.away):'<div class="organiser-stat-bars empty"></div>')+'</div>').join("")+
+        '</div><p class="muted organiser-stats-footnote">Figures entered by match officials. A dash means no figure has been entered.</p>';
+      const pitchHost=liveCentrePanel.querySelector("#organiser-centre-pitch");
+      pitchHost.innerHTML='<p class="muted">Loading submitted team sheets...</p>';
+      if(!fixture) {pitchHost.innerHTML='<p class="muted">Select a fixture to view submitted line-ups.</p>';return;}
+      const [{data:selections,error:selectionError},{data:sheets,error:sheetsError}]=await Promise.all([
+        supabaseClient.schema("public").from("rtl_matchday_selections").select("fixture_id,team_id,player_id,selection_type,pitch_position,shirt_number,is_captain,is_goalkeeper").eq("fixture_id",fixture.id),
+        supabaseClient.schema("public").from("rtl_fixture_team_sheets").select("fixture_id,team_id,formation,coach_name").eq("fixture_id",fixture.id)
+      ]);
+      if(selectionError){pitchHost.innerHTML='<p class="muted">Submitted line-ups could not be loaded.</p>';return;}
+      const rows=selections||[];
+      const badgesForPlayer=(playerId,teamId)=>{
+        const badges=[];
+        selectedEvents.filter(event=>String(event.team_id)===String(teamId)).forEach(event=>{
+          if(String(event.player_id)===String(playerId)){
+            const badge=({goal:"⚽ Goal",own_goal:"⚽ Own goal",penalty_scored:"🥅 Penalty",yellow_card:"🟨 Yellow",red_card:"🟥 Red",penalty_missed:"❌ Missed",penalty_saved:"🧤 Saved"})[String(event.event_type)];
+            if(badge)badges.push(badge);
+            if(event.event_type==="substitution")badges.push("🔄 ON");
+          }
+          if(event.event_type==="substitution"){
+            if(event.related_player_id&&String(event.related_player_id)===String(playerId))badges.push("🔄 OFF");
+            else{
+              const offMatch=String(event.notes||"").match(/OFF:\\s*([^·]+)/i);
+              const offName=offMatch?.[1]?.trim().toLowerCase();
+              const playerName=playerById.get(String(playerId))?.full_name?.trim().toLowerCase();
+              if(offName&&playerName&&offName===playerName)badges.push("🔄 OFF");
+            }
+          }
+        });
+        return [...new Set(badges)].map(label=>'<small class="organiser-player-event-badge">'+escapeText(label)+'</small>').join("");
+      };
+      const sheetsByTeam=new Map((sheets||[]).map(row=>[String(row.team_id),row]));
+      const positionDefault=(index,count,side)=>{
+        const lineCount=3,slot=index%4,line=Math.floor(index/4);
+        return {x:Math.max(12,Math.min(88,18+slot*21)),y:side==="home"?Math.min(91,65+line*12):Math.max(9,35-line*12)};
+      };
+      const marker=(row,index,side)=>{
+        let pos={};try{pos=typeof row.pitch_position==="string"?JSON.parse(row.pitch_position||"{}"):(row.pitch_position||{});}catch(_){pos={};}
+        const fallback=positionDefault(index,11,side);
+        const x=Math.max(5,Math.min(95,Number(pos.x)||fallback.x));
+        const savedY=Number(pos.y);
+        const y=Math.max(5,Math.min(95,Number.isFinite(savedY)?(side==="away"?100-savedY:savedY):fallback.y));
+        const player=playerById.get(String(row.player_id));
+        const eventBadges=badgesForPlayer(row.player_id,row.team_id);
+        return '<button type="button" class="organiser-pitch-player" draggable="false" data-organiser-pitch-player="'+escapeText(row.player_id)+'" data-team-id="'+escapeText(row.team_id)+'" data-side="'+side+'" data-x="'+x+'" data-y="'+y+'" style="left:'+x+'%;top:'+y+'%"><b>'+escapeText(row.shirt_number??"")+'</b><small>'+escapeText(player?.full_name||"Player")+(row.is_goalkeeper?" · GK":"")+(row.is_captain?" · C":"")+'</small>'+(eventBadges?'<span class="organiser-player-event-badges">'+eventBadges+'</span>':'')+'</button>';
+      };
+      const pitchTeam=(teamId,side)=>{
+        const sheet=sheetsByTeam.get(String(teamId))||{};
+        const teamRows=rows.filter(row=>String(row.team_id)===String(teamId));
+        const activeIds=new Set(teamRows.filter(row=>row.selection_type==="starting_xi").map(row=>String(row.player_id)));
+        const substitutionRows=selectedEvents.filter(row=>String(row.team_id)===String(teamId)&&row.event_type==="substitution")
+          .sort((a,b)=>(Number(a.minute)||0)-(Number(b.minute)||0)||String(a.created_at||"").localeCompare(String(b.created_at||"")));
+        substitutionRows.forEach(event=>{
+          const notes=String(event.notes||"");
+          const onName=notes.match(/ON:\\s*([^·]+)/i)?.[1]?.trim().toLowerCase();
+          const offName=notes.match(/OFF:\\s*([^·]+)/i)?.[1]?.trim().toLowerCase();
+          const findPlayer=name=>name?teamRows.find(row=>(playerById.get(String(row.player_id))?.full_name||"").trim().toLowerCase()===name):null;
+          const onPlayer=findPlayer(onName),offPlayer=findPlayer(offName);
+          if(offPlayer)activeIds.delete(String(offPlayer.player_id));
+          if(onPlayer)activeIds.add(String(onPlayer.player_id));
+        });
+        const starters=teamRows.filter(row=>activeIds.has(String(row.player_id)));
+        const subs=teamRows.filter(row=>!activeIds.has(String(row.player_id)));
+        const teamName=teamNames.get(String(teamId))||"Team";
+        const summary='<article class="organiser-lineup-team-card"><div><b>'+escapeText(teamName)+'</b><small>'+escapeText(sheet.formation||"Formation not set")+'</small></div><div><b>'+starters.length+' / 11 starters</b><small>'+subs.length+' substitutes · Coach: '+escapeText(sheet.coach_name||"Not submitted")+'</small></div></article>';
+        const players=starters.length?starters.map((row,index)=>marker(row,index,side)).join(""):'<div class="organiser-pitch-empty '+side+'"><b>'+escapeText(teamName)+'</b><span>No submitted starting XI</span></div>';
+        const sortRoster=list=>[...list].sort((a,b)=>(Number(a.shirt_number)||999)-(Number(b.shirt_number)||999));
+        const rosterItems=list=>list.length?'<div class="organiser-matchday-role-items">'+sortRoster(list).map(row=>{
+          const number=row.shirt_number!==null&&row.shirt_number!==undefined&&row.shirt_number!==""?"#"+row.shirt_number:"No.";
+          const eventBadges=badgesForPlayer(row.player_id,row.team_id);
+          return '<div class="organiser-matchday-role-player"><b>'+escapeText(number)+'</b><span>'+escapeText(playerById.get(String(row.player_id))?.full_name||"Player")+'</span>'+(row.is_captain?'<small>Captain</small>':'')+(row.is_goalkeeper?'<small>GK</small>':'')+(eventBadges?'<span class="organiser-player-event-badges">'+eventBadges+'</span>':'')+'</div>';
+        }).join("")+'</div>':'<p class="muted">No players submitted.</p>';
+        const roleCard=(label,kind,list)=>'<section class="organiser-matchday-role-list '+kind+'"><h5>'+label+' ('+list.length+')</h5>'+rosterItems(list)+'</section>';
+        const roster='<article class="organiser-matchday-roster-team"><h4>'+escapeText(teamName)+'</h4><div class="organiser-matchday-role-grid">'+roleCard("🟢 Starting XI","xi",starters)+roleCard("🟡 Substitutes","subs",subs)+'</div></article>';
+        return {summary,players,roster};
+      };
+      const awayLineup=pitchTeam(fixture.away_team_id,"away");
+      const homeLineup=pitchTeam(fixture.home_team_id,"home");
+      const renderSelectedLineupSide=side=>{
+        const lineup=side==="away"?awayLineup:homeLineup;
+        pitchHost.innerHTML='<div class="organiser-lineup-team-grid">'+lineup.summary+'</div>'+
+          '<h3>Team line-up</h3><div class="organiser-matchday-rosters">'+lineup.roster+'</div>';
+      };
+      const sideButtons=liveCentrePanel.querySelectorAll("[data-organiser-lineup-side]");
+      if(!liveCentrePanel.dataset.lineupSideBound){
+        liveCentrePanel.dataset.lineupSideBound="1";
+        sideButtons.forEach(button=>button.addEventListener("click",()=>{
+          liveCentrePanel.dataset.activeLineupSide=button.dataset.organiserLineupSide;
+          sideButtons.forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-selected",String(active));});
+          renderSelectedLineupSide(button.dataset.organiserLineupSide);
+        }));
+      }
+      const activeSide=liveCentrePanel.dataset.activeLineupSide||"home";
+      sideButtons.forEach(button=>{const active=button.dataset.organiserLineupSide===activeSide;button.classList.toggle("selected",active);button.setAttribute("aria-selected",String(active));});
+      renderSelectedLineupSide(activeSide);
+
+    };
+    if(!select.dataset.bound){select.dataset.bound="1";select.addEventListener("change",renderSelected);}
+    if(!liveCentrePanel.dataset.tabsBound){
+      liveCentrePanel.dataset.tabsBound="1";
+      liveCentrePanel.querySelectorAll("[data-organiser-centre-tab]").forEach(button=>button.addEventListener("click",()=>{
+        const tab=button.dataset.organiserCentreTab;
+        liveCentrePanel.querySelectorAll("[data-organiser-centre-tab]").forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-selected",String(active));});
+        ["events","lineups"].forEach(name=>liveCentrePanel.querySelector("#organiser-centre-"+name).hidden=name!==tab);
+      }));
+    }
+    await renderSelected();
+  };
+  const refreshOrganiserFixtures = async () => {
+    if (!competitionsForOrg.length) {
+      fixtureList.innerHTML = '<p class="muted">Create a competition first. Fixtures will appear here.</p>';
+      return;
+    }
+    const { data: fixtureRows, error: fixtureError } = await supabaseClient.schema("public")
+      .from("rtl_fixtures")
+      .select("id,competition_id,home_team_id,away_team_id,round_label,venue,kickoff_at,status,home_score,away_score,clock_elapsed_seconds,clock_started_at,match_period")
+      .in("competition_id", competitionsForOrg.map(item => item.id))
+      .order("kickoff_at", { ascending: true });
+    if (fixtureError) {
+      console.error("Organiser fixtures load failed:", fixtureError);
+      fixtureList.innerHTML = '<p class="muted">Fixtures could not be loaded. Apply the organiser fixture permissions migration, then refresh.</p>';
+      return;
+    }
+    const teamNames = new Map(fixtureTeams.map(team => [String(team.id), team.display_name]));
+    const fixtureIds = (fixtureRows || []).map(row => row.id);
+    const teamIds = fixtureTeams.map(team => team.id);
+    const [{data: eventRows, error: eventError}, {data: squadRows, error: squadError}] = await Promise.all([
+      fixtureIds.length ? supabaseClient.schema("public").from("rtl_match_events")
+        .select("id,fixture_id,event_type,team_id,player_id,related_player_id,minute,added_minute,notes,created_at")
+        .in("fixture_id", fixtureIds).order("minute").order("created_at") : Promise.resolve({data:[],error:null}),
+      teamIds.length ? supabaseClient.schema("public").from("rtl_team_squads")
+        .select("team_id,player_id,shirt_number").in("team_id",teamIds) : Promise.resolve({data:[],error:null})
+    ]);
+    if(eventError || squadError) console.warn("Organiser match event or squad data unavailable:",eventError||squadError);
+    // Repair older goal events that were recorded before goal events updated the fixture score.
+    if(!eventError && fixtureRows?.length && eventRows?.length){
+      for(const row of fixtureRows){
+        if(Number(row.home_score)||Number(row.away_score))continue;
+        const goals=eventRows.filter(event=>String(event.fixture_id)===String(row.id)&&["goal","own_goal","penalty_scored"].includes(String(event.event_type))&&String(row.match_period||"")!=="penalty_shootout");
+        let homeScore=0,awayScore=0;
+        goals.forEach(goal=>{
+          const team=String(goal.team_id);
+          if(String(goal.event_type)==="own_goal"){
+            if(team===String(row.home_team_id))awayScore++;
+            else if(team===String(row.away_team_id))homeScore++;
+          }else{
+            if(team===String(row.home_team_id))homeScore++;
+            else if(team===String(row.away_team_id))awayScore++;
+          }
+        });
+        if(homeScore||awayScore){
+          const {error:repairError}=await supabaseClient.schema("public").from("rtl_fixtures")
+            .update({home_score:homeScore,away_score:awayScore}).eq("id",row.id);
+          if(repairError)console.warn("Existing goal events could not repair the fixture score:",repairError);
+          else{row.home_score=homeScore;row.away_score=awayScore;}
+        }
+      }
+    }
+    const squadRowsSafe = squadError ? [] : (squadRows || []);
+    const playerIds = [...new Set(squadRowsSafe.map(row=>row.player_id))];
+    const {data: playerRows, error: playerError} = playerIds.length
+      ? await supabaseClient.schema("public").from("rtl_players")
+          .select("id,full_name,primary_position").in("id",playerIds)
+      : {data:[],error:null};
+    if(playerError) console.warn("Organiser event player list unavailable:",playerError);
+    const playerById = new Map((playerRows||[]).map(player=>[String(player.id),player]));
+    if (!fixtureRows || !fixtureRows.length) {
+      fixtureList.innerHTML = '<p class="muted">No fixtures scheduled yet.</p>';
+      await renderOrganiserMatchCentre([],[],teamNames,playerById,squadRowsSafe);
+      return;
+    }
+    const tableByCompetition = new Map();
+    competitionsForOrg.forEach(comp => {
+      const compTeams = fixtureTeams.filter(team => String(team.competition_id) === String(comp.id));
+      const groupedTeams = new Map();
+      compTeams.forEach(team => {
+        const label = String(team.group_name || "").trim() || "Overall";
+        if (!groupedTeams.has(label)) groupedTeams.set(label, []);
+        groupedTeams.get(label).push(team);
+      });
+      const pointsForWin = comp.points_for_win !== null && comp.points_for_win !== undefined &&
+        Number.isInteger(Number(comp.points_for_win)) && Number(comp.points_for_win) >= 0
+        ? Number(comp.points_for_win) : 3;
+      const groupTables = [];
+      groupedTeams.forEach((groupTeams, groupLabel) => {
+        const teamIdsInGroup = new Set(groupTeams.map(team => String(team.id)));
+        const table = new Map(groupTeams.map(team => [String(team.id), {
+          team: team.display_name, played: 0, won: 0, drawn: 0, lost: 0,
+          gf: 0, ga: 0, points: 0
+        }]));
+        (fixtureRows || []).filter(row => String(row.competition_id) === String(comp.id) &&
+          ["completed","full_time","finished"].includes(String(row.status||"").toLowerCase()) && row.home_score !== null && row.away_score !== null &&
+          teamIdsInGroup.has(String(row.home_team_id)) && teamIdsInGroup.has(String(row.away_team_id)))
+          .forEach(row => {
+            const home = table.get(String(row.home_team_id));
+            const away = table.get(String(row.away_team_id));
+            if (!home || !away) return;
+            const hs = Number(row.home_score), as = Number(row.away_score);
+            if (!Number.isFinite(hs) || !Number.isFinite(as) || hs < 0 || as < 0) return;
+            home.played++; away.played++; home.gf += hs; home.ga += as; away.gf += as; away.ga += hs;
+            if (hs > as) { home.won++; home.points += pointsForWin; away.lost++; }
+            else if (hs < as) { away.won++; away.points += pointsForWin; home.lost++; }
+            else { home.drawn++; away.drawn++; home.points++; away.points++; }
+          });
+        const ranked = [...table.values()].sort((a,b) =>
+          b.points-a.points || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.team.localeCompare(b.team));
+        groupTables.push({label:groupLabel,rows:ranked});
+      });
+      tableByCompetition.set(String(comp.id), groupTables);
+    });
+    matchdayPanel.querySelectorAll(".organiser-standings-panel").forEach(panel=>panel.remove());
+    let standingsHtml = '<section class="admin-panel organiser-standings-panel"><h3>Results and league tables</h3>';
+    competitionsForOrg.forEach(comp => {
+      const groups = tableByCompetition.get(String(comp.id)) || [];
+      standingsHtml += '<h4>' + escapeText(comp.name) + '</h4>';
+      if (!groups.length) {
+        standingsHtml += '<p class="muted">The table will appear when teams are registered.</p>';
+        return;
+      }
+      groups.forEach(group => {
+        standingsHtml += '<h5>' + escapeText(group.label === "Overall" ? "League table" : "Group " + group.label.replace(/^Group\s*/i,"")) + '</h5>';
+        const table = group.rows;
+        standingsHtml += table.length
+          ? '<div class="table-scroll"><table class="data-table"><thead><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>' +
+            table.map((row,index) => '<tr><td>'+(index+1)+'</td><td>'+escapeText(row.team)+'</td><td>'+row.played+'</td><td>'+row.won+'</td><td>'+row.drawn+'</td><td>'+row.lost+'</td><td>'+row.gf+'</td><td>'+row.ga+'</td><td>'+(row.gf-row.ga)+'</td><td><strong>'+row.points+'</strong></td></tr>').join('') +
+            '</tbody></table></div>'
+          : '<p class="muted">The table will appear when teams and completed results are available.</p>';
+      });
+    });
+    standingsHtml += '</section>';
+    fixtureArchive.insertAdjacentHTML("beforebegin", standingsHtml);
+
+    // Configurable knockout qualification controls. The panel degrades safely until
+    // the reviewed qualification-rule migration is installed in an isolated DB.
+    const knockoutLinks=(ageLinkRows||[]).filter(link=>
+      competitionsForOrg.some(comp=>String(comp.id)===String(link.competition_id)) &&
+      link.is_active!==false && String(link.competition_format)==="group_stage_knockout");
+    let qualificationRules=[];
+    let qualificationRulesAvailable=true;
+    if(knockoutLinks.length){
+      const {data:ruleRows,error:ruleError}=await supabaseClient.schema("public")
+        .from("rtl_knockout_qualification_rules")
+        .select("id,competition_age_category_id,qualifiers_per_group,best_third_place_qualifiers,tiebreak_order,third_place_match_required,is_active")
+        .in("competition_age_category_id",knockoutLinks.map(link=>link.id));
+      if(ruleError){qualificationRulesAvailable=false;console.info("Knockout qualification settings are awaiting the reviewed database migration.",ruleError);}
+      else qualificationRules=ruleRows||[];
+    }
+    let qualificationHtml='<section class="admin-panel organiser-qualification-panel" id="organiser-qualification-panel"><h3>Knockout qualification settings</h3><p class="muted">Set how many teams advance from each group. Qualification previews use completed group matches only.</p>';
+    if(!knockoutLinks.length){
+      qualificationHtml+='<p class="muted">No active group-stage plus knockout age categories are configured.</p>';
+    }else if(!qualificationRulesAvailable){
+      qualificationHtml+='<p class="muted">Qualification settings are not available yet. The reviewed database migration must be installed before saving these rules.</p>';
+    }else{
+      knockoutLinks.forEach(link=>{
+        const comp=competitionsForOrg.find(item=>String(item.id)===String(link.competition_id));
+        const rule=qualificationRules.find(item=>String(item.competition_age_category_id)===String(link.id));
+        const cat=ageCategoryRows.find(item=>String(item.id)===String(link.age_category_id));
+        qualificationHtml+='<div class="admin-list-row" data-qualification-link="'+escapeText(link.id)+'">'+
+          '<div><strong>'+escapeText(comp?.name||"Competition")+' · '+escapeText(cat?.name||"Age category")+'</strong></div>'+
+          '<div class="club-manager-controls">'+
+          '<label>Qualifiers per group<select data-qualifiers-per-group><option value="1" '+(Number(rule?.qualifiers_per_group||2)===1?"selected":"")+'>1</option><option value="2" '+(Number(rule?.qualifiers_per_group||2)===2?"selected":"")+'>2</option><option value="3" '+(Number(rule?.qualifiers_per_group||2)===3?"selected":"")+'>3</option><option value="4" '+(Number(rule?.qualifiers_per_group||2)===4?"selected":"")+'>4</option><option value="5" '+(Number(rule?.qualifiers_per_group||2)===5?"selected":"")+'>5</option></select></label>'+
+          '<label>Best third-place qualifiers<input type="number" min="0" max="16" step="1" data-best-third value="'+escapeText(rule?.best_third_place_qualifiers??0)+'"></label>'+
+          '<label><input type="checkbox" data-third-place-required '+(rule?.third_place_match_required?"checked":"")+'> Play third-place match</label></div>'+
+          '<button type="button" data-save-qualification>Save qualification rules</button>'+
+          '<p class="muted" data-qualification-message aria-live="polite"></p>'+
+          '<div data-qualification-preview class="muted"></div></div>';
+      });
+    }
+    qualificationHtml+='</section>';
+    matchdayPanel.querySelectorAll(".organiser-qualification-panel").forEach(panel=>panel.remove());
+    const standingsPanel=matchdayPanel.querySelector(".organiser-standings-panel");
+    if(standingsPanel)standingsPanel.insertAdjacentHTML("afterend",qualificationHtml);
+    else fixtureArchive.insertAdjacentHTML("beforebegin",qualificationHtml);
+    matchdayPanel.querySelectorAll("[data-qualification-link]").forEach(card=>{
+      const linkId=card.dataset.qualificationLink;
+      const link=knockoutLinks.find(item=>String(item.id)===String(linkId));
+      const rule=qualificationRules.find(item=>String(item.competition_age_category_id)===String(linkId));
+      const message=card.querySelector("[data-qualification-message]");
+      const preview=card.querySelector("[data-qualification-preview]");
+      const renderPreview=()=>{
+        const groups=tableByCompetition.get(String(link.competition_id))||[];
+        const count=Number(card.querySelector("[data-qualifiers-per-group]").value);
+        const groupRows=groups.filter(group=>group.label!=="Overall").flatMap(group=>
+          group.rows.map((row,index)=>({group:group.label,position:index+1,...row})));
+        const selected=groupRows.filter(row=>row.position<=count);
+        const thirdCount=Number(card.querySelector("[data-best-third]").value);
+        const bestThirdRows=thirdCount>0
+          ? groupRows.filter(row=>row.position===count+1).sort((a,b)=>
+              b.points-a.points || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.team.localeCompare(b.team)).slice(0,thirdCount)
+          : [];
+        const total=selected.length+bestThirdRows.length;
+        const supported=[4,8,16].includes(total);
+        const line=row=>row.group+" #"+row.position+" "+row.team+" ("+row.points+" pts, GD "+(row.gf-row.ga)+", GF "+row.gf+")";
+        const qualifiers=selected.map(row=>line(row));
+        const bestThird=bestThirdRows.map(row=>line(row));
+        preview.innerHTML='<div><strong>Direct group qualifiers ('+selected.length+')</strong><p>'+ (qualifiers.length?qualifiers.map(escapeText).join("<br>"):"No completed group results available.")+'</p></div>'+
+          '<div><strong>Best third-place qualifiers ('+bestThirdRows.length+')</strong><p>'+ (bestThird.length?bestThird.map(escapeText).join("<br>"):(thirdCount?"No third-place candidates available.":"Not configured."))+'</p></div>'+
+          '<strong>Total qualifiers: '+total+'</strong> '+(supported?'<span class="muted">Supported bracket size.</span>':'<span class="muted">Bracket mapping required. Supported sizes are 4, 8 or 16.</span>');
+      };
+      card.querySelector("[data-qualifiers-per-group]").addEventListener("change",renderPreview);
+      card.querySelector("[data-best-third]").addEventListener("input",renderPreview);
+      renderPreview();
+      card.querySelector("[data-save-qualification]").addEventListener("click",async buttonEvent=>{
+        const button=buttonEvent.currentTarget;
+        const qualifiers=Number(card.querySelector("[data-qualifiers-per-group]").value);
+        const bestThird=Number(card.querySelector("[data-best-third]").value);
+        const thirdRequired=card.querySelector("[data-third-place-required]").checked;
+        if(!Number.isInteger(bestThird)||bestThird<0||bestThird>16){message.textContent="Best third-place qualifiers must be between 0 and 16.";return;}
+        button.disabled=true;message.textContent="Saving qualification settings...";
+        const payload={competition_age_category_id:linkId,qualifiers_per_group:qualifiers,best_third_place_qualifiers:bestThird,third_place_match_required:thirdRequired,is_active:true};
+        const {error:saveError}=await supabaseClient.schema("public").from("rtl_knockout_qualification_rules")
+          .upsert(payload,{onConflict:"competition_age_category_id"});
+        if(saveError){message.textContent="Settings were not saved. "+saveError.message;button.disabled=false;return;}
+        const {data:verified,error:verifyError}=await supabaseClient.schema("public").from("rtl_knockout_qualification_rules")
+          .select("qualifiers_per_group,best_third_place_qualifiers,third_place_match_required,is_active")
+          .eq("competition_age_category_id",linkId).maybeSingle();
+        if(verifyError||!verified||Number(verified.qualifiers_per_group)!==qualifiers||
+          Number(verified.best_third_place_qualifiers)!==bestThird||!!verified.third_place_match_required!==thirdRequired){
+          message.textContent="Saved settings could not be verified. "+(verifyError?.message||"Returned values differ.");
+        }else{
+          message.textContent="Qualification settings saved and verified. Automatic fixture generation remains disabled until bracket mapping QA passes.";
+        }
+        button.disabled=false;
+      });
+    });
+
+    fixtureList.innerHTML = fixtureRows.map(fixture => {
+      const comp = competitionsForOrg.find(item => String(item.id) === String(fixture.competition_id));
+      const dateLabel = fixture.kickoff_at ? new Date(fixture.kickoff_at).toLocaleString() : "Kick-off not set";
+      const elapsed = Number(fixture.clock_elapsed_seconds) || 0;
+      const period = fixture.match_period || "not_started";
+      const running = !!fixture.clock_started_at;
+      const shownSeconds = elapsed + (running ? Math.max(0,Math.floor((Date.now()-new Date(fixture.clock_started_at).getTime())/1000)) : 0);
+      const clockText = (period==="full_time"||period==="finished") ? (shownSeconds>=7200?"AET":"90:00") : String(Math.floor(shownSeconds/60)).padStart(2,"0") + ":" + String(shownSeconds%60).padStart(2,"0");
+      const periodLabels = {not_started:"Not started",first_half:"First half",half_time:"Half-time",second_half:"Second half",full_time:"Full-time",extra_time_first_half:"Extra time, first half",extra_time_half_time:"Extra-time half-time",extra_time_second_half:"Extra time, second half",after_extra_time:"After extra time",penalty_shootout:"Penalty shootout",finished:"Finished"};
+      const actionLabels = {start_first:"Kick-off",pause:"Pause clock",resume:"Resume clock",half_time:"Half-time",start_second:"Start second half",full_time:"Full-time",start_extra_time:"Start extra time",extra_time_break:"Extra-time half-time",start_extra_time_second:"Start second period",after_extra_time:"Finish extra time",start_penalties:"Start penalty shootout",finish:"Finish match"};
+      const actions = [];
+      if (period === "not_started") actions.push("start_first");
+      else if (period === "first_half") { if (running) actions.push("pause"); else actions.push("resume"); actions.push("half_time"); }
+      else if (period === "half_time") actions.push("start_second");
+      else if (period === "second_half") { if (running) actions.push("pause"); else actions.push("resume"); actions.push("full_time"); }
+      else if (period === "full_time") { actions.push("start_extra_time"); actions.push("start_penalties"); actions.push("finish"); }
+      else if (period === "extra_time_first_half") { if (running) actions.push("pause"); else actions.push("resume"); actions.push("extra_time_break"); }
+      else if (period === "extra_time_half_time") actions.push("start_extra_time_second");
+      else if (period === "extra_time_second_half") { if (running) actions.push("pause"); else actions.push("resume"); actions.push("after_extra_time"); }
+      else if (period === "after_extra_time") { actions.push("start_penalties"); actions.push("finish"); }
+      else if (period === "penalty_shootout") actions.push("finish");
+      const clockLabel = periodLabels[period] || period.replace(/_/g," ");
+      const actionMarkup = actions.map(action => '<button type="button" class="organiser-period-action" data-organiser-clock-action="' + action + '" data-fixture-id="' + escapeText(fixture.id) + '">' + actionLabels[action] + '</button>').join("");
+      return '<div class="admin-list-row" data-organiser-fixture-card="' + escapeText(fixture.id) + '" style="margin-top:12px">' +
+        '<strong>' + escapeText(teamNames.get(String(fixture.home_team_id)) || "Home team") +
+        ' vs ' + escapeText(teamNames.get(String(fixture.away_team_id)) || "Away team") + '</strong>' +
+        '<div class="admin-panel organiser-clock-panel"><strong>Live Match Clock: <span data-organiser-clock="' + escapeText(fixture.id) + '" data-elapsed="' + elapsed + '" data-started-at="' + escapeText(fixture.clock_started_at || "") + '">' + clockText + '</span></strong>' +
+        '<small>' + escapeText(running ? clockLabel : (period === "not_started" || period === "half_time" || period === "full_time" || period === "after_extra_time" || period === "penalty_shootout" ? clockLabel : "PAUSED · " + clockLabel)) + '</small>' +
+        '<div class="organiser-period-actions">' + actionMarkup + '</div>' +
+        '</div>' +
+        '<small>' + escapeText(comp?.name || "Competition") + ' · ' + escapeText(fixture.round_label || "Fixture") +
+        ' · ' + escapeText(dateLabel) + ' · ' + escapeText(fixture.venue || "Venue TBC") + '</small>' +
+        '<div class="fixture-actions"><button type="button" data-organiser-fixture-edit="' + escapeText(fixture.id) + '">Edit fixture</button>' +
+        '<button type="button" class="delete-fixture" data-organiser-fixture-delete="' + escapeText(fixture.id) + '">Delete fixture</button></div>' +
+        '<form class="admin-form organiser-event-form" data-organiser-event="' + escapeText(fixture.id) + '">' +
+        '<div class="match-event-tabs organiser-event-tabs" role="tablist" aria-label="Match event categories">' +
+          '<button type="button" class="selected" data-organiser-event-tab="goals">Goals</button><button type="button" data-organiser-event-tab="cards">Cards</button><button type="button" data-organiser-event-tab="subs">Substitutions</button><button type="button" data-organiser-event-tab="timeline">Timeline</button></div>' +
+        '<label>Team<select name="team_id" required><option value="">Select team</option>' +
+        fixtureTeams.filter(team=>[String(fixture.home_team_id),String(fixture.away_team_id)].includes(String(team.id))).map(team=>'<option value="'+escapeText(team.id)+'">'+escapeText(team.display_name)+'</option>').join("") +
+        '</select></label><input type="hidden" name="event_type" value="goal">' +
+        '<div data-organiser-event-fields><div class="event-tab-panel" data-organiser-event-panel="goals">' +
+          '<label>Goal type<select data-organiser-goal-type><option value="goal">Normal goal</option><option value="own_goal">Own goal</option><option value="penalty_scored">Penalty scored</option><option value="penalty_missed">Penalty missed</option></select></label>' +
+          '<label>Player<select name="player_id"><option value="">Select team first</option></select></label><label>Assist, optional<select name="player_assist"><option value="">No assist</option></select></label></div>' +
+        '<div class="event-tab-panel" data-organiser-event-panel="cards" hidden><label>Card type<select data-organiser-card-type><option value="yellow_card">Yellow card</option><option value="red_card">Red card</option></select></label><label>Player<select data-organiser-card-player><option value="">Select team first</option></select></label></div>' +
+        '<div class="event-tab-panel" data-organiser-event-panel="subs" hidden><label>Player coming on<select name="player_on"><option value="">Select team first</option></select></label><label>Player going off<select name="player_off"><option value="">Select team first</option></select></label></div>' +
+        '<div class="organiser-event-time-grid"><label>Minute<input type="number" name="minute" min="0" max="150" value="'+Math.floor(shownSeconds/60)+'" required></label><label>Added time<input type="number" name="added_minute" min="0" max="30" placeholder="Optional"></label></div>' +
+        '<label>Notes<input name="notes" maxlength="240" placeholder="Optional details"></label></div>' +
+        '<button type="submit">Add match event</button></form>' +
+        '<div class="admin-list">' +
+        (eventError ? '<small>Match events unavailable.</small>' :
+          (eventRows||[]).filter(row=>String(row.fixture_id)===String(fixture.id)).map(row=>{
+            const teamName=teamNames.get(String(row.team_id))||"Team";
+            const player=playerById.get(String(row.player_id));
+            return '<div class="admin-list-row"><strong>'+escapeText(String(row.event_type||"Event").replace(/_/g," ").toUpperCase())+'</strong><small>'+escapeText(String(row.minute??""))+(row.added_minute? "+"+escapeText(String(row.added_minute)):"")+"' · "+escapeText(teamName)+(player?" · "+escapeText(player.full_name):"")+(row.notes?" · "+escapeText(row.notes):"")+'</small></div>';
+          }).join("") || '<small>No match events recorded yet.</small>') +
+        '</div>' +
+        '<form class="admin-form" data-organiser-result="' + escapeText(fixture.id) + '">' +
+        '<label>Home score<input type="number" min="0" max="99" name="home_score" value="' + (fixture.home_score ?? 0) + '" required></label>' +
+        '<label>Away score<input type="number" min="0" max="99" name="away_score" value="' + (fixture.away_score ?? 0) + '" required></label>' +
+        '<label>Status<select name="status">' +
+        ['scheduled','live','half_time','completed','postponed','cancelled'].map(status =>
+          '<option value="' + status + '"' + (fixture.status === status ? ' selected' : '') + '>' + status.replace("_"," ") + '</option>'
+        ).join("") + '</select></label>' +
+        '<button type="submit">Save result</button></form></div>';
+    }).join("");
+
+    // Keep the live match overview in sync with the same fixture records used
+    // by the organiser's existing clock, event and result controls.
+    const liveMatchList = liveCentrePanel.querySelector("#organiser-live-match-list");
+    const liveFixtures = (fixtureRows || []).filter(row =>
+      ["live","half_time"].includes(String(row.status || "").toLowerCase()) ||
+      ["first_half","half_time","second_half","full_time","extra_time_first_half","extra_time_half_time","extra_time_second_half","after_extra_time","penalty_shootout"].includes(String(row.match_period || "").toLowerCase())
+    );
+    const centreFixtures = liveFixtures.length ? liveFixtures : (fixtureRows || []).filter(row =>
+      ["scheduled","not_started"].includes(String(row.status || "scheduled").toLowerCase())
+    ).slice(0,3);
+    if (!centreFixtures.length) {
+      liveMatchList.innerHTML = '<p class="muted">No live or upcoming fixtures are available.</p>';
+    } else {
+      liveMatchList.innerHTML = centreFixtures.map(item => {
+        const homeName = teamNames.get(String(item.home_team_id)) || "Home team";
+        const awayName = teamNames.get(String(item.away_team_id)) || "Away team";
+        const period = String(item.match_period || item.status || "scheduled").replace(/_/g," ");
+        const rawPeriod = String(item.match_period || "not_started").toLowerCase();
+        const isRunning = !!item.clock_started_at;
+        const nextAction = rawPeriod === "not_started" ? "start_first" :
+          rawPeriod === "first_half" ? (isRunning ? "pause" : "resume") :
+          rawPeriod === "half_time" ? "start_second" :
+          rawPeriod === "second_half" ? (isRunning ? "pause" : "resume") :
+          rawPeriod === "full_time" ? "start_extra_time" :
+          rawPeriod === "extra_time_first_half" ? (isRunning ? "pause" : "resume") :
+          rawPeriod === "extra_time_half_time" ? "start_extra_time_second" :
+          rawPeriod === "extra_time_second_half" ? (isRunning ? "pause" : "resume") :
+          rawPeriod === "after_extra_time" ? "start_penalties" :
+          rawPeriod === "penalty_shootout" ? "finish" : "none";
+        const nextActionLabel = ({start_first:"Kick-off",half_time:"Half-time",start_second:"Start second half",start_extra_time:"Start extra time",extra_time_break:"Extra-time half-time",start_extra_time_second:"Start second period",start_penalties:"Penalty shootout",finish:"Finish match",pause:"Pause clock",resume:"Resume clock"})[nextAction] || "";
+        const score = item.home_score !== null && item.home_score !== undefined &&
+          item.away_score !== null && item.away_score !== undefined
+          ? Number(item.home_score) + " - " + Number(item.away_score) : "vs";
+        const elapsed = Number(item.clock_elapsed_seconds) || 0;
+        const running = !!item.clock_started_at && !["half_time","finished","paused","not_started"].includes(String(item.match_period || ""));
+        const seconds = elapsed + (running ? Math.max(0,Math.floor((Date.now()-new Date(item.clock_started_at).getTime())/1000)) : 0);
+        const clock = String(Math.floor(seconds/60)).padStart(2,"0") + ":" + String(seconds%60).padStart(2,"0");
+        return '<div class="admin-list-row organiser-live-fixture" style="margin-top:10px"><strong>' +
+          escapeText(homeName) + ' <span style="padding:0 8px">' + escapeText(score) + '</span> ' + escapeText(awayName) +
+          '</strong><small>' + escapeText(period.toUpperCase()) + (liveFixtures.length ? ' · <span data-live-centre-clock data-elapsed="' + elapsed + '" data-started-at="' + escapeText(item.clock_started_at || "") + '">' + clock + '</span>' : '') +
+          (item.kickoff_at ? ' · ' + escapeText(new Date(item.kickoff_at).toLocaleString()) : '') +
+          '</small>' +
+          (nextAction !== "none" ? '<button type="button" class="organiser-period-action" data-organiser-clock-action="' + nextAction + '" data-fixture-id="' + escapeText(item.id) + '">' + nextActionLabel + '</button>' : '') +
+          '<button type="button" class="secondary-button" data-live-centre-open="' + escapeText(item.id) + '">More match controls</button></div>';
+      }).join("");
+      liveMatchList.querySelectorAll("[data-live-centre-open]").forEach(button => {
+        button.addEventListener("click", () => {
+          const card = fixtureList.querySelector('[data-organiser-fixture-card="' + button.dataset.liveCentreOpen + '"]');
+          if (card) card.scrollIntoView({behavior:"smooth",block:"center"});
+        });
+      });
+    }
+
+    if (matchdayPanel._clockTimer) clearInterval(matchdayPanel._clockTimer);
+    matchdayPanel._clockTimer = setInterval(() => {
+      fixtureList.querySelectorAll("[data-organiser-clock]").forEach(node => {
+        const startedAt = node.dataset.startedAt;
+        if (!startedAt) return;
+        const elapsedNow = Number(node.dataset.elapsed) + Math.max(0,Math.floor((Date.now()-new Date(startedAt).getTime())/1000));
+        node.textContent = String(Math.floor(elapsedNow/60)).padStart(2,"0") + ":" + String(elapsedNow%60).padStart(2,"0");
+      });
+      liveCentrePanel.querySelectorAll("[data-live-centre-clock]").forEach(node => {
+        const startedAt = node.dataset.startedAt;
+        if (!startedAt) return;
+        const elapsedNow = Number(node.dataset.elapsed) + Math.max(0,Math.floor((Date.now()-new Date(startedAt).getTime())/1000));
+        node.textContent = String(Math.floor(elapsedNow/60)).padStart(2,"0") + ":" + String(elapsedNow%60).padStart(2,"0");
+      });
+      const centreClock=liveCentrePanel.querySelector("#organiser-centre-clock");
+      if(centreClock?.dataset.startedAt){
+        const elapsedNow=Number(centreClock.dataset.elapsed)+Math.max(0,Math.floor((Date.now()-new Date(centreClock.dataset.startedAt).getTime())/1000));
+        centreClock.textContent=String(Math.floor(elapsedNow/60)).padStart(2,"0")+":"+String(elapsedNow%60).padStart(2,"0");
+      }
+    },1000);
+    fixtureList.querySelectorAll("[data-organiser-clock-action]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const fixture = fixtureRows.find(row => String(row.id) === String(button.dataset.fixtureId));
+        if (!fixture) return;
+        button.disabled = true;
+        const action = button.dataset.organiserClockAction;
+        const now = new Date().toISOString();
+        const storedPeriod = fixture.match_period || "not_started";
+        const baseElapsed = Number(fixture.clock_elapsed_seconds) || 0;
+        const period = storedPeriod === "paused" ? (baseElapsed < 2700 ? "first_half" : baseElapsed < 5400 ? "second_half" : baseElapsed < 6300 ? "extra_time_first_half" : "extra_time_second_half") : storedPeriod;
+        const runningSeconds = fixture.clock_started_at
+          ? Math.max(0,Math.floor((Date.now()-new Date(fixture.clock_started_at).getTime())/1000)) : 0;
+        const currentElapsed = baseElapsed + runningSeconds;
+        const limits = {half_time:45*60,full_time:90*60,extra_time_half_time:105*60,after_extra_time:120*60};
+        let patch = {};
+        if (action === "start_first") patch = {match_period:"first_half",clock_elapsed_seconds:0,clock_started_at:now,status:"live"};
+        else if (action === "pause") patch = {match_period:"paused",clock_elapsed_seconds:currentElapsed,clock_started_at:null};
+        else if (action === "resume") patch = {match_period:period,clock_started_at:now,status:"live"};
+        else if (action === "half_time") patch = {match_period:"half_time",clock_elapsed_seconds:limits.half_time,clock_started_at:null,status:"half_time"};
+        else if (action === "start_second") patch = {match_period:"second_half",clock_elapsed_seconds:limits.half_time,clock_started_at:now,status:"live"};
+        else if (action === "full_time") patch = {match_period:"full_time",clock_elapsed_seconds:limits.full_time,clock_started_at:null,status:"full_time"};
+        else if (action === "start_extra_time") patch = {match_period:"extra_time_first_half",clock_elapsed_seconds:limits.full_time,clock_started_at:now,status:"live"};
+        else if (action === "extra_time_break") patch = {match_period:"extra_time_half_time",clock_elapsed_seconds:limits.extra_time_half_time,clock_started_at:null,status:"half_time"};
+        else if (action === "start_extra_time_second") patch = {match_period:"extra_time_second_half",clock_elapsed_seconds:limits.extra_time_half_time,clock_started_at:now,status:"live"};
+        else if (action === "after_extra_time") patch = {match_period:"after_extra_time",clock_elapsed_seconds:limits.after_extra_time,clock_started_at:null,status:"full_time"};
+        else if (action === "start_penalties") patch = {match_period:"penalty_shootout",clock_elapsed_seconds:limits.after_extra_time,clock_started_at:null,status:"full_time"};
+        else if (action === "finish") patch = {match_period:"finished",clock_elapsed_seconds:currentElapsed,clock_started_at:null,status:"full_time"};
+        if (!Object.keys(patch).length) { fixtureMessage.textContent = "Unknown match clock action."; button.disabled = false; return; }
+        const {error:clockError} = await supabaseClient.schema("public").from("rtl_fixtures")
+          .update(patch).eq("id",fixture.id).in("competition_id",competitionsForOrg.map(comp=>comp.id));
+        if(clockError){fixtureMessage.textContent="Match clock update failed. "+clockError.message;button.disabled=false;return;}
+        fixtureMessage.textContent="Match clock updated.";
+        await refreshOrganiserFixtures();
+      });
+    });
+    fixtureList.querySelectorAll("[data-organiser-fixture-edit]").forEach(button => {
+      button.addEventListener("click", () => {
+        const item = fixtureRows.find(row => String(row.id) === String(button.dataset.organiserFixtureEdit));
+        if (!item) return;
+        fixtureCompetition.value = item.competition_id;
+        refreshFixtureTeamOptions();
+        fixtureHome.value = item.home_team_id;
+        fixtureAway.value = item.away_team_id;
+        matchdayPanel.querySelector("#organiser-fixture-round").value = item.round_label || "";
+        matchdayPanel.querySelector("#organiser-fixture-kickoff").value = item.kickoff_at ? new Date(item.kickoff_at).toISOString().slice(0,16) : "";
+        matchdayPanel.querySelector("#organiser-fixture-venue").value = item.venue || "";
+        matchdayPanel.querySelector("#organiser-fixture-edit-id").value = item.id;
+        matchdayPanel.querySelector("#organiser-fixture-submit").textContent = "Save fixture changes";
+        matchdayPanel.querySelector("#organiser-fixture-cancel").hidden = false;
+        fixtureMessage.textContent = "Editing fixture. Save your changes when ready.";
+        matchdayPanel.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+    });
+    fixtureList.querySelectorAll("[data-organiser-fixture-delete]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const item = fixtureRows.find(row => String(row.id) === String(button.dataset.organiserFixtureDelete));
+        if (!item || !confirm("Delete this fixture? Its match events and history may also be affected.")) return;
+        button.disabled = true;
+        const {error:deleteError} = await supabaseClient.schema("public").from("rtl_fixtures")
+          .delete().eq("id",item.id).in("competition_id",competitionsForOrg.map(comp=>comp.id));
+        if(deleteError){fixtureMessage.textContent="Fixture was not deleted. "+deleteError.message;button.disabled=false;return;}
+        fixtureMessage.textContent="Fixture deleted.";
+        await refreshOrganiserFixtures();
+      });
+    });
+    fixtureList.querySelectorAll("form[data-organiser-event]").forEach(form => {
+      form.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const button=form.querySelector('button[type="submit"]');if(!button)return;button.disabled=true;
+        const data=new FormData(form);
+        const {data:{user}}=await supabaseClient.auth.getUser();
+        const {error:insertError}=await supabaseClient.schema("public").from("rtl_match_events").insert({
+          fixture_id:form.dataset.organiserEvent,
+          event_type:String(data.get("event_type")),
+          team_id:String(data.get("team_id")),
+          player_id:String(data.get("player_id")||"")||null,
+          minute:Number(data.get("minute")),
+          added_minute:data.get("added_minute")?Number(data.get("added_minute")):null,
+          notes:(()=>{
+            const note=String(data.get("notes")||"").trim();
+            if(String(data.get("event_type"))!=="substitution")return note||null;
+            const on=playerById.get(String(data.get("player_on")||""))?.full_name||"Player coming on";
+            const off=playerById.get(String(data.get("player_off")||""))?.full_name||"Player going off";
+            return ["ON: "+on,"OFF: "+off,note].filter(Boolean).join(" · ");
+          })(),
+          recorded_by:user?.id||null
         });
         if(insertError){fixtureMessage.textContent="Match event was not saved. "+insertError.message;button.disabled=false;return;}
-        form.__rtlPendingEvent=null;
+        const eventType=String(data.get("event_type"));
+        const eventTeam=String(data.get("team_id"));
+        const selectedPeriod=String(fixture?.match_period||"not_started");
+        if(["goal","own_goal","penalty_scored"].includes(eventType)&&selectedPeriod!=="penalty_shootout"){
+          const {data:scoreRow,error:scoreReadError}=await supabaseClient.schema("public").from("rtl_fixtures")
+            .select("home_team_id,away_team_id,home_score,away_score").eq("id",form.dataset.organiserEvent).maybeSingle();
+          if(scoreReadError||!scoreRow){
+            fixtureMessage.textContent="Event saved, but the score could not be loaded. "+(scoreReadError?.message||"Fixture not found.");
+            button.disabled=false;await refreshOrganiserFixtures();return;
+          }
+          const scoringTeam=eventType==="own_goal"
+            ? (String(eventTeam)===String(scoreRow.home_team_id)?scoreRow.away_team_id:scoreRow.home_team_id)
+            : eventTeam;
+          const scorePatch=String(scoringTeam)===String(scoreRow.home_team_id)
+            ? {home_score:(Number(scoreRow.home_score)||0)+1}
+            : String(scoringTeam)===String(scoreRow.away_team_id)
+              ? {away_score:(Number(scoreRow.away_score)||0)+1}
+              : null;
+          if(!scorePatch){
+            fixtureMessage.textContent="Event saved, but its team does not match this fixture. Check the score manually.";
+            button.disabled=false;await refreshOrganiserFixtures();return;
+          }
+          const {error:scoreSaveError}=await supabaseClient.schema("public").from("rtl_fixtures")
+            .update(scorePatch).eq("id",form.dataset.organiserEvent);
+          if(scoreSaveError){
+            fixtureMessage.textContent="Event saved, but the score was not updated. "+scoreSaveError.message;
+            button.disabled=false;await refreshOrganiserFixtures();return;
+          }
+        }
         fixtureMessage.textContent="Match event added.";
         await refreshOrganiserFixtures();
       });
