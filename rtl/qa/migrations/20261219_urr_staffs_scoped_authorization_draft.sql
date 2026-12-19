@@ -53,6 +53,28 @@ create policy rtl_senior_management_assignments_global_admin
   using (public.rtl_is_competition_manager())
   with check (public.rtl_is_competition_manager());
 
+-- Assigned URR STAFFS users may read only their own assignment.
+drop policy if exists rtl_senior_management_assignments_self_read on public.rtl_senior_management_assignments;
+create policy rtl_senior_management_assignments_self_read
+  on public.rtl_senior_management_assignments
+  for select to authenticated
+  using (user_id = (select auth.uid()) and is_active);
+
+-- Assigned users may read the group metadata for their own active assignment.
+drop policy if exists rtl_senior_management_groups_assigned_read on public.rtl_senior_management_groups;
+create policy rtl_senior_management_groups_assigned_read
+  on public.rtl_senior_management_groups
+  for select to authenticated
+  using (
+    is_active and exists (
+      select 1
+      from public.rtl_senior_management_assignments a
+      where a.group_id = rtl_senior_management_groups.id
+        and a.user_id = (select auth.uid())
+        and a.is_active
+    )
+  );
+
 create or replace function public.rtl_is_urr_staff_for_competition(target_competition uuid)
 returns boolean
 language sql
