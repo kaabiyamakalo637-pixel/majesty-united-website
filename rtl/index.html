@@ -5392,7 +5392,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
     '<div id="organiser-live-match-list" hidden></div>';
   box.insertBefore(liveCentrePanel, matchdayPanel);
   const { data: fixtureTeamRows, error: fixtureTeamError } = await supabaseClient.schema("public").from("rtl_teams")
-    .select("id,competition_id,display_name,is_active").in("competition_id", competitionsForOrg.map(item => item.id)).order("display_name");
+    .select("id,competition_id,display_name,group_name,is_active").in("competition_id", competitionsForOrg.map(item => item.id)).order("display_name");
   if (fixtureTeamError) {
     console.error("Organiser fixture team options failed:", fixtureTeamError);
     fixtureList.innerHTML = '<p class="muted">Team options could not be loaded.</p>';
@@ -6018,36 +6018,59 @@ async function loadLeagueOrganiserDashboard(organizationId) {
     const tableByCompetition = new Map();
     competitionsForOrg.forEach(comp => {
       const compTeams = fixtureTeams.filter(team => String(team.competition_id) === String(comp.id));
-      const table = new Map(compTeams.map(team => [String(team.id), {
-        team: team.display_name, played: 0, won: 0, drawn: 0, lost: 0,
-        gf: 0, ga: 0, points: 0
-      }]));
-      (fixtureRows || []).filter(row => String(row.competition_id) === String(comp.id) &&
-        row.status === "completed" && row.home_score !== null && row.away_score !== null)
-        .forEach(row => {
-          const home = table.get(String(row.home_team_id));
-          const away = table.get(String(row.away_team_id));
-          if (!home || !away) return;
-          const hs = Number(row.home_score), as = Number(row.away_score);
-          home.played++; away.played++; home.gf += hs; home.ga += as; away.gf += as; away.ga += hs;
-          if (hs > as) { home.won++; home.points += 3; away.lost++; }
-          else if (hs < as) { away.won++; away.points += 3; home.lost++; }
-          else { home.drawn++; away.drawn++; home.points++; away.points++; }
-        });
-      const ranked = [...table.values()].sort((a,b) =>
-        b.points-a.points || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.team.localeCompare(b.team));
-      tableByCompetition.set(String(comp.id), ranked);
+      const groupedTeams = new Map();
+      compTeams.forEach(team => {
+        const label = String(team.group_name || "").trim() || "Overall";
+        if (!groupedTeams.has(label)) groupedTeams.set(label, []);
+        groupedTeams.get(label).push(team);
+      });
+      const pointsForWin = Number.isInteger(Number(comp.points_for_win)) && Number(comp.points_for_win) >= 0
+        ? Number(comp.points_for_win) : 3;
+      const groupTables = [];
+      groupedTeams.forEach((groupTeams, groupLabel) => {
+        const teamIdsInGroup = new Set(groupTeams.map(team => String(team.id)));
+        const table = new Map(groupTeams.map(team => [String(team.id), {
+          team: team.display_name, played: 0, won: 0, drawn: 0, lost: 0,
+          gf: 0, ga: 0, points: 0
+        }]));
+        (fixtureRows || []).filter(row => String(row.competition_id) === String(comp.id) &&
+          row.status === "completed" && row.home_score !== null && row.away_score !== null &&
+          teamIdsInGroup.has(String(row.home_team_id)) && teamIdsInGroup.has(String(row.away_team_id)))
+          .forEach(row => {
+            const home = table.get(String(row.home_team_id));
+            const away = table.get(String(row.away_team_id));
+            if (!home || !away) return;
+            const hs = Number(row.home_score), as = Number(row.away_score);
+            if (!Number.isFinite(hs) || !Number.isFinite(as) || hs < 0 || as < 0) return;
+            home.played++; away.played++; home.gf += hs; home.ga += as; away.gf += as; away.ga += hs;
+            if (hs > as) { home.won++; home.points += pointsForWin; away.lost++; }
+            else if (hs < as) { away.won++; away.points += pointsForWin; home.lost++; }
+            else { home.drawn++; away.drawn++; home.points++; away.points++; }
+          });
+        const ranked = [...table.values()].sort((a,b) =>
+          b.points-a.points || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.team.localeCompare(b.team));
+        groupTables.push({label:groupLabel,rows:ranked});
+      });
+      tableByCompetition.set(String(comp.id), groupTables);
     });
     matchdayPanel.querySelectorAll(".organiser-standings-panel").forEach(panel=>panel.remove());
     let standingsHtml = '<section class="admin-panel organiser-standings-panel"><h3>Results and league tables</h3>';
     competitionsForOrg.forEach(comp => {
-      const table = tableByCompetition.get(String(comp.id)) || [];
+      const groups = tableByCompetition.get(String(comp.id)) || [];
       standingsHtml += '<h4>' + escapeText(comp.name) + '</h4>';
-      standingsHtml += table.length
-        ? '<div class="table-scroll"><table class="data-table"><thead><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>' +
-          table.map((row,index) => '<tr><td>'+(index+1)+'</td><td>'+escapeText(row.team)+'</td><td>'+row.played+'</td><td>'+row.won+'</td><td>'+row.drawn+'</td><td>'+row.lost+'</td><td>'+row.gf+'</td><td>'+row.ga+'</td><td>'+(row.gf-row.ga)+'</td><td><strong>'+row.points+'</strong></td></tr>').join('') +
-          '</tbody></table></div>'
-        : '<p class="muted">The table will appear when teams and completed results are available.</p>';
+      if (!groups.length) {
+        standingsHtml += '<p class="muted">The table will appear when teams are registered.</p>';
+        return;
+      }
+      groups.forEach(group => {
+        standingsHtml += '<h5>' + escapeText(group.label === "Overall" ? "League table" : "Group " + group.label.replace(/^Group\s*/i,"")) + '</h5>';
+        const table = group.rows;
+        standingsHtml += table.length
+          ? '<div class="table-scroll"><table class="data-table"><thead><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>' +
+            table.map((row,index) => '<tr><td>'+(index+1)+'</td><td>'+escapeText(row.team)+'</td><td>'+row.played+'</td><td>'+row.won+'</td><td>'+row.drawn+'</td><td>'+row.lost+'</td><td>'+row.gf+'</td><td>'+row.ga+'</td><td>'+(row.gf-row.ga)+'</td><td><strong>'+row.points+'</strong></td></tr>').join('') +
+            '</tbody></table></div>'
+          : '<p class="muted">The table will appear when teams and completed results are available.</p>';
+      });
     });
     standingsHtml += '</section>';
     fixtureArchive.insertAdjacentHTML("beforebegin", standingsHtml);
