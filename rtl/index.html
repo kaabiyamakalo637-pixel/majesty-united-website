@@ -1123,6 +1123,28 @@ let supabaseClient = null;
     return [...rows.values()].sort((a,b)=>b.points-a.points||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.team.localeCompare(b.team))
       .map((row,index)=>({...row,position:index+1,goal_difference:row.gf-row.ga}));
   }
+  // Builds a seeded league-phase play-off and round-of-16 pathway from ranked positions.
+  function rtlBuildLeaguePlayoffBracket(rankedRows,directPlaces,playoffPlaces){
+    const direct=Number(directPlaces),playoffs=Number(playoffPlaces);
+    const rows=rankedRows||[];
+    if(!Number.isInteger(direct)||!Number.isInteger(playoffs)||direct<1||playoffs<2||playoffs%2!==0||
+      direct+playoffs>rows.length){
+      throw new Error("Choose at least one direct qualifier and an even number of play-off qualifiers within the ranked team list.");
+    }
+    const playoffRows=rows.slice(direct,direct+playoffs);
+    const matches=[];
+    for(let i=0;i<playoffRows.length/2;i++){
+      const high=playoffRows[i],low=playoffRows[playoffRows.length-1-i];
+      matches.push({seed:i+1,high_seed:high.position,low_seed:low.position,high_team:high.team,low_team:low.team});
+    }
+    return {
+      direct:rows.slice(0,direct).map(row=>({seed:row.position,team:row.team})),
+      play_offs:matches,
+      round_of_16:direct===8&&playoffs===16?rows.slice(0,8).map((row,index)=>({
+        seed:row.position,team:row.team,opponent_playoff_seed:playoffs/2-index
+      })):[]
+    };
+  }
   function labelLeague(id){
     const key=String(id??"").toLowerCase();
     const competition=competitions.find(item =>
@@ -5111,7 +5133,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           leaguePhaseLinks.map(link=>'<option value="'+escapeText(link.id)+'">'+escapeText(competitionsForOrg.find(c=>String(c.id)===String(link.competition_id))?.name||"Competition")+' · '+escapeText(organiserAgeNameById.get(String(link.age_category_id))||"Age category")+'</option>').join("")+
           '</select></label><label>Matches per team<select data-league-preview-rounds>'+Array.from({length:Math.max(1,teams.filter(t=>leaguePhaseLinks.some(link=>String(link.id)===String(t.competition_age_category_id))).length-1)},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("")+'</select></label>'+
           '<label>Direct qualification places<input type="number" min="1" max="20" value="8" data-league-direct-places></label>'+
-          '<label>Play-off places<input type="number" min="0" max="20" value="8" data-league-playoff-places></label>'+
+          '<label>Play-off places<input type="number" min="0" max="20" value="16" data-league-playoff-places></label>'+
           '<button type="button" data-build-league-preview>Generate preview</button><div data-league-preview-output aria-live="polite"></div>'
           :'<p class="muted">No active league-phase competition formats are configured. Database support and activation are pending.</p>');
       teamPanel.after(leaguePreviewPanel);
@@ -5156,9 +5178,21 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         const playoffPlaces=Math.max(0,Math.min(selectedTeams.length-directPlaces,Number(leaguePreviewPanel.querySelector("[data-league-playoff-places]").value)||0));
         const standingsHtml='<h4>Current league standings</h4><div class="table-scroll"><table class="data-table"><thead><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th><th>Route</th></tr></thead><tbody>'+
           leagueTable.map(row=>'<tr><td>'+row.position+'</td><td>'+escapeText(row.team)+'</td><td>'+row.played+'</td><td>'+row.won+'</td><td>'+row.drawn+'</td><td>'+row.lost+'</td><td>'+row.goal_difference+'</td><td>'+row.points+'</td><td>'+(row.position<=directPlaces?'Direct qualification':row.position<=directPlaces+playoffPlaces?'Play-off':'Outside places')+'</td></tr>').join("")+'</tbody></table></div>';
+        let bracketHtml="";
+        try{
+          const bracket=rtlBuildLeaguePlayoffBracket(leagueTable,directPlaces,playoffPlaces);
+          bracketHtml='<h4>Play-off draw</h4><div class="admin-list">'+bracket.play_offs.map(match=>
+            '<div class="admin-list-row"><strong>'+escapeText(match.high_team)+' (#'+match.high_seed+') vs '+escapeText(match.low_team)+' (#'+match.low_seed+')</strong></div>').join("")+'</div>';
+          if(bracket.round_of_16.length){
+            bracketHtml+='<h4>Round of 16 pathway</h4><div class="admin-list">'+bracket.round_of_16.map(match=>
+              '<div class="admin-list-row"><strong>'+escapeText(match.team)+' (#'+match.seed+') vs Play-off winner '+match.opponent_playoff_seed+'</strong></div>').join("")+'</div>';
+          }else{
+            bracketHtml+='<p class="muted">Round-of-16 mapping is generated only for the standard 8 direct plus 16 play-off configuration. Other qualification totals need an explicit bracket rule.</p>';
+          }
+        }catch(err){bracketHtml='<p class="muted">Bracket preview unavailable: '+escapeText(err.message||"Invalid qualification places")+'</p>';}
         previewOutput.innerHTML='<p><strong>'+selectedTeams.length+' teams · '+rounds.length+' rounds · '+rounds.reduce((sum,round)=>sum+round.length,0)+' fixtures</strong></p>'+
           (collisionCount?'<p class="muted">Stopped: '+collisionCount+' pairing collisions with existing fixtures. Review existing fixtures before proceeding.</p>':'<p class="muted">No existing opponent-pair collisions detected. This is a preview only. Fixture creation is not enabled.</p>')+
-          '<p class="muted">Qualification places use completed results only. Tie-break order is points, goal difference, goals scored, then team name. Head-to-head and fair-play are not included.</p>'+standingsHtml+html;
+          '<p class="muted">Qualification places use completed results only. Tie-break order is points, goal difference, goals scored, then team name. Head-to-head and fair-play are not included.</p>'+standingsHtml+bracketHtml+html;
       });
       // Player registrations are owned by an organisation, not by a competition.
       // Scope organiser review through approved competition entries so clubs from
