@@ -6189,17 +6189,20 @@ async function loadLeagueOrganiserDashboard(organizationId) {
             return;
           }
           button.disabled=true;
-          const {data:{user}}=await supabaseClient.auth.getUser();
           const selectedOutcome=button.dataset.organiserShootoutOutcome;
           const outcomeNote=selectedOutcome==="penalty_saved"?"Saved by goalkeeper · Penalty shootout":selectedOutcome==="penalty_missed"?"Missed · Penalty shootout":"Scored · Penalty shootout";
-          const {error:saveError}=await supabaseClient.schema("public").from("rtl_match_events").insert({
-            fixture_id:fixture.id,event_type:selectedOutcome,team_id:teamId,
-            player_id:playerId,minute:120,notes:outcomeNote,recorded_by:user?.id||null
+          const signature=JSON.stringify({fixtureId:fixture.id,teamId,playerId,selectedOutcome});
+          if(button.__rtlPendingShootout?.signature!==signature)button.__rtlPendingShootout={id:crypto.randomUUID(),signature};
+          const {error:saveError}=await supabaseClient.schema("public").rpc("rtl_record_match_event_atomic",{
+            p_client_event_id:button.__rtlPendingShootout.id,p_fixture_id:fixture.id,
+            p_event_type:selectedOutcome,p_team_id:teamId,p_player_id:playerId,
+            p_related_player_id:null,p_minute:120,p_added_minute:0,p_notes:outcomeNote,p_event_second:0
           });
           if(saveError){
             if(shootoutMessage)shootoutMessage.textContent="Penalty could not be recorded. "+saveError.message;
             button.disabled=false;return;
           }
+          button.__rtlPendingShootout=null;
           if(shootoutMessage)shootoutMessage.textContent="Kick saved. Loading the next team and player...";
           fixtureMessage.textContent="Penalty kick recorded.";
           await refreshOrganiserFixtures();
