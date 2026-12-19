@@ -245,6 +245,11 @@
 .public-lineup-team h4 small{color:var(--muted,#aaa);font-size:12px;font-weight:600}
 .public-lineup-list{display:grid;grid-template-columns:1fr;gap:5px;margin:0;padding:0;list-style:none;counter-reset:none}
 .public-lineup-player{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 9px;border-radius:8px;background:rgba(128,128,128,.10)}
+.public-lineup-photo{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;background:#252a30}
+.detail-team-crest{display:block;width:46px;height:46px;object-fit:contain;padding:3px;border-radius:8px;background:#fff}
+.detail-scoreline>div{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.detail-scoreline>div strong{text-align:center}
+
 .public-lineup-number{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:7px;background:#a71925;color:#fff;font-size:12px;font-weight:900}
 .public-lineup-name{min-width:0;flex:1;font-size:13px;font-weight:650;overflow-wrap:anywhere}
 .public-lineup-badges{display:flex;gap:4px;flex:0 0 auto}
@@ -1251,6 +1256,40 @@ let supabaseClient = null;
     profile.scrollIntoView({behavior:"smooth",block:"nearest"});
   }
 
+
+  const rtlPublicPhotoUrlCache=new Map();
+  async function getRtlPublicPlayerPhoto(path){
+    if(!path||!supabaseClient?.storage)return "";
+    const key=String(path);
+    const cached=rtlPublicPhotoUrlCache.get(key);
+    if(cached&&cached.expires>Date.now())return cached.url;
+    try{
+      const {data,error}=await supabaseClient.storage.from("rtl-player-photos").createSignedUrl(key,3600);
+      if(error||!data?.signedUrl)return "";
+      rtlPublicPhotoUrlCache.set(key,{url:data.signedUrl,expires:Date.now()+3300000});
+      return data.signedUrl;
+    }catch(error){console.warn("Public player photo unavailable:",error);return "";}
+  }
+  async function loadPublicMatchCrests(fixtureId){
+    if(!fixtureId||!supabaseClient)return;
+    const [{data:fixture,error:fixtureError}]=await Promise.all([
+      supabaseClient.schema("public").from("rtl_fixtures").select("home_team_id,away_team_id").eq("id",fixtureId).maybeSingle()
+    ]);
+    if(fixtureError||!fixture)return;
+    const ids=[fixture.home_team_id,fixture.away_team_id].filter(Boolean);
+    const {data:teams,error}=await supabaseClient.schema("public").from("rtl_teams").select("id,display_name,crest_url").in("id",ids);
+    if(error)return;
+    const byId=new Map((teams||[]).map(team=>[String(team.id),team]));
+    [[fixture.home_team_id,"detail-home-badge"],[fixture.away_team_id,"detail-away-badge"]].forEach(([teamId,nodeId])=>{
+      const node=document.getElementById(nodeId),team=byId.get(String(teamId));
+      if(!node||!team)return;
+      node.innerHTML=team.crest_url?'<img class="detail-team-crest" src="'+escapeText(team.crest_url)+'" alt="'+escapeText(team.display_name||"Team")+' crest" loading="lazy">':escapeText(initials(team.display_name||"Team"));
+    });
+    const home=byId.get(String(fixture.home_team_id)),away=byId.get(String(fixture.away_team_id));
+    if(home)document.getElementById("detail-home").textContent=home.display_name||"Home team";
+    if(away)document.getElementById("detail-away").textContent=away.display_name||"Away team";
+  }
+
   async function renderPublicLineups(fixtureId){
     const box=document.getElementById("detail-lineups");
     if(!box||!fixtureId)return;
@@ -1280,8 +1319,15 @@ let supabaseClient = null;
     const substitutionPlayerIds=[...(substitutions||[]).flatMap(row=>[row.player_id,row.related_player_id]),...[]].filter(Boolean);
     const playerIds=[...new Set([...approvedSelections.map(row=>row.player_id),...substitutionPlayerIds].filter(Boolean))];
     const {data:players,error:playerError}=await supabaseClient.schema("public").from("rtl_players")
-      .select("id,full_name,primary_position").in("id",playerIds);
+      .select("id,full_name,primary_position,player_photo_path,public_profile_approved,guardian_consent_at,date_of_birth").in("id",playerIds);
     if(playerError){console.error("Public RTL line-up player lookup failed:",playerError);box.innerHTML='<h2>Team line-ups</h2><p class="muted">Player details could not be loaded.</p>';return;}
+    await Promise.all((players||[]).map(async player=>{
+      const dob=player.date_of_birth?new Date(player.date_of_birth+"T00:00:00Z"):null;
+      const adult=dob&&!Number.isNaN(dob.getTime())&&dob<=new Date(Date.now()-18*365.2425*86400000);
+      if(player.public_profile_approved===true&&(adult||!!player.guardian_consent_at)){
+        player.public_photo_url=await getRtlPublicPlayerPhoto(player.player_photo_path);
+      }
+    }));
     const teamMap=new Map((teams||[]).map(row=>[String(row.id),row.display_name||"Team"]));
     const teamCrestMap=new Map((teams||[]).map(row=>[String(row.id),row.crest_url||""]));
     const playerMap=new Map((players||[]).map(row=>[String(row.id),row]));
@@ -1302,7 +1348,8 @@ let supabaseClient = null;
       const playerRow=(row,index)=> {
         const player=playerMap.get(String(row.player_id))||{};
         const badges=(row.is_goalkeeper?'<span class="public-lineup-badge goalkeeper">GK</span>':"")+(row.is_captain?'<span class="public-lineup-badge captain">C</span>':"");
-        return '<li class="public-lineup-player"><span class="public-lineup-number">'+escapeText(row.shirt_number??"")+'</span><span class="public-lineup-name">'+escapeText(player.full_name||"Player")+'</span><span class="public-lineup-badges">'+badges+'</span></li>';
+        const photo=player.public_photo_url?'<img class="public-lineup-photo" src="'+escapeText(player.public_photo_url)+'" alt="'+escapeText(player.full_name||"Player")+'" loading="lazy">':"";
+        return '<li class="public-lineup-player"><span class="public-lineup-number">'+escapeText(row.shirt_number??"")+'</span>'+photo+'<span class="public-lineup-name">'+escapeText(player.full_name||"Player")+'</span><span class="public-lineup-badges">'+badges+'</span></li>';
       };
       const startersHtml=starters.length?'<ol class="public-lineup-list">'+starters.map(playerRow).join("")+'</ol>':'<p class="muted">No starting players submitted.</p>';
       const subsHtml=substitutes.length?'<ol class="public-lineup-list public-lineup-subs">'+substitutes.map(playerRow).join("")+'</ol>':'<p class="muted">No substitutes selected.</p>';
@@ -1401,7 +1448,7 @@ let supabaseClient = null;
     document.querySelectorAll("[data-detail-tab]").forEach(btn=>btn.classList.toggle("selected",btn.dataset.detailTab==="events"));
     document.querySelectorAll(".detail-panel").forEach(panel=>panel.hidden=panel.id!=="detail-events");
     openPage("match-detail");
-    if(data.fixtureId){renderPublicLineups(data.fixtureId);renderPublicMatchEvents(data.fixtureId);renderPublicMatchStats(data.fixtureId);}
+    if(data.fixtureId){loadPublicMatchCrests(data.fixtureId);renderPublicLineups(data.fixtureId);renderPublicMatchEvents(data.fixtureId);renderPublicMatchStats(data.fixtureId);}
   }
   function openMatchFromElement(card){
     if(card.dataset.managedFixtureId){
