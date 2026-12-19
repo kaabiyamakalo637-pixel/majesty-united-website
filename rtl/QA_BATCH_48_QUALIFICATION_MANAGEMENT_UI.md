@@ -497,3 +497,37 @@ Read-only inspection of newer staging project `rmftoabjghnhqmueyvos` confirmed:
 - Verify organisers, RTL staff and assigned officials can save ratings, while unauthorised accounts are rejected.
 - Verify public visitors only see ratings for published fixtures.
 - Browser-test compact line-ups and rating badges on mobile.
+## Batch 67: Match event integrity and single-write score updates
+
+### Live database inspection, read-only
+- Inspected the newer staging database event table, constraints and RLS policies. No data or schema was changed.
+- Existing rtl_match_events permits the eight expected event types: goal, own_goal, penalty_scored, penalty_missed, penalty_saved, yellow_card, red_card and substitution.
+- Existing event rows have no client_event_id or event_second columns. The atomic event migration remains pending.
+- Existing RLS includes public reads for published fixtures, competition manager writes, assigned official inserts and organiser management for owned competitions.
+
+### Implemented in the QA branch
+- Extended the review-only atomic RPC draft with strict event-type, fixture-team, player team-sheet and event-time validation.
+- Goal assists must be a different player on the scoring team.
+- Substitutions must reference two different players on the same team. Database checks reject a player already on the pitch coming on and a player not currently on the pitch going off.
+- Existing fixture row locking and client event idempotency remain in place.
+- Penalty shootout goals no longer increment the regulation/extra-time fixture score. The RPC distinguishes shootout penalty events by their explicit shootout note.
+- Routed the League Organiser event form through the atomic RPC. Removed its former separate score read and score update path.
+- Routed organiser shootout kicks through the same atomic RPC.
+- Added the optional assist selector to the organiser event form.
+- Match event lists now sort by minute, added time, seconds and creation time.
+- Audited the app source. No direct rtl_match_events insert calls remain. The three active event save paths use the atomic RPC.
+
+### Verification
+- Read-only inspection of the staging database table constraints and RLS policies completed.
+- Source audit confirms no direct rtl_match_events insert remains.
+- Verified organiser event form and shootout handlers call rtl_record_match_event_atomic.
+- Verified assist and substitution parameters, event type validation, team-sheet membership checks, substitution active-state checks, shootout score exclusion and timeline ordering in source.
+- No database migration was executed. No live event writes were performed.
+- No browser, authenticated role-session or end-to-end tournament tests were run.
+
+### Outstanding
+- Apply the reviewed event foundation to an isolated QA database only after migration review and policy checks.
+- Test simultaneous duplicate submissions, retry after network loss and mismatched idempotency payloads.
+- Test organiser, RTL staff and assigned official permissions against actual sessions.
+- Test a complete match with goals, own goals, assists, cards, substitutions, extra time and shootout. Confirm regulation score and shootout score remain separate.
+- Reconcile old fixtures whose scores were manually entered or whose event history predates atomic score updates.
