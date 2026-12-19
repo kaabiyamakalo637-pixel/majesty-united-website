@@ -451,3 +451,49 @@ Read-only inspection of newer staging project `rmftoabjghnhqmueyvos` confirmed:
 - Test concurrent fixture and event notifications in a browser session.
 - Verify Realtime reconnect behaviour and polling operation during network loss.
 - Confirm public event and lineup refresh permissions with anon and authenticated sessions.
+
+## Batch 66: Match event detail, assists, player ratings and compact line-ups
+
+### User requirements from visual references
+- Record match events with clear player attribution and match time.
+- Record goals and link an assisting player.
+- Give authorised match staff and competition organisers a player rating workflow.
+- Display player ratings beside player names in public line-ups.
+- Remove the full-pitch presentation. Keep compact team line-up lists.
+
+### Implemented in the QA branch
+- Added an optional assist selector to normal goal recording.
+- The scorer and assister must be different players.
+- The assisting player is stored in the existing related_player_id field. No new match-event column is needed for assists.
+- The existing atomic event RPC receives the assister ID, so its idempotency payload includes the assist.
+- Admin and public event timelines identify the scorer and assist.
+- Added a Ratings tab to the Match Events workspace.
+- The rating editor loads both teams' saved matchday players and existing ratings.
+- Staff enter ratings from 1.0 to 10.0 in 0.1 increments.
+- Ratings save per fixture and player. Repeated saves update the same rating instead of creating duplicates.
+- Public line-ups display the saved rating beside each player.
+- Full-pitch presentation is hidden. Team line-up lists remain available.
+
+### Review-only database draft
+- Added public.rtl_match_player_ratings.
+- Unique constraint: one rating per fixture and player.
+- Rating constraint: 1.0 to 10.0.
+- Public SELECT is limited to published fixtures in published competitions.
+- INSERT and UPDATE are limited to competition managers, assigned youth officials and authorised competition organisers.
+- Every rating records the staff user who submitted it.
+- Migration remains review-only and ends with rollback. It has not been executed.
+
+### Verification
+- 17/17 source assertions passed after fetching the committed HTML and SQL draft from GitHub.
+- Verified assist selector, fixture lineup options, scorer/assister validation, atomic RPC parameter, admin/public assist display, rating controls, load/save functions, upsert, public rating lookup, rating badge, full-pitch suppression, rating schema, range constraint, role policies and rollback.
+- No browser runtime test or role-session test was run.
+- Rating persistence and public rating display remain pending until the migration is applied to an isolated QA database.
+- Existing match event storage and atomic RPC are also not installed in the inspected newer staging database. Event recording remains pending until the event foundation migration is reviewed and applied in an isolated QA database.
+- No database changes or production deployment were made.
+
+### Outstanding
+- Test goal plus assist saves and idempotent retries against the installed atomic RPC.
+- Test own goals, penalty events, cards and substitutions end to end.
+- Verify organisers, RTL staff and assigned officials can save ratings, while unauthorised accounts are rejected.
+- Verify public visitors only see ratings for published fixtures.
+- Browser-test compact line-ups and rating badges on mobile.
