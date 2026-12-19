@@ -1066,17 +1066,21 @@ let supabaseClient = null;
     if(rotation.length%2)rotation.push(null);
     const roundCount=rotation.length-1;
     const homeCount=new Map(ids.map(id=>[id,0]));
+    const awayCount=new Map(ids.map(id=>[id,0]));
     const rounds=[];
     for(let round=0;round<Math.min(requested,roundCount);round++){
       const pairs=[];
       for(let i=0;i<rotation.length/2;i++){
         const left=rotation[i],right=rotation[rotation.length-1-i];
         if(left===null||right===null)continue;
-        const leftHome=homeCount.get(left),rightHome=homeCount.get(right);
-        const preferLeft=leftHome<=rightHome;
+        const leftScore=[homeCount.get(left),-awayCount.get(left),(round+i)%2];
+        const rightScore=[homeCount.get(right),-awayCount.get(right),(round+i+1)%2];
+        const preferLeft=leftScore[0]<rightScore[0] || (leftScore[0]===rightScore[0] &&
+          (leftScore[1]<rightScore[1] || (leftScore[1]===rightScore[1] && leftScore[2]<rightScore[2])));
         const home=preferLeft?left:right,away=preferLeft?right:left;
         pairs.push({home_team_id:home,away_team_id:away,round_number:round+1});
         homeCount.set(home,homeCount.get(home)+1);
+        awayCount.set(away,awayCount.get(away)+1);
       }
       rounds.push(pairs);
       const fixed=rotation[0];
