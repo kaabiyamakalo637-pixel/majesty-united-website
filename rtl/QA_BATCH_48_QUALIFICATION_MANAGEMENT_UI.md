@@ -367,3 +367,31 @@ Read-only inspection of newer staging project `rmftoabjghnhqmueyvos` confirmed:
 - Browser tests, authenticated role-session tests, concurrent event tests, network-loss retry tests and actual Realtime delivery tests remain pending.
 - The app-side fix depends on applying and validating the migration draft before use. Until then, the RPC and new columns do not exist in the database, so the updated event-save path is not deployable.
 - The existing role policies must permit the caller to insert the event and update the fixture score. This has not yet been proven in authenticated sessions.
+
+
+## Batch 63: Public live event updates, player photos and team crests
+
+### Live event delivery
+- Retained the Supabase Realtime subscriptions for public fixture and match-event changes. Staff, organisers and assigned officials write to the same public match tables, so permitted changes trigger the public match centre refresh.
+- Retained three-second polling as a fallback if Realtime is disconnected or unavailable.
+- The live match refresh now reloads event timeline, line-ups and team crests.
+
+### Team crests
+- Match detail scorecard now loads each fixture team's `crest_url` and displays the crest beside the team name.
+- Public line-up headers and event timeline team headers also display the crest.
+- Existing public `rtl-team-crests` bucket and crest URL approach are reused. No new storage service or bucket was created.
+
+### Player photos and privacy
+- Public line-up and event queries now request the player photo path, profile-publication approval, date of birth and guardian-consent timestamp.
+- The UI requests a one-hour signed URL from the existing private `rtl-player-photos` bucket only when the profile is approved and the player is an adult or guardian consent is recorded.
+- Signed URLs are cached in memory to avoid requesting a new URL on each three-second live refresh.
+- The migration draft adds a storage SELECT policy scoped to approved player profiles appearing in approved, public line-ups for published fixtures. The private bucket remains private.
+- No photo is shown when the profile approval or consent condition fails.
+
+### QA classification
+- Static source checks: passed for Realtime refresh, polling fallback, crest rendering, signed-photo URL flow, approval/consent gating and storage-policy scope.
+- Database migration: draft only, not executed.
+- Browser image rendering and signed URL access tests: pending.
+- Anonymous/authenticated storage policy tests: pending.
+- Realtime event delivery under live staff/organiser sessions: pending.
+- No database changes or deployment were performed.
