@@ -6766,53 +6766,32 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         event.preventDefault();
         const button=form.querySelector('button[type="submit"]');if(!button)return;button.disabled=true;
         const data=new FormData(form);
-        const {data:{user}}=await supabaseClient.auth.getUser();
-        const {error:insertError}=await supabaseClient.schema("public").from("rtl_match_events").insert({
-          fixture_id:form.dataset.organiserEvent,
-          event_type:String(data.get("event_type")),
-          team_id:String(data.get("team_id")),
-          player_id:String(data.get("player_id")||"")||null,
-          minute:Number(data.get("minute")),
-          added_minute:data.get("added_minute")?Number(data.get("added_minute")):null,
-          notes:(()=>{
-            const note=String(data.get("notes")||"").trim();
-            if(String(data.get("event_type"))!=="substitution")return note||null;
-            const on=playerById.get(String(data.get("player_on")||""))?.full_name||"Player coming on";
-            const off=playerById.get(String(data.get("player_off")||""))?.full_name||"Player going off";
-            return ["ON: "+on,"OFF: "+off,note].filter(Boolean).join(" · ");
-          })(),
-          recorded_by:user?.id||null
-        });
-        if(insertError){fixtureMessage.textContent="Match event was not saved. "+insertError.message;button.disabled=false;return;}
         const eventType=String(data.get("event_type"));
         const eventTeam=String(data.get("team_id"));
-        const selectedPeriod=String(fixture?.match_period||"not_started");
-        if(["goal","own_goal","penalty_scored"].includes(eventType)&&selectedPeriod!=="penalty_shootout"){
-          const {data:scoreRow,error:scoreReadError}=await supabaseClient.schema("public").from("rtl_fixtures")
-            .select("home_team_id,away_team_id,home_score,away_score").eq("id",form.dataset.organiserEvent).maybeSingle();
-          if(scoreReadError||!scoreRow){
-            fixtureMessage.textContent="Event saved, but the score could not be loaded. "+(scoreReadError?.message||"Fixture not found.");
-            button.disabled=false;await refreshOrganiserFixtures();return;
-          }
-          const scoringTeam=eventType==="own_goal"
-            ? (String(eventTeam)===String(scoreRow.home_team_id)?scoreRow.away_team_id:scoreRow.home_team_id)
-            : eventTeam;
-          const scorePatch=String(scoringTeam)===String(scoreRow.home_team_id)
-            ? {home_score:(Number(scoreRow.home_score)||0)+1}
-            : String(scoringTeam)===String(scoreRow.away_team_id)
-              ? {away_score:(Number(scoreRow.away_score)||0)+1}
-              : null;
-          if(!scorePatch){
-            fixtureMessage.textContent="Event saved, but its team does not match this fixture. Check the score manually.";
-            button.disabled=false;await refreshOrganiserFixtures();return;
-          }
-          const {error:scoreSaveError}=await supabaseClient.schema("public").from("rtl_fixtures")
-            .update(scorePatch).eq("id",form.dataset.organiserEvent);
-          if(scoreSaveError){
-            fixtureMessage.textContent="Event saved, but the score was not updated. "+scoreSaveError.message;
-            button.disabled=false;await refreshOrganiserFixtures();return;
-          }
-        }
+        const playerOn=String(data.get("player_on")||"");
+        const playerOff=String(data.get("player_off")||"");
+        const playerId=eventType==="substitution"?playerOn:String(data.get("player_id")||"");
+        const relatedPlayerId=eventType==="substitution"?playerOff:(eventType==="goal"?String(data.get("player_assist")||""): "");
+        if(!eventTeam||!playerId){fixtureMessage.textContent="Select the team and player first.";button.disabled=false;return;}
+        if(eventType==="substitution"&&(!playerOn||!playerOff||playerOn===playerOff)){fixtureMessage.textContent="Choose two different players for the substitution.";button.disabled=false;return;}
+        if(eventType==="goal"&&relatedPlayerId===playerId){fixtureMessage.textContent="The scorer and assister must be different.";button.disabled=false;return;}
+        const minute=Number(data.get("minute")),addedMinute=Number(data.get("added_minute")||0);
+        if(!Number.isInteger(minute)||minute<0||minute>150||!Number.isInteger(addedMinute)||addedMinute<0||addedMinute>30){fixtureMessage.textContent="Enter a valid match minute and added time.";button.disabled=false;return;}
+        const note=String(data.get("notes")||"").trim();
+        const onName=playerById.get(playerOn)?.full_name||"Player coming on";
+        const offName=playerById.get(playerOff)?.full_name||"Player going off";
+        const notes=eventType==="substitution"?["ON: "+onName,"OFF: "+offName,note].filter(Boolean).join(" · "):(note||null);
+        const eventPayload={fixtureId:form.dataset.organiserEvent,eventType,eventTeam,playerId,relatedPlayerId,minute,addedMinute,notes};
+        const eventSignature=JSON.stringify(eventPayload);
+        if(form.__rtlPendingEvent?.signature!==eventSignature)form.__rtlPendingEvent={id:crypto.randomUUID(),signature:eventSignature};
+        const {error:insertError}=await supabaseClient.schema("public").rpc("rtl_record_match_event_atomic",{
+          p_client_event_id:form.__rtlPendingEvent.id,p_fixture_id:form.dataset.organiserEvent,
+          p_event_type:eventType,p_team_id:eventTeam,p_player_id:playerId,
+          p_related_player_id:relatedPlayerId||null,p_minute:minute,p_added_minute:addedMinute,
+          p_notes:notes,p_event_second:0
+        });
+        if(insertError){fixtureMessage.textContent="Match event was not saved. "+insertError.message;button.disabled=false;return;}
+        form.__rtlPendingEvent=null;
         fixtureMessage.textContent="Match event added.";
         await refreshOrganiserFixtures();
       });
