@@ -13,7 +13,7 @@ Status: Drafted and committed to the isolated GitHub QA branch. Not deployed. No
 
 ## Important limitations
 - The draft requires equal eligible kicker counts. It does not implement the IFAB reduction-to-equate procedure.
-- The shootout function assumes home team kicks first. UI and persisted state must expose this consistently.
+- The shootout function has no fixed first team. An authorised match official/organiser records the toss winner and their choice. The database derives and stores the first-kicking club. Kicks are blocked until this is recorded.
 - Sudden-death and early-clinch logic needs execution against a disposable QA database. It is not proven by static review.
 - The substitution model blocks a player from being substituted more than once. Confirm this matches the competition's adopted substitution rules before deployment.
 - The draft assumes approved team-sheet players form the eligible shootout list except players substituted off.
@@ -33,7 +33,7 @@ Status: Drafted and committed to the isolated GitHub QA branch. Not deployed. No
 3. Team-sheet approval sets exactly the XI active and bench inactive.
 4. Valid substitution updates both player states atomically.
 5. Reject inactive outgoing player, active incoming player, duplicate retry mismatch, repeated substitution and cross-club player.
-6. Shootout alternates from home first and persists starter.
+6. Test both toss outcomes and both choices. The toss winner can select first or second. Confirm alternation follows the recorded choice and no default team starts.
 7. Reject unequal eligible kicker counts.
 8. Each eligible player kicks once before any repeat.
 9. Substituted-off players cannot take a shootout kick.
