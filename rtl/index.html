@@ -2860,6 +2860,7 @@ let supabaseClient = null;
       });
       if(saveError)throw saveError;
       window.__rtlPendingMatchEvent=null;
+      await syncPublicClock();
       const saved=Array.isArray(saveResult)?saveResult[0]:saveResult;
       status.textContent="Event saved at "+minute+":"+String(eventSecond).padStart(2,"0")+". Score "+(saved?.home_score??fixture.homeGoals??0)+" : "+(saved?.away_score??fixture.awayGoals??0)+".";
       await renderAdminMatchEvents(fixtureId);
