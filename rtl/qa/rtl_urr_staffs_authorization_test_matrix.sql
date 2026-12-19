@@ -1,20 +1,22 @@
--- RTL Batch 82: URR STAFFS authorization test matrix.
+-- RTL Batch 82 / Batch 89: URR STAFFS authorization test matrix.
 -- REVIEW-ONLY. Execute only in an isolated database with disposable test identities.
 -- Never seed test identities into live staging or production.
 
 -- Preconditions:
--- 1. Batch 80/81 migration validated and applied to isolated DB.
--- 2. Create two test auth users: URR manager A and unrelated user B.
--- 3. Create two senior competitions C1 (URR Third Division) and C2 (separate test).
+-- 1. Batch 80/81 migration validated and applied in an isolated DB.
+-- 2. Create test auth users: URR manager A, unrelated user B, Main Admin M, RTL Staff R.
+-- 3. Create senior competitions C1 (URR Third Division) and C2 (separate test).
 -- 4. Create groups G1->C1 and G2->C2.
 -- 5. Assign A active to G1. Assign B active to G2.
--- 6. Use SET LOCAL ROLE authenticated and set request.jwt.claim.sub per case.
+-- 6. Add optional second active group G3->C2 for A to verify multiple scopes.
+-- 7. Use SET LOCAL ROLE authenticated and set request.jwt.claim.sub per case.
+-- 8. Use only synthetic fixtures, clubs, players and events.
 
 -- Expected matrix:
 -- Case | JWT user | Target | Expected
--- A1 | A | G1 own assignment SELECT | ALLOW
+-- A1 | A | G1 own active assignment SELECT | ALLOW
 -- A2 | A | G2 assignment SELECT | DENY / no rows
--- A3 | A | G1 group SELECT | ALLOW
+-- A3 | A | G1 active group SELECT | ALLOW
 -- A4 | A | G2 group SELECT | DENY / no rows
 -- A5 | A | senior club in C1 SELECT/UPDATE | ALLOW
 -- A6 | A | senior club in C2 SELECT/UPDATE | DENY
@@ -28,41 +30,65 @@
 -- A14| A | appearance whose fixture is C2 SELECT/INSERT/UPDATE | DENY
 -- A15| A | insert/update/delete management group | DENY
 -- A16| A | insert/update/delete assignment | DENY
+-- A17| A | deactivate own assignment | DENY
+-- A18| A | deactivate own group | DENY
+-- A19| A | access C1 and C2 with separate active assignments | ALLOW only within both explicitly assigned scopes
 -- B1 | B | G1 assignment/group and C1 data | DENY / no rows
 -- B2 | B | G2 data | ALLOW only within G2
--- G1 | Main Admin | both competitions and group management | ALLOW
--- G2 | RTL Staff | both competitions and group management | ALLOW
+-- M1 | Main Admin | both competitions and group management | ALLOW
+-- R1 | RTL Staff | both competitions and group management | ALLOW
 -- O1 | assigned official | only existing assigned-fixture operations | unchanged
 -- P1 | anon | management tables/functions | DENY
---
--- Assertions to run for every target table:
--- * SELECT must return zero rows for out-of-scope records.
--- * UPDATE/DELETE must affect zero rows out of scope.
--- * INSERT/UPSERT must fail RLS WITH CHECK.
--- * Group membership deactivation immediately removes scoped access.
--- * Group deactivation immediately removes scoped access.
--- * A user assigned to G1 must not gain G2 access by changing client-side state.
---
--- Security checks:
--- * Verify helper function owner is postgres.
--- * Verify SECURITY DEFINER and fixed search_path public, pg_temp.
--- * Verify EXECUTE revoked from PUBLIC and anon, granted only to authenticated.
--- * Verify table privileges and RLS policies match intended scope.
--- * Verify no policy recursion and no unintended permissive-policy OR path.
--- * Verify assignment uniqueness and competition uniqueness.
---
--- No actual fixture/player/event IDs are embedded here. Test fixture records must be
--- synthetic and isolated. This file contains expectations, not executed test results.
 
--- Additional relational integrity cases from Batch 84:
--- F1: insert/update fixture with home club from C1 and away club from C2 -> REJECT.
--- F2: insert/update fixture whose home and away clubs both belong to C1 -> ALLOW.
--- E1: event club is not the fixture home/away club -> REJECT.
+-- Assertions:
+-- * SELECT returns zero rows for out-of-scope records.
+-- * UPDATE/DELETE affects zero rows out of scope.
+-- * INSERT/UPSERT fails RLS WITH CHECK.
+-- * Inactive assignment returns no row and grants no competition access.
+-- * Inactive group returns no row and grants no competition access.
+-- * Deactivating membership removes access on the next statement.
+-- * Deactivating group removes access on the next statement.
+-- * Changing client-side state never grants another competition's access.
+-- * Multiple active group assignments grant only their explicit competition scopes.
+-- * Academy Club Manager and League Organiser roles do not imply URR STAFFS access.
+
+-- Security checks:
+-- * Verify rtl_private schema owner and authenticated USAGE grant.
+-- * Verify authorization helper owner, SECURITY DEFINER and empty search_path.
+-- * Verify helper EXECUTE revoked from PUBLIC and anon, granted to authenticated only.
+-- * Verify trigger functions have no direct EXECUTE grant to PUBLIC, anon or authenticated.
+-- * Verify trigger functions still execute when invoked by installed triggers.
+-- * Verify table privileges and RLS policies match intended scope.
+-- * Verify group read policy resolves only caller's active assignment without recursion.
+-- * Verify existing permissive policies do not create an unintended broader access path.
+-- * Verify assignment uniqueness and competition uniqueness.
+-- * Verify group label remains exactly URR STAFFS.
+-- * Verify group competition guard rejects non-senior or non-league competitions.
+-- * Verify only Main Admin / RTL Staff can create or alter group membership.
+
+-- Relational integrity cases from Batch 84:
+-- F1: fixture with home club from C1 and away club from C2 -> REJECT.
+-- F2: fixture whose home and away clubs both belong to C1 -> ALLOW.
+-- E1: event club is not fixture home/away -> REJECT.
 -- E2: event player does not belong to event.club_id -> REJECT.
 -- E3: related_player_id belongs to a club outside fixture -> REJECT.
 -- E4: event with participating club and matching player -> ALLOW.
--- A1: appearance club is not fixture home/away -> REJECT.
--- A2: appearance player does not belong to appearance club -> REJECT.
--- A3: appearance with participating club and matching player -> ALLOW.
--- Run as an authenticated URR STAFFS test identity and as Main Admin.
--- These cases are expectations only and have not been executed.
+-- AP1: appearance club is not fixture home/away -> REJECT.
+-- AP2: appearance player does not belong to appearance club -> REJECT.
+-- AP3: appearance with participating club and matching player -> ALLOW.
+-- Run integrity cases as URR STAFFS and Main Admin.
+
+-- Client adapter cases:
+-- C1: ordinary assignments load; URR STAFFS table absent -> existing roles remain available.
+-- C2: no ordinary assignments; URR STAFFS table absent -> deny with explicit module-unavailable message.
+-- C3: ordinary assignments load; URR STAFFS lookup has permission/network/schema error -> fail closed.
+-- C4: URR STAFFS lookup succeeds with no rows -> ordinary roles remain available.
+-- C5: only active URR STAFFS assignment exists -> dedicated restricted senior workspace only.
+-- C6: global RTL role and URR STAFFS assignment exist -> retain global role and separate URR scope.
+-- C7: two URR STAFFS competition assignments -> two separately scoped picker entries.
+-- C8: logout clears current group and competition IDs.
+-- C9: switching workspaces never carries prior group/competition scope.
+-- C10: URR STAFFS role never loads central youth admin functions or panels.
+
+-- Expected outcomes only. No PostgreSQL, JWT, RLS, trigger, browser or mobile
+-- tests have been executed by this matrix.
