@@ -28,7 +28,14 @@ create unique index rtl_senior_shootout_team_kick_uidx
 alter table public.rtl_senior_match_states
   add column shootout_home_score integer not null default 0 check (shootout_home_score >= 0),
   add column shootout_away_score integer not null default 0 check (shootout_away_score >= 0),
-  add column shootout_winner_club_id uuid references public.rtl_senior_clubs(id);
+  add column shootout_winner_club_id uuid references public.rtl_senior_clubs(id),
+  add column shootout_toss_winner_club_id uuid references public.rtl_senior_clubs(id),
+  add column shootout_toss_choice text check (shootout_toss_choice in ('kick_first','kick_second')),
+  add column shootout_first_club_id uuid references public.rtl_senior_clubs(id),
+  add constraint rtl_senior_shootout_toss_complete_check check (
+    (shootout_toss_winner_club_id is null and shootout_toss_choice is null and shootout_first_club_id is null)
+    or (shootout_toss_winner_club_id is not null and shootout_toss_choice is not null and shootout_first_club_id is not null)
+  );
 
 -- Resume exactly the period from which the match paused.
 create or replace function public.rtl_senior_resume_match(
@@ -224,9 +231,50 @@ begin
 end;
 $$;
 
--- Shootout: one kick per eligible player in each round. Each side has its own
--- team_kick_number. Teams alternate, home kicks first. Team with more eligible
--- players must nominate a reduced list equal to the smaller eligible squad.
+-- Toss decision. The toss winner chooses first or second. Record it once,
+-- before the first kick. No team is hard-coded as first.
+create or replace function public.rtl_senior_set_shootout_toss(
+  p_fixture_id uuid,p_toss_winner_club_id uuid,p_choice text
+) returns public.rtl_senior_match_states
+language plpgsql security definer set search_path=public,pg_temp
+as $
+declare f public.rtl_senior_fixtures%rowtype;
+declare s public.rtl_senior_match_states%rowtype;
+declare first_club uuid;
+begin
+  if not public.rtl_senior_can_control_fixture(p_fixture_id) then
+    raise exception 'Not authorised for this fixture.';
+  end if;
+  if p_choice not in ('kick_first','kick_second') then
+    raise exception 'Toss winner must choose kick first or kick second.';
+  end if;
+  select * into f from public.rtl_senior_fixtures where id=p_fixture_id for update;
+  select * into s from public.rtl_senior_match_states where fixture_id=p_fixture_id for update;
+  if s.period_code<>'penalties' then raise exception 'Toss must be recorded after the shootout phase starts.'; end if;
+  if p_toss_winner_club_id not in (f.home_club_id,f.away_club_id) then
+    raise exception 'Toss winner must be one of the two participating clubs.';
+  end if;
+  if exists(select 1 from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id) then
+    raise exception 'Toss cannot change after the first kick.';
+  end if;
+  if s.shootout_toss_winner_club_id is not null then
+    raise exception 'Shootout toss has already been recorded.';
+  end if;
+  first_club:=case when p_choice='kick_first' then p_toss_winner_club_id
+    when p_toss_winner_club_id=f.home_club_id then f.away_club_id else f.home_club_id end;
+  update public.rtl_senior_match_states
+  set shootout_toss_winner_club_id=p_toss_winner_club_id,
+      shootout_toss_choice=p_choice,shootout_first_club_id=first_club,
+      state_version=state_version+1,updated_by=auth.uid(),updated_at=clock_timestamp()
+  where fixture_id=p_fixture_id returning * into s;
+  return s;
+end;
+$;
+
+-- Shootout: the toss winner chooses whether to kick first or second. The
+-- first club is persisted before any kick. Each side has its own team_kick_number.
+-- Teams alternate. Team with more eligible players must nominate a reduced list
+-- equal to the smaller eligible squad.
 -- After five kicks each, sudden death is decided only after both sides complete
 -- the same round. Early clinch is calculated after each kick.
 create or replace function public.rtl_senior_record_shootout_kick(
@@ -256,8 +304,8 @@ begin
   if found then return k; end if;
   if p_club_id not in (f.home_club_id,f.away_club_id) then raise exception 'Kicking club is not a fixture participant.'; end if;
   select * into last_k from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id order by sequence_number desc limit 1;
-  select shootout_starter_club_id into starter from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id order by sequence_number limit 1;
-  if starter is null then starter:=f.home_club_id; end if;
+  starter:=st.shootout_first_club_id;
+  if starter is null then raise exception 'Record the toss and first-kicking team before the first kick.'; end if;
   expected_club:=case when last_k.id is null then starter when last_k.club_id=f.home_club_id then f.away_club_id else f.home_club_id end;
   if p_club_id<>expected_club then raise exception 'Wrong team. Shootout order must alternate, home team starts.'; end if;
   select count(*) into n_home from public.rtl_senior_team_sheet_players x join public.rtl_senior_team_sheets s on s.id=x.team_sheet_id
@@ -311,6 +359,8 @@ begin
 end;
 $$;
 
+revoke all on function public.rtl_senior_set_shootout_toss(uuid,uuid,text) from public,anon;
+grant execute on function public.rtl_senior_set_shootout_toss(uuid,uuid,text) to authenticated;
 revoke all on function public.rtl_senior_resume_match(uuid,bigint) from public,anon;
 revoke all on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) from public,anon;
 grant execute on function public.rtl_senior_resume_match(uuid,bigint) to authenticated;
@@ -324,9 +374,11 @@ commit;
 -- pause/resume each of four running periods; stale version; clock freeze/resume.
 -- XI active initialisation; valid substitution; duplicate retry; inactive outgoing;
 -- already-used incoming; double substitution; cross-club player; concurrency.
--- Shootout: home-first alternation; equal eligible lists; reject unequal lists;
+-- Shootout toss: each club wins toss in separate tests; kick-first and kick-second choices; reject repeat/change after first kick; no default first club.
+-- Shootout: alternation from toss-selected first club; equal eligible lists; reject unequal lists;
 -- all players kick once before repeats; exclude substituted-off players;
 -- normal-time early clinch; sudden death paired-round winner; tie remains open.
+-- IMPORTANT: toss winner is entered by the authorised match official/organiser after the physical toss. The database does not generate a random toss result.
 -- IMPORTANT: review required. This draft assumes all players in the approved sheet
 -- are eligible kickers except those substituted off. It does not implement the
 -- IFAB reduction-to-equate procedure. It instead rejects unequal eligible counts.
