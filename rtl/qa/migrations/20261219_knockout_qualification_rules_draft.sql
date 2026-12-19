@@ -277,6 +277,46 @@ begin
     ) then
       raise exception 'The substituted player must be listed for the same team.';
     end if;
+    if coalesce((
+      select case
+        when last_sub.player_id=s.player_id then true
+        when last_sub.related_player_id=s.player_id then false
+        else s.selection_type='starting_xi'
+      end
+      from public.rtl_matchday_selections s
+      left join lateral (
+        select e.player_id,e.related_player_id
+        from public.rtl_match_events e
+        where e.fixture_id=p_fixture_id and e.team_id=p_team_id
+          and e.event_type='substitution'
+          and (e.player_id=s.player_id or e.related_player_id=s.player_id)
+        order by e.minute desc,e.added_minute desc,e.event_second desc,e.created_at desc
+        limit 1
+      ) last_sub on true
+      where s.fixture_id=p_fixture_id and s.team_id=p_team_id and s.player_id=p_player_id
+    ),false) then
+      raise exception 'The player coming on is already on the pitch.';
+    end if;
+    if not coalesce((
+      select case
+        when last_sub.player_id=s.player_id then true
+        when last_sub.related_player_id=s.player_id then false
+        else s.selection_type='starting_xi'
+      end
+      from public.rtl_matchday_selections s
+      left join lateral (
+        select e.player_id,e.related_player_id
+        from public.rtl_match_events e
+        where e.fixture_id=p_fixture_id and e.team_id=p_team_id
+          and e.event_type='substitution'
+          and (e.player_id=s.player_id or e.related_player_id=s.player_id)
+        order by e.minute desc,e.added_minute desc,e.event_second desc,e.created_at desc
+        limit 1
+      ) last_sub on true
+      where s.fixture_id=p_fixture_id and s.team_id=p_team_id and s.player_id=p_related_player_id
+    ),false) then
+      raise exception 'The player going off is not currently on the pitch.';
+    end if;
   elsif p_related_player_id is not null then
     raise exception 'A related player is only valid for a goal assist or substitution.';
   end if;
