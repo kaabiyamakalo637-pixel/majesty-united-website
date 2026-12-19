@@ -105,6 +105,128 @@ $function$;
 
 revoke all on function rtl_private.enforce_senior_competition_group() from public, anon, authenticated;
 
+-- Ensure fixture clubs belong to the fixture's competition.
+create or replace function rtl_private.enforce_senior_fixture_club_scope()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if not exists (
+    select 1 from public.rtl_senior_clubs c
+    where c.id = new.home_club_id and c.competition_id = new.competition_id
+  ) or not exists (
+    select 1 from public.rtl_senior_clubs c
+    where c.id = new.away_club_id and c.competition_id = new.competition_id
+  ) then
+    raise exception 'Fixture home and away clubs must belong to the fixture competition';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function rtl_private.enforce_senior_fixture_club_scope() from public, anon, authenticated;
+drop trigger if exists rtl_senior_fixture_club_scope_guard on public.rtl_senior_fixtures;
+create trigger rtl_senior_fixture_club_scope_guard
+before insert or update of competition_id, home_club_id, away_club_id
+on public.rtl_senior_fixtures
+for each row execute function rtl_private.enforce_senior_fixture_club_scope();
+
+-- Ensure match events cannot mix unrelated fixtures, clubs or players.
+create or replace function rtl_private.enforce_senior_event_scope()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  fixture_competition uuid;
+  fixture_home uuid;
+  fixture_away uuid;
+begin
+  select f.competition_id, f.home_club_id, f.away_club_id
+    into fixture_competition, fixture_home, fixture_away
+  from public.rtl_senior_fixtures f
+  where f.id = new.fixture_id;
+
+  if not found then
+    raise exception 'Senior fixture does not exist';
+  end if;
+
+  if new.club_id is not null and new.club_id not in (fixture_home, fixture_away) then
+    raise exception 'Match event club must participate in the fixture';
+  end if;
+
+  if new.player_id is not null and not exists (
+    select 1 from public.rtl_senior_players p
+    where p.id = new.player_id and p.club_id = new.club_id
+  ) then
+    raise exception 'Match event player must belong to the event club';
+  end if;
+
+  if new.related_player_id is not null and not exists (
+    select 1 from public.rtl_senior_players p
+    where p.id = new.related_player_id
+      and p.club_id in (fixture_home, fixture_away)
+  ) then
+    raise exception 'Related player must belong to a club participating in the fixture';
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function rtl_private.enforce_senior_event_scope() from public, anon, authenticated;
+drop trigger if exists rtl_senior_event_scope_guard on public.rtl_senior_match_events;
+create trigger rtl_senior_event_scope_guard
+before insert or update of fixture_id, club_id, player_id, related_player_id
+on public.rtl_senior_match_events
+for each row execute function rtl_private.enforce_senior_event_scope();
+
+-- Ensure appearance club and player match one of the fixture's two teams.
+create or replace function rtl_private.enforce_senior_appearance_scope()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  fixture_home uuid;
+  fixture_away uuid;
+begin
+  select f.home_club_id, f.away_club_id
+    into fixture_home, fixture_away
+  from public.rtl_senior_fixtures f
+  where f.id = new.fixture_id;
+
+  if not found then
+    raise exception 'Senior fixture does not exist';
+  end if;
+
+  if new.club_id not in (fixture_home, fixture_away) then
+    raise exception 'Appearance club must participate in the fixture';
+  end if;
+
+  if not exists (
+    select 1 from public.rtl_senior_players p
+    where p.id = new.player_id and p.club_id = new.club_id
+  ) then
+    raise exception 'Appearance player must belong to the appearance club';
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function rtl_private.enforce_senior_appearance_scope() from public, anon, authenticated;
+drop trigger if exists rtl_senior_appearance_scope_guard on public.rtl_senior_player_match_appearances;
+create trigger rtl_senior_appearance_scope_guard
+before insert or update of fixture_id, club_id, player_id
+on public.rtl_senior_player_match_appearances
+for each row execute function rtl_private.enforce_senior_appearance_scope();
+
+
 drop trigger if exists rtl_senior_management_group_competition_guard on public.rtl_senior_management_groups;
 create trigger rtl_senior_management_group_competition_guard
 before insert or update of competition_id on public.rtl_senior_management_groups
