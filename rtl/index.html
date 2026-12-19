@@ -5045,10 +5045,11 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           playerReviewList.innerHTML = '<p class="muted">No player registrations have been submitted by clubs in your competitions.</p>';
         } else {
           const clubNames = new Map((registeredOrganizations || []).map(org=>[String(org.id), org.name]));
-          const getPlayerAgeOnDate = (dob, referenceDate = new Date()) => {
-            if (!dob) return null;
+          const getPlayerAgeOnDate = (dob, cutoffDate) => {
+            if (!dob || !cutoffDate) return null;
             const birth = new Date(String(dob).slice(0,10) + "T00:00:00");
-            if (Number.isNaN(birth.getTime()) || birth > referenceDate) return null;
+            const referenceDate = new Date(String(cutoffDate).slice(0,10) + "T00:00:00");
+            if (Number.isNaN(birth.getTime()) || Number.isNaN(referenceDate.getTime()) || birth > referenceDate) return null;
             let age = referenceDate.getFullYear() - birth.getFullYear();
             const beforeBirthday = referenceDate.getMonth() < birth.getMonth() ||
               (referenceDate.getMonth() === birth.getMonth() && referenceDate.getDate() < birth.getDate());
@@ -5056,31 +5057,39 @@ async function loadLeagueOrganiserDashboard(organizationId) {
             return age;
           };
           const getPlayerAgeEligibility = player => {
-            const age = getPlayerAgeOnDate(player.date_of_birth);
-            if (age === null) return {label:"Age unverified",tone:"neutral"};
             const playerTeams = teams.filter(team=>String(team.organization_id)===String(player.organization_id));
             const categories = playerTeams.map(team=>{
               const link = organiserGroupLinkRows.find(row=>String(row.id)===String(team.competition_age_category_id));
               const categoryName = link ? (organiserAgeNameById.get(String(link.age_category_id)) || "") : "";
               const match = String(categoryName).match(/(?:U|under\s*)(\d{1,2})/i);
-              return match ? {name:categoryName,limit:Number(match[1])} : null;
+              const competition = competitionsForOrg.find(item=>String(item.id)===String(team.competition_id));
+              const season = (seasonResult.data || []).find(item=>String(item.id)===String(competition?.season_id));
+              const cutoffDate = season?.eligibility_cutoff_date || null;
+              const age = getPlayerAgeOnDate(player.date_of_birth,cutoffDate);
+              return match ? {name:categoryName,limit:Number(match[1]),age,cutoffDate} : null;
             }).filter(Boolean);
-            if (!categories.length) return {label:"Age category not assigned",tone:"neutral"};
-            const eligible = categories.filter(category=>age<=category.limit);
-            if (eligible.length) return {label:"Eligible: "+eligible.map(item=>item.name).join(", "),tone:"success"};
-            const limits = [...new Set(categories.map(item=>item.limit))].sort((a,b)=>a-b);
-            return {label:"Over age: "+limits.map(limit=>"U"+limit).join(", "),tone:"danger"};
+            if (!categories.length) return {label:"Age category not assigned",tone:"neutral",ageLabel:null};
+            const verified = categories.filter(category=>category.age!==null);
+            if (!verified.length) return {label:"Season eligibility cutoff not configured",tone:"neutral",ageLabel:null};
+            const eligible = verified.filter(category=>category.age<=category.limit);
+            const overAge = verified.filter(category=>category.age>category.limit);
+            const ageLabel = [...new Set(verified.map(category=>String(category.age)))].join("/");
+            if (eligible.length) {
+              const label = "Eligible: "+eligible.map(item=>item.name).join(", ")+
+                (overAge.length ? " · Over age: "+overAge.map(item=>item.name).join(", ") : "");
+              return {label,tone:"success",ageLabel};
+            }
+            return {label:"Over age: "+overAge.map(item=>item.name).join(", "),tone:"danger",ageLabel};
           };
           const renderPlayerReview = () => {
             playerReviewList.innerHTML = '<div class="admin-list">' + registeredPlayers.map(player=>{
               const status = String(player.registration_status || "pending").toLowerCase();
               const pending = status === "pending";
-              const playerAge = getPlayerAgeOnDate(player.date_of_birth);
+              const eligibility = getPlayerAgeEligibility(player);
               const dobText = player.date_of_birth
                 ? String(player.date_of_birth).slice(0,10).split("-").reverse().join("/")+
-                  (playerAge === null ? "" : " · Age: "+playerAge)
+                  (eligibility.ageLabel === null ? "" : " · Season age: "+eligibility.ageLabel)
                 : "DOB not provided";
-              const eligibility = getPlayerAgeEligibility(player);
               const eligibilityColor = eligibility.tone === "success" ? "#22c55e" :
                 eligibility.tone === "danger" ? "#ef4444" : "#9ca3af";
               return '<article class="admin-list-row" data-organiser-player-card="'+escapeText(player.id)+'">'+
