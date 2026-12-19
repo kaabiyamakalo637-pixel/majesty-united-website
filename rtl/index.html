@@ -1403,16 +1403,25 @@ let supabaseClient = null;
     const teamIds=[fixture.home_team_id,fixture.away_team_id].filter(Boolean);
     const playerIds=[...new Set((events||[]).flatMap(row=>[row.player_id,row.related_player_id]).filter(Boolean))];
     const [{data:teams,error:teamError},{data:players,error:playerError}]=await Promise.all([
-      supabaseClient.schema("public").from("rtl_teams").select("id,display_name").in("id",teamIds),
-      playerIds.length?supabaseClient.schema("public").from("rtl_players").select("id,full_name").in("id",playerIds):Promise.resolve({data:[],error:null})
+      supabaseClient.schema("public").from("rtl_teams").select("id,display_name,crest_url").in("id",teamIds),
+      playerIds.length?supabaseClient.schema("public").from("rtl_players").select("id,full_name,player_photo_path,public_profile_approved,guardian_consent_at,date_of_birth").in("id",playerIds):Promise.resolve({data:[],error:null})
     ]);
     if(teamError||playerError){console.error("Public RTL event labels failed:",teamError||playerError);box.innerHTML='<h2>Match timeline</h2><p class="muted">Team or player names could not be loaded.</p>';return;}
+    await Promise.all((players||[]).map(async player=>{
+      const dob=player.date_of_birth?new Date(player.date_of_birth+"T00:00:00Z"):null;
+      const adult=dob&&!Number.isNaN(dob.getTime())&&dob<=new Date(Date.now()-18*365.2425*86400000);
+      if(player.public_profile_approved===true&&(adult||!!player.guardian_consent_at)){
+        player.public_photo_url=await getRtlPublicPlayerPhoto(player.player_photo_path);
+      }
+    }));
     const teamMap=new Map((teams||[]).map(row=>[String(row.id),row.display_name||"Team"]));
-    const playerMap=new Map((players||[]).map(row=>[String(row.id),row.full_name||"Player"]));
+    const teamCrestMap=new Map((teams||[]).map(row=>[String(row.id),row.crest_url||""]));
+    const playerMap=new Map((players||[]).map(row=>[String(row.id),row]));
     const labels={goal:"⚽ Goal",own_goal:"⚽ Own goal",penalty_scored:"🥅 Penalty scored",penalty_missed:"❌ Missed penalty",penalty_saved:"🧤 Penalty saved",yellow_card:"🟨 Yellow card",red_card:"🟥 Red card",substitution:"🔄 Substitution"};
     const timeline=(events||[]).map(row=>{
       const notes=String(row.notes||"");
-      let detail=row.player_id?playerMap.get(String(row.player_id))||"Player":"";
+      const eventPlayer=row.player_id?playerMap.get(String(row.player_id))||{}:{};
+      let detail=eventPlayer.full_name||"";
       if(row.event_type==="substitution"){
         const parts=notes.split(" · ");
         const onPart=parts.find(part=>part.trim().toUpperCase().startsWith("ON:"));
@@ -1423,12 +1432,12 @@ let supabaseClient = null;
       }else if(notes&&!notes.toLowerCase().includes("penalty shootout")){
         detail=detail?(detail+" · "+notes):notes;
       }
-      return {teamId:String(row.team_id),minute:Number(row.minute)||0,second:Number(row.event_second)||0,added:Number(row.added_minute)||0,created:row.created_at,label:labels[row.event_type]||row.event_type,detail,playerHtml:row.event_type==="substitution"};
+      return {teamId:String(row.team_id),minute:Number(row.minute)||0,second:Number(row.event_second)||0,added:Number(row.added_minute)||0,created:row.created_at,label:labels[row.event_type]||row.event_type,detail,playerHtml:row.event_type==="substitution",photo:eventPlayer.public_photo_url||""};
     }).sort((a,b)=>a.minute-b.minute||a.added-b.added||String(a.created||"").localeCompare(String(b.created||"")));
     const grouped=[{id:String(fixture.home_team_id),name:teamMap.get(String(fixture.home_team_id))||"Home team"},{id:String(fixture.away_team_id),name:teamMap.get(String(fixture.away_team_id))||"Away team"}];
     const eventRows=grouped.map((group,index)=>{
       const rows=timeline.filter(row=>row.teamId===group.id);
-      return '<section class="match-event-team '+(index===1?'away':'home')+'"><h3>'+escapeText(group.name)+'</h3>'+(rows.length?rows.map(row=>'<div class="match-event-row"><strong>'+row.minute+(row.added?'+'+row.added:'')+':'+String(row.second).padStart(2,'0')+'</strong><div class="match-event-content"><b>'+escapeText(row.label)+'</b><span>'+(row.playerHtml?row.detail:escapeText(row.detail||""))+'</span></div></div>').join(""):'<p class="muted match-event-empty">No events</p>')+'</section>';
+      return '<section class="match-event-team '+(index===1?'away':'home')+'"><h3>'+(teamCrestMap.get(group.id)?'<img class="public-lineup-crest" src="'+escapeText(teamCrestMap.get(group.id))+'" alt="'+escapeText(group.name)+' crest" loading="lazy">':"")+escapeText(group.name)+'</h3>'+(rows.length?rows.map(row=>'<div class="match-event-row"><strong>'+row.minute+(row.added?'+'+row.added:'')+':'+String(row.second).padStart(2,'0')+'</strong><div class="match-event-content"><b>'+escapeText(row.label)+'</b><span>'+(row.photo?'<img class="public-lineup-photo" src="'+escapeText(row.photo)+'" alt="Player" loading="lazy">':"")+(row.playerHtml?row.detail:escapeText(row.detail||""))+'</span></div></div>').join(""):'<p class="muted match-event-empty">No events</p>')+'</section>';
     }).join("");
     box.innerHTML='<h2>Match timeline</h2><div class="match-event-columns">'+eventRows+'</div>';
   }
