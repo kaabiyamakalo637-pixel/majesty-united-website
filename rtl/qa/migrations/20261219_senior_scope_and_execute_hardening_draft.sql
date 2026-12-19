@@ -9,7 +9,7 @@ create or replace function public.rtl_senior_guard_team_sheet_fixture_club()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   fixture_home uuid;
@@ -47,7 +47,7 @@ create or replace function public.rtl_senior_guard_substitution_scope()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   fixture_home uuid;
@@ -120,7 +120,7 @@ create or replace function public.rtl_senior_guard_shootout_scope()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   fixture_home uuid;
