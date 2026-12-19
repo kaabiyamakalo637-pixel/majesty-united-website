@@ -282,7 +282,7 @@ create or replace function public.rtl_senior_set_shootout_toss(
   p_fixture_id uuid,p_toss_winner_club_id uuid,p_choice text
 ) returns public.rtl_senior_match_states
 language plpgsql security definer set search_path=public,pg_temp
-as $
+as $$
 declare f public.rtl_senior_fixtures%rowtype;
 declare s public.rtl_senior_match_states%rowtype;
 declare first_club uuid;
