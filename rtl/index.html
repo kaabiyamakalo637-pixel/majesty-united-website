@@ -4667,7 +4667,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
   const { data: rows, error } = await supabaseClient
     .schema("public")
     .from("rtl_competitions")
-    .select("id,name,is_published,competition_kind,competition_format,created_at,category_id,season_id,edition_id")
+    .select("id,name,is_published,competition_kind,competition_format,points_for_win,created_at,category_id,season_id,edition_id")
     .eq("owner_organization_id", organizationId)
     .order("created_at", { ascending: false });
 
