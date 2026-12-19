@@ -5951,6 +5951,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         const cardPlayerSelect=eventForm.querySelector('[data-organiser-card-player]');
         const playerOnSelect=eventForm.querySelector('[name="player_on"]');
         const playerOffSelect=eventForm.querySelector('[name="player_off"]');
+        const assistSelect=eventForm.querySelector('[name="player_assist"]');
         const eventTypeInput=eventForm.querySelector('[name="event_type"]');
         const showEventTab=tab=>{
           eventForm.dataset.activeCategory=tab;
@@ -5973,12 +5974,12 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         eventForm.querySelector("[data-organiser-card-type]")?.addEventListener("change",event=>{if(eventForm.dataset.activeCategory==="cards")eventTypeInput.value=event.target.value;});
         eventForm._fillOrganiserEventPlayers=async()=>{
           const teamId=teamSelect?.value;
-          [playerSelect,cardPlayerSelect,playerOnSelect,playerOffSelect].forEach(select=>{if(select)select.innerHTML='<option value="">Select player</option>';});
+          [playerSelect,cardPlayerSelect,playerOnSelect,playerOffSelect,assistSelect].forEach(select=>{if(select)select.innerHTML='<option value="">Select player</option>';});
           if(!teamId)return;
           const {data:selections,error:selectionError}=await supabaseClient.schema("public").from("rtl_matchday_selections")
             .select("player_id,selection_type,shirt_number").eq("fixture_id",eventForm.dataset.organiserEvent).eq("team_id",teamId);
           if(selectionError){
-            [playerSelect,cardPlayerSelect,playerOnSelect,playerOffSelect].forEach(select=>{if(select)select.innerHTML='<option value="">Line-up unavailable</option>';});
+            [playerSelect,cardPlayerSelect,playerOnSelect,playerOffSelect,assistSelect].forEach(select=>{if(select)select.innerHTML='<option value="">Line-up unavailable</option>';});
             fixtureMessage.textContent="Player roles could not be loaded. "+selectionError.message;return;
           }
           const selectionByPlayer=new Map((selections||[]).map(row=>[String(row.player_id),row]));
@@ -6023,6 +6024,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
             });
           };
           fill(playerSelect,["starting_xi","substitute"],"Select player");
+          fill(assistSelect,["starting_xi","substitute"],"No assist");
           fill(cardPlayerSelect,["starting_xi","substitute"],"Select player");
           fill(playerOnSelect,["substitute","other"],"Select player coming on");
           fill(playerOffSelect,["starting_xi"],"Select player going off");
@@ -6597,7 +6599,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         '</select></label><input type="hidden" name="event_type" value="goal">' +
         '<div data-organiser-event-fields><div class="event-tab-panel" data-organiser-event-panel="goals">' +
           '<label>Goal type<select data-organiser-goal-type><option value="goal">Normal goal</option><option value="own_goal">Own goal</option><option value="penalty_scored">Penalty scored</option><option value="penalty_missed">Penalty missed</option></select></label>' +
-          '<label>Player<select name="player_id"><option value="">Select team first</option></select></label></div>' +
+          '<label>Player<select name="player_id"><option value="">Select team first</option></select></label><label>Assist, optional<select name="player_assist"><option value="">No assist</option></select></label></div>' +
         '<div class="event-tab-panel" data-organiser-event-panel="cards" hidden><label>Card type<select data-organiser-card-type><option value="yellow_card">Yellow card</option><option value="red_card">Red card</option></select></label><label>Player<select data-organiser-card-player><option value="">Select team first</option></select></label></div>' +
         '<div class="event-tab-panel" data-organiser-event-panel="subs" hidden><label>Player coming on<select name="player_on"><option value="">Select team first</option></select></label><label>Player going off<select name="player_off"><option value="">Select team first</option></select></label></div>' +
         '<div class="organiser-event-time-grid"><label>Minute<input type="number" name="minute" min="0" max="150" value="'+Math.floor(shownSeconds/60)+'" required></label><label>Added time<input type="number" name="added_minute" min="0" max="30" placeholder="Optional"></label></div>' +
