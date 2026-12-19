@@ -1,0 +1,55 @@
+-- RTL Batch 82: URR STAFFS authorization test matrix.
+-- REVIEW-ONLY. Execute only in an isolated database with disposable test identities.
+-- Never seed test identities into live staging or production.
+
+-- Preconditions:
+-- 1. Batch 80/81 migration validated and applied to isolated DB.
+-- 2. Create two test auth users: URR manager A and unrelated user B.
+-- 3. Create two senior competitions C1 (URR Third Division) and C2 (separate test).
+-- 4. Create groups G1->C1 and G2->C2.
+-- 5. Assign A active to G1. Assign B active to G2.
+-- 6. Use SET LOCAL ROLE authenticated and set request.jwt.claim.sub per case.
+
+-- Expected matrix:
+-- Case | JWT user | Target | Expected
+-- A1 | A | G1 own assignment SELECT | ALLOW
+-- A2 | A | G2 assignment SELECT | DENY / no rows
+-- A3 | A | G1 group SELECT | ALLOW
+-- A4 | A | G2 group SELECT | DENY / no rows
+-- A5 | A | senior club in C1 SELECT/UPDATE | ALLOW
+-- A6 | A | senior club in C2 SELECT/UPDATE | DENY
+-- A7 | A | senior player in club/C1 SELECT/UPDATE | ALLOW
+-- A8 | A | senior player in club/C2 SELECT/UPDATE | DENY
+-- A9 | A | senior fixture C1 SELECT/UPDATE | ALLOW
+-- A10| A | senior fixture C2 SELECT/UPDATE | DENY
+-- A11| A | event whose fixture is C1 SELECT/INSERT/UPDATE | ALLOW
+-- A12| A | event whose fixture is C2 SELECT/INSERT/UPDATE | DENY
+-- A13| A | appearance whose fixture is C1 SELECT/INSERT/UPDATE | ALLOW
+-- A14| A | appearance whose fixture is C2 SELECT/INSERT/UPDATE | DENY
+-- A15| A | insert/update/delete management group | DENY
+-- A16| A | insert/update/delete assignment | DENY
+-- B1 | B | G1 assignment/group and C1 data | DENY / no rows
+-- B2 | B | G2 data | ALLOW only within G2
+-- G1 | Main Admin | both competitions and group management | ALLOW
+-- G2 | RTL Staff | both competitions and group management | ALLOW
+-- O1 | assigned official | only existing assigned-fixture operations | unchanged
+-- P1 | anon | management tables/functions | DENY
+--
+-- Assertions to run for every target table:
+-- * SELECT must return zero rows for out-of-scope records.
+-- * UPDATE/DELETE must affect zero rows out of scope.
+-- * INSERT/UPSERT must fail RLS WITH CHECK.
+-- * Group membership deactivation immediately removes scoped access.
+-- * Group deactivation immediately removes scoped access.
+-- * A user assigned to G1 must not gain G2 access by changing client-side state.
+--
+-- Security checks:
+-- * Verify helper function owner is postgres.
+-- * Verify SECURITY DEFINER and fixed search_path public, pg_temp.
+-- * Verify EXECUTE revoked from PUBLIC and anon, granted only to authenticated.
+-- * Verify table privileges and RLS policies match intended scope.
+-- * Verify no policy recursion and no unintended permissive-policy OR path.
+-- * Verify assignment uniqueness and competition uniqueness.
+--
+-- No actual fixture/player/event IDs are embedded here. Test fixture records must be
+-- synthetic and isolated. This file contains expectations, not executed test results.
