@@ -5149,7 +5149,9 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           return '<div class="admin-list-row"><strong>'+escapeText(teamById.get(fixture.home_team_id)?.display_name||"Home")+' vs '+escapeText(teamById.get(fixture.away_team_id)?.display_name||"Away")+'</strong>'+
             '<small>'+(collision?'Existing opponent pairing detected':'New opponent pairing')+'</small></div>';
         }).join("")+'</div>').join("");
-        const leagueTable=rtlCalculateLeagueTable(selectedTeams,existing||[],3);
+        const competition=competitionsForOrg.find(item=>String(item.id)===String(link.competition_id));
+        const pointsForWin=Number.isInteger(Number(competition?.points_for_win))&&Number(competition.points_for_win)>=0?Number(competition.points_for_win):3;
+        const leagueTable=rtlCalculateLeagueTable(selectedTeams,existing||[],pointsForWin);
         const directPlaces=Math.max(0,Math.min(selectedTeams.length,Number(leaguePreviewPanel.querySelector("[data-league-direct-places]").value)||0));
         const playoffPlaces=Math.max(0,Math.min(selectedTeams.length-directPlaces,Number(leaguePreviewPanel.querySelector("[data-league-playoff-places]").value)||0));
         const standingsHtml='<h4>Current league standings</h4><div class="table-scroll"><table class="data-table"><thead><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th><th>Route</th></tr></thead><tbody>'+
