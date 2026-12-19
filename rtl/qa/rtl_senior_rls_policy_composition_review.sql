@@ -1,0 +1,38 @@
+-- RTL Batch 87: RLS policy composition and existing public-view security review.
+-- Review-only. Do not run as a substitute for JWT-based integration tests.
+
+-- Existing senior RLS policies are PERMISSIVE. PostgreSQL combines matching policies
+-- with OR. The URR STAFFS policies are additional scoped paths, not restrictive filters.
+--
+-- Expected access:
+-- Main Admin / RTL Staff:
+--   Existing rtl_is_competition_manager() policy remains global.
+-- URR STAFFS:
+--   New rtl_private.is_urr_staff_for_competition(row.competition_id) grants access
+--   only to the competition linked to an active URR STAFFS group and active assignment.
+-- Club Manager / League Organiser:
+--   No new senior-wide permission is introduced.
+-- Assigned Match Official:
+--   Existing fixture-bound read/update/event insert/appearance policies remain separate.
+-- Public:
+--   Existing published-competition and fixture-status policies remain separate.
+--   Public club application remains pending-only.
+
+-- Test with disposable authenticated JWT identities:
+-- A. Main Admin retains CRUD across both test senior competitions.
+-- B. RTL Staff retains CRUD across both test senior competitions.
+-- C. URR STAFFS assigned to C1 can CRUD C1 only.
+-- D. URR STAFFS assigned to C1 cannot read, insert, update or delete C2 records.
+-- E. URR STAFFS cannot update a C1 row so that it moves to C2.
+-- F. Deactivating the user's assignment removes scoped access on the next request.
+-- G. Deactivating the group removes scoped access for all its users.
+-- H. Club Manager and League Organiser receive no senior-wide access.
+-- I. Assigned official remains limited to assigned fixtures and their participants.
+-- J. Anonymous user retains only the existing published public read and pending club
+--    application paths.
+--
+-- View security:
+-- Existing senior public views are owned by postgres and have security_barrier=true.
+-- This alone does not enable security_invoker. They therefore retain view-owner access
+-- semantics. Inspect each view definition and public projection before changing it.
+-- Do not change existing view options in this migration.
