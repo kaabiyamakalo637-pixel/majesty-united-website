@@ -3,6 +3,12 @@
 -- and installed in a disposable QA database. Never run on either existing project.
 begin;
 
+-- This migration defines a trigger guard in rtl_private. Ensure the schema
+-- exists before creating the function, independent of later URR STAFFS work.
+create schema if not exists rtl_private authorization postgres;
+revoke all on schema rtl_private from public, anon;
+
+
 -- 1. Preserve the running period when paused. Keep elapsed time frozen.
 alter table public.rtl_senior_match_states
   add column paused_from_period text
