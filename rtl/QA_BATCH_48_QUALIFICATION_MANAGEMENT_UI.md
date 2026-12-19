@@ -104,3 +104,29 @@ Not executed. It remains a review draft, not an applied migration.
 - Standings preview depends on league_phase format becoming selectable after a reviewed schema migration.
 - No browser runtime or mobile test was run.
 - No database changes and no production deployment.
+
+
+## Batch 54: League-phase play-off bracket mapping
+
+### Implemented
+- Added seeded play-off pairing from the league table.
+- Highest play-off seed faces lowest play-off seed, then the next-highest faces the next-lowest.
+- Direct qualifiers remain separate from play-off qualifiers.
+- For the standard 8 direct plus 16 play-off configuration, the preview maps the eight direct qualifiers against the eight play-off winners in a round-of-16 pathway.
+- Default preview settings are now 8 direct qualifiers and 16 play-off qualifiers.
+
+### Synthetic test
+Twenty ranked teams:
+- Direct qualifiers: positions 1-8.
+- Play-off qualifiers: positions 9-24.
+- Play-off pairings: 9 v 24, 10 v 23, 11 v 22, 12 v 21, 13 v 20, 14 v 19, 15 v 18, 16 v 17.
+- Round-of-16 mapping: direct seed 1 faces play-off winner 8, seed 2 faces winner 7, through seed 8 facing winner 1.
+- No teams outside the configured 24 qualification places are included.
+
+Result: PASS for the standard 8+16 mapping.
+
+### Limits
+- Bracket preview only. No knockout fixtures are created.
+- The standard round-of-16 mapping is implemented only for 8 direct plus 16 play-off places. Other totals require an explicit bracket policy.
+- Tie-breaks still use points, goal difference, goals scored and team name. Head-to-head and fair-play remain pending.
+- No browser/mobile runtime tests, database writes or deployment.
