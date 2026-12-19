@@ -196,6 +196,7 @@ using (exists (
 -- SECURITY INVOKER preserves the caller's existing RLS permissions.
 alter table public.rtl_match_events
   add column if not exists client_event_id uuid;
+alter table public.rtl_match_events add column if not exists event_second integer not null default 0;
 
 create unique index if not exists rtl_match_events_client_event_id_uidx
   on public.rtl_match_events(client_event_id)
@@ -210,7 +211,8 @@ create or replace function public.rtl_record_match_event_atomic(
   p_related_player_id uuid default null,
   p_minute integer default 0,
   p_added_minute integer default 0,
-  p_notes text default null
+  p_notes text default null,
+  p_event_second integer default 0
 )
 returns jsonb
 language plpgsql
@@ -227,7 +229,8 @@ begin
     raise exception 'An event idempotency key is required.';
   end if;
   if p_minute is null or p_minute < 0 or p_minute > 150
-     or p_added_minute is null or p_added_minute < 0 then
+     or p_added_minute is null or p_added_minute < 0
+     or p_event_second is null or p_event_second < 0 or p_event_second > 59 then
     raise exception 'Invalid match event time.';
   end if;
 
@@ -252,7 +255,8 @@ begin
        or v_event.related_player_id is distinct from p_related_player_id
        or v_event.minute is distinct from p_minute
        or v_event.added_minute is distinct from p_added_minute
-       or v_event.notes is distinct from p_notes then
+       or v_event.notes is distinct from p_notes
+       or v_event.event_second is distinct from p_event_second then
       raise exception 'This event key was already used for a different event.';
     end if;
     return jsonb_build_object(
@@ -265,10 +269,10 @@ begin
 
   insert into public.rtl_match_events(
     fixture_id, client_event_id, event_type, team_id, player_id,
-    related_player_id, minute, added_minute, notes, recorded_by
+    related_player_id, minute, added_minute, event_second, notes, recorded_by
   ) values (
     p_fixture_id, p_client_event_id, p_event_type, p_team_id, p_player_id,
-    p_related_player_id, p_minute, p_added_minute, p_notes, auth.uid()
+    p_related_player_id, p_minute, p_added_minute, p_event_second, p_notes, auth.uid()
   )
   on conflict (client_event_id) where client_event_id is not null do nothing
   returning * into v_event;
@@ -321,9 +325,13 @@ begin
 end;
 $function$;
 
-revoke all on function public.rtl_record_match_event_atomic(uuid,uuid,text,uuid,uuid,uuid,integer,integer,text) from public, anon;
+revoke all on function public.rtl_record_match_event_atomic(uuid,uuid,text,uuid,uuid,uuid,integer,integer,text,integer) from public, anon;
 grant execute on function public.rtl_record_match_event_atomic(uuid,uuid,text,uuid,uuid,uuid,integer,integer,text) to authenticated;
 
 -- Do not execute this draft on either RTL database before role-session tests.
+
+-- Enable database change notifications for the public match centre.
+alter publication supabase_realtime add table public.rtl_fixtures;
+alter publication supabase_realtime add table public.rtl_match_events;
 
 rollback;
