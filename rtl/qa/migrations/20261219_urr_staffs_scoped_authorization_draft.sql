@@ -11,7 +11,7 @@ create table if not exists public.rtl_senior_management_groups (
   competition_id uuid not null unique
     references public.rtl_competitions(id) on delete restrict,
   group_name text not null default 'URR STAFFS'
-    check (length(trim(group_name)) between 2 and 80),
+    check (group_name = 'URR STAFFS'),
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   created_by uuid references auth.users(id) on delete set null,
@@ -80,6 +80,36 @@ create policy rtl_senior_management_groups_assigned_read
 create schema if not exists rtl_private authorization postgres;
 revoke all on schema rtl_private from public, anon;
 grant usage on schema rtl_private to authenticated;
+
+-- Restrict this management group to senior competitions only.
+create or replace function rtl_private.enforce_senior_competition_group()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if not exists (
+    select 1
+    from public.rtl_competitions c
+    join public.rtl_competition_categories cc on cc.id = c.category_id
+    where c.id = new.competition_id
+      and c.competition_kind = 'league'
+      and cc.competition_type = 'senior'
+  ) then
+    raise exception 'URR STAFFS groups require a senior league competition';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function rtl_private.enforce_senior_competition_group() from public, anon, authenticated;
+
+drop trigger if exists rtl_senior_management_group_competition_guard on public.rtl_senior_management_groups;
+create trigger rtl_senior_management_group_competition_guard
+before insert or update of competition_id on public.rtl_senior_management_groups
+for each row execute function rtl_private.enforce_senior_competition_group();
+
 
 create or replace function rtl_private.is_urr_staff_for_competition(target_competition uuid)
 returns boolean
