@@ -1381,7 +1381,7 @@ let supabaseClient = null;
     const grouped=[{id:String(fixture.home_team_id),name:teamMap.get(String(fixture.home_team_id))||"Home team"},{id:String(fixture.away_team_id),name:teamMap.get(String(fixture.away_team_id))||"Away team"}];
     const eventRows=grouped.map((group,index)=>{
       const rows=timeline.filter(row=>row.teamId===group.id);
-      return '<section class="match-event-team '+(index===1?'away':'home')+'"><h3>'+escapeText(group.name)+'</h3>'+(rows.length?rows.map(row=>'<div class="match-event-row"><strong>'+row.minute+(row.added?'+'+row.added:'')+'\' + ':' + String(row.second).padStart(2,'0')+'</strong><div class="match-event-content"><b>'+escapeText(row.label)+'</b><span>'+(row.playerHtml?row.detail:escapeText(row.detail||""))+'</span></div></div>').join(""):'<p class="muted match-event-empty">No events</p>')+'</section>';
+      return '<section class="match-event-team '+(index===1?'away':'home')+'"><h3>'+escapeText(group.name)+'</h3>'+(rows.length?rows.map(row=>'<div class="match-event-row"><strong>'+row.minute+(row.added?'+'+row.added:'')+':'+String(row.second).padStart(2,'0')+'</strong><div class="match-event-content"><b>'+escapeText(row.label)+'</b><span>'+(row.playerHtml?row.detail:escapeText(row.detail||""))+'</span></div></div>').join(""):'<p class="muted match-event-empty">No events</p>')+'</section>';
     }).join("");
     box.innerHTML='<h2>Match timeline</h2><div class="match-event-columns">'+eventRows+'</div>';
   }
