@@ -1688,7 +1688,8 @@ let supabaseClient = null;
     try{
       await Promise.all([
         renderPublicMatchEvents(activeClockFixtureId),
-        renderPublicLineups(activeClockFixtureId)
+        renderPublicLineups(activeClockFixtureId),
+        loadPublicMatchCrests(activeClockFixtureId)
       ]);
       if(document.getElementById("detail-stats")?.hidden===false)await renderPublicMatchStats(activeClockFixtureId);
     }catch(error){console.warn("Public live match refresh failed:",error);}
