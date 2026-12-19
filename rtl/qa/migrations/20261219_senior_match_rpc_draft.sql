@@ -10,7 +10,7 @@ create or replace function public.rtl_senior_transition_match(
   p_expected_version bigint
 ) returns public.rtl_senior_match_states
 language plpgsql security definer
-set search_path=public,pg_temp
+set search_path = ''
 as $$
 declare s public.rtl_senior_match_states%rowtype;
 declare next_period text;
@@ -103,7 +103,7 @@ create or replace function public.rtl_senior_submit_team_sheet(
   p_players jsonb
 ) returns uuid
 language plpgsql security definer
-set search_path=public,pg_temp
+set search_path = ''
 as $$
 declare sid uuid;
 declare starters integer;
@@ -164,7 +164,7 @@ create or replace function public.rtl_senior_review_team_sheet(
   p_publish boolean default false
 ) returns public.rtl_senior_team_sheets
 language plpgsql security definer
-set search_path=public,pg_temp
+set search_path = ''
 as $$
 declare s public.rtl_senior_team_sheets%rowtype;
 declare n_starters integer;
@@ -206,7 +206,7 @@ create or replace function public.rtl_senior_record_event(
   p_notes text,p_client_event_id uuid
 ) returns public.rtl_senior_match_events
 language plpgsql security definer
-set search_path=public,pg_temp
+set search_path = ''
 as $$
 declare f public.rtl_senior_fixtures%rowtype;
 declare e public.rtl_senior_match_events%rowtype;
@@ -247,7 +247,7 @@ create or replace function public.rtl_senior_record_shootout_kick(
   p_client_event_id uuid
 ) returns public.rtl_senior_match_shootout_kicks
 language plpgsql security definer
-set search_path=public,pg_temp
+set search_path = ''
 as $$
 declare st public.rtl_senior_match_states%rowtype;
 declare f public.rtl_senior_fixtures%rowtype;
