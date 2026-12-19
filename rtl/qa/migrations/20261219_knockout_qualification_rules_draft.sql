@@ -379,7 +379,7 @@ begin
     );
   end if;
 
-  if p_event_type in ('goal', 'penalty_scored', 'own_goal') then
+  if p_event_type in ('goal', 'own_goal') or (p_event_type='penalty_scored' and coalesce(p_notes,'') not ilike '%penalty shootout%') then
     v_scoring_team := case
       when p_event_type = 'own_goal' and p_team_id = v_fixture.home_team_id
         then v_fixture.away_team_id
