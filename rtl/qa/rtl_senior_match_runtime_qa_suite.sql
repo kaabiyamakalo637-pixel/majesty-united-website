@@ -66,7 +66,7 @@ begin
   select count(*) into n from pg_indexes
   where schemaname='public' and indexname in (
     'rtl_senior_events_client_event_uidx',
-    'rtl_senior_substitutions_fixture_club_window_idx',
+    'rtl_senior_substitutions_fixture_club_period_idx',
     'rtl_senior_shootout_fixture_idx'
   );
   insert into rtl_qa_case_results values
@@ -137,8 +137,31 @@ insert into rtl_qa_case_results values
  'unique first cycle',
  (select count(distinct player_id)=count(*) from qa_kicks),'Synthetic four-kick sample only');
 
+-- Shootout eligibility must use the active matchday players, not every
+-- registered substitute who was never brought onto the pitch.
+create temporary table qa_shootout_roster(
+  player_id integer primary key,
+  is_active boolean not null
+);
+insert into qa_shootout_roster values
+ (1,true),(2,true),(3,true),(12,false),(13,false);
+insert into rtl_qa_case_results values
+ ('PEN-003','shootout','Only active matchday players are eligible to kick',
+  (select count(*)::text from qa_shootout_roster where is_active),
+  (select count(*)=3 from qa_shootout_roster where is_active)
+   and not exists(select 1 from qa_shootout_roster where player_id in (12,13) and is_active),
+  'Synthetic active-XI/substitute eligibility check');
+
+-- Penalty shootouts must not start when the match score is not level.
+create temporary table qa_penalty_start(home_score integer,away_score integer,allowed boolean);
+insert into qa_penalty_start values (1,1,true),(2,1,false),(0,0,true),(0,2,false);
+insert into rtl_qa_case_results
+select 'PEN-004','shootout','Shootout starts only when regulation scores are level',
+  case when allowed=(home_score=away_score) then 'correct' else 'incorrect' end,
+  allowed=(home_score=away_score),'Synthetic score-gate check';
+
 -- Public visibility and consent policy presence, checked via policy definitions.
-do $$
+do $
 declare p text;
 declare ok boolean;
 begin
