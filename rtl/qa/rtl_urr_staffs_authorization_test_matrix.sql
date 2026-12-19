@@ -53,3 +53,16 @@
 --
 -- No actual fixture/player/event IDs are embedded here. Test fixture records must be
 -- synthetic and isolated. This file contains expectations, not executed test results.
+
+-- Additional relational integrity cases from Batch 84:
+-- F1: insert/update fixture with home club from C1 and away club from C2 -> REJECT.
+-- F2: insert/update fixture whose home and away clubs both belong to C1 -> ALLOW.
+-- E1: event club is not the fixture home/away club -> REJECT.
+-- E2: event player does not belong to event.club_id -> REJECT.
+-- E3: related_player_id belongs to a club outside fixture -> REJECT.
+-- E4: event with participating club and matching player -> ALLOW.
+-- A1: appearance club is not fixture home/away -> REJECT.
+-- A2: appearance player does not belong to appearance club -> REJECT.
+-- A3: appearance with participating club and matching player -> ALLOW.
+-- Run as an authenticated URR STAFFS test identity and as Main Admin.
+-- These cases are expectations only and have not been executed.
