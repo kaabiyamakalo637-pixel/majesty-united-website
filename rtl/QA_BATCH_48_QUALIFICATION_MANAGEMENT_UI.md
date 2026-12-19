@@ -258,3 +258,43 @@ Added a review-only SQL statement to revoke TRUNCATE from anon and authenticated
 - No live impersonated-role tests performed.
 - Organiser row-level cross-organisation denial remains unverified at runtime.
 - No production deployment.
+
+
+## Batch 60: Match events, lineups, substitutions and shootout access
+
+### Architecture boundary
+The newer staging project contains two match architectures:
+- Modern public-schema youth tables: `rtl_fixtures`, `rtl_match_events`, `rtl_fixture_team_sheets` and related tables.
+- Separate `rtl_app` tables: `fixtures`, `match_lineups`, `match_events`, `match_substitutions`, `match_shootout_kicks`.
+
+The release candidate's senior architecture work is based on the public schema. The `rtl_app` schema must not be merged into it without confirming which application path is still active.
+
+### Findings in public schema
+- Fixture team sheets and their player rows have RLS policies for club managers/staff, assigned officials and owning League Organisers.
+- Match events have manager, assigned-official insert and owning-organiser policies.
+- Team-sheet review history has RLS enabled but no policies or API DML grants in the inspected catalog.
+- Public-schema fixture, event and team-sheet tables retain authenticated DELETE grants. RLS scopes row access, but the product's deletion-versus-cancellation policy still needs explicit confirmation.
+- TRUNCATE grants were observed on some public match tables and need inclusion in the privilege remediation review.
+
+### Findings in rtl_app
+- `match_events`, `match_lineups`, `match_substitutions` and `match_shootout_kicks` have public SELECT policies with `USING (true)`. This exposes rows for unpublished fixtures if the table is queried directly.
+- Club Manager and Match Official write policies rely on a global role check from `rtl_app.current_user_role()`. They do not bind the user to a specific team or assigned fixture in the policy expression.
+- `user_profiles` contains only user_id, role, active status and created_at. It does not provide an organisation or team mapping.
+- `match_lineups` has overlapping role policies. The broad role-only policy means the staff-only policy does not narrow the effective access because permissive policies combine with OR.
+- The `rtl_app` tables have no anon/authenticated TRUNCATE privileges in the inspected set.
+
+### Draft added
+Added review-only public SELECT policies to restrict anon visibility of events, substitutions and shootout kicks to published fixtures. Lineup visibility is similarly restricted to published fixtures. No writes or migrations were executed.
+
+### Important pending security work
+- Confirm whether `rtl_app` is still used by the active release candidate.
+- Establish authoritative club-to-user and official-to-fixture mapping before replacing broad write policies.
+- Test Main Admin, RTL Staff, Club Manager and Match Official with separate authenticated sessions.
+- Decide whether unpublished lineup visibility is controlled by fixture publication or a separate team-sheet publication flag.
+- Verify whether public live data should be visible only when the fixture itself is published.
+
+### QA status
+- Read-only policy, grant and column inspection completed.
+- Draft source checks pending.
+- No DB changes or runtime role tests.
+- No production deployment.
