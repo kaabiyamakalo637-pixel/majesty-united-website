@@ -161,7 +161,7 @@ select 'PEN-004','shootout','Shootout starts only when regulation scores are lev
   allowed=(home_score=away_score),'Synthetic score-gate check';
 
 -- Public visibility and consent policy presence, checked via policy definitions.
-do $
+do $$
 declare p text;
 declare ok boolean;
 begin
