@@ -21,7 +21,7 @@ grant usage on schema rtl_private to authenticated;
 
 create or replace function rtl_private.guard_senior_team_sheet_player_club()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+as $$
 declare sheet_club uuid;
 declare player_club uuid;
 begin
