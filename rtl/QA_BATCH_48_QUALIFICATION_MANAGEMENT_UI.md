@@ -423,3 +423,31 @@ Read-only inspection of newer staging project `rmftoabjghnhqmueyvos` confirmed:
 - Confirm supabase_realtime membership and publication privileges before applying any publication DDL.
 - Confirm the rtl_players RLS policy and storage policy interaction with actual anon sessions.
 - Browser-test lineup and event photo layout on narrow mobile screens.
+
+
+## Batch 65: Live match refresh reliability
+
+### Changes committed
+- Public match refreshes now queue one follow-up refresh when a Realtime or polling event arrives during an active refresh. This prevents an update arriving during an in-flight request from being silently discarded.
+- Each refresh captures its fixture ID before loading the timeline, lineups, crests and visible statistics.
+- Realtime subscription status is tracked. Successful subscription triggers a fresh homepage fixture sync and an open-match refresh.
+- Channel errors, timeouts and closure are logged. The existing three-second polling fallback remains active.
+- Returning to the browser tab triggers a homepage sync and refreshes the open match.
+- Event notifications remain scoped to the currently open fixture.
+
+### Read-only database finding
+- Neither public.rtl_fixtures nor public.rtl_match_events currently appears in the supabase_realtime publication on the inspected newer staging project.
+- No publication DDL was executed. The Realtime path is therefore implemented in the client but not operationally verified against this database.
+- Three-second polling remains the active fallback.
+
+### Verification
+- 9/9 source assertions passed after fetching the committed HTML from GitHub.
+- Verified queued refresh state and drain, fixture capture, Realtime status handling, error fallback, visibility resume refresh, polling fallback and fixture-scoped event filtering.
+- No browser runtime, multi-event race test, reconnect test or real-time delivery test was run.
+- No database changes or deployments were made.
+
+### Outstanding
+- Add the two tables to the Realtime publication only after migration review and explicit approval.
+- Test concurrent fixture and event notifications in a browser session.
+- Verify Realtime reconnect behaviour and polling operation during network loss.
+- Confirm public event and lineup refresh permissions with anon and authenticated sessions.
