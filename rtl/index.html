@@ -697,7 +697,7 @@
         <select id="match-event-type" required hidden><option value="goal">Goal</option><option value="own_goal">Own goal</option><option value="penalty_scored">Penalty scored</option><option value="penalty_missed">Penalty missed</option><option value="penalty_saved">Penalty saved</option><option value="yellow_card">Yellow card</option><option value="red_card">Red card</option><option value="substitution">Substitution</option></select>
         <div id="event-panel-goals" class="event-tab-panel">
           <label>Goal type<select id="match-goal-type"><option value="goal">Normal goal</option><option value="own_goal">Own goal</option><option value="penalty_scored">Penalty scored</option><option value="penalty_missed">Penalty missed</option></select></label>
-          <div id="match-event-player-wrap"><label>Player<select id="match-event-player" required><option value="">Select player</option></select></label></div>
+          <div id="match-event-player-wrap"><label>Player<select id="match-event-player" required><option value="">Select player</option></select></label></div><label id="match-event-assist-wrap">Assist, optional<select id="match-event-assist"><option value="">No assist</option></select></label>
         </div>
         <div id="event-panel-cards" class="event-tab-panel" hidden>
           <label>Card type<select id="match-card-type"><option value="yellow_card">Yellow card</option><option value="red_card">Red card</option></select></label>
@@ -707,7 +707,7 @@
           <label>Player coming on<select id="match-event-player-on"><option value="">Select player</option></select></label>
           <label>Player going off<select id="match-event-player-off"><option value="">Select player</option></select></label>
         </div>
-        <div id="event-panel-timeline" class="event-tab-panel" hidden><div id="match-event-admin-list" class="admin-list"><p class="muted">Select a fixture to view its events.</p></div></div>
+        <div id="event-panel-timeline" class="event-tab-panel" hidden><div id="match-event-admin-list" class="admin-list"><p class="muted">Select a fixture to view its events.</p></div></div><div id="event-panel-ratings" class="event-tab-panel" hidden><p class="muted">Rate each player from 1.0 to 10.0. Ratings are saved per fixture.</p><div id="match-player-ratings-list" class="admin-list"><p class="muted">Select a fixture to load players.</p></div><p id="match-ratings-message" class="muted" aria-live="polite"></p><button type="button" id="match-ratings-save">Save player ratings</button></div>
         <p class="muted" id="match-event-clock-hint">Event time is taken automatically from the Live Match Clock.</p>
         <button id="match-event-save" type="submit">Save event</button>
       </form>
@@ -2075,7 +2075,7 @@ let supabaseClient = null;
   }
   async function loadMatchEventPlayers(){
     const teamId=document.getElementById("match-event-team").value;
-    const selects=["match-event-player","match-event-card-player","match-event-player-on","match-event-player-off"];
+    const selects=["match-event-player","match-event-card-player","match-event-player-on","match-event-player-off","match-event-assist"];
     selects.forEach(id=>document.getElementById(id).innerHTML='<option value="">Select player</option>');
     if(!teamId)return;
     const fixtureId=document.getElementById("lineup-fixture").value;
@@ -2119,11 +2119,11 @@ let supabaseClient = null;
     });
     selects.forEach(id=>{
       const rows=id==="match-event-player-on"?ordered.filter(p=>!p.active):
-        id==="match-event-player-off"?ordered.filter(p=>p.active):ordered;
+        id==="match-event-player-off"?ordered.filter(p=>p.active):id==="match-event-assist"?ordered.filter(p=>p.player_id!==document.getElementById("match-event-player").value):ordered;
       rows.forEach(p=>{
         const o=document.createElement("option");o.value=p.player_id;
         const marker=p.active?"🟢 ON PITCH · ":"🟡 SUBSTITUTE · ";
-        o.textContent=marker+(p.shirt!==null&&p.shirt!==undefined?"#"+p.shirt+" · ":"")+p.full_name;
+        o.textContent=id==="match-event-assist"?(p.shirt!==null&&p.shirt!==undefined?"#"+p.shirt+" · ":"")+p.full_name:marker+(p.shirt!==null&&p.shirt!==undefined?"#"+p.shirt+" · ":"")+p.full_name;
         document.getElementById(id).appendChild(o);
       });
     });
@@ -2262,10 +2262,10 @@ let supabaseClient = null;
   }
   function setMatchEventTab(tab){
     document.querySelectorAll("[data-event-tab]").forEach(button=>button.classList.toggle("selected",button.dataset.eventTab===tab));
-    ["goals","cards","subs","timeline"].forEach(name=>{document.getElementById("event-panel-"+name).hidden=name!==tab;});
+    ["goals","cards","subs","timeline","ratings"].forEach(name=>{document.getElementById("event-panel-"+name).hidden=name!==tab;});
     const type=document.getElementById("match-event-type");
     type.value=tab==="goals"?document.getElementById("match-goal-type").value:tab==="cards"?document.getElementById("match-card-type").value:tab==="subs"?"substitution":"goal";
-    const readOnly=tab==="timeline";
+    const readOnly=tab==="timeline"||tab==="ratings";
     document.getElementById("match-event-save").hidden=readOnly;
     document.getElementById("match-event-team-wrap").hidden=readOnly;
     document.getElementById("match-event-team").required=!readOnly;
@@ -2285,7 +2285,7 @@ let supabaseClient = null;
     document.getElementById("matchday-events-panel").hidden=tab!=="events";
   }));
   document.querySelectorAll("[data-event-tab]").forEach(button=>button.addEventListener("click",()=>setMatchEventTab(button.dataset.eventTab)));
-  document.getElementById("match-goal-type").addEventListener("change",function(){document.getElementById("match-event-type").value=this.value;});
+  document.getElementById("match-goal-type").addEventListener("change",function(){document.getElementById("match-event-type").value=this.value;document.getElementById("match-event-assist-wrap").hidden=this.value!=="goal";});
   document.getElementById("match-card-type").addEventListener("change",function(){document.getElementById("match-event-type").value=this.value;});
   document.getElementById("match-event-team").addEventListener("change",loadMatchEventPlayers);
   document.getElementById("shootout-team").addEventListener("change",loadShootoutPlayers);
@@ -2913,6 +2913,7 @@ let supabaseClient = null;
         const playerId=document.getElementById(type==="yellow_card"||type==="red_card"?"match-event-card-player":"match-event-player").value;
         if(!playerId)throw new Error("Select a player.");
         payload.player_id=playerId;
+        if(type==="goal"){const assistId=document.getElementById("match-event-assist").value;if(assistId&&assistId===playerId)throw new Error("The scorer and assister must be different players.");payload.related_player_id=assistId||null;}
         if(type==="own_goal")payload.notes="Own goal";
       }
       const eventSignature=JSON.stringify({fixtureId,type,teamId,player_id:payload.player_id||null,related_player_id:payload.related_player_id||null,minute,notes:payload.notes||null});
