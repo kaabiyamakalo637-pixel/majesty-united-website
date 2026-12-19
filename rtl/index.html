@@ -3105,7 +3105,7 @@ function staffRoleLabel(role) {
     rtl_staff: "RTL Staff",
     match_official: "Match Official",
     club_manager: "Club Manager",
-    league_organiser: "League Organiser"
+    league_organiser: "League Organiser",\n    urr_staffs_manager: "URR STAFFS"
   })[role] || role;
 }
 
@@ -3114,7 +3114,7 @@ function updateAdminAccess() {
   const loginPanel = document.getElementById("staff-login");
   if (!adminPage || !loginPanel) return;
 
-  const restrictedRole = ["club_manager", "league_organiser", "match_official"].includes(currentAdminRole);
+  const restrictedRole = ["club_manager", "league_organiser", "match_official", "urr_staffs_manager"].includes(currentAdminRole);
   const clubPanel = document.getElementById("club-manager-dashboard");
   const organiserPanel = document.getElementById("league-organiser-dashboard");
   const workspacePicker = document.getElementById("staff-workspace-picker");
@@ -3146,59 +3146,48 @@ function updateAdminAccess() {
 }
 
 async function getStaffAccess(userId) {
-  const { data: assignments, error } = await supabaseClient
-    .schema("public").from("rtl_staff_assignments")
-    .select("id,role,organization_id,is_active")
-    .eq("user_id", userId)
-    .eq("is_active", true);
-
-  if (error) {
-    console.error("RTL staff assignments could not be loaded:", error);
-    return { ok: false, role: null, assignments: [], message: "Your RTL staff access could not be checked. Contact the Main Admin." };
+  const { data: assignments, error } = await supabaseClient.schema("public").from("rtl_staff_assignments").select("id,role,organization_id,is_active").eq("user_id",userId).eq("is_active",true);
+  if(error){console.error("RTL staff assignments could not be loaded:",error);return {ok:false,role:null,assignments:[],message:"Your RTL staff access could not be checked. Contact the Main Admin."};}
+  const organisationIds=[...new Set((assignments||[]).map(x=>x.organization_id).filter(Boolean))];
+  let organisations=[];
+  if(organisationIds.length){
+    const {data,error:orgError}=await supabaseClient.schema("public").from("rtl_organizations").select("id,name,status").in("id",organisationIds);
+    if(orgError)return {ok:false,role:null,assignments:[],message:"Your organisation assignments could not be checked."};
+    organisations=data||[];
   }
-  if (!assignments || assignments.length === 0) {
-    return { ok: false, role: null, assignments: [], message: "Your account does not have active RTL staff access." };
-  }
+  const orgById=new Map(organisations.map(x=>[String(x.id),x]));
+  const validAssignments=(assignments||[]).filter(x=>{
+    if(["club_manager","league_organiser"].includes(x.role)){const org=orgById.get(String(x.organization_id));return !!org&&org.status==="approved";}
+    return !x.organization_id;
+  }).map(x=>({id:x.id,role:x.role,organizationId:x.organization_id||null,organizationName:x.organization_id?orgById.get(String(x.organization_id))?.name||null:null}));
 
-  const organisationIds = [...new Set(assignments.map(item => item.organization_id).filter(Boolean))];
-  let organisations = [];
-  if (organisationIds.length) {
-    const { data, error: organisationError } = await supabaseClient
-      .schema("public").from("rtl_organizations")
-      .select("id,name,status")
-      .in("id", organisationIds);
-    if (organisationError) {
-      return { ok: false, role: null, assignments: [], message: "Your organisation assignments could not be checked." };
+  // URR STAFFS is an independent, competition-scoped assignment. It is not an enum role.
+  const {data:seniorAssignments,error:seniorError}=await supabaseClient.schema("public").from("rtl_senior_management_assignments").select("id,group_id,is_active").eq("user_id",userId).eq("is_active",true);
+  const optionalTableMissing=seniorError&&(seniorError.code==="42P01"||seniorError.code==="PGRST205");
+  if(seniorError&&!optionalTableMissing){console.error("URR STAFFS access check failed:",seniorError);return {ok:false,role:null,assignments:[],message:"Your senior management access could not be checked. Contact the Main Admin."};}
+  if(!seniorError&&seniorAssignments?.length){
+    const groupIds=[...new Set(seniorAssignments.map(x=>x.group_id).filter(Boolean))];
+    const {data:groups,error:groupError}=await supabaseClient.schema("public").from("rtl_senior_management_groups").select("id,competition_id,group_name,is_active").in("id",groupIds).eq("is_active",true);
+    if(groupError){console.error("URR STAFFS group check failed:",groupError);return {ok:false,role:null,assignments:[],message:"Your senior management group could not be checked."};}
+    const groupById=new Map((groups||[]).map(x=>[String(x.id),x]));
+    const competitionIds=[...new Set((groups||[]).map(x=>x.competition_id).filter(Boolean))];
+    let competitions=[];
+    if(competitionIds.length){
+      const {data,error:competitionError}=await supabaseClient.schema("public").from("rtl_competitions").select("id,name,status").in("id",competitionIds);
+      if(competitionError){console.error("URR STAFFS competition check failed:",competitionError);return {ok:false,role:null,assignments:[],message:"Your senior competition access could not be checked."};}
+      competitions=data||[];
     }
-    organisations = data || [];
+    const competitionById=new Map(competitions.map(x=>[String(x.id),x]));
+    for(const item of seniorAssignments){
+      const group=groupById.get(String(item.group_id)),competition=group?competitionById.get(String(group.competition_id)):null;
+      if(!group||group.group_name!=="URR STAFFS"||!competition)continue;
+      validAssignments.push({id:item.id,role:"urr_staffs_manager",organizationId:null,organizationName:null,groupId:group.id,groupName:group.group_name,competitionId:group.competition_id,competitionName:competition.name,competitionStatus:competition.status});
+    }
   }
-
-  const organisationById = new Map(organisations.map(item => [String(item.id), item]));
-  const validAssignments = assignments
-    .filter(item => {
-      if (["club_manager", "league_organiser"].includes(item.role)) {
-        const org = organisationById.get(String(item.organization_id));
-        return !!org && org.status === "approved";
-      }
-      return !item.organization_id;
-    })
-    .map(item => {
-      const org = item.organization_id ? organisationById.get(String(item.organization_id)) : null;
-      return {
-        id: item.id,
-        role: item.role,
-        organizationId: item.organization_id || null,
-        organizationName: org?.name || null
-      };
-    });
-
-  if (!validAssignments.length) {
-    return { ok: false, role: null, assignments: [], message: "Your staff assignments are inactive or linked to an unapproved organisation." };
-  }
-
-  const priority = { main_admin: 0, rtl_staff: 1, match_official: 2, league_organiser: 3, club_manager: 4 };
-  validAssignments.sort((a,b) => (priority[a.role] ?? 9) - (priority[b.role] ?? 9));
-  return { ok: true, assignments: validAssignments, ...validAssignments[0] };
+  if(!validAssignments.length)return {ok:false,role:null,assignments:[],message:"Your account does not have active RTL staff access."};
+  const priority={main_admin:0,rtl_staff:1,match_official:2,league_organiser:3,club_manager:4,urr_staffs_manager:5};
+  validAssignments.sort((a,b)=>(priority[a.role]??9)-(priority[b.role]??9));
+  return {ok:true,assignments:validAssignments,...validAssignments[0]};
 }
 
 async function loadAdminQualificationCentre(){
@@ -3277,7 +3266,7 @@ function setStaffWorkspaces(access) {
     currentStaffAssignments.forEach((assignment, index) => {
       const option = document.createElement("option");
       option.value = String(index);
-      const scope = assignment.organizationName ? " · " + assignment.organizationName : "";
+      const scope = assignment.organizationName ? " · " + assignment.organizationName : assignment.competitionName ? " · " + assignment.competitionName : "";
       option.textContent = staffRoleLabel(assignment.role) + scope;
       picker.appendChild(option);
     });
