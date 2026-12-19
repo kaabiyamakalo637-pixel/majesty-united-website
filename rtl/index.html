@@ -6154,12 +6154,22 @@ async function loadLeagueOrganiserDashboard(organizationId) {
       const renderPreview=()=>{
         const groups=tableByCompetition.get(String(link.competition_id))||[];
         const count=Number(card.querySelector("[data-qualifiers-per-group]").value);
-        const rows=groups.filter(group=>group.label!=="Overall").flatMap(group=>group.rows.slice(0,count).map((row,index)=>({group:group.label,position:index+1,team:row.team,points:row.points,gd:row.gf-row.ga})));
-        preview.textContent=rows.length
-          ? "Preview: "+rows.map(row=>row.group+" #"+row.position+" "+row.team+" ("+row.points+" pts, GD "+row.gd+")").join(" · ")
-          : "No completed group results are available for a qualification preview.";
-        const third=Number(card.querySelector("[data-best-third]").value);
-        if(third>0)preview.textContent+=" Best third-place comparison is not included in this preview yet.";
+        const groupRows=groups.filter(group=>group.label!=="Overall").flatMap(group=>
+          group.rows.map((row,index)=>({group:group.label,position:index+1,...row})));
+        const selected=groupRows.filter(row=>row.position<=count);
+        const thirdCount=Number(card.querySelector("[data-best-third]").value);
+        const bestThirdRows=thirdCount>0
+          ? groupRows.filter(row=>row.position===count+1).sort((a,b)=>
+              b.points-a.points || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.team.localeCompare(b.team)).slice(0,thirdCount)
+          : [];
+        const total=selected.length+bestThirdRows.length;
+        const supported=[4,8,16].includes(total);
+        const line=row=>row.group+" #"+row.position+" "+row.team+" ("+row.points+" pts, GD "+(row.gf-row.ga)+", GF "+row.gf+")";
+        const qualifiers=selected.map(row=>line(row));
+        const bestThird=bestThirdRows.map(row=>line(row));
+        preview.innerHTML='<div><strong>Direct group qualifiers ('+selected.length+')</strong><p>'+ (qualifiers.length?qualifiers.map(escapeText).join("<br>"):"No completed group results available.")+'</p></div>'+
+          '<div><strong>Best third-place qualifiers ('+bestThirdRows.length+')</strong><p>'+ (bestThird.length?bestThird.map(escapeText).join("<br>"):(thirdCount?"No third-place candidates available.":"Not configured."))+'</p></div>'+
+          '<strong>Total qualifiers: '+total+'</strong> '+(supported?'<span class="muted">Supported bracket size.</span>':'<span class="muted">Bracket mapping required. Supported sizes are 4, 8 or 16.</span>');
       };
       card.querySelector("[data-qualifiers-per-group]").addEventListener("change",renderPreview);
       card.querySelector("[data-best-third]").addEventListener("input",renderPreview);
