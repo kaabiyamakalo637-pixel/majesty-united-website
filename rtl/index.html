@@ -1054,6 +1054,50 @@ let supabaseClient = null;
     catch(err){return false;}
   }
   function escapeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  // Deterministic single-table league-phase opponent rotation.
+  // Circle-method rounds guarantee one match per team per round and no repeat opponent.
+  function rtlBuildLeaguePhaseRounds(teamIds, roundsToPlay){
+    const ids=[...new Set((teamIds||[]).map(String).filter(Boolean))];
+    const requested=Number(roundsToPlay);
+    if(ids.length<2||!Number.isInteger(requested)||requested<1||requested>ids.length-1){
+      throw new Error("League phase requires at least two unique teams and 1 to N-1 rounds.");
+    }
+    const rotation=ids.slice();
+    if(rotation.length%2)rotation.push(null);
+    const roundCount=rotation.length-1;
+    const homeCount=new Map(ids.map(id=>[id,0]));
+    const rounds=[];
+    for(let round=0;round<Math.min(requested,roundCount);round++){
+      const pairs=[];
+      for(let i=0;i<rotation.length/2;i++){
+        const left=rotation[i],right=rotation[rotation.length-1-i];
+        if(left===null||right===null)continue;
+        const leftHome=homeCount.get(left),rightHome=homeCount.get(right);
+        const preferLeft=leftHome<=rightHome;
+        const home=preferLeft?left:right,away=preferLeft?right:left;
+        pairs.push({home_team_id:home,away_team_id:away,round_number:round+1});
+        homeCount.set(home,homeCount.get(home)+1);
+      }
+      rounds.push(pairs);
+      const fixed=rotation[0];
+      const tail=rotation.slice(1);
+      tail.unshift(tail.pop());
+      rotation.splice(0,rotation.length,fixed,...tail);
+    }
+    const played=new Set();
+    const appearances=new Map(ids.map(id=>[id,0]));
+    rounds.forEach(round=>round.forEach(fixture=>{
+      const key=[fixture.home_team_id,fixture.away_team_id].sort().join("|");
+      if(played.has(key))throw new Error("Opponent rotation generated a repeat fixture.");
+      played.add(key);
+      appearances.set(fixture.home_team_id,appearances.get(fixture.home_team_id)+1);
+      appearances.set(fixture.away_team_id,appearances.get(fixture.away_team_id)+1);
+    }));
+    if([...appearances.values()].some(count=>count!==rounds.length)){
+      throw new Error("League phase round allocation is unbalanced.");
+    }
+    return rounds;
+  }
   function labelLeague(id){
     const key=String(id??"").toLowerCase();
     const competition=competitions.find(item =>
