@@ -298,3 +298,45 @@ Added review-only public SELECT policies to restrict anon visibility of events, 
 - Draft source checks pending.
 - No DB changes or runtime role tests.
 - No production deployment.
+
+
+## Batch 61: Match clock, event persistence and public live synchronisation
+
+### Database findings
+Read-only inspection of newer staging project `rmftoabjghnhqmueyvos` confirmed:
+- `rtl_fixtures` stores `clock_elapsed_seconds`, `clock_started_at` and `match_period`.
+- `rtl_senior_fixtures` has no equivalent clock columns in this schema.
+- `rtl_fixtures`, `rtl_match_events`, `rtl_fixture_team_sheets` and `rtl_fixture_team_sheet_players` are not members of `supabase_realtime`.
+- No database trigger on youth fixtures or match events was found that provides atomic event/score reconciliation. Existing triggers validate fixture teams and match-event payload references.
+
+### Release candidate source findings
+- The app computes the displayed clock from stored elapsed seconds plus the timestamp delta. This avoids requiring a database write every second.
+- Organiser clock actions persist elapsed seconds, start timestamp, match period and fixture status to `rtl_fixtures`.
+- Public match detail synchronises clock data by direct database read and refreshes events and lineups on a three-second polling interval while the detail panel is open.
+- The homepage independently polls active fixture clock/status data every three seconds.
+- A one-second local interval updates visible clock text. It does not provide server-side realtime delivery.
+- Event recording inserts into `rtl_match_events`. Goal-related event handling then reads the current fixture score and issues a separate score update. These are separate client requests, not one database transaction.
+- No idempotency key is visible in the event insert payload. A retry after an uncertain network result risks duplicate event rows.
+- Clock and score updates use direct table updates rather than a transactional match-state RPC.
+
+### Risks
+1. Public updates depend on polling. There is no Supabase Realtime publication path for the inspected public match tables.
+2. Event insertion and score update are not atomic. A successful event insert followed by a failed score update leaves timeline and scoreboard inconsistent.
+3. Retrying a timed-out event insert may duplicate an event because the current client payload does not carry a unique idempotency token.
+4. Concurrent officials or organisers can overwrite a score based on stale reads because score changes are read-modify-write requests from the browser.
+5. Senior fixtures in the modern public schema do not share the youth clock columns. Senior live clock support remains a separate architecture requirement.
+
+### Work completed
+- Completed source inspection of clock transition handler, clock display calculation, public clock sync, homepage polling and event insert/score update path.
+- Completed read-only database inspection of clock columns, triggers and realtime publication membership.
+- Recorded all findings in this QA report.
+- No application code or database schema changed in this batch because the safe transactional replacement requires a verified active senior/youth event RPC contract and integration test environment.
+
+### QA classification
+- Static source inspection: completed.
+- Database catalog inspection: completed.
+- Browser clock-transition tests: not run.
+- Network retry and concurrent event tests: not run.
+- Realtime delivery test: not run. Catalog confirms the inspected tables are not in the realtime publication.
+- Database atomicity: not present in the inspected client flow.
+- Production readiness for concurrent live match operations: not verified.
