@@ -228,9 +228,12 @@ begin
     raise exception 'An event idempotency key is required.';
   end if;
   if p_minute is null or p_minute < 0 or p_minute > 150
-     or p_added_minute is null or p_added_minute < 0
+     or p_added_minute is null or p_added_minute < 0 or p_added_minute > 30
      or p_event_second is null or p_event_second < 0 or p_event_second > 59 then
     raise exception 'Invalid match event time.';
+  end if;
+  if p_event_type not in ('goal','own_goal','penalty_scored','penalty_missed','penalty_saved','yellow_card','red_card','substitution') then
+    raise exception 'Unsupported match event type.';
   end if;
 
   select * into v_fixture
@@ -240,6 +243,42 @@ begin
 
   if not found then
     raise exception 'Fixture does not exist.';
+  end if;
+
+  if p_team_id is null or p_team_id not in (v_fixture.home_team_id,v_fixture.away_team_id) then
+    raise exception 'The event team must be one of the fixture teams.';
+  end if;
+  if p_player_id is null then
+    raise exception 'A player is required for this match event.';
+  end if;
+  if not exists (
+    select 1 from public.rtl_matchday_selections s
+    where s.fixture_id=p_fixture_id and s.team_id=p_team_id and s.player_id=p_player_id
+  ) then
+    raise exception 'The selected player is not registered on this team sheet.';
+  end if;
+  if p_event_type='goal' and p_related_player_id is not null then
+    if p_related_player_id=p_player_id then
+      raise exception 'The goalscorer and assister must be different players.';
+    end if;
+    if not exists (
+      select 1 from public.rtl_matchday_selections s
+      where s.fixture_id=p_fixture_id and s.team_id=p_team_id and s.player_id=p_related_player_id
+    ) then
+      raise exception 'The assister must be listed for the scoring team.';
+    end if;
+  elsif p_event_type='substitution' then
+    if p_related_player_id is null or p_related_player_id=p_player_id then
+      raise exception 'A substitution requires two different players.';
+    end if;
+    if not exists (
+      select 1 from public.rtl_matchday_selections s
+      where s.fixture_id=p_fixture_id and s.team_id=p_team_id and s.player_id=p_related_player_id
+    ) then
+      raise exception 'The substituted player must be listed for the same team.';
+    end if;
+  elsif p_related_player_id is not null then
+    raise exception 'A related player is only valid for a goal assist or substitution.';
   end if;
 
   select * into v_event
