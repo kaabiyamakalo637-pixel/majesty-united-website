@@ -1434,6 +1434,7 @@ let supabaseClient = null;
       const eventPlayer=row.player_id?playerMap.get(String(row.player_id))||{}:{};
       const relatedPlayer=row.related_player_id?playerMap.get(String(row.related_player_id))||{}:{};
       let detail=eventPlayer.full_name||"";
+      if(row.event_type==="goal"&&relatedPlayer.full_name)detail+=" · Assist: "+relatedPlayer.full_name;
       if(row.event_type==="substitution"){
         const parts=notes.split(" · ");
         const onPart=parts.find(part=>part.trim().toUpperCase().startsWith("ON:"));
@@ -2199,7 +2200,7 @@ let supabaseClient = null;
       const label=String(e.event_type||"Event").replaceAll("_"," ").toUpperCase();
       const names=e.event_type==="substitution"?
         (playerMap.get(String(e.player_id))||"Player on")+" ON · "+(playerMap.get(String(e.related_player_id))||"Player off")+" OFF":
-        playerMap.get(String(e.player_id))||e.notes||"";
+        (playerMap.get(String(e.player_id))||e.notes||"")+(e.event_type==="goal"&&e.related_player_id?" · Assist: "+(playerMap.get(String(e.related_player_id))||"Player"):"");
       return '<div class="admin-event-row"><strong class="admin-event-time">'+escapeText(String(e.minute??0)+(e.added_minute?"+"+e.added_minute:""))+'\'</strong><div class="admin-event-details"><b>'+escapeText(label)+'</b><small>'+escapeText(teamMap.get(String(e.team_id))||"Team")+' · '+escapeText(names)+'</small></div></div>';
     }).join(""):'<p class="muted">No events recorded yet.</p>';
   }
