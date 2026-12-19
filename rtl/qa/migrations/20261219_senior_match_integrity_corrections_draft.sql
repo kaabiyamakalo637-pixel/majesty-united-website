@@ -68,6 +68,12 @@ alter table public.rtl_senior_match_states
     or (shootout_toss_winner_club_id is not null and shootout_toss_choice is not null and shootout_first_club_id is not null)
   );
 
+-- Each stoppage window has a stable per-team identifier. Windows 1..N
+-- cover regulation time. N+1 is the single extra-time window.
+alter table public.rtl_senior_match_substitutions
+  add column substitution_window_number integer not null
+    check (substitution_window_number between 1 and 11);
+
 -- Supporting indexes for fixture-scoped match operations and substitution window counts.
 create index if not exists rtl_senior_substitutions_fixture_club_period_idx
   on public.rtl_senior_match_substitutions(fixture_id, club_id, period_code);
@@ -228,7 +234,8 @@ $$;
 -- Outgoing must be active. Incoming must be an inactive selected substitute.
 create or replace function public.rtl_senior_record_substitution(
   p_fixture_id uuid,p_club_id uuid,p_player_off uuid,p_player_on uuid,
-  p_client_event_id uuid,p_minute integer,p_added_time integer default 0
+  p_client_event_id uuid,p_minute integer,p_added_time integer default 0,
+  p_window_number integer default 1
 ) returns public.rtl_senior_match_substitutions
 language plpgsql security definer set search_path = ''
 as $$
@@ -241,6 +248,7 @@ declare elapsed integer;
 declare result_row public.rtl_senior_match_substitutions%rowtype;
 declare used_subs integer;
 declare used_windows integer;
+declare window_limit integer;
 declare extra_subs integer;
 declare is_extra boolean;
 begin
@@ -265,8 +273,24 @@ begin
     raise exception 'A player in this substitution has already been substituted.';
   end if;
   is_extra:=st.period_code in ('extra_time_first_half','extra_time_second_half');
-  select count(*),count(distinct period_code) filter(where period_code in ('first_half','second_half')),
-    count(*) filter(where period_code in ('extra_time_first_half','extra_time_second_half'))
+  if p_minute not between 0 and 150 or coalesce(p_added_time,0) not between 0 and 30 then
+    raise exception 'Invalid substitution time.';
+  end if;
+  if p_window_number is null then raise exception 'Substitution window number is required.'; end if;
+  if is_extra then
+    window_limit:=st.max_substitution_windows+1;
+    if p_window_number<>window_limit then
+      raise exception 'Extra-time substitutions must use the extra-time window.';
+    end if;
+  else
+    window_limit:=st.max_substitution_windows;
+    if p_window_number<1 or p_window_number>window_limit then
+      raise exception 'Invalid regulation-time substitution window.';
+    end if;
+  end if;
+  select count(*),
+    count(distinct substitution_window_number) filter(where substitution_window_number<=st.max_substitution_windows),
+    count(*) filter(where substitution_window_number=st.max_substitution_windows+1)
     into used_subs,used_windows,extra_subs
     from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and club_id=p_club_id;
   if used_subs>=st.max_substitutions_per_team+case when is_extra then st.max_extra_time_substitutions else 0 end then
@@ -275,15 +299,18 @@ begin
   if is_extra and extra_subs>=st.max_extra_time_substitutions then
     raise exception 'Extra-time substitution allowance reached.';
   end if;
-  if not is_extra and not exists(select 1 from public.rtl_senior_match_substitutions where fixture_id=p_fixture_id and club_id=p_club_id and period_code=st.period_code)
+  if not is_extra
+     and not exists(select 1 from public.rtl_senior_match_substitutions
+       where fixture_id=p_fixture_id and club_id=p_club_id
+         and substitution_window_number=p_window_number)
      and used_windows>=st.max_substitution_windows then
     raise exception 'Substitution window limit reached.';
   end if;
   elapsed:=st.elapsed_seconds+case when st.clock_started_at is null then 0 else greatest(0,floor(extract(epoch from(clock_timestamp()-st.clock_started_at)))::integer) end;
   update public.rtl_senior_team_sheet_players set is_active=false,left_at_seconds=elapsed where id=off_row.id;
   update public.rtl_senior_team_sheet_players set is_active=true,entered_at_seconds=elapsed where id=on_row.id;
-  insert into public.rtl_senior_match_substitutions(fixture_id,club_id,player_off_id,player_on_id,period_code,elapsed_seconds,minute,added_time_minute,client_event_id,recorded_by)
-  values(p_fixture_id,p_club_id,p_player_off,p_player_on,st.period_code,elapsed,p_minute,coalesce(p_added_time,0),p_client_event_id,auth.uid())
+  insert into public.rtl_senior_match_substitutions(fixture_id,club_id,player_off_id,player_on_id,period_code,elapsed_seconds,minute,added_time_minute,client_event_id,recorded_by,substitution_window_number)
+  values(p_fixture_id,p_club_id,p_player_off,p_player_on,st.period_code,elapsed,p_minute,coalesce(p_added_time,0),p_client_event_id,auth.uid(),p_window_number)
   returning * into result_row;
   return result_row;
 end;
@@ -419,9 +446,9 @@ $$;
 revoke all on function public.rtl_senior_set_shootout_toss(uuid,uuid,text) from public,anon;
 grant execute on function public.rtl_senior_set_shootout_toss(uuid,uuid,text) to authenticated;
 revoke all on function public.rtl_senior_resume_match(uuid,bigint) from public,anon;
-revoke all on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) from public,anon;
+revoke all on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer,integer) from public,anon;
 grant execute on function public.rtl_senior_resume_match(uuid,bigint) to authenticated;
-grant execute on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) to authenticated;
+grant execute on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer,integer) to authenticated;
 revoke all on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) from public,anon;
 grant execute on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) to authenticated;
 
@@ -429,13 +456,13 @@ grant execute on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,
 revoke all on function public.rtl_senior_resume_match(uuid,bigint) from public, anon;
 revoke all on function public.rtl_senior_transition_match(uuid,text,bigint) from public, anon;
 revoke all on function public.rtl_senior_review_team_sheet(uuid,text,text,boolean) from public, anon;
-revoke all on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) from public, anon;
+revoke all on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer,integer) from public, anon;
 revoke all on function public.rtl_senior_set_shootout_toss(uuid,uuid,text) from public, anon;
 revoke all on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) from public, anon;
 grant execute on function public.rtl_senior_resume_match(uuid,bigint) to authenticated;
 grant execute on function public.rtl_senior_transition_match(uuid,text,bigint) to authenticated;
 grant execute on function public.rtl_senior_review_team_sheet(uuid,text,text,boolean) to authenticated;
-grant execute on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer) to authenticated;
+grant execute on function public.rtl_senior_record_substitution(uuid,uuid,uuid,uuid,uuid,integer,integer,integer) to authenticated;
 grant execute on function public.rtl_senior_set_shootout_toss(uuid,uuid,text) to authenticated;
 grant execute on function public.rtl_senior_record_shootout_kick(uuid,uuid,uuid,text,uuid) to authenticated;
 
