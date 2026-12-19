@@ -4684,7 +4684,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
 
   const [categoryResult, seasonResult, editionResult] = await Promise.all([
     supabaseClient.schema("public").from("rtl_competition_categories")
-      .select("id,name,is_active").eq("is_active", true).order("name"),
+      .select("id,name,is_active,eligibility_cutoff_date").eq("is_active", true).order("name"),
     supabaseClient.schema("public").from("rtl_seasons")
       .select("id,name,is_active").eq("is_active", true).order("name"),
     supabaseClient.schema("public").from("rtl_competition_editions")
