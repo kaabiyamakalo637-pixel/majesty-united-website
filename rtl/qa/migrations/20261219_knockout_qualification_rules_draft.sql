@@ -405,15 +405,15 @@ create policy rtl_match_player_ratings_staff_insert
 on public.rtl_match_player_ratings for insert to authenticated
 with check (
   rated_by=auth.uid()
-  and (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id))
+  and (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id) or public.rtl_can_manage_competition((select f.competition_id from public.rtl_fixtures f where f.id=fixture_id)))
 );
 drop policy if exists rtl_match_player_ratings_staff_update on public.rtl_match_player_ratings;
 create policy rtl_match_player_ratings_staff_update
 on public.rtl_match_player_ratings for update to authenticated
-using (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id))
+using (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id) or public.rtl_can_manage_competition((select f.competition_id from public.rtl_fixtures f where f.id=fixture_id)))
 with check (
   rated_by=auth.uid()
-  and (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id))
+  and (public.rtl_is_competition_manager() or public.rtl_is_assigned_youth_official(fixture_id) or public.rtl_can_manage_competition((select f.competition_id from public.rtl_fixtures f where f.id=fixture_id)))
 );
 
 rollback;
