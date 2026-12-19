@@ -225,3 +225,36 @@ The ownership path is grounded in the live schema and existing role helpers. The
 - No authenticated role-session tests were run. Cross-organisation denial, Main Admin global access, RTL Staff global access and organiser own-organisation access remain unverified at runtime.
 - The organiser editor's save/readback remains unavailable until the proposed table is installed in an isolated database environment.
 - No production deployment or database changes.
+
+
+## Batch 59: Wider competition-management permission review
+
+### Key finding
+Read-only inspection of the newer staging database found effective TRUNCATE privileges for both `anon` and `authenticated` on:
+- `rtl_competition_age_categories`
+- `rtl_competition_groups`
+- `rtl_competition_results`
+
+TRUNCATE bypasses row-level security. These privileges are unnecessary for browser/API roles and represent a high-priority database permission defect. The ACL inspection confirmed explicit grants to anon and authenticated, not merely a misleading aggregate grant listing.
+
+### Other table findings
+- `rtl_competitions`: RLS scopes organiser management through `rtl_can_manage_competition` and owner organisation. The WITH CHECK prevents an organiser assigning a competition to an organisation they do not manage.
+- `rtl_fixtures`: organiser ALL policy scopes both USING and WITH CHECK through the owning competition. Main Admin/RTL Staff also have a manager policy. Assigned officials have a separate update policy.
+- `rtl_competition_groups`: organiser ALL policy scopes through the age-category and competition owner. Main Admin policy is global.
+- `rtl_competition_entries`: management is scoped through `rtl_can_manage_competition`.
+- `rtl_teams`: team management has separate Club Manager, Main Admin/RTL Staff and competition-management policies. Club Manager helper checks active assignment and approved organisation.
+- Authenticated DELETE is granted on several management tables, but RLS still scopes row operations. Product intent for organiser deletion versus archival was not established, so no DELETE policy changes were drafted in this batch.
+
+### Helper review
+The inspected helpers `rtl_can_manage_competition`, `rtl_is_league_organiser_for_organization`, `rtl_is_club_manager_for` and `rtl_can_manage_club_team` use SECURITY DEFINER with pinned search paths. Their ownership checks are tied to active staff records and approved organisations.
+
+### Remediation draft
+Added a review-only SQL statement to revoke TRUNCATE from anon and authenticated on the three affected tournament tables. This does not alter row-level policies or service-role privileges.
+
+### QA and limits
+- Read-only catalog, RLS policy, helper definition and effective privilege inspection completed.
+- Remediation added to the isolated QA migration draft only.
+- No SQL executed and no database changed.
+- No live impersonated-role tests performed.
+- Organiser row-level cross-organisation denial remains unverified at runtime.
+- No production deployment.
