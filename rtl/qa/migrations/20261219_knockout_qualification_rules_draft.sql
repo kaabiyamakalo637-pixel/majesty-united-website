@@ -331,8 +331,16 @@ grant execute on function public.rtl_record_match_event_atomic(uuid,uuid,text,uu
 -- Do not execute this draft on either RTL database before role-session tests.
 
 -- Enable database change notifications for the public match centre.
-alter publication supabase_realtime add table public.rtl_fixtures;
-alter publication supabase_realtime add table public.rtl_match_events;
+do $publication$
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='rtl_fixtures') then
+    alter publication supabase_realtime add table public.rtl_fixtures;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='rtl_match_events') then
+    alter publication supabase_realtime add table public.rtl_match_events;
+  end if;
+end;
+$publication$;
 
 
 -- Batch 63 review-only: allow public signed reads only for approved player
@@ -343,6 +351,7 @@ create policy "Public read consented published lineup player photos"
 on storage.objects for select to anon, authenticated
 using (
   bucket_id = 'rtl-player-photos'
+  and name <> ''
   and exists (
     select 1
     from public.rtl_players p
@@ -352,15 +361,16 @@ using (
     join public.rtl_fixtures f on f.id = ms.fixture_id
     join public.rtl_competitions c on c.id = f.competition_id
     where p.player_photo_path = storage.objects.name
-      and p.public_profile_approved = true
+      and p.player_photo_path is not null
+      and p.public_profile_approved is true
       and (
-        (p.date_of_birth is not null and p.date_of_birth <= current_date - interval '18 years')
+        (p.date_of_birth is not null and p.date_of_birth <= (current_date - interval '18 years')::date)
         or p.guardian_consent_at is not null
       )
       and sh.review_status = 'approved'
-      and sh.is_public = true
+      and sh.is_public is true
       and f.published_at is not null
-      and c.is_published = true
+      and c.is_published is true
   )
 );
 
