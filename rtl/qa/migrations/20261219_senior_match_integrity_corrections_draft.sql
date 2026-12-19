@@ -314,7 +314,7 @@ begin
   where fixture_id=p_fixture_id returning * into s;
   return s;
 end;
-$;
+$$;
 
 -- Shootout: the toss winner chooses whether to kick first or second. The
 -- first club is persisted before any kick. Each side has its own team_kick_number.
