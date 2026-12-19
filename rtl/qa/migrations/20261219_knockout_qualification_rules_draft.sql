@@ -135,8 +135,6 @@ where r.is_active=true
 group by r.competition_age_category_id,r.qualifiers_per_group,r.best_third_place_qualifiers,
          r.tiebreak_order,r.third_place_match_required;
 
-rollback;
-
 -- Batch 59: remove TRUNCATE from API roles on existing tournament tables.
 -- TRUNCATE bypasses row-level security and is not required by the web client.
 revoke truncate on table
@@ -145,3 +143,5 @@ revoke truncate on table
   public.rtl_competition_results
 from anon, authenticated;
 
+
+rollback;
