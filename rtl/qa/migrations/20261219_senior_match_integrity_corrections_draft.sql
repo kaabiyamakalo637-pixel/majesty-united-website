@@ -16,7 +16,7 @@ alter table public.rtl_senior_match_states
 
 -- Enforce that each selected player belongs to the club on the parent sheet.
 create or replace function public.rtl_senior_guard_team_sheet_player_club()
-returns trigger language plpgsql security definer set search_path=public,pg_temp
+returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare sheet_club uuid;
 declare player_club uuid;
@@ -63,11 +63,15 @@ alter table public.rtl_senior_match_states
     or (shootout_toss_winner_club_id is not null and shootout_toss_choice is not null and shootout_first_club_id is not null)
   );
 
+-- Supporting indexes for fixture-scoped match operations and substitution window counts.
+create index if not exists rtl_senior_substitutions_fixture_club_period_idx
+  on public.rtl_senior_match_substitutions(fixture_id, club_id, period_code);
+
 -- Resume exactly the period from which the match paused.
 create or replace function public.rtl_senior_resume_match(
   p_fixture_id uuid,p_expected_version bigint
 ) returns public.rtl_senior_match_states
-language plpgsql security definer set search_path=public,pg_temp
+language plpgsql security definer set search_path = ''
 as $$
 declare s public.rtl_senior_match_states%rowtype;
 begin
@@ -98,7 +102,7 @@ $$;
 create or replace function public.rtl_senior_transition_match(
   p_fixture_id uuid,p_action text,p_expected_version bigint
 ) returns public.rtl_senior_match_states
-language plpgsql security definer set search_path=public,pg_temp
+language plpgsql security definer set search_path = ''
 as $$
 declare s public.rtl_senior_match_states%rowtype;
 declare next_period text;
@@ -109,6 +113,7 @@ begin
   if not public.rtl_senior_can_control_fixture(p_fixture_id) then
     raise exception 'Not authorised for this fixture.';
   end if;
+  perform 1 from public.rtl_senior_fixtures where id=p_fixture_id for update;
   insert into public.rtl_senior_match_states(fixture_id)
     values(p_fixture_id) on conflict(fixture_id) do nothing;
   select * into s from public.rtl_senior_match_states
@@ -152,6 +157,9 @@ begin
       next_period:='extra_time_end';
     when 'start_penalties' then
       if s.period_code not in ('normal_time_end','extra_time_end') then raise exception 'Shootout follows normal time or extra time.'; end if;
+      if exists (select 1 from public.rtl_senior_fixtures f where f.id=p_fixture_id and coalesce(f.home_score,0)<>coalesce(f.away_score,0)) then
+        raise exception 'A penalty shootout requires a level score after normal time or extra time.';
+      end if;
       next_period:='penalties';
     when 'finish' then
       if s.period_code not in ('normal_time_end','extra_time_end','penalties') then raise exception 'Match cannot finish in this phase.'; end if;
@@ -177,7 +185,7 @@ $$;
 create or replace function public.rtl_senior_review_team_sheet(
   p_team_sheet_id uuid,p_decision text,p_note text default null,p_publish boolean default false
 ) returns public.rtl_senior_team_sheets
-language plpgsql security definer set search_path=public,pg_temp
+language plpgsql security definer set search_path = ''
 as $$
 declare s public.rtl_senior_team_sheets%rowtype;
 declare ns integer; declare nc integer; declare ng integer;
@@ -217,7 +225,7 @@ create or replace function public.rtl_senior_record_substitution(
   p_fixture_id uuid,p_club_id uuid,p_player_off uuid,p_player_on uuid,
   p_client_event_id uuid,p_minute integer,p_added_time integer default 0
 ) returns public.rtl_senior_match_substitutions
-language plpgsql security definer set search_path=public,pg_temp
+language plpgsql security definer set search_path = ''
 as $$
 declare f public.rtl_senior_fixtures%rowtype;
 declare st public.rtl_senior_match_states%rowtype;
@@ -281,7 +289,7 @@ $$;
 create or replace function public.rtl_senior_set_shootout_toss(
   p_fixture_id uuid,p_toss_winner_club_id uuid,p_choice text
 ) returns public.rtl_senior_match_states
-language plpgsql security definer set search_path=public,pg_temp
+language plpgsql security definer set search_path = ''
 as $$
 declare f public.rtl_senior_fixtures%rowtype;
 declare s public.rtl_senior_match_states%rowtype;
@@ -325,7 +333,7 @@ $$;
 create or replace function public.rtl_senior_record_shootout_kick(
   p_fixture_id uuid,p_club_id uuid,p_player_id uuid,p_result text,p_client_event_id uuid
 ) returns public.rtl_senior_match_shootout_kicks
-language plpgsql security definer set search_path=public,pg_temp
+language plpgsql security definer set search_path = ''
 as $$
 declare f public.rtl_senior_fixtures%rowtype;
 declare st public.rtl_senior_match_states%rowtype;
@@ -354,16 +362,16 @@ begin
   expected_club:=case when last_k.id is null then starter when last_k.club_id=f.home_club_id then f.away_club_id else f.home_club_id end;
   if p_club_id<>expected_club then raise exception 'Wrong team. Shootout order must alternate, home team starts.'; end if;
   select count(*) into n_home from public.rtl_senior_team_sheet_players x join public.rtl_senior_team_sheets s on s.id=x.team_sheet_id
-    where s.fixture_id=p_fixture_id and s.club_id=f.home_club_id and s.review_status='approved' and not exists
-      (select 1 from public.rtl_senior_match_substitutions z where z.fixture_id=p_fixture_id and z.player_off_id=x.player_id);
+    where s.fixture_id=p_fixture_id and s.club_id=f.home_club_id and s.review_status='approved'
+      and x.is_active;
   select count(*) into n_away from public.rtl_senior_team_sheet_players x join public.rtl_senior_team_sheets s on s.id=x.team_sheet_id
-    where s.fixture_id=p_fixture_id and s.club_id=f.away_club_id and s.review_status='approved' and not exists
-      (select 1 from public.rtl_senior_match_substitutions z where z.fixture_id=p_fixture_id and z.player_off_id=x.player_id);
+    where s.fixture_id=p_fixture_id and s.club_id=f.away_club_id and s.review_status='approved'
+      and x.is_active;
   if n_home=0 or n_away=0 then raise exception 'Both teams require eligible kickers.'; end if;
   if n_home<>n_away then raise exception 'Teams must confirm equal eligible kicker lists before the shootout starts.'; end if;
   if not exists(select 1 from public.rtl_senior_team_sheet_players x join public.rtl_senior_team_sheets s on s.id=x.team_sheet_id
-    where s.fixture_id=p_fixture_id and s.club_id=p_club_id and s.review_status='approved' and x.player_id=p_player_id
-      and not exists(select 1 from public.rtl_senior_match_substitutions z where z.fixture_id=p_fixture_id and z.player_off_id=x.player_id)) then
+    where s.fixture_id=p_fixture_id and s.club_id=p_club_id and s.review_status='approved'
+      and x.player_id=p_player_id and x.is_active) then
     raise exception 'Kicker is not in the eligible approved squad.';
   end if;
   select count(*)+1 into team_no from public.rtl_senior_match_shootout_kicks where fixture_id=p_fixture_id and club_id=p_club_id;
