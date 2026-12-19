@@ -1,6 +1,7 @@
 -- REVIEW-ONLY DRAFT. DO NOT APPLY TO LIVE STAGING OR PRODUCTION.
 -- RTL Batch 80: dedicated URR STAFFS scope for the URR Third Division.
 -- Uses a separate group/assignment model. Does not alter rtl_staff_role enum.
+-- Authorization helper is kept outside the exposed public API schema.
 -- Main Admin / RTL Staff retain existing global permissions.
 
 begin;
@@ -75,12 +76,17 @@ create policy rtl_senior_management_groups_assigned_read
     )
   );
 
-create or replace function public.rtl_is_urr_staff_for_competition(target_competition uuid)
+-- Keep SECURITY DEFINER helpers outside the exposed public schema.
+create schema if not exists rtl_private authorization postgres;
+revoke all on schema rtl_private from public, anon;
+grant usage on schema rtl_private to authenticated;
+
+create or replace function rtl_private.is_urr_staff_for_competition(target_competition uuid)
 returns boolean
 language sql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $function$
   select exists (
     select 1
@@ -94,15 +100,15 @@ as $function$
   );
 $function$;
 
-revoke all on function public.rtl_is_urr_staff_for_competition(uuid) from public, anon;
-grant execute on function public.rtl_is_urr_staff_for_competition(uuid) to authenticated;
+revoke all on function rtl_private.is_urr_staff_for_competition(uuid) from public, anon;
+grant execute on function rtl_private.is_urr_staff_for_competition(uuid) to authenticated;
 
 -- URR STAFFS may manage senior clubs belonging to the assigned competition.
 drop policy if exists rtl_senior_clubs_urr_staff_manage on public.rtl_senior_clubs;
 create policy rtl_senior_clubs_urr_staff_manage
   on public.rtl_senior_clubs for all to authenticated
-  using (public.rtl_is_urr_staff_for_competition(competition_id))
-  with check (public.rtl_is_urr_staff_for_competition(competition_id));
+  using (rtl_private.is_urr_staff_for_competition(competition_id))
+  with check (rtl_private.is_urr_staff_for_competition(competition_id));
 
 -- Player scope is inherited from the player's senior club competition.
 drop policy if exists rtl_senior_players_urr_staff_manage on public.rtl_senior_players;
@@ -111,20 +117,20 @@ create policy rtl_senior_players_urr_staff_manage
   using (exists (
     select 1 from public.rtl_senior_clubs c
     where c.id = rtl_senior_players.club_id
-      and public.rtl_is_urr_staff_for_competition(c.competition_id)
+      and rtl_private.is_urr_staff_for_competition(c.competition_id)
   ))
   with check (exists (
     select 1 from public.rtl_senior_clubs c
     where c.id = rtl_senior_players.club_id
-      and public.rtl_is_urr_staff_for_competition(c.competition_id)
+      and rtl_private.is_urr_staff_for_competition(c.competition_id)
   ));
 
 -- Fixture scope is directly bound to competition_id.
 drop policy if exists rtl_senior_fixtures_urr_staff_manage on public.rtl_senior_fixtures;
 create policy rtl_senior_fixtures_urr_staff_manage
   on public.rtl_senior_fixtures for all to authenticated
-  using (public.rtl_is_urr_staff_for_competition(competition_id))
-  with check (public.rtl_is_urr_staff_for_competition(competition_id));
+  using (rtl_private.is_urr_staff_for_competition(competition_id))
+  with check (rtl_private.is_urr_staff_for_competition(competition_id));
 
 -- Match events inherit scope through their fixture.
 drop policy if exists rtl_senior_events_urr_staff_manage on public.rtl_senior_match_events;
@@ -133,12 +139,12 @@ create policy rtl_senior_events_urr_staff_manage
   using (exists (
     select 1 from public.rtl_senior_fixtures f
     where f.id = rtl_senior_match_events.fixture_id
-      and public.rtl_is_urr_staff_for_competition(f.competition_id)
+      and rtl_private.is_urr_staff_for_competition(f.competition_id)
   ))
   with check (exists (
     select 1 from public.rtl_senior_fixtures f
     where f.id = rtl_senior_match_events.fixture_id
-      and public.rtl_is_urr_staff_for_competition(f.competition_id)
+      and rtl_private.is_urr_staff_for_competition(f.competition_id)
   ));
 
 -- Player appearances inherit scope through their fixture.
@@ -148,12 +154,12 @@ create policy rtl_senior_appearances_urr_staff_manage
   using (exists (
     select 1 from public.rtl_senior_fixtures f
     where f.id = rtl_senior_player_match_appearances.fixture_id
-      and public.rtl_is_urr_staff_for_competition(f.competition_id)
+      and rtl_private.is_urr_staff_for_competition(f.competition_id)
   ))
   with check (exists (
     select 1 from public.rtl_senior_fixtures f
     where f.id = rtl_senior_player_match_appearances.fixture_id
-      and public.rtl_is_urr_staff_for_competition(f.competition_id)
+      and rtl_private.is_urr_staff_for_competition(f.competition_id)
   ));
 
 commit;
