@@ -224,6 +224,23 @@ begin
    ('SEC-001','security','RLS enabled on all five new senior tables',n::text||'/5',n=5,'RLS enabled is not proof of correct policy behaviour.');
 end $$;
 
+-- Match-state substitution configuration and explicit window storage.
+do $
+declare n integer;
+begin
+  select count(*) into n
+  from information_schema.columns
+  where table_schema='public' and (
+    (table_name='rtl_senior_match_states' and column_name in (
+      'max_substitutions_per_team','max_substitution_windows','max_extra_time_substitutions'
+    )) or
+    (table_name='rtl_senior_match_substitutions' and column_name='substitution_window_number')
+  );
+  insert into rtl_qa_case_results values
+   ('SCHEMA-SUB-001','schema','All substitution configuration and window columns exist',
+    n::text||'/4',n=4,'Requires the foundation and integrity correction drafts in sequence.');
+end $;
+
 select case_id,area,expected,observed,passed,detail
 from rtl_qa_case_results order by area,case_id;
 
