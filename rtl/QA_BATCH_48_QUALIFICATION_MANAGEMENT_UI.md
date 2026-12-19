@@ -152,3 +152,22 @@ Result: PASS for the standard 8+16 mapping.
 - Settings are preview inputs only. They are not persisted to the database.
 - Actual bracket fixture creation, leg configuration, and round-by-round advancement remain pending.
 - League-phase format remains blocked by the existing database competition-format constraint. No database changes were made.
+
+
+## Batch 56: Qualification management access entry points
+
+### Implemented
+- Added a Qualification and Play-offs shortcut to the Main Admin dashboard.
+- Added a Qualification and Play-offs shortcut to the League Organiser dashboard.
+- Added an anchor to the existing organiser qualification panel so the dashboard shortcut targets the actual controls.
+- Main Admin panel identifies central oversight and authority. The actual shared configuration editor is not yet consolidated.
+
+### QA
+- Source checks confirm both dashboard shortcuts, the Main Admin authority panel, organiser panel anchor, existing organiser save/readback code and organiser competition scoping.
+- These are source-level checks only. No browser or role-session runtime tests were performed.
+
+### Pending
+- Main Admin panel still does not contain the full qualification editor.
+- The organiser editor still uses the existing qualification rules table, with no Main Admin shared editor.
+- Shared permission enforcement and conflict/lock rules require a reviewed database design and runtime role tests.
+- No database changes, migration execution or production deployment.
