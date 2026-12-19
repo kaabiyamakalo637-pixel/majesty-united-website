@@ -1345,7 +1345,7 @@ let supabaseClient = null;
       supabaseClient.schema("public").from("rtl_fixtures")
         .select("home_team_id,away_team_id,match_period").eq("id",fixtureId).maybeSingle(),
       supabaseClient.schema("public").from("rtl_match_events")
-        .select("team_id,player_id,related_player_id,event_type,minute,added_minute,notes,created_at")
+        .select("team_id,player_id,related_player_id,event_type,minute,added_minute,event_second,notes,created_at")
         .eq("fixture_id",fixtureId).order("minute",{ascending:true}).order("created_at",{ascending:true})
     ]);
     if(fixtureError||eventError||!fixture){
@@ -1376,12 +1376,12 @@ let supabaseClient = null;
       }else if(notes&&!notes.toLowerCase().includes("penalty shootout")){
         detail=detail?(detail+" · "+notes):notes;
       }
-      return {teamId:String(row.team_id),minute:Number(row.minute)||0,added:Number(row.added_minute)||0,created:row.created_at,label:labels[row.event_type]||row.event_type,detail,playerHtml:row.event_type==="substitution"};
+      return {teamId:String(row.team_id),minute:Number(row.minute)||0,second:Number(row.event_second)||0,added:Number(row.added_minute)||0,created:row.created_at,label:labels[row.event_type]||row.event_type,detail,playerHtml:row.event_type==="substitution"};
     }).sort((a,b)=>a.minute-b.minute||a.added-b.added||String(a.created||"").localeCompare(String(b.created||"")));
     const grouped=[{id:String(fixture.home_team_id),name:teamMap.get(String(fixture.home_team_id))||"Home team"},{id:String(fixture.away_team_id),name:teamMap.get(String(fixture.away_team_id))||"Away team"}];
     const eventRows=grouped.map((group,index)=>{
       const rows=timeline.filter(row=>row.teamId===group.id);
-      return '<section class="match-event-team '+(index===1?'away':'home')+'"><h3>'+escapeText(group.name)+'</h3>'+(rows.length?rows.map(row=>'<div class="match-event-row"><strong>'+row.minute+(row.added?'+'+row.added:"")+'\'</strong><div class="match-event-content"><b>'+escapeText(row.label)+'</b><span>'+(row.playerHtml?row.detail:escapeText(row.detail||""))+'</span></div></div>').join(""):'<p class="muted match-event-empty">No events</p>')+'</section>';
+      return '<section class="match-event-team '+(index===1?'away':'home')+'"><h3>'+escapeText(group.name)+'</h3>'+(rows.length?rows.map(row=>'<div class="match-event-row"><strong>'+row.minute+(row.added?'+'+row.added:'')+'\' + ':' + String(row.second).padStart(2,'0')+'</strong><div class="match-event-content"><b>'+escapeText(row.label)+'</b><span>'+(row.playerHtml?row.detail:escapeText(row.detail||""))+'</span></div></div>').join(""):'<p class="muted match-event-empty">No events</p>')+'</section>';
     }).join("");
     box.innerHTML='<h2>Match timeline</h2><div class="match-event-columns">'+eventRows+'</div>';
   }
@@ -2855,7 +2855,8 @@ let supabaseClient = null;
         p_related_player_id:payload.related_player_id||null,
         p_minute:minute,
         p_added_minute:0,
-        p_notes:payload.notes||null
+        p_notes:payload.notes||null,
+        p_event_second:eventSecond
       });
       if(saveError)throw saveError;
       window.__rtlPendingMatchEvent=null;
@@ -2873,6 +2874,13 @@ let supabaseClient = null;
   document.querySelectorAll("[data-clock-action]").forEach(btn=>btn.addEventListener("click",()=>updateMatchClock(btn.dataset.clockAction)));
   setInterval(()=>{renderAdminClock();renderPublicClock();renderHome();},1000);
   setInterval(()=>{syncHomeLiveFixtures();if(document.getElementById("match-detail")?.hidden===false){syncPublicClock();refreshPublicMatchLiveData();}},3000);
+  let rtlLiveRealtimeChannel=null;
+  if(supabaseClient&&typeof supabaseClient.channel==="function"){
+    rtlLiveRealtimeChannel=supabaseClient.channel("rtl-public-live-match-updates")
+      .on("postgres_changes",{event:"*",schema:"public",table:"rtl_fixtures"},()=>{syncHomeLiveFixtures();if(document.getElementById("match-detail")?.hidden===false){syncPublicClock();refreshPublicMatchLiveData();}})
+      .on("postgres_changes",{event:"*",schema:"public",table:"rtl_match_events"},payload=>{if(document.getElementById("match-detail")?.hidden===false&&String(payload.new?.fixture_id||payload.old?.fixture_id||"")===String(activeClockFixtureId||""))refreshPublicMatchLiveData();})
+      .subscribe();
+  }
   document.getElementById("player-competition").addEventListener("change",refreshPlayerTeamOptions);
   document.getElementById("roster-competition").addEventListener("change",renderTeamRosters);
   document.getElementById("fixture-league").addEventListener("change",()=>fillTeamSelects(getData(),document.getElementById("fixture-league").value));
