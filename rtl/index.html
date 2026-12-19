@@ -3209,12 +3209,13 @@ async function loadSeniorManagementDashboard(competitionId, competitionName) {
   panel.hidden=false;
   heading.textContent=(competitionName||"Senior competition")+" · Competition-scoped access";
   content.innerHTML='<p class="muted">Loading clubs, players and fixtures...</p>';
-  const [clubsResult,playersResult,fixturesResult]=await Promise.all([
+  const [clubsResult,fixturesResult]=await Promise.all([
     supabaseClient.schema("public").from("rtl_senior_clubs").select("id,club_name,short_name,location,status").eq("competition_id",competitionId).order("club_name"),
-    supabaseClient.schema("public").from("rtl_senior_players").select("id,club_id,full_name,date_of_birth,position,shirt_number,status").order("full_name"),
     supabaseClient.schema("public").from("rtl_senior_fixtures").select("id,round_label,home_club_id,away_club_id,scheduled_at,venue,status,home_score,away_score").eq("competition_id",competitionId).order("scheduled_at")
   ]);
   if(currentAdminRole!=="urr_staffs_manager"||String(currentStaffCompetitionId)!==String(competitionId))return;
+  const clubIds=(clubsResult.data||[]).map(club=>club.id);
+  const playersResult=clubIds.length?await supabaseClient.schema("public").from("rtl_senior_players").select("id,club_id,full_name,date_of_birth,position,shirt_number,status").in("club_id",clubIds).order("full_name"):{data:[],error:null};
   const errors=[clubsResult.error,playersResult.error,fixturesResult.error].filter(Boolean);
   if(errors.length){
     console.error("Senior competition workspace data unavailable:",errors);
