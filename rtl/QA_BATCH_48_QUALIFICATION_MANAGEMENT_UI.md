@@ -340,3 +340,30 @@ Read-only inspection of newer staging project `rmftoabjghnhqmueyvos` confirmed:
 - Realtime delivery test: not run. Catalog confirms the inspected tables are not in the realtime publication.
 - Database atomicity: not present in the inspected client flow.
 - Production readiness for concurrent live match operations: not verified.
+
+
+## Batch 62: Atomic match events, duplicate protection and live delivery
+
+### Implemented in the isolated QA branch
+- Replaced the client-side event insert followed by a separate score read/update with a single call to `public.rtl_record_match_event_atomic`.
+- Added a stable client-generated UUID idempotency key. The browser retains the key after a failed response and reuses it when the same event is retried. Changing the event payload generates a new key.
+- Draft RPC locks the fixture row, validates the idempotency key, inserts the event and updates the relevant score in the same transaction.
+- Duplicate retries return the original event and do not increment the score again. Reuse of a key for a different payload is rejected.
+- Draft adds a partial unique index on `rtl_match_events.client_event_id`.
+- Added `event_second` storage and wired event seconds from the live clock into the RPC and public timeline. Timeline format is now minute:second.
+- Added public Supabase Realtime subscriptions for fixture and event changes. Existing three-second polling remains as fallback.
+- The RPC is drafted as SECURITY INVOKER so existing RLS policies remain in force.
+
+### Commits
+- UI atomic RPC integration: `a57a221b3017a259b101fc4b1795c01da04fca5a`
+- RPC migration draft: `6d7f9b8335fbbedac0f69585925e264199ca2d09`
+- Event seconds and Realtime client: `8393707235ea043fca8bed26ca17aa3e5342e7de`
+- Migration extension: `50ebcf57eae7128b6b5385fd48ef5ee2ad3d11bf`
+- Score refresh and RPC signature corrections: `dad976a892ec684b24a028cff6d48c9a8c82d7d3`, `da4a7351db1be0e9a15c5ff35dec418f721a1b8c`
+
+### Verification
+- Static source checks confirmed RPC call, stable retry key, event-second parameter, event-second timeline read/render, fixture and event Realtime subscriptions, unique index, SECURITY INVOKER, atomic fixture score update and publication draft.
+- The migration has not been executed. No database was changed.
+- Browser tests, authenticated role-session tests, concurrent event tests, network-loss retry tests and actual Realtime delivery tests remain pending.
+- The app-side fix depends on applying and validating the migration draft before use. Until then, the RPC and new columns do not exist in the database, so the updated event-save path is not deployable.
+- The existing role policies must permit the caller to insert the event and update the fixture score. This has not yet been proven in authenticated sessions.
