@@ -3049,6 +3049,7 @@ async function getStaffAccess(userId) {
 async function loadAdminQualificationCentre(){
   const panel=document.getElementById("rtl-admin-qualification-centre");
   if(!panel||!supabaseClient||!["main_admin","rtl_staff"].includes(currentAdminRole))return;
+  panel.hidden=false;
   panel.innerHTML='<h2>Qualification and Play-off Management</h2><p class="muted">Central competition settings. Main Admin and authorised RTL Staff manage qualification rules across competitions.</p><div data-admin-qualification-list><p class="muted">Loading competition rules...</p></div>';
   const list=panel.querySelector("[data-admin-qualification-list]");
   const {data:links,error:linkError}=await supabaseClient.schema("public").from("rtl_competition_age_categories").select("id,competition_id,age_category_id,competition_format,is_active").eq("is_active",true);
