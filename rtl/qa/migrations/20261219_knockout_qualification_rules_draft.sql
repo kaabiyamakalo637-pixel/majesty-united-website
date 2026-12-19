@@ -191,4 +191,139 @@ using (exists (
 ));
 
 
+
+-- Batch 62 review-only draft: atomic, idempotent youth match event recording.
+-- SECURITY INVOKER preserves the caller's existing RLS permissions.
+alter table public.rtl_match_events
+  add column if not exists client_event_id uuid;
+
+create unique index if not exists rtl_match_events_client_event_id_uidx
+  on public.rtl_match_events(client_event_id)
+  where client_event_id is not null;
+
+create or replace function public.rtl_record_match_event_atomic(
+  p_client_event_id uuid,
+  p_fixture_id uuid,
+  p_event_type text,
+  p_team_id uuid,
+  p_player_id uuid default null,
+  p_related_player_id uuid default null,
+  p_minute integer default 0,
+  p_added_minute integer default 0,
+  p_notes text default null
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = public, pg_temp
+as $function$
+declare
+  v_fixture public.rtl_fixtures%rowtype;
+  v_event public.rtl_match_events%rowtype;
+  v_scoring_team uuid;
+  v_inserted boolean := false;
+begin
+  if p_client_event_id is null then
+    raise exception 'An event idempotency key is required.';
+  end if;
+  if p_minute is null or p_minute < 0 or p_minute > 150
+     or p_added_minute is null or p_added_minute < 0 then
+    raise exception 'Invalid match event time.';
+  end if;
+
+  select * into v_fixture
+  from public.rtl_fixtures
+  where id = p_fixture_id
+  for update;
+
+  if not found then
+    raise exception 'Fixture does not exist.';
+  end if;
+
+  select * into v_event
+  from public.rtl_match_events
+  where client_event_id = p_client_event_id;
+
+  if found then
+    if v_event.fixture_id is distinct from p_fixture_id
+       or v_event.event_type is distinct from p_event_type
+       or v_event.team_id is distinct from p_team_id
+       or v_event.player_id is distinct from p_player_id
+       or v_event.related_player_id is distinct from p_related_player_id
+       or v_event.minute is distinct from p_minute
+       or v_event.added_minute is distinct from p_added_minute
+       or v_event.notes is distinct from p_notes then
+      raise exception 'This event key was already used for a different event.';
+    end if;
+    return jsonb_build_object(
+      'event_id', v_event.id,
+      'duplicate', true,
+      'home_score', v_fixture.home_score,
+      'away_score', v_fixture.away_score
+    );
+  end if;
+
+  insert into public.rtl_match_events(
+    fixture_id, client_event_id, event_type, team_id, player_id,
+    related_player_id, minute, added_minute, notes, recorded_by
+  ) values (
+    p_fixture_id, p_client_event_id, p_event_type, p_team_id, p_player_id,
+    p_related_player_id, p_minute, p_added_minute, p_notes, auth.uid()
+  )
+  on conflict (client_event_id) where client_event_id is not null do nothing
+  returning * into v_event;
+
+  if not found then
+    select * into v_event
+    from public.rtl_match_events
+    where client_event_id = p_client_event_id;
+    if not found
+       or v_event.fixture_id is distinct from p_fixture_id
+       or v_event.event_type is distinct from p_event_type
+       or v_event.team_id is distinct from p_team_id
+       or v_event.player_id is distinct from p_player_id
+       or v_event.related_player_id is distinct from p_related_player_id
+       or v_event.minute is distinct from p_minute
+       or v_event.added_minute is distinct from p_added_minute
+       or v_event.notes is distinct from p_notes then
+      raise exception 'This event key was already used for a different event.';
+    end if;
+    return jsonb_build_object(
+      'event_id', v_event.id,
+      'duplicate', true,
+      'home_score', v_fixture.home_score,
+      'away_score', v_fixture.away_score
+    );
+  end if;
+
+  if p_event_type in ('goal', 'penalty_scored', 'own_goal') then
+    v_scoring_team := case
+      when p_event_type = 'own_goal' and p_team_id = v_fixture.home_team_id
+        then v_fixture.away_team_id
+      when p_event_type = 'own_goal' and p_team_id = v_fixture.away_team_id
+        then v_fixture.home_team_id
+      else p_team_id
+    end;
+
+    update public.rtl_fixtures
+    set home_score = coalesce(home_score, 0) + case when v_scoring_team = home_team_id then 1 else 0 end,
+        away_score = coalesce(away_score, 0) + case when v_scoring_team = away_team_id then 1 else 0 end
+    where id = p_fixture_id
+    returning * into v_fixture;
+  end if;
+
+  return jsonb_build_object(
+    'event_id', v_event.id,
+    'duplicate', false,
+    'home_score', v_fixture.home_score,
+    'away_score', v_fixture.away_score
+  );
+end;
+$function$;
+
+revoke all on function public.rtl_record_match_event_atomic(uuid,uuid,text,uuid,uuid,uuid,integer,integer,text) from public, anon;
+grant execute on function public.rtl_record_match_event_atomic(uuid,uuid,text,uuid,uuid,uuid,integer,integer,text) to authenticated;
+
+-- Do not execute this draft on either RTL database before role-session tests.
+
 rollback;
