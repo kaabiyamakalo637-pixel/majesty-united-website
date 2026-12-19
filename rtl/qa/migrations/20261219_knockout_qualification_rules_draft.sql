@@ -15,6 +15,72 @@ create table if not exists public.rtl_knockout_qualification_rules (
   unique (competition_age_category_id)
 );
 
+
+-- Batch 58: database-level access control for qualification rules.
+-- The table is new and does not exist in the inspected staging database.
+-- Main Admin and RTL Staff have global access. League Organisers are scoped
+-- to competitions whose owner_organization_id matches their approved,
+-- active staff assignment. No DELETE policy is provided.
+alter table public.rtl_knockout_qualification_rules enable row level security;
+
+revoke all on table public.rtl_knockout_qualification_rules from anon, authenticated;
+grant select, insert, update on table public.rtl_knockout_qualification_rules to authenticated;
+
+drop policy if exists rtl_knockout_rules_read_scope on public.rtl_knockout_qualification_rules;
+create policy rtl_knockout_rules_read_scope
+on public.rtl_knockout_qualification_rules
+for select to authenticated
+using (
+  public.rtl_is_competition_manager()
+  or exists (
+    select 1
+    from public.rtl_competition_age_categories cac
+    join public.rtl_competitions c on c.id = cac.competition_id
+    where cac.id = rtl_knockout_qualification_rules.competition_age_category_id
+      and public.rtl_is_league_organiser_for_organization(c.owner_organization_id)
+  )
+);
+
+drop policy if exists rtl_knockout_rules_insert_scope on public.rtl_knockout_qualification_rules;
+create policy rtl_knockout_rules_insert_scope
+on public.rtl_knockout_qualification_rules
+for insert to authenticated
+with check (
+  public.rtl_is_competition_manager()
+  or exists (
+    select 1
+    from public.rtl_competition_age_categories cac
+    join public.rtl_competitions c on c.id = cac.competition_id
+    where cac.id = rtl_knockout_qualification_rules.competition_age_category_id
+      and public.rtl_is_league_organiser_for_organization(c.owner_organization_id)
+  )
+);
+
+drop policy if exists rtl_knockout_rules_update_scope on public.rtl_knockout_qualification_rules;
+create policy rtl_knockout_rules_update_scope
+on public.rtl_knockout_qualification_rules
+for update to authenticated
+using (
+  public.rtl_is_competition_manager()
+  or exists (
+    select 1
+    from public.rtl_competition_age_categories cac
+    join public.rtl_competitions c on c.id = cac.competition_id
+    where cac.id = rtl_knockout_qualification_rules.competition_age_category_id
+      and public.rtl_is_league_organiser_for_organization(c.owner_organization_id)
+  )
+)
+with check (
+  public.rtl_is_competition_manager()
+  or exists (
+    select 1
+    from public.rtl_competition_age_categories cac
+    join public.rtl_competitions c on c.id = cac.competition_id
+    where cac.id = rtl_knockout_qualification_rules.competition_age_category_id
+      and public.rtl_is_league_organiser_for_organization(c.owner_organization_id)
+  )
+);
+
 -- Explicit validation only. Fixture generation is intentionally not attempted here:
 -- the current app has no adopted policy for 6/8/16-team bracket mapping or best-third ranking.
 create or replace function public.rtl_validate_knockout_qualification_rule(p_competition_age_category_id uuid)
