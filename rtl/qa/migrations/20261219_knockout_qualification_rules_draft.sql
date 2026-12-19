@@ -223,7 +223,6 @@ declare
   v_fixture public.rtl_fixtures%rowtype;
   v_event public.rtl_match_events%rowtype;
   v_scoring_team uuid;
-  v_inserted boolean := false;
 begin
   if p_client_event_id is null then
     raise exception 'An event idempotency key is required.';
@@ -289,7 +288,8 @@ begin
        or v_event.related_player_id is distinct from p_related_player_id
        or v_event.minute is distinct from p_minute
        or v_event.added_minute is distinct from p_added_minute
-       or v_event.notes is distinct from p_notes then
+       or v_event.notes is distinct from p_notes
+       or v_event.event_second is distinct from p_event_second then
       raise exception 'This event key was already used for a different event.';
     end if;
     return jsonb_build_object(
@@ -326,7 +326,7 @@ end;
 $function$;
 
 revoke all on function public.rtl_record_match_event_atomic(uuid,uuid,text,uuid,uuid,uuid,integer,integer,text,integer) from public, anon;
-grant execute on function public.rtl_record_match_event_atomic(uuid,uuid,text,uuid,uuid,uuid,integer,integer,text) to authenticated;
+grant execute on function public.rtl_record_match_event_atomic(uuid,uuid,text,uuid,uuid,uuid,integer,integer,text,integer) to authenticated;
 
 -- Do not execute this draft on either RTL database before role-session tests.
 
