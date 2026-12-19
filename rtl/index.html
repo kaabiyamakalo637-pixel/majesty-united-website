@@ -827,7 +827,7 @@ let supabaseClient = null;
     const [categoryResult, seasonResult, editionResult] = await Promise.all([
       categoryIds.length
         ? supabaseClient.schema("public").from("rtl_competition_categories")
-            .select("id,name,slug,competition_type,logo_path,is_active").in("id", categoryIds)
+            .select("id,name,slug,competition_type,is_active").in("id", categoryIds)
         : Promise.resolve({ data: [], error: null }),
       seasonIds.length
         ? supabaseClient.schema("public").from("rtl_seasons")
@@ -858,7 +858,6 @@ let supabaseClient = null;
         competition_type: category?.competition_type || "",
         category_name: category?.name || "",
         category_slug: category?.slug || "",
-        logo_path: category?.logo_path || "",
         season: season?.name || "",
         season_id: item.season_id,
         edition_id: item.edition_id || null,
@@ -3224,13 +3223,7 @@ async function loadSeniorManagementDashboard(competitionId, competitionName) {
   panel.hidden=false;
   heading.textContent=(competitionName||"Senior competition")+" · Competition-scoped access";
   content.innerHTML='<p class="muted">Loading competition identity, clubs, players and fixtures...</p>';
-  const {data:competitionRecord,error:competitionRecordError}=await supabaseClient.schema("public").from("rtl_competitions").select("id,name,category_id").eq("id",competitionId).maybeSingle();
   if(currentAdminRole!=="urr_staffs_manager"||String(currentStaffCompetitionId)!==String(competitionId))return;
-  let competitionCrestPath=null;
-  if(!competitionRecordError&&competitionRecord?.category_id){
-    const {data:categoryRecord,error:categoryError}=await supabaseClient.schema("public").from("rtl_competition_categories").select("logo_path").eq("id",competitionRecord.category_id).maybeSingle();
-    if(!categoryError)competitionCrestPath=categoryRecord?.logo_path||null;
-  }
   const [clubsResult,fixturesResult]=await Promise.all([
     supabaseClient.schema("public").from("rtl_senior_clubs").select("id,club_name,short_name,location,status").eq("competition_id",competitionId).order("club_name"),
     supabaseClient.schema("public").from("rtl_senior_fixtures").select("id,round_label,home_club_id,away_club_id,scheduled_at,venue,status,home_score,away_score").eq("competition_id",competitionId).order("scheduled_at")
