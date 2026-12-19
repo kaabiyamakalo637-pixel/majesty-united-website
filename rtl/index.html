@@ -1059,8 +1059,8 @@ let supabaseClient = null;
   function rtlBuildLeaguePhaseRounds(teamIds, roundsToPlay){
     const ids=[...new Set((teamIds||[]).map(String).filter(Boolean))];
     const requested=Number(roundsToPlay);
-    if(ids.length<2||!Number.isInteger(requested)||requested<1||requested>ids.length-1){
-      throw new Error("League phase requires at least two unique teams and 1 to N-1 rounds.");
+    if(ids.length<2||ids.length%2!==0||!Number.isInteger(requested)||requested<1||requested>ids.length-1){
+      throw new Error("Current league-phase rotation requires an even number of at least two unique teams and 1 to N-1 rounds.");
     }
     const rotation=ids.slice();
     if(rotation.length%2)rotation.push(null);
