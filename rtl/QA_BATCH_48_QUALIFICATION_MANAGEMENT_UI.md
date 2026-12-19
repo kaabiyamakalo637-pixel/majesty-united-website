@@ -171,3 +171,24 @@ Result: PASS for the standard 8+16 mapping.
 - The organiser editor still uses the existing qualification rules table, with no Main Admin shared editor.
 - Shared permission enforcement and conflict/lock rules require a reviewed database design and runtime role tests.
 - No database changes, migration execution or production deployment.
+
+
+## Batch 57: Central Main Admin qualification editor
+
+### Implemented
+- Main Admin dashboard qualification shortcut now opens a populated central editor.
+- Main Admin and RTL Staff load active group-stage knockout categories across the RTL competition set.
+- Central editor reads and writes the same `rtl_knockout_qualification_rules` rows used by the League Organiser editor.
+- Central editor supports qualifiers per group, best third-place qualifiers and third-place match setting.
+- Saves perform a readback check and report whether the returned values match.
+- Organiser editor remains scoped to competitions available to that organiser.
+
+### QA
+- Source-level checks cover admin role activation, central panel visibility, active category loading, shared rule table, role guard, save/readback and both workspace shortcuts.
+- No live role-session or browser test was run.
+
+### Security and persistence limits
+- The client-side role guard is a UI safeguard, not a replacement for database RLS.
+- Database enforcement for Main Admin versus League Organiser writes has not been verified. Do not treat cross-workspace permissions as security-tested.
+- League-phase direct/play-off settings remain preview-only and are not persisted by this editor.
+- No database changes, migrations or production deployment.
