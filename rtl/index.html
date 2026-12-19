@@ -6414,6 +6414,49 @@ async function loadLeagueOrganiserDashboard(organizationId) {
     const editId = matchdayPanel.querySelector("#organiser-fixture-edit-id").value;
     button.disabled = true;
     fixtureMessage.textContent = editId ? "Saving fixture changes..." : "Creating fixture...";
+    const homeTeam = fixtureTeams.find(team=>String(team.id)===String(homeTeamId));
+    const awayTeam = fixtureTeams.find(team=>String(team.id)===String(awayTeamId));
+    if(!homeTeam||!awayTeam||String(homeTeam.competition_id)!==String(competitionId)||String(awayTeam.competition_id)!==String(competitionId)){
+      fixtureMessage.textContent="Both teams must belong to the selected competition.";
+      button.disabled=false;
+      return;
+    }
+    const homeAgeLink=homeTeam.competition_age_category_id||null;
+    const awayAgeLink=awayTeam.competition_age_category_id||null;
+    const groupFormatLinks=(ageLinkRows||[]).filter(link=>String(link.competition_id)===String(competitionId)&&link.is_active!==false&&["group_stage","group_stage_knockout"].includes(String(link.competition_format)));
+    if(groupFormatLinks.some(link=>String(link.id)===String(homeAgeLink))||groupFormatLinks.some(link=>String(link.id)===String(awayAgeLink))){
+      if(!homeAgeLink||!awayAgeLink||String(homeAgeLink)!==String(awayAgeLink)){
+        fixtureMessage.textContent="Teams in a group-stage fixture must share the same age category.";
+        button.disabled=false;
+        return;
+      }
+      if(String(homeTeam.group_name||"").trim()!==String(awayTeam.group_name||"").trim()||!String(homeTeam.group_name||"").trim()){
+        fixtureMessage.textContent="Group-stage fixtures must be between teams assigned to the same group.";
+        button.disabled=false;
+        return;
+      }
+    }
+    const duplicateQuery=await supabaseClient.schema("public").from("rtl_fixtures")
+      .select("id,home_team_id,away_team_id,round_label,status")
+      .eq("competition_id",competitionId)
+      .neq("status","cancelled")
+      .neq("status","postponed");
+    if(duplicateQuery.error){
+      fixtureMessage.textContent="Fixture integrity check failed. "+duplicateQuery.error.message;
+      button.disabled=false;
+      return;
+    }
+    const roundKey=String(matchdayPanel.querySelector("#organiser-fixture-round").value||"").trim().toLowerCase();
+    const duplicate=(duplicateQuery.data||[]).find(row=>
+      String(row.id)!==String(editId||"")&&
+      ((String(row.home_team_id)===String(homeTeamId)&&String(row.away_team_id)===String(awayTeamId))||
+       (String(row.home_team_id)===String(awayTeamId)&&String(row.away_team_id)===String(homeTeamId)))&&
+      String(row.round_label||"").trim().toLowerCase()===roundKey);
+    if(duplicate){
+      fixtureMessage.textContent="This pairing already has a fixture in the selected round. Edit the existing fixture or choose another round.";
+      button.disabled=false;
+      return;
+    }
     const payload = {
       competition_id: competitionId,
       home_team_id: homeTeamId,
@@ -7408,8 +7451,10 @@ async function loadCompetitionEntryManager(){
       if(!select?.value){status.textContent="Select a group first.";return;}
       button.disabled=true;
       status.textContent="Saving group assignment...";
+      const team=teams.find(item=>String(item.id)===String(teamId));
+      if(!team?.competition_age_category_id){status.textContent="Assign an age category to this team first.";button.disabled=false;return;}
       const {data,error}=await supabaseClient.schema("public").rpc("rtl_assign_team_to_competition_group",{
-        p_team_id:teamId,p_group_id:select.value
+        p_team_id:teamId,p_competition_age_category_id:team.competition_age_category_id,p_group_id:select.value
       });
       if(error){console.error("Team group assignment failed:",error);status.textContent=error.message||"Group assignment failed.";button.disabled=false;return;}
       status.textContent=data||"Group assignment saved.";
