@@ -6601,12 +6601,15 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           team: team.display_name, played: 0, won: 0, drawn: 0, lost: 0,
           gf: 0, ga: 0, points: 0
         }]));
+        const finalResult=row=>["completed","full_time","finished"].includes(String(row.status||"").toLowerCase())&&
+          !row.clock_started_at&&!["first_half","second_half","half_time","paused","extra_time_first_half","extra_time_half_time","extra_time_second_half","penalties","penalty_shootout"].includes(row.match_period)&&
+          [row.home_score,row.away_score].every(score=>score!=null&&Number.isInteger(Number(score))&&Number(score)>=0);
         const inGroup=row=>String(row.competition_id)===String(comp.id)&&
           teamIdsInGroup.has(String(row.home_team_id))&&teamIdsInGroup.has(String(row.away_team_id));
         pending=(fixtureRows||[]).some(row=>inGroup(row)&&row.status!=="cancelled"&&
-          (!["completed","full_time","finished"].includes(row.status)||row.home_score==null||row.away_score==null));
+          !finalResult(row));
         (fixtureRows || []).filter(row => String(row.competition_id) === String(comp.id) &&
-          ["completed","full_time","finished"].includes(String(row.status||"").toLowerCase()) && row.home_score !== null && row.away_score !== null &&
+          finalResult(row) &&
           teamIdsInGroup.has(String(row.home_team_id)) && teamIdsInGroup.has(String(row.away_team_id)))
           .forEach(row => {
             const home = table.get(String(row.home_team_id));
@@ -6856,10 +6859,10 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         '<label>Home score<input type="number" min="0" max="99" name="home_score" value="' + (fixture.home_score ?? 0) + '" required></label>' +
         '<label>Away score<input type="number" min="0" max="99" name="away_score" value="' + (fixture.away_score ?? 0) + '" required></label>' +
         '<label>Status<select name="status">' +
-        ['scheduled','live','half_time','completed','postponed','cancelled'].map(status =>
-          '<option value="' + status + '"' + (fixture.status === status ? ' selected' : '') + '>' + status.replace("_"," ") + '</option>'
+        [...new Set(['scheduled','live','half_time','completed','postponed','cancelled',fixture.status].filter(Boolean))].map(status =>
+          '<option value="' + escapeText(status) + '"' + (fixture.status === status ? ' selected' : '') + '>' + escapeText(status.replace(/_/g," ")) + '</option>'
         ).join("") + '</select></label>' +
-        '<button type="submit">Save result</button></form></div>';
+        '<button type="submit">Save result</button><p role="status" data-result-feedback></p></form></div>';
     }).join("");
 
     // Keep the live match overview in sync with the same fixture records used
@@ -7028,25 +7031,54 @@ async function loadLeagueOrganiserDashboard(organizationId) {
     fixtureList.querySelectorAll("form[data-organiser-result]").forEach(form => {
       form.addEventListener("submit", async event => {
         event.preventDefault();
-        const button = form.querySelector("button");
-        button.disabled = true;
-        const formData = new FormData(form);
-        const { error: saveError } = await supabaseClient.schema("public").from("rtl_fixtures")
-          .update({
-            home_score: Number(formData.get("home_score")),
-            away_score: Number(formData.get("away_score")),
-            status: String(formData.get("status"))
-          })
-          .eq("id", form.dataset.organiserResult)
-          .in("competition_id", competitionsForOrg.map(item => item.id));
-        if (saveError) {
-          console.error("Organiser result save failed:", saveError);
-          fixtureMessage.textContent = "Result was not saved. " + saveError.message;
-          button.disabled = false;
-          return;
+        const button=form.querySelector('button[type="submit"]');
+        if(button.disabled)return;
+        const feedback=form.querySelector("[data-result-feedback]");
+        const fixture=fixtureRows.find(row=>String(row.id)===form.dataset.organiserResult);
+        if(!fixture){feedback.textContent="Reload the fixture before saving.";return;}
+        const values=new FormData(form);
+        const status=String(values.get("status"));
+        const finalStates=["completed","full_time","finished"];
+        const period=fixture.match_period;
+        if(["penalties","penalty_shootout"].includes(period)){
+          feedback.textContent="Finish the shootout using match controls before correcting the result.";return;
         }
-        fixtureMessage.textContent = "Fixture result updated.";
-        await refreshOrganiserFixtures();
+        if(finalStates.includes(status)&&
+            (fixture.clock_started_at||["first_half","second_half","half_time","paused","extra_time_first_half","extra_time_half_time","extra_time_second_half"].includes(period))){
+          feedback.textContent="End the active match with the clock controls first.";return;
+        }
+        if(finalStates.includes(fixture.status)&&!finalStates.includes(status)&&["finished","full_time","after_extra_time"].includes(period)){
+          feedback.textContent="A score correction cannot reopen a finished match.";return;
+        }
+        const scores=["home_score","away_score"].map(key=>values.get(key));
+        if(scores.some(v=>!v?.trim()||!Number.isInteger(Number(v))||Number(v)<0||Number(v)>99)){
+          feedback.textContent="Enter whole scores between 0 and 99.";return;
+        }
+        const patch={home_score:Number(scores[0]),away_score:Number(scores[1]),status};
+        if(["scheduled","postponed","cancelled"].includes(status)&&fixture.home_score==null&&fixture.away_score==null&&patch.home_score===0&&patch.away_score===0){
+          patch.home_score=null;patch.away_score=null;
+        }
+        if(status==="completed"&&(!period||period==="not_started")){
+          patch.match_period="finished";
+          patch.clock_started_at=null;
+        }
+        button.disabled=true;
+        feedback.textContent="Saving result…";
+        try{
+          // Compare the original snapshot so a stale form cannot replace another official's update.
+          let query=supabaseClient.schema("public").from("rtl_fixtures").update(patch)
+            .eq("id",fixture.id).in("competition_id",competitionsForOrg.map(item=>item.id));
+          for(const key of ["status","match_period","home_score","away_score","clock_started_at"]){
+            query=fixture[key]==null?query.is(key,null):query.eq(key,fixture[key]);
+          }
+          const {data:saved,error}=await query.select("id").maybeSingle();
+          if(error)throw error;
+          if(!saved){feedback.textContent="Result not saved. Reload to check for changes or access restrictions.";return;}
+          fixtureMessage.textContent="Fixture result updated.";
+          await refreshOrganiserFixtures();
+        }catch(error){
+          feedback.textContent="Could not confirm the result. Reload before retrying. "+error.message;
+        }finally{button.disabled=false;}
       });
     });
     await renderOrganiserMatchCentre(fixtureRows,eventRows,teamNames,playerById,squadRowsSafe);
