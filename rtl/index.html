@@ -5948,6 +5948,38 @@ async function loadLeagueOrganiserDashboard(organizationId) {
     extra_time_half_time:"EXTRA-TIME HALF-TIME",extra_time_second_half:"EXTRA TIME · SECOND HALF",
     after_extra_time:"AFTER EXTRA TIME",penalty_shootout:"PENALTY SHOOTOUT",finished:"FINISHED"
   };
+  function isShootoutKick(row){return ["penalty_scored","penalty_missed","penalty_saved"].includes(String(row.event_type)) && /^(?:Scored|Missed|Saved by goalkeeper) · Penalty shootout$/i.test(row.notes||"");}
+  function dismissedPlayers(events,teamId){
+    const cautions=new Map(),out=new Set();
+    for(const event of events){
+      if(String(event.team_id)!==String(teamId)||!event.player_id)continue;
+      const id=String(event.player_id);
+      if(event.event_type==="yellow_card")cautions.set(id,(cautions.get(id)||0)+1);
+      if(event.event_type==="red_card"||cautions.get(id)>=2)out.add(id);
+    }
+    return out;
+  }
+  function penaltyDecision(kicks,home,away){
+    const tally=id=>{
+      const attempts=kicks.filter(k=>String(k.team_id)===String(id));
+      return [attempts.length,attempts.filter(k=>k.event_type==="penalty_scored").length];
+    };
+    const [h,x]=tally(home),[a,y]=tally(away);
+    if(h<a||h>a+1||h+a!==kicks.length)return {invalid:true};
+    const decided=Math.max(h,a)<=5
+      ? x>y+5-a||y>x+5-h
+      : h===a&&x!==y;
+    return {winner:decided?(x>y?home:away):null,sudden:h>=5&&a>=5};
+  }
+  function kickRotation(kicks,eligible){
+    const counts=new Map(eligible.map(p=>[p.id,0]));
+    for(const kick of kicks){
+      const id=String(kick.player_id);
+      if(counts.has(id))counts.set(id,counts.get(id)+1);
+    }
+    const minimum=Math.min(...counts.values());
+    return eligible.filter(p=>counts.get(p.id)===minimum);
+  }
   function matchClockPatch(fixture,action){
         const now=new Date().toISOString();
         const storedPeriod = fixture.match_period || "not_started";
@@ -6040,6 +6072,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
       actionBox.querySelectorAll("[data-organiser-clock-action]").forEach(button=>button.addEventListener("click",async()=>{
         const action=button.dataset.organiserClockAction;
         const message=liveCentrePanel.querySelector("#organiser-centre-action-message");
+        if(action==="finish"&&period==="penalty_shootout"&&!decision.winner)return;
         const patch=matchClockPatch(fixture,action);
         if(!Object.keys(patch).length)return;
         button.disabled=true;
@@ -6143,6 +6176,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           if(!teamId)return;
           const {data:selections,error:selectionError}=await supabaseClient.schema("public").from("rtl_matchday_selections")
             .select("player_id,selection_type,shirt_number").eq("fixture_id",eventForm.dataset.organiserEvent).eq("team_id",teamId);
+          if(teamId!==teamSelect.value)return;
           if(selectionError){
             [playerSelect,cardPlayerSelect,playerOnSelect,playerOffSelect,assistSelect].forEach(select=>{if(select)select.innerHTML='<option value="">Line-up unavailable</option>';});
             fixtureMessage.textContent="Player roles could not be loaded. "+selectionError.message;return;
@@ -6158,11 +6192,13 @@ async function loadLeagueOrganiserDashboard(organizationId) {
               if(offId){currentXi.delete(offId);playersPreviouslyOff.add(offId);}
               if(onId){currentXi.add(onId);playersPreviouslyOn.add(onId);}
             });
+          const dismissed=dismissedPlayers(selectedEvents,teamId);
+          dismissed.forEach(id=>currentXi.delete(id));
           eventForm._currentXi=currentXi;
           eventForm._playersPreviouslyOn=playersPreviouslyOn;
           eventForm._playersPreviouslyOff=playersPreviouslyOff;
           const entries=roster.map(row=>{
-            const player=playerById.get(String(row.player_id));if(!player)return null;
+            const player=playerById.get(String(row.player_id));if(!player||dismissed.has(String(row.player_id)))return null;
             const selection=selectionByPlayer.get(String(row.player_id));
             const selected=Boolean(selection);
             const role=!selected?"other":currentXi.has(String(row.player_id))?"starting_xi":"substitute";
@@ -6187,12 +6223,12 @@ async function loadLeagueOrganiserDashboard(organizationId) {
               select.appendChild(group);
             });
           };
-          fill(playerSelect,["starting_xi","substitute"],"Select player");
-          fill(assistSelect,["starting_xi","substitute"],"No assist");
+          fill(playerSelect,["starting_xi"],"Select player");
+          fill(assistSelect,["starting_xi"],"No assist");
           fill(cardPlayerSelect,["starting_xi","substitute"],"Select player");
-          fill(playerOnSelect,["substitute","other"],"Select player coming on");
+          fill(playerOnSelect,["substitute"],"Select player coming on");
           fill(playerOffSelect,["starting_xi"],"Select player going off");
-          if(playerOnSelect)Array.from(playerOnSelect.options).forEach(option=>{if(option.value&&playersPreviouslyOn.has(String(option.value)))option.remove();});
+          if(playerOnSelect)Array.from(playerOnSelect.options).forEach(option=>{if(option.value&&(playersPreviouslyOn.has(String(option.value))||playersPreviouslyOff.has(String(option.value))))option.remove();});
           if(playerOffSelect)Array.from(playerOffSelect.options).forEach(option=>{if(option.value&&playersPreviouslyOff.has(String(option.value)))option.remove();});
         };
         teamSelect?.addEventListener("change",()=>eventForm._fillOrganiserEventPlayers());
@@ -6200,7 +6236,6 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           const tab=eventForm.dataset.activeCategory||"goals";
           if(tab==="timeline"){event.preventDefault();event.stopImmediatePropagation();return;}
           if(tab==="cards"){
-            eventForm.querySelector('[name="player_id"]').value=cardPlayerSelect?.value||"";
             eventTypeInput.value=eventForm.querySelector("[data-organiser-card-type]")?.value||"yellow_card";
           }else if(tab==="goals"){
             eventTypeInput.value=eventForm.querySelector("[data-organiser-goal-type]")?.value||"goal";
@@ -6227,7 +6262,6 @@ async function loadLeagueOrganiserDashboard(organizationId) {
               fixtureMessage.textContent="This player has already been substituted off and cannot be substituted off again.";return;
             }
             eventTypeInput.value="substitution";
-            eventForm.querySelector('[name="player_id"]').value=playerOnId;
           }
         },true);
         eventForm.dataset.organiserEventTabsBound="true";
@@ -6275,7 +6309,12 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         renderOrganiserEventSide(fixture?.home_team_id,"home")+
         renderOrganiserEventSide(fixture?.away_team_id,"away")+
         '</div>';
-      const shootoutEvents=selectedEvents.filter(row=>["penalty_scored","penalty_missed","penalty_saved"].includes(String(row.event_type)) && /^(?:Scored|Missed|Saved by goalkeeper) · Penalty shootout$/i.test(row.notes||""));
+      const shootoutEvents=selectedEvents.filter(isShootoutKick);
+      const decision=penaltyDecision(shootoutEvents,fixture?.home_team_id,fixture?.away_team_id);
+      if(period==="penalty_shootout"){
+        const finish=actionBox.querySelector('[data-organiser-clock-action="finish"]');
+        if(finish)finish.disabled=!decision.winner;
+      }
       liveCentrePanel.querySelector("#organiser-centre-shootout").innerHTML=period==="penalty_shootout"||shootoutEvents.length
         ? '<section class="shootout-public"><h3>Penalty Shootout</h3><div class="shootout-kick-columns">'+[fixture?.home_team_id,fixture?.away_team_id].map(teamId=>{
             const name=teamNames.get(String(teamId))||"Team";
@@ -6306,17 +6345,16 @@ async function loadLeagueOrganiserDashboard(organizationId) {
               if(offId){activeIds.delete(offId);substitutedOff.add(offId);}
               if(onId){activeIds.add(onId);substitutedOff.delete(onId);}
             });
+          dismissedPlayers(selectedEvents,nextTeamId).forEach(id=>activeIds.delete(id));
           const eligible=[...activeIds].map(id=>{
             const player=playerById.get(id);
             const selection=selectedByPlayer.get(id);
             const squadRow=(squadRowsSafe||[]).find(row=>String(row.team_id)===nextTeamId&&String(row.player_id)===id);
             const role=activeIds.has(id)?"XI":"SUB";
-            return player?{id,name:player.full_name||"Player",number:selection?.shirt_number??squadRow?.shirt_number??"",role}:null;
+            return player&&selection?{id,name:player.full_name||"Player",number:selection?.shirt_number??squadRow?.shirt_number??"",role}:null;
           }).filter(Boolean);
-          const used=new Set(kicks.filter(row=>String(row.team_id)===nextTeamId).map(row=>String(row.player_id)));
-          const firstKicksComplete=eligible.length>0&&eligible.every(player=>used.has(player.id));
-          const available=firstKicksComplete?eligible:eligible.filter(player=>!used.has(player.id));
-          return {kicks,homeCount,awayCount,nextTeamId,eligible,used,substitutedOff,firstKicksComplete,available};
+          const available=kickRotation(kicks.filter(row=>String(row.team_id)===nextTeamId),eligible);
+          return {nextTeamId,available,...penaltyDecision(kicks,homeId,awayId)};
         };
         const fillShootoutPlayers=()=>{
           const state=getShootoutState();
@@ -6329,29 +6367,22 @@ async function loadLeagueOrganiserDashboard(organizationId) {
             option.textContent="["+player.role+"] "+(player.number!==null&&player.number!==undefined&&player.number!==""?"#"+player.number+" · ":"")+player.name;
             shootoutPlayerSelect.appendChild(option);
           });
-          if(shootoutSelectionLoadError){
-            shootoutPlayerSelect.innerHTML='<option value="">Line-up unavailable</option>';
-            if(shootoutMessage)shootoutMessage.textContent="Saved matchday line-ups could not be loaded. "+shootoutSelectionLoadError.message;
-          }else if(!state.eligible.length){
-            shootoutPlayerSelect.innerHTML='<option value="">No eligible on-field players found</option>';
-          }else if(!state.available.length){
-            shootoutPlayerSelect.innerHTML='<option value="">No eligible takers available</option>';
-          }
-          if(shootoutMessage){
-            shootoutMessage.textContent=state.firstKicksComplete
-              ?"Every player in this team's matchday squad has taken a kick. Repeat takers are now allowed."
-              :(state.eligible.length-state.used.size)+" players on this team still need their first kick.";
-          }
+          const stopped=state.invalid||state.winner||shootoutSelectionLoadError||!state.available.length;
+          shootoutPlayerSelect.disabled=!!stopped;
+          if(state.winner)shootoutPlayerSelect.innerHTML='<option value="">Shootout complete</option>';
+          liveCentrePanel.querySelectorAll("[data-organiser-shootout-outcome]").forEach(b=>b.disabled=!!stopped);
+          if(state.winner)teamLabel.textContent="Shootout winner: "+(teamNames.get(state.winner)||state.winner);
+          shootoutMessage.textContent=state.invalid?"Check the recorded kick order.":state.winner?"Shootout decided. Finish the match.":
+            stopped?"No eligible takers available. Check team sheets.":(state.sudden?"Sudden death. ":"")+state.available.length+" eligible takers in this rotation.";
         };
         fillShootoutPlayers();
         liveCentrePanel.querySelectorAll("[data-organiser-shootout-outcome]").forEach(button=>button.addEventListener("click",async()=>{
           const state=getShootoutState(),teamId=state.nextTeamId,playerId=shootoutPlayerSelect.value;
           if(!playerId){if(shootoutMessage)shootoutMessage.textContent="Select the next penalty taker.";return;}
-          if(!state.firstKicksComplete&&state.used.has(String(playerId))){
-            if(shootoutMessage)shootoutMessage.textContent="This player has already taken a kick. Every squad player must take a first kick before repeats.";
-            return;
-          }
-          button.disabled=true;
+          if(state.winner||state.invalid||!state.available.some(p=>p.id===playerId))return;
+          const controls=liveCentrePanel.querySelectorAll("[data-organiser-shootout-outcome]");
+          controls.forEach(b=>b.disabled=true);
+          shootoutPlayerSelect.disabled=true;
           const selectedOutcome=button.dataset.organiserShootoutOutcome;
           const outcomeNote=selectedOutcome==="penalty_saved"?"Saved by goalkeeper · Penalty shootout":selectedOutcome==="penalty_missed"?"Missed · Penalty shootout":"Scored · Penalty shootout";
           const signature=JSON.stringify({fixtureId:fixture.id,teamId,playerId,selectedOutcome});
@@ -6363,7 +6394,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           });
           if(saveError){
             if(shootoutMessage)shootoutMessage.textContent="Penalty could not be recorded. "+saveError.message;
-            button.disabled=false;return;
+            controls.forEach(b=>b.disabled=false);shootoutPlayerSelect.disabled=false;return;
           }
           button.__rtlPendingShootout=null;
           if(shootoutMessage)shootoutMessage.textContent="Kick saved. Loading the next team and player...";
@@ -6371,7 +6402,11 @@ async function loadLeagueOrganiserDashboard(organizationId) {
           await refreshOrganiserFixtures();
         }));
       }
-      const countFor=(teamId,types)=>selectedEvents.filter(row=>String(row.team_id)===String(teamId)&&types.includes(String(row.event_type))).length;
+      const countFor=(teamId,types)=>selectedEvents.filter(row=>{
+        if(shootoutEvents.includes(row)||!types.includes(row.event_type))return false;
+        const sameSide=String(row.team_id)===String(teamId);
+        return row.event_type==="own_goal"?!sameSide:sameSide;
+      }).length;
       const eventStatRows=[
         ["Goals",["goal","own_goal","penalty_scored"]],
         ["Yellow cards",["yellow_card"]],
@@ -6490,7 +6525,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
       renderSelectedLineupSide(activeSide);
 
     };
-    if(!select.dataset.bound){select.dataset.bound="1";select.addEventListener("change",renderSelected);}
+    select.onchange=renderSelected;
     if(!liveCentrePanel.dataset.tabsBound){
       liveCentrePanel.dataset.tabsBound="1";
       liveCentrePanel.querySelectorAll("[data-organiser-centre-tab]").forEach(button=>button.addEventListener("click",()=>{
@@ -6705,12 +6740,36 @@ async function loadLeagueOrganiserDashboard(organizationId) {
             pool.splice(pool.indexOf(partner),1);
           }
           preview.innerHTML+=pairs.length===total/2
-            ? '<h4>Suggested first round</h4><p>'+pairs.map(escapeText).join("<br>")+'</p><small>Preview only. No fixtures created.</small>'
+            ? '<h4>Suggested first round</h4><p>'+pairs.map((pair,i)=>escapeText("M"+(i+1)+" · "+pair)).join("<br>")+'</p><small>Preview only. No fixtures created.</small>'
             : '<p>Cross-group pairing unavailable. Review the draw manually.</p>';
+        }
+        // Describe progression without advancing teams or writing fixture rows.
+        if(supported&&preview.querySelector("h4")){
+          let roundSize=total/2,first=1;
+          const path=document.createElement("div");
+          while(roundSize>=2){
+            const heading=document.createElement("h5");
+            heading.textContent=roundSize===2?"Final":roundSize===4?"Semi-finals":"Quarter-finals";
+            path.append(heading);
+            for(let i=0;i<roundSize;i+=2){
+              const line=document.createElement("p");
+              line.textContent="M"+(first+roundSize+i/2)+" · Winner M"+(first+i)+" vs Winner M"+(first+i+1);
+              path.append(line);
+            }
+            if(roundSize===2&&card.querySelector("[data-third-place-required]")?.checked){
+              const bronze=document.createElement("p");
+              bronze.textContent="Third place · Loser M"+first+" vs Loser M"+(first+1);
+              path.append(bronze);
+            }
+            first+=roundSize;
+            roundSize/=2;
+          }
+          preview.append(path);
         }
       };
       card.querySelector("[data-qualifiers-per-group]").addEventListener("change",renderPreview);
       card.querySelector("[data-best-third]").addEventListener("input",renderPreview);
+      card.querySelector("[data-third-place-required]").addEventListener("change",renderPreview);
       renderPreview();
       card.querySelector("[data-save-qualification]").addEventListener("click",async buttonEvent=>{
         const button=buttonEvent.currentTarget;
@@ -6882,6 +6941,12 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         if (!fixture) return;
         button.disabled = true;
         const action = button.dataset.organiserClockAction;
+        if(action==="finish"&&["penalties","penalty_shootout"].includes(fixture.match_period)){
+          const kicks=(eventRows||[]).filter(e=>String(e.fixture_id)===String(fixture.id)&&isShootoutKick(e));
+          if(!penaltyDecision(kicks,fixture.home_team_id,fixture.away_team_id).winner){
+            fixtureMessage.textContent="The shootout is not decided.";button.disabled=false;return;
+          }
+        }
         const patch=matchClockPatch(fixture,action);
         if (!Object.keys(patch).length) { fixtureMessage.textContent = "Unknown match clock action."; button.disabled = false; return; }
         const {error:clockError} = await supabaseClient.schema("public").from("rtl_fixtures")
@@ -6930,8 +6995,12 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         const eventTeam=String(data.get("team_id"));
         const playerOn=String(data.get("player_on")||"");
         const playerOff=String(data.get("player_off")||"");
-        const playerId=eventType==="substitution"?playerOn:String(data.get("player_id")||"");
+        const playerId=eventType==="substitution"?playerOn:["red_card","yellow_card"].includes(eventType)?String(form.querySelector("[data-organiser-card-player]")?.value||""):String(data.get("player_id")||"");
         const relatedPlayerId=eventType==="substitution"?playerOff:(eventType==="goal"?String(data.get("player_assist")||""): "");
+        const match=fixtureRows.find(f=>String(f.id)===form.dataset.organiserEvent);
+        if(["penalties","penalty_shootout"].includes(match?.match_period)&&!["red_card","yellow_card"].includes(eventType)){
+          fixtureMessage.textContent="Use the shootout controls to record kicks.";button.disabled=false;return;
+        }
         if(!eventTeam||!playerId){fixtureMessage.textContent="Select the team and player first.";button.disabled=false;return;}
         if(eventType==="substitution"&&(!playerOn||!playerOff||playerOn===playerOff)){fixtureMessage.textContent="Choose two different players for the substitution.";button.disabled=false;return;}
         if(eventType==="goal"&&relatedPlayerId===playerId){fixtureMessage.textContent="The scorer and assister must be different.";button.disabled=false;return;}
