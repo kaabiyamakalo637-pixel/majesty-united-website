@@ -3848,13 +3848,29 @@ async function loadRtlRegisteredPlayersDatabase() {
         const oldTeam = teamById.get(String(oldTeamId));
         const membership = (squadByPlayer.get(String(player.id)) || []).find(row => String(row.team_id) === String(oldTeamId));
         if (!oldTeam || !membership) { alert("The current team assignment was not found."); return; }
-        const available = state.teams.filter(team => String(team.organization_id) === String(oldTeam.organization_id) && String(team.id) !== String(oldTeam.id));
+        const available = state.teams.filter(team => team.is_active===true && String(team.organization_id) === String(oldTeam.organization_id) && String(team.id) !== String(oldTeam.id));
         if (!available.length) { alert("There is no other team under this academy or club. Cross-organisation transfers require a separate registration review."); return; }
         const choice = prompt("Enter the destination team name:\n" + available.map(team => team.display_name).join("\n"));
         if (choice === null) return;
-        const destination = available.find(team => team.display_name.toLowerCase() === choice.trim().toLowerCase());
+        const matches=available.filter(team=>String(team.display_name||"").trim().toLowerCase()===choice.trim().toLowerCase());
+        if(matches.length>1){alert("More than one destination has this name. Review the team names before transferring.");return;}
+        const destination=matches[0];
         if (!destination) { alert("No matching team was found. Enter the exact destination team name."); return; }
+        if(String(oldTeam.organization_id)!==String(player.organization_id)||player.registration_status!=="approved"||
+            (player.admin_status&&player.admin_status!=="active")){
+          alert("Check player approval, active status and club membership before transferring.");return;
+        }
+        const destinationSquad=state.squads.filter(row=>String(row.team_id)===String(destination.id));
+        if(destinationSquad.some(row=>String(row.player_id)===String(player.id))){
+          alert("This player already belongs to the destination squad.");return;
+        }
+        if(membership.shirt_number!=null&&destinationSquad.some(row=>Number(row.shirt_number)===Number(membership.shirt_number))){
+          alert("The destination squad already uses this shirt number.");return;
+        }
         if (!confirm("Transfer " + player.full_name + " from " + oldTeam.display_name + " to " + destination.display_name + "?")) return;
+        if(button.disabled)return;
+        button.disabled=true;
+        try{
         const { error: historyError } = await supabaseClient.schema("public").from("rtl_player_team_history").insert({
           player_id: player.id, organization_id: player.organization_id, team_id: oldTeam.id,
           competition_id: oldTeam.competition_id || null, player_name: player.full_name,
@@ -3866,11 +3882,12 @@ async function loadRtlRegisteredPlayersDatabase() {
         const { error: addError } = await supabaseClient.schema("public").from("rtl_team_squads")
           .insert({ team_id: destination.id, player_id: player.id, shirt_number: membership.shirt_number ?? null });
         if (addError) { alert("Transfer history was saved, but the destination squad assignment failed. The original squad assignment remains. " + addError.message); return; }
-        const { error: removeError } = await supabaseClient.schema("public").from("rtl_team_squads")
-          .delete().eq("team_id", oldTeam.id).eq("player_id", player.id);
-        if (removeError) { alert("The new squad assignment was saved, but the old assignment remains. Please review both teams. " + removeError.message); return; }
+        const { data: removed, error: removeError } = await supabaseClient.schema("public").from("rtl_team_squads")
+          .delete().eq("team_id", oldTeam.id).eq("player_id", player.id).select("player_id").maybeSingle();
+        if (removeError||!removed) { alert("The new squad assignment was saved, but the old assignment remains. Please review both teams. " + (removeError?.message||"Reload to verify the original assignment.")); return; }
         rtlPlayerDbAudit(player.id, oldTeam.id, "player_transferred", { from_team: oldTeam.display_name, to_team: destination.display_name });
         await loadRtlRegisteredPlayersDatabase();
+        } finally {button.disabled=false;}
         return;
       }
       if (button.dataset.playerDbDelete) {
@@ -3911,6 +3928,26 @@ async function loadRtlRegisteredPlayersDatabase() {
   render();
   message.textContent = historyAvailable ? "Player database ready. Team history, CSV import, export and print tools are available." : "Active database is ready. Apply the RTL Player Management migration to enable former-player archive, imports and suspension controls.";
 }
+function validPlayerBirthDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const date=new Date(value+"T00:00:00Z");
+  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value&&date<=new Date();
+}
+async function reviewPendingPlayer(player,nextStatus){
+  if(!player||player.registration_status!=="pending")return {message:"Reload pending registrations."};
+  if(nextStatus==="approved"){
+    if(player.correction_requested)return {message:"Wait for the club to resolve the correction request."};
+    if(!validPlayerBirthDate(player.date_of_birth))return {message:"A valid birth date is required."};
+  }
+  let query=supabaseClient.schema("public").from("rtl_players")
+    .update({registration_status:nextStatus,public_profile_approved:false})
+    .eq("id",player.id).eq("organization_id",player.organization_id).eq("registration_status","pending");
+  for(const key of ["correction_requested","date_of_birth","full_name","primary_position"]){
+    query=player[key]==null?query.is(key,null):query.eq(key,player[key]);
+  }
+  const {data,error}=await query.select("id").maybeSingle();
+  return error||(!data?{message:"Registration changed or access expired. Reload before reviewing."}:null);
+}
 async function loadRtlPlayerReview() {
   const panel = document.getElementById("rtl-shared-player-review");
   const list = document.getElementById("rtl-shared-player-review-list");
@@ -3919,7 +3956,7 @@ async function loadRtlPlayerReview() {
   panel.hidden = false;
   list.innerHTML = '<p class="muted">Loading pending registrations...</p>';
   const {data: pending, error} = await supabaseClient.schema("public").from("rtl_players")
-    .select("id,organization_id,full_name,primary_position,date_of_birth,created_at,registration_status")
+    .select("id,organization_id,full_name,primary_position,date_of_birth,created_at,registration_status,correction_requested")
     .eq("registration_status","pending").order("created_at",{ascending:true});
   if (error) {
     console.error("RTL shared player review failed:",error);
@@ -3956,11 +3993,9 @@ async function loadRtlPlayerReview() {
       if (!window.confirm(label)) return;
       button.disabled = true;
       messageBox.textContent = "Updating player registration...";
-      const {error:updateError} = await supabaseClient.schema("public").from("rtl_players")
-        .update({registration_status:nextStatus,public_profile_approved:false})
-        .eq("id",playerId).eq("registration_status","pending");
+      const updateError=await reviewPendingPlayer(pending.find(p=>String(p.id)===playerId),nextStatus);
       if (updateError) {
-        console.error("RTL player registration review update failed:",updateError);
+        console.warn("RTL player registration review update failed:",updateError);
         messageBox.textContent = "Registration status was not changed. " + updateError.message;
         button.disabled = false;
         return;
@@ -4060,7 +4095,7 @@ async function loadClubManagerDashboard(organizationId) {
     await Promise.all([
       supabaseClient
         .schema("public").from("rtl_players")
-        .select("id,full_name,primary_position,registration_status,admin_status,record_classification,created_at,date_of_birth,player_photo_path,correction_requested,correction_reason")
+        .select("id,full_name,nationality,primary_position,registration_status,admin_status,record_classification,created_at,date_of_birth,player_photo_path,correction_requested,correction_reason")
         .eq("organization_id", organizationId)
         .order("full_name"),
       teamIds.length
@@ -4171,7 +4206,15 @@ async function loadClubManagerDashboard(organizationId) {
     else (fixtureTeamRows||[]).forEach(team=>teamNames.set(String(team.id),team.display_name));
   }
   const playersById = new Map(players.map(player => [String(player.id), player]));
-
+    const approvedPlayers = players.filter(player =>
+      String(player.registration_status || "").toLowerCase() === "approved" &&
+      !squadError&&!player.correction_requested&&String(player.admin_status||"active").toLowerCase()==="active"&&
+      !squadRows.some(row => String(row.player_id) === String(player.id))
+    );
+    const playerOptions = approvedPlayers.map(player =>
+      '<option value="' + escapeText(player.id) + '">' +
+      escapeText(player.full_name || "Player") + '</option>'
+    ).join("");
   const teamHtml = teams.length ? teams.map(team => {
     const roster = squadRows
       .filter(row => String(row.team_id) === String(team.id))
@@ -4212,14 +4255,6 @@ async function loadClubManagerDashboard(organizationId) {
       ? '<option value="' + escapeText(team.competition_id) + '" selected>' +
         escapeText(competitionLabel + " · current team competition") + '</option>'
       : "";
-    const approvedPlayers = players.filter(player =>
-      String(player.registration_status || "").toLowerCase() === "approved" &&
-      !squadRows.some(row => String(row.player_id) === String(player.id))
-    );
-    const playerOptions = approvedPlayers.map(player =>
-      '<option value="' + escapeText(player.id) + '">' +
-      escapeText(player.full_name || "Player") + '</option>'
-    ).join("");
     return '<div class="admin-list-row club-team-card" data-club-team="' + escapeText(team.id) + '">' +
       '<div class="club-team-heading">'+(team.crest_url?'<img class="club-team-crest" src="'+escapeText(team.crest_url)+'" alt="'+escapeText(team.display_name)+' crest">':'<span class="club-team-crest-placeholder">RTL</span>')+'<strong>' + escapeText(team.display_name) + '</strong></div>' +
       '<div class="club-team-crest-upload"><label>Team crest<input type="file" accept="image/jpeg,image/png,image/webp" data-team-crest-file="' + escapeText(team.id) + '"></label><button type="button" data-upload-team-crest="' + escapeText(team.id) + '">Upload crest</button></div>' +
@@ -4241,7 +4276,7 @@ async function loadClubManagerDashboard(organizationId) {
       '</div>' +
       '<p class="muted" data-team-action-message="' + escapeText(team.id) + '" aria-live="polite"></p>' +
       (teamCompetitionOptions ? '' : '<small class="club-manager-help">No approved competition with an active age category is available for this team. Submit a competition entry and wait for approval.</small>') +
-      (approvedPlayers.length ? '<div class="club-manager-controls"><label>Add approved player to this squad<select data-team-player="' + escapeText(team.id) + '"><option value="">Select player</option>' + playerOptions + '</select></label><label>Squad number (optional)<input type="number" min="1" max="99" data-shirt-number="' + escapeText(team.id) + '" placeholder="Optional"></label><button type="button" data-assign-player="' + escapeText(team.id) + '">Add to squad</button></div>' : '') +
+      (team.is_active!==false&&approvedPlayers.length ? '<div class="club-manager-controls"><label>Add approved player to this squad<select data-team-player="' + escapeText(team.id) + '"><option value="">Select player</option>' + playerOptions + '</select></label><label>Squad number (optional)<input type="number" min="1" max="99" data-shirt-number="' + escapeText(team.id) + '" placeholder="Optional"></label><button type="button" data-assign-player="' + escapeText(team.id) + '">Add to squad</button></div>' : '') +
       rosterHtml + '</div>';
   }).join("") : '<p class="muted">No teams are registered under this organisation yet.</p>';
 
@@ -4533,6 +4568,12 @@ async function loadClubManagerDashboard(organizationId) {
     event.preventDefault();
     const button = box.querySelector("#club-player-submit");
     const status = box.querySelector("#club-player-registration-message");
+    if(button.disabled)return;
+    if(!validPlayerBirthDate(box.querySelector("#club-player-dob").value)){
+      status.textContent="Enter a valid birth date that is not in the future.";return;
+    }
+    button.disabled=true;
+    try{
     const { data: authData, error: authError } = await supabaseClient.auth.getUser();
     if (authError || !authData?.user) { status.textContent = "Your session has expired. Sign in again."; return; }
     const fullName = box.querySelector("#club-player-full-name").value.trim();
@@ -4570,9 +4611,12 @@ async function loadClubManagerDashboard(organizationId) {
     }
     status.textContent = "Player submitted with photo. It is now awaiting RTL review.";
     await loadClubManagerDashboard(organizationId);
+    }catch(error){
+      status.textContent="Could not confirm registration. Refresh before retrying.";
+    }finally{button.disabled=false;}
   });
 
-  box.addEventListener("click", async event => {
+  box.querySelectorAll("[data-club-player-action]").forEach(control=>control.addEventListener("click", async event => {
     const actionButton = event.target.closest("[data-club-player-action]");
     if (!actionButton) return;
     const player = players.find(item=>String(item.id)===String(actionButton.dataset.playerId));
@@ -4582,9 +4626,9 @@ async function loadClubManagerDashboard(organizationId) {
       if (!["pending","rejected"].includes(String(player.registration_status||"").toLowerCase())) return;
       if (!window.confirm("Delete this unapproved player registration?")) return;
       actionButton.disabled = true;
-      const {error} = await supabaseClient.schema("public").from("rtl_players")
-        .delete().eq("id",player.id).eq("organization_id",organizationId);
-      if (error) { alert("Player was not deleted: "+error.message); actionButton.disabled=false; return; }
+      const {data:changed,error} = await supabaseClient.schema("public").from("rtl_players")
+        .delete().eq("id",player.id).eq("organization_id",organizationId).eq("registration_status",player.registration_status).select("id").maybeSingle();
+      if (error||!changed) { alert("Player was not deleted: "+(error?.message||"Registration changed. Reload first.")); actionButton.disabled=false; return; }
       if (player.player_photo_path) await supabaseClient.storage.from("rtl-player-photos").remove([player.player_photo_path]);
       await loadClubManagerDashboard(organizationId);
       return;
@@ -4596,6 +4640,7 @@ async function loadClubManagerDashboard(organizationId) {
       if (fullName.trim().length<2) { alert("Enter a valid player name."); return; }
       const dob = window.prompt("Date of birth (YYYY-MM-DD)",player.date_of_birth||"");
       if (dob===null) return;
+      if(!validPlayerBirthDate(dob)){alert("Enter a valid birth date in YYYY-MM-DD format.");return;}
       const nationality = window.prompt("Nationality",player.nationality||"");
       if (nationality===null) return;
       const position = window.prompt("Position: goalkeeper, defender, midfielder or forward",player.primary_position||"");
@@ -4603,16 +4648,16 @@ async function loadClubManagerDashboard(organizationId) {
       const normalizedPosition=position.trim().toLowerCase();
       if (!["goalkeeper","defender","midfielder","forward"].includes(normalizedPosition)) { alert("Choose a valid position."); return; }
       actionButton.disabled=true;
-      const {error}=await supabaseClient.schema("public").from("rtl_players").update({
+      const {data:changed,error}=await supabaseClient.schema("public").from("rtl_players").update({
         full_name:fullName.trim(),date_of_birth:dob||null,nationality:nationality.trim()||null,
         primary_position:normalizedPosition,correction_requested:false,correction_reason:null,
         correction_requested_at:null,correction_resolved_at:new Date().toISOString(),
         registration_status:"pending"
-      }).eq("id",player.id).eq("organization_id",organizationId);
-      if(error){alert("Player details were not saved: "+error.message);actionButton.disabled=false;return;}
+      }).eq("id",player.id).eq("organization_id",organizationId).eq("registration_status",player.registration_status).select("id").maybeSingle();
+      if(error||!changed){alert("Player details were not saved: "+(error?.message||"Registration changed. Reload first."));actionButton.disabled=false;return;}
       await loadClubManagerDashboard(organizationId);
     }
-  });
+  }));
 
   box.querySelectorAll("[data-club-lineup-player]").forEach(row => {
     const roleSelect=row.querySelector("[data-club-lineup-role]");
@@ -4977,7 +5022,9 @@ async function loadClubManagerDashboard(organizationId) {
       const playerSelect = box.querySelector('[data-team-player="' + teamId + '"]');
       const numberInput = box.querySelector('[data-shirt-number="' + teamId + '"]');
       const playerId = playerSelect?.value;
-      if (!playerId) { message("Select a player first."); return; }
+      if(!teams.some(t=>String(t.id)===teamId&&t.is_active!==false)||!approvedPlayers.some(p=>String(p.id)===playerId)){
+        message("Select an active team and approved player.");return;
+      }
       if(numberInput?.value && (!Number.isInteger(Number(numberInput.value)) || Number(numberInput.value)<1 || Number(numberInput.value)>99 ||
         squadRows.some(row=>String(row.team_id)===String(teamId)&&Number(row.shirt_number)===Number(numberInput.value)))){
         message("Choose an unused shirt number from 1 to 99.");return;
@@ -5075,9 +5122,9 @@ async function loadLeagueOrganiserDashboard(organizationId) {
 
   const [categoryResult, seasonResult, editionResult] = await Promise.all([
     supabaseClient.schema("public").from("rtl_competition_categories")
-      .select("id,name,is_active,eligibility_cutoff_date").eq("is_active", true).order("name"),
-    supabaseClient.schema("public").from("rtl_seasons")
       .select("id,name,is_active").eq("is_active", true).order("name"),
+    supabaseClient.schema("public").from("rtl_seasons")
+      .select("id,name,is_active,eligibility_cutoff_date").eq("is_active", true).order("name"),
     supabaseClient.schema("public").from("rtl_competition_editions")
       .select("id,name,season_id,is_active").eq("is_active", true).order("name")
   ]);
@@ -5563,7 +5610,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         } else {
           const clubNames = new Map((registeredOrganizations || []).map(org=>[String(org.id), org.name]));
           const getPlayerAgeOnDate = (dob, cutoffDate) => {
-            if (!dob || !cutoffDate) return null;
+            if (!validPlayerBirthDate(dob) || !cutoffDate) return null;
             const birth = new Date(String(dob).slice(0,10) + "T00:00:00");
             const referenceDate = new Date(String(cutoffDate).slice(0,10) + "T00:00:00");
             if (Number.isNaN(birth.getTime()) || Number.isNaN(referenceDate.getTime()) || birth > referenceDate) return null;
@@ -5574,9 +5621,9 @@ async function loadLeagueOrganiserDashboard(organizationId) {
             return age;
           };
           const getPlayerAgeEligibility = player => {
-            const playerTeams = teams.filter(team=>String(team.organization_id)===String(player.organization_id));
+            const playerTeams = teams.filter(team=>team.is_active!==false&&String(team.organization_id)===String(player.organization_id));
             const categories = playerTeams.map(team=>{
-              const link = organiserGroupLinkRows.find(row=>String(row.id)===String(team.competition_age_category_id));
+              const link = organiserGroupLinkRows.find(row=>String(row.competition_id)===String(team.competition_id)&&String(row.id)===String(team.competition_age_category_id));
               const categoryName = link ? (organiserAgeNameById.get(String(link.age_category_id)) || "") : "";
               const match = String(categoryName).match(/(?:U|under\s*)(\d{1,2})/i);
               const competition = competitionsForOrg.find(item=>String(item.id)===String(team.competition_id));
@@ -5592,11 +5639,11 @@ async function loadLeagueOrganiserDashboard(organizationId) {
             const overAge = verified.filter(category=>category.age>category.limit);
             const ageLabel = [...new Set(verified.map(category=>String(category.age)))].join("/");
             if (eligible.length) {
-              const label = "Eligible: "+eligible.map(item=>item.name).join(", ")+
-                (overAge.length ? " · Over age: "+overAge.map(item=>item.name).join(", ") : "");
+              const label = "Eligible: "+[...new Set(eligible.map(item=>item.name))].join(", ")+
+                (overAge.length ? " · Over age: "+[...new Set(overAge.map(item=>item.name))].join(", ") : "");
               return {label,tone:"success",ageLabel};
             }
-            return {label:"Over age: "+overAge.map(item=>item.name).join(", "),tone:"danger",ageLabel};
+            return {label:"Over age: "+[...new Set(overAge.map(item=>item.name))].join(", "),tone:"danger",ageLabel};
           };
           const renderPlayerReview = () => {
             playerReviewList.innerHTML = '<div class="admin-list">' + registeredPlayers.map(player=>{
@@ -5638,11 +5685,11 @@ async function loadLeagueOrganiserDashboard(organizationId) {
                 if (reason.trim().length < 5) { playerReviewMessage.textContent = "Enter a clear correction reason."; return; }
                 button.disabled = true;
                 playerReviewMessage.textContent = "Sending correction request...";
-                const {error:correctionError} = await supabaseClient.schema("public").from("rtl_players")
+                const {data:requested,error:correctionError} = await supabaseClient.schema("public").from("rtl_players")
                   .update({correction_requested:true,correction_reason:reason.trim(),correction_requested_at:new Date().toISOString(),correction_resolved_at:null})
-                  .eq("id",player.id);
-                if (correctionError) {
-                  playerReviewMessage.textContent = "Correction request failed: "+correctionError.message;
+                  .eq("id",player.id).eq("registration_status","pending").select("id").maybeSingle();
+                if (correctionError||!requested) {
+                  playerReviewMessage.textContent = "Correction request failed: "+(correctionError?.message||"Registration changed. Refresh first.");
                   button.disabled = false;
                   return;
                 }
@@ -5658,6 +5705,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
                 if (fullName.trim().length < 2) { playerReviewMessage.textContent = "Enter a valid player name."; return; }
                 const dob = window.prompt("Date of birth (YYYY-MM-DD)", player.date_of_birth || "");
                 if (dob === null) return;
+      if(!validPlayerBirthDate(dob)){alert("Enter a valid birth date in YYYY-MM-DD format.");return;}
                 const nationality = window.prompt("Nationality", player.nationality || "");
                 if (nationality === null) return;
                 const position = window.prompt("Position: goalkeeper, defender, midfielder or forward", player.primary_position || "");
@@ -5675,7 +5723,7 @@ async function loadLeagueOrganiserDashboard(organizationId) {
                 playerReviewMessage.textContent = "Saving player details...";
                 const {data:updatedPlayer,error:updateError} = await supabaseClient.schema("public").from("rtl_players")
                   .update({full_name:fullName.trim(),date_of_birth:dob || null,nationality:nationality.trim() || null,primary_position:normalizedPosition,guardian_name:guardianName.trim() || null,guardian_contact:guardianContact.trim() || null})
-                  .eq("id",player.id).select("id,full_name,date_of_birth,nationality,primary_position,registration_status").maybeSingle();
+                  .eq("id",player.id).eq("registration_status",player.registration_status).select("id,full_name,date_of_birth,nationality,primary_position,registration_status").maybeSingle();
                 if (updateError || !updatedPlayer) {
                   console.error("Organiser player edit failed:",updateError);
                   playerReviewMessage.textContent = "Player details were not saved. " + (updateError?.message || "Check organiser permissions.");
@@ -5700,11 +5748,9 @@ async function loadLeagueOrganiserDashboard(organizationId) {
               if (!window.confirm((action === "approve" ? "Approve " : "Reject ") + (player.full_name || "this player") + "?")) return;
               button.disabled = true;
               playerReviewMessage.textContent = "Updating registration...";
-              const {error:updateError} = await supabaseClient.schema("public").from("rtl_players")
-                .update({registration_status:nextStatus,public_profile_approved:false})
-                .eq("id",player.id).eq("registration_status","pending");
+              const updateError=await reviewPendingPlayer(player,nextStatus);
               if (updateError) {
-                console.error("Organiser player review update failed:",updateError);
+                console.warn("Organiser player review update failed:",updateError);
                 playerReviewMessage.textContent = "Registration status was not changed. " + updateError.message;
                 button.disabled = false;
                 return;
@@ -5787,9 +5833,10 @@ async function loadLeagueOrganiserDashboard(organizationId) {
       }
     }
 
-    button.disabled = true;
-    message.textContent = "Creating competition...";
-    const editId = button.dataset.editId || "";
+    if(button.disabled)return;
+    button.disabled=true;
+    const editId=button.dataset.editId||"";
+    message.textContent=editId?"Saving changes...":"Creating competition...";
     const payload = {
       name,
       category_id: categoryId,
@@ -5798,9 +5845,19 @@ async function loadLeagueOrganiserDashboard(organizationId) {
       is_published: document.getElementById("organiser-competition-published").checked
     };
     const saveQuery = supabaseClient.schema("public").from("rtl_competitions");
-    const result = editId
-      ? await saveQuery.update(payload).eq("id", editId).eq("owner_organization_id", organizationId)
-      : await saveQuery.insert({ ...payload, owner_organization_id: organizationId });
+    let result;
+    if(editId){
+      const original=competitionsForOrg.find(c=>String(c.id)===editId);
+      if(!original){message.textContent="Reload this competition before editing.";button.disabled=false;return;}
+      let query=saveQuery.update(payload).eq("id",editId).eq("owner_organization_id",organizationId);
+      for(const key of Object.keys(payload)){
+        query=original[key]==null?query.is(key,null):query.eq(key,original[key]);
+      }
+      result=await query.select("id").maybeSingle();
+      if(!result.error&&!result.data)result={error:{message:"Competition changed or access expired. Refresh before retrying."}};
+    }else{
+      result=await saveQuery.insert({...payload,owner_organization_id:organizationId});
+    }
 
     if (result.error) {
       console.error("Organiser competition save failed:", result.error);
