@@ -1529,7 +1529,7 @@ let supabaseClient = null;
     // The older unprefixed teams/fixtures tables are not the active RTL data source.
     const [{data:dbTeams,error:teamsError},{data:dbFixtures,error:fixturesError}]=await Promise.all([
       supabaseClient.schema("public").from("rtl_teams")
-        .select("id,organization_id,competition_id,competition_age_category_id,display_name,is_active,district,home_ground")
+        .select("id,organization_id,competition_id,competition_age_category_id,display_name,group_name,is_active,district,home_ground")
         .eq("is_active",true),
       supabaseClient.schema("public").from("rtl_fixtures")
         .select("id,competition_id,home_team_id,away_team_id,kickoff_at,venue,home_score,away_score,status,clock_elapsed_seconds,clock_started_at,match_period")
@@ -1601,7 +1601,7 @@ let supabaseClient = null;
       const homeTeam=publicTeamById.get(String(row.home_team_id));
       const league=competition?leagueKey(competition,homeTeam||row):(previous?.league||"");
       if(!league)return null;
-      return {id:row.id,league,name,team_name:name,organization_id:row.organization_id,competition_id:row.competition_id};
+      return {id:row.id,league,name,team_name:name,organization_id:row.organization_id,competition_id:row.competition_id,competitionName:competition?.name,ageLink:row.competition_age_category_id,ageName:publicAgeNameByTeamLink.get(String(row.competition_age_category_id)),groupName:row.group_name};
     }).filter(Boolean);
     data.teams=[...localTeams,...sharedTeams];
 
@@ -1624,7 +1624,7 @@ let supabaseClient = null;
       const validKickoff=kickoff&&!Number.isNaN(kickoff.getTime());
       return {
         id:row.id,
-        league, pointsForWin: competition.points_for_win,
+        league, competition_id:row.competition_id, pointsForWin: competition.points_for_win,
         home:row.home_team_id,
         away:row.away_team_id,
         date:validKickoff?kickoff.toISOString().slice(0,10):(previous?.date||""),
@@ -1850,10 +1850,7 @@ let supabaseClient = null;
     document.getElementById("home-results-list").innerHTML=results.length?results.map(f=>`<div class="match-card is-clickable" role="button" tabindex="0" data-managed-fixture-id="${escapeText(f.id)}"><div class="live-time"><b>${f.matchPeriod==="after_extra_time"?"AET":"FULL TIME"}</b><strong>${escapeText(clockDisplayText(f))}</strong></div><div class="team-list"><div class="team"><span class="team-badge gold">${escapeText(initials(teamName(data,f.home)))}</span><span>${escapeText(teamName(data,f.home))}</span></div><div class="team"><span class="team-badge">${escapeText(initials(teamName(data,f.away)))}</span><span>${escapeText(teamName(data,f.away))}</span></div></div><div class="score">${f.homeGoals!==null&&f.awayGoals!==null?escapeText(f.homeGoals)+"<br>"+escapeText(f.awayGoals):"-<br>-"}</div></div>`).join(""):"<p class='muted'>No recent results yet.</p>";
     const upcoming=uniqueFixtures.filter(f=>["scheduled","delayed"].includes(f.status||"scheduled")).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||"")).slice(0,3);
     document.getElementById("home-fixture-list").innerHTML=upcoming.length?upcoming.map(f=>`<div class="fixture-card is-clickable" role="button" tabindex="0" data-managed-fixture-id="${escapeText(f.id)}"><time>${f.status==="delayed"?"DELAYED":escapeText(f.time||"TBC")}</time><div class="team-list"><div class="team"><span class="team-badge">${escapeText(initials(teamName(data,f.home)))}</span><span>${escapeText(teamName(data,f.home))}</span></div><div class="team"><span class="team-badge">${escapeText(initials(teamName(data,f.away)))}</span><span>${escapeText(teamName(data,f.away))}</span></div></div><span class="star">☆</span></div>`).join(""):"<p class='muted'>No upcoming fixtures have been published.</p>";
-    const teams=data.teams.filter(t=>t.league==="u19"),stats=teams.map(t=>({id:t.id,name:t.name,p:0,w:0,draw:0,l:0,gf:0,ga:0,pts:0})),byId=new Map(stats.map(t=>[String(t.id),t]));
-    uniqueFixtures.filter(f=>f.league==="u19"&&["completed","full_time"].includes(f.status)&&f.homeGoals!==null&&f.awayGoals!==null).forEach(f=>{const h=byId.get(String(f.home)),a=byId.get(String(f.away));if(!h||!a)return;h.p++;a.p++;h.gf+=Number(f.homeGoals);h.ga+=Number(f.awayGoals);a.gf+=Number(f.awayGoals);a.ga+=Number(f.homeGoals);if(Number(f.homeGoals)>Number(f.awayGoals)){h.w++;a.l++;h.pts+=fixtureWinPoints(f);}else if(Number(f.homeGoals)<Number(f.awayGoals)){a.w++;h.l++;a.pts+=fixtureWinPoints(f);}else{h.draw++;a.draw++;h.pts++;a.pts++;}});
-    stats.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name));
-    document.getElementById("home-standings-body").innerHTML=stats.length?`<div class="table-scroll"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${stats.map((t,i)=>`<tr><td>${i+1}</td><td>${escapeText(t.name)}</td><td>${t.p}</td><td>${t.w}</td><td>${t.draw}</td><td>${t.l}</td><td>${t.gf-t.ga>0?"+":""}${t.gf-t.ga}</td><td class="points">${t.pts}</td></tr>`).join("")}</tbody></table></div>`:"<p class='muted'>No U19 teams have been registered yet.</p>";
+    document.getElementById("home-standings-body").innerHTML=publicTables(data.teams,uniqueFixtures,"u19");
   }
   function renderManagedFixtures(){
     const data=getData();
@@ -1882,22 +1879,36 @@ let supabaseClient = null;
     const points=Number(f.pointsForWin ?? 3);
     return Number.isInteger(points)&&points>=0?points:3;
   }
-  function renderStandings(league){
-    currentStandingsLeague=league;
-    const data=getData();
-    const teams=data.teams.filter(t=>t.league===league);
+  function publicTables(allTeams,fixtures,league){
+    const buckets=new Map();
+    for(const team of allTeams.filter(t=>t.league===league)){
+      const key=JSON.stringify([team.competition_id,team.ageLink,String(team.groupName||"").trim()]);
+      if(!buckets.has(key))buckets.set(key,[]);
+      buckets.get(key).push(team);
+    }
+    if(!buckets.size)return '<p class="muted">No teams registered in this competition yet.</p>';
+    return [...buckets.values()].map(teams=>{
+      const first=teams[0];
+      const title=[first.competitionName,first.ageName,first.groupName&&"Group "+String(first.groupName).replace(/^Group\s*/i,"")].filter(Boolean).join(" · ");
     const stats=teams.map(t=>({id:t.id,name:t.name,p:0,w:0,draw:0,l:0,gf:0,ga:0,pts:0}));
     const byId=new Map(stats.map(t=>[String(t.id),t]));
-    data.fixtures.filter(f=>f.league===league&&["completed","full_time","finished"].includes(f.status||"completed")&&f.homeGoals!==null&&f.awayGoals!==null).forEach(f=>{
-      const home=byId.get(String(f.home)),away=byId.get(String(f.away));if(!home||!away)return;
+    fixtures.filter(f=>f.league===league&&["completed","full_time","finished"].includes(f.status||"completed")&&f.homeGoals!==null&&f.awayGoals!==null).forEach(f=>{
+      const home=byId.get(String(f.home)),away=byId.get(String(f.away));if(!home||!away||f.competition_id&&String(f.competition_id)!==String(first.competition_id))return;
       home.p++;away.p++;home.gf+=Number(f.homeGoals);home.ga+=Number(f.awayGoals);away.gf+=Number(f.awayGoals);away.ga+=Number(f.homeGoals);
       if(Number(f.homeGoals)>Number(f.awayGoals)){home.w++;away.l++;home.pts+=fixtureWinPoints(f);}
       else if(Number(f.homeGoals)<Number(f.awayGoals)){away.w++;home.l++;away.pts+=fixtureWinPoints(f);}
       else{home.draw++;away.draw++;home.pts++;away.pts++;}
     });
     stats.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name));
+      return (title?"<h3>"+escapeText(title)+"</h3>":"")+`<div class="table-scroll"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${stats.map((t,i)=>`<tr><td>${i+1}</td><td>${escapeText(t.name)}</td><td>${t.p}</td><td>${t.w}</td><td>${t.draw}</td><td>${t.l}</td><td>${t.gf-t.ga>0?"+":""}${t.gf-t.ga}</td><td class="points">${t.pts}</td></tr>`).join("")}</tbody></table></div>`;
+    }).join("");
+  }
+  function renderStandings(league){
+    currentStandingsLeague=league;
+    const data=getData();
+    const teams=data.teams.filter(t=>t.league===league);
     const box=document.getElementById("standings-result");box.hidden=false;
-    box.innerHTML=`<h2>${escapeText(labelLeague(league))}</h2>${stats.length?`<div style="overflow:auto"><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${stats.map((t,i)=>`<tr><td>${i+1}</td><td>${escapeText(t.name)}</td><td>${t.p}</td><td>${t.w}</td><td>${t.draw}</td><td>${t.l}</td><td>${t.gf-t.ga>0?"+":""}${t.gf-t.ga}</td><td><b>${t.pts}</b></td></tr>`).join("")}</tbody></table></div>`:"<p class='muted'>No teams registered in this competition yet.</p>"}<p class="muted">Tables update from official results saved to the shared RTL database.</p>`;
+    box.innerHTML='<h2>'+escapeText(labelLeague(league))+'</h2>'+publicTables(teams,data.fixtures,league);
     box.scrollIntoView({behavior:"smooth",block:"start"});
   }
   function showStandings(league){openPage("standings");renderStandings(league);}
@@ -6678,6 +6689,25 @@ async function loadLeagueOrganiserDashboard(organizationId) {
         preview.innerHTML='<div><strong>Direct group qualifiers ('+selected.length+')</strong><p>'+ (qualifiers.length?qualifiers.map(escapeText).join("<br>"):"No completed group results available.")+'</p></div>'+
           '<div><strong>Best third-place qualifiers ('+bestThirdRows.length+')</strong><p>'+ (bestThird.length?bestThird.map(escapeText).join("<br>"):(thirdCount?"No third-place candidates available.":"Not configured."))+'</p></div>'+
           '<strong>Total qualifiers: '+total+'</strong> '+(supported?'<span class="muted">Supported bracket size.</span>':'<span class="muted">Bracket mapping required. Supported sizes are 4, 8 or 16.</span>');
+        if(supported){
+          // Suggest cross-group pairings without creating fixtures.
+          const pool=selected.concat(bestThirdRows).sort((a,b)=>a.position-b.position||a.group.localeCompare(b.group));
+          const pairs=[];
+          while(pool.length){
+            const first=pool.shift();
+            const partner=pool.slice().reverse().find(candidate=>{
+              if(candidate.group===first.group)return false;
+              const rest=pool.filter(t=>t!==candidate);
+              return rest.every(t=>rest.filter(u=>u.group===t.group).length<=rest.length/2);
+            });
+            if(!partner)break;
+            pairs.push(first.team+" vs "+partner.team);
+            pool.splice(pool.indexOf(partner),1);
+          }
+          preview.innerHTML+=pairs.length===total/2
+            ? '<h4>Suggested first round</h4><p>'+pairs.map(escapeText).join("<br>")+'</p><small>Preview only. No fixtures created.</small>'
+            : '<p>Cross-group pairing unavailable. Review the draw manually.</p>';
+        }
       };
       card.querySelector("[data-qualifiers-per-group]").addEventListener("change",renderPreview);
       card.querySelector("[data-best-third]").addEventListener("input",renderPreview);
