@@ -988,4 +988,381 @@ async function loadPublic(){
 
 if(sbToken()){showAdmin();}
 loadPublic();
+</script><script>
+/* ===== Next Level: Live, Flyer, ID, Scout, Training, Fees, Inventory, Poll, Notify, Languages ===== */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function el(html){var d=document.createElement('div');d.innerHTML=html;return d.firstElementChild;}
+function authH(){return Object.assign(authHeaders(),{'Prefer':'return=minimal'});}
+async function ins(table,row){return sbFetch('/rest/v1/'+table,{method:'POST',headers:authH(),body:JSON.stringify(row)});}
+async function del(table,id){return sbFetch('/rest/v1/'+table+'?id=eq.'+id,{method:'DELETE',headers:authH()});}
+function needLogin(){if(!sbToken()){setMsg('adminMsg','Log in first.');return true;}return false;}
+
+/* ---------- CSS ---------- */
+var css=document.createElement('style');
+css.textContent=[
+'.livebanner{background:#0b0b0d;color:#fff;border-left:8px solid var(--red);padding:20px;margin:22px 0;box-shadow:0 14px 34px rgba(0,0,0,.18)}',
+'.livedot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ff2a2a;animation:lpulse 1s infinite;vertical-align:middle;margin-right:8px}',
+'@keyframes lpulse{50%{opacity:.25}}',
+'.livetl{margin-top:14px}.livetl div{display:flex;gap:14px;padding:10px 0;border-top:1px solid #333}.livetl b{color:var(--gold);min-width:52px}',
+'.pollbar{height:12px;background:#e5e5e5;margin:6px 0 12px}.pollbar i{display:block;height:100%;background:var(--red)}',
+'.langbar{display:flex;gap:6px;align-items:center}.langbar button{background:none;border:2px solid #fff;color:#fff;font:inherit;font-weight:900;font-size:12px;padding:6px 10px;cursor:pointer;border-radius:999px}.langbar button.on{background:var(--gold);color:#111;border-color:var(--gold)}',
+'.flyercanvas{width:100%;max-width:420px;display:block;margin:14px auto;box-shadow:0 16px 40px rgba(0,0,0,.3)}',
+'.idcardwrap{text-align:center}.idcardwrap canvas{width:100%;max-width:520px;box-shadow:0 16px 40px rgba(0,0,0,.3)}',
+'@media(max-width:700px){.langbar button{padding:5px 8px}}'
+].join('');
+document.head.appendChild(css);
+
+/* ---------- Language switcher ---------- */
+var LANGS={
+ en:{Home:'Home',Matches:'Matches',Players:'Players',Academy:'Academy',More:'More',Admin:'Admin',matchCentre:'Match Centre',meet:'Meet the Lions',support:'Support Us',clubNews:'Club News',latest:'Latest from',fixtures:'Fixtures &',results:'Results',coming:'Coming',topScorers:'Top',join:'Join The',gallery:'Lions In',live:'LIVE MATCH',motm:'Man of the Match Vote',training:'Training Plan',notify:'Match Alerts'},
+ de:{Home:'Start',Matches:'Spiele',Players:'Spieler',Academy:'Akademie',More:'Mehr',Admin:'Admin',matchCentre:'Spielzentrum',meet:'Die Löwen',support:'Unterstützen',clubNews:'Vereinsnews',latest:'Aktuelles von',fixtures:'Spiele &',results:'Ergebnisse',coming:'Demnächst',topScorers:'Torjäger',join:'Zur',gallery:'Löwen in',live:'LIVE-SPIEL',motm:'Spieler des Spiels',training:'Trainingsplan',notify:'Spiel-Alerts'},
+ fr:{Home:'Accueil',Matches:'Matchs',Players:'Joueurs',Academy:'Académie',More:'Plus',Admin:'Admin',matchCentre:'Centre des Matchs',meet:'Les Lions',support:'Nous Soutenir',clubNews:'Actualités du Club',latest:'Dernières nouvelles de',fixtures:'Calendrier &',results:'Résultats',coming:'À Venir',topScorers:'Meilleurs Buteurs',join:'Rejoindre',gallery:'Les Lions en',live:'MATCH EN DIRECT',motm:'Homme du Match',training:'Plan d’Entraînement',notify:'Alertes Match'}
+};
+var curLang=localStorage.getItem('mufa_lang')||'en';
+function applyLang(lang){
+ curLang=LANGS[lang]?lang:'en';try{localStorage.setItem('mufa_lang',curLang);}catch(e){}
+ document.documentElement.lang=curLang;
+ var d=LANGS[curLang];
+ document.querySelectorAll('[data-tab]').forEach(function(b){
+  var label={home:'Home',matches:'Matches',players:'Players',academy:'Academy',more:'More',admin:'Admin'}[b.dataset.tab];
+  if(!label)return;
+  if(b.parentNode&&b.parentNode.id==='bottomnav'){var ic=b.querySelector('span');b.innerHTML=(ic?'<span>'+ic.textContent+'</span>':'')+d[label];}
+  else b.textContent=d[label];
+ });
+ document.querySelectorAll('[data-i18n]').forEach(function(e){var k=e.dataset.i18n;if(d[k])e.textContent=d[k];});
+ document.querySelectorAll('[data-lang]').forEach(function(b){b.classList.toggle('on',b.dataset.lang===curLang);});
+}
+window.mufaLang=applyLang;
+var headerIn=document.querySelector('header .hin');
+if(headerIn){var lb=el('<div class="langbar" style="margin-left:10px"><button data-lang="en" onclick="mufaLang(\'en\')">EN</button><button data-lang="de" onclick="mufaLang(\'de\')">DE</button><button data-lang="fr" onclick="mufaLang(\'fr\')">FR</button></div>');headerIn.appendChild(lb);}
+
+/* ---------- Public sections ---------- */
+var homeWrap=document.querySelector('#page-home .wrap');
+if(homeWrap){
+ var liveBox=el('<div class="livebanner" id="liveBox" style="display:none"><div class="kicker" style="color:var(--gold)"><span class="livedot"></span><span data-i18n="live">LIVE MATCH</span></div><h2 class="cond" id="liveScore" style="font-size:clamp(30px,7vw,52px);text-transform:uppercase;margin-top:6px"></h2><div class="livetl" id="liveTimeline"></div></div>');
+ homeWrap.insertBefore(liveBox,homeWrap.firstChild);
+ var notifyBox=el('<div class="scorecard" style="margin-top:22px"><div class="kicker" data-i18n="notify">Match Alerts</div><h3 class="cond" style="font-size:30px;text-transform:uppercase">Never miss a roar 🦁</h3><p style="color:#555;margin:8px 0 14px">Turn on alerts for live updates and new results while this site is open in your browser. Install the app for a home-screen icon.</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="mufaNotify()">🔔 Enable Alerts</button><button class="btn gold" id="installBtn" style="display:none" onclick="mufaInstall()">📲 Install App</button></p><p id="notifyMsg" style="margin-top:10px;color:#555;font-weight:700"></p></div>');
+ homeWrap.appendChild(notifyBox);
+}
+var playersWrap=document.querySelector('#page-players .wrap');
+if(playersWrap){
+ playersWrap.appendChild(el('<div style="margin-top:30px"><div class="kicker" style="color:var(--red)">Fan Vote</div><h2 class="title cond" data-i18n="motm">Man of the Match Vote</h2><div class="admcard"><h3 id="pollTitle"></h3><div id="pollBody" style="margin-top:12px"><p style="color:#666">Loading vote…</p></div></div></div>'));
+}
+var academyWrap=document.querySelector('#page-academy .wrap');
+if(academyWrap){
+ academyWrap.appendChild(el('<div style="margin-top:30px"><div class="kicker" style="color:var(--red)">This Week</div><h2 class="title cond" data-i18n="training">Training Plan</h2><div id="publicTraining"><p style="color:#666">Training sessions will appear here.</p></div></div>'));
+}
+
+/* ---------- Admin tabs + panels ---------- */
+var ADM2=[['live','🔴 Live'],['flyer','🎨 Flyer Maker'],['training','🏃 Training'],['fees','💰 Fees'],['inventory','🎒 Inventory'],['poll','🗳️ Poll']];
+var admNav=$('admNav'),adminPanel=$('adminPanel');
+ADM2.forEach(function(t){
+ if(admNav){var b=document.createElement('button');b.textContent=t[1];b.dataset.adm=t[0];b.onclick=function(){admGo(t[0]);loadNextAdmin(t[0]);};admNav.appendChild(b);}
+});
+function panel(id,html){if(!adminPanel)return;var p=el('<div class="admpanel" id="adm-'+id+'">'+html+'</div>');adminPanel.appendChild(p);}
+panel('live','<form class="admin" onsubmit="return nlAddLive(event)"><h3>🔴 Live Match Update</h3>'
+ +'<label>Minute</label><input id="lvMinute" placeholder="67\' / HT / FT" required>'
+ +'<label>Event</label><input id="lvEvent" placeholder="GOAL! Musa Kandeh scores ⚽" required>'
+ +'<label>Score</label><input id="lvScore" placeholder="Munta K FA 0:1 Majesty United">'
+ +'<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Publish Live Update</button>'
+ +'<button class="btn ghost" style="color:#111;border-color:#111" type="button" onclick="nlClearLive()">Clear Live (Full-Time)</button></p></form>'
+ +'<div class="admcard"><h3>Live Timeline</h3><div id="list-live"><p style="color:#666;margin-top:8px">Loading…</p></div></div>');
+panel('flyer','<form class="admin" onsubmit="return nlDrawFlyer(event)"><h3>🎨 Matchday Flyer Maker</h3>'
+ +'<label>Opponent</label><input id="flOpponent" placeholder="Munta K FA" required>'
+ +'<label>Date</label><input id="flDate" placeholder="Monday 28 December" required>'
+ +'<label>Time</label><input id="flTime" placeholder="8:00 AM" required>'
+ +'<label>Venue</label><input id="flVenue" placeholder="East Park" required>'
+ +'<label>Style</label><select id="flStyle"><option value="red">Majesty Red</option><option value="gold">Royal Gold</option><option value="black">Midnight Black</option></select>'
+ +'<label>Headline</label><select id="flHead"><option>MATCH DAY</option><option>NEXT MATCH</option><option>NEXT GAME</option></select>'
+ +'<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Make Flyer</button>'
+ +'<button class="btn gold" type="button" onclick="nlDownloadFlyer()">⬇ Download PNG</button></p>'
+ +'<canvas id="flyerCanvas" class="flyercanvas" width="1080" height="1350"></canvas></form>');
+panel('training','<form class="admin" onsubmit="return nlAddTraining(event)"><h3>🏃 Add Training Session</h3>'
+ +'<label>Date</label><input id="trDate" placeholder="Tue 30 Dec · 4:00 PM" required>'
+ +'<label>Title</label><input id="trTitle" placeholder="U17 Training" required>'
+ +'<label>Focus</label><input id="trFocus" placeholder="Passing & finishing">'
+ +'<label>Venue</label><input id="trVenue" placeholder="Sandy Kunda">'
+ +'<p style="margin-top:14px"><button class="btn" type="submit">Publish Training</button></p></form>'
+ +'<div class="admcard"><h3>Training Sessions</h3><div id="list-training"><p style="color:#666;margin-top:8px">Loading…</p></div></div>');
+panel('fees','<form class="admin" onsubmit="return nlAddFee(event)"><h3>💰 Fees Tracker (Private)</h3>'
+ +'<label>Player</label><input id="fePlayer" placeholder="Player name" required>'
+ +'<label>Amount</label><input id="feAmount" type="number" min="0" step="any" placeholder="500" required>'
+ +'<label>Period</label><input id="fePeriod" placeholder="December 2026 / Season 2026-27" required>'
+ +'<label>Status</label><select id="feStatus"><option>Unpaid</option><option>Partial</option><option>Paid</option></select>'
+ +'<p style="margin-top:14px"><button class="btn" type="submit">Save Fee</button></p></form>'
+ +'<div class="admcard"><h3>Fees</h3><p id="feeTotals" style="color:#555;font-weight:800;margin:8px 0"></p>'
+ +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="feeUnpaidOnly" style="width:auto" onchange="nlRenderFees()"> Show unpaid / partial only</label>'
+ +'<div id="list-fees"><p style="color:#666;margin-top:8px">Loading…</p></div></div>');
+panel('inventory','<form class="admin" onsubmit="return nlAddInventory(event)"><h3>🎒 Kit & Equipment Inventory</h3>'
+ +'<label>Item</label><input id="inItem" placeholder="Match balls / Red kits / Boots" required>'
+ +'<label>Quantity</label><input id="inQty" type="number" min="0" step="1" value="1" required>'
+ +'<label>Holder</label><input id="inHolder" placeholder="Coach Jallow / Store">'
+ +'<label>Condition</label><select id="inCond"><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Lost</option></select>'
+ +'<p style="margin-top:14px"><button class="btn" type="submit">Save Item</button></p></form>'
+ +'<div class="admcard"><h3>Inventory</h3><div id="list-inventory"><p style="color:#666;margin-top:8px">Loading…</p></div></div>');
+panel('poll','<form class="admin" onsubmit="return nlSetPoll(event)"><h3>🗳️ Man of the Match Poll</h3>'
+ +'<label>Match Title</label><input id="poTitle" placeholder="Sonko Kolong 2:3 Majesty United" required>'
+ +'<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Set Poll Match</button>'
+ +'<button class="btn ghost" style="color:#111;border-color:#111" type="button" onclick="nlResetPoll()">Reset Votes</button></p>'
+ +'<p style="color:#666;margin-top:10px">Fans vote on the Players page. One vote per device per match.</p></form>'
+ +'<div class="admcard"><h3>Current Results</h3><div id="list-poll"><p style="color:#666;margin-top:8px">Loading…</p></div></div>');
+
+/* ---------- Live ---------- */
+var LIVE=[],lastLiveId=+(localStorage.getItem('mufa_last_live')||0);
+async function loadLive(notify){
+ try{LIVE=await sbFetch('/rest/v1/live_updates?select=*&order=id.desc&limit=50')||[];}catch(e){LIVE=[];}
+ var box=$('liveBox');
+ if(box){
+  if(LIVE.length){box.style.display='block';
+   $('liveScore').textContent=LIVE[0].score||'Majesty United Live';
+   $('liveTimeline').innerHTML=LIVE.map(function(x){return '<div><b>'+esc(x.minute||'')+'</b><span>'+esc(x.event||'')+(x.score?' <small style="color:#aaa">('+esc(x.score)+')</small>':'')+'</span></div>';}).join('');
+  }else box.style.display='none';
+ }
+ var list=$('list-live');
+ if(list)list.innerHTML=LIVE.length?LIVE.map(function(x){return '<div class="admrow"><div class="main"><div><h4>'+esc(x.minute||'')+' · '+esc(x.event||'')+'</h4><p>'+esc(x.score||'')+'</p></div></div><div class="admactions"><button class="delbtn" onclick="nlDelLive('+x.id+')">Delete</button></div></div>';}).join(''):'<p style="color:#666;margin-top:8px">No live updates. Publish the first one above.</p>';
+ if(LIVE.length&&LIVE[0].id>lastLiveId){
+  if(notify&&lastLiveId)showNotify('🔴 Majesty United Live',(LIVE[0].minute||'')+' '+(LIVE[0].event||''));
+  lastLiveId=LIVE[0].id;try{localStorage.setItem('mufa_last_live',String(lastLiveId));}catch(e){}
+ }
+}
+window.nlAddLive=async function(e){e.preventDefault();if(needLogin())return false;
+ try{await ins('live_updates',{minute:$('lvMinute').value,event:$('lvEvent').value,score:$('lvScore').value});
+  e.target.reset();await loadLive(false);setMsg('adminMsg','Live update published 🔴');}
+ catch(err){setMsg('adminMsg','Live publish failed: '+err.message);}return false;};
+window.nlDelLive=async function(id){try{await del('live_updates',id);await loadLive(false);}catch(err){setMsg('adminMsg','Delete failed: '+err.message);}};
+window.nlClearLive=async function(){if(needLogin())return;if(!confirm('Clear all live updates? Do this after full-time.'))return;
+ try{await sbFetch('/rest/v1/live_updates?id=gt.0',{method:'DELETE',headers:authH()});await loadLive(false);setMsg('adminMsg','Live cleared.');}
+ catch(err){setMsg('adminMsg','Clear failed: '+err.message);}};
+
+/* ---------- Flyer maker ---------- */
+function wrapText(ctx,text,x,y,maxW,lh){var words=String(text||'').split(/\s+/),line='',yy=y;
+ words.forEach(function(w){var t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh;}else line=t;});
+ if(line)ctx.fillText(line,x,yy);return yy;}
+window.nlDrawFlyer=function(e){if(e)e.preventDefault();
+ var c=$('flyerCanvas');if(!c)return false;var x=c.getContext('2d');
+ var style=$('flStyle').value;
+ var pal={red:{bg:'#8f0f16',bg2:'#d71920',accent:'#f2b705',text:'#ffffff'},gold:{bg:'#141005',bg2:'#8a6400',accent:'#f2b705',text:'#ffffff'},black:{bg:'#050506',bg2:'#26262e',accent:'#f2b705',text:'#ffffff'}}[style];
+ var g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,pal.bg2);g.addColorStop(1,pal.bg);
+ x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.moveTo(620,0);x.lineTo(1080,0);x.lineTo(1080,1350);x.lineTo(300,1350);x.closePath();x.fill();
+ x.fillStyle=pal.accent;x.fillRect(0,1180,1080,14);
+ x.textAlign='center';x.fillStyle=pal.accent;
+ x.font='900 44px Arial';x.fillText('THE ROYAL LIONS · EST. 2023',540,105);
+ x.fillStyle=pal.text;x.font='900 150px Arial Narrow, Arial';
+ wrapText(x,$('flHead').value,540,285,980,145);
+ var crest=new Image();
+ crest.onload=function(){x.save();x.beginPath();x.arc(540,520,118,0,7);x.clip();x.drawImage(crest,422,402,236,236);x.restore();
+  x.lineWidth=10;x.strokeStyle=pal.accent;x.beginPath();x.arc(540,520,118,0,7);x.stroke();flyerText();};
+ crest.onerror=flyerText;
+ if(typeof IMG!=='undefined'&&IMG.logo)crest.src=IMG.logo;else flyerText();
+ function flyerText(){
+  x.textAlign='center';x.fillStyle=pal.text;x.font='900 92px Arial Narrow, Arial';
+  var y=wrapText(x,($('flOpponent').value||'Opponent').toUpperCase(),540,760,960,92);
+  x.fillStyle=pal.accent;x.font='900 64px Arial';x.fillText('vs',540,y+78);
+  x.fillStyle=pal.text;x.font='900 92px Arial Narrow, Arial';x.fillText('MAJESTY UNITED',540,y+172);
+  x.font='700 52px Arial';x.fillStyle=pal.accent;
+  x.fillText(($('flDate').value||'')+' · '+($('flTime').value||''),540,1090);
+  x.fillStyle=pal.text;x.font='700 48px Arial';x.fillText(($('flVenue').value||'').toUpperCase(),540,1150);
+  x.font='900 40px Arial';x.fillStyle=pal.accent;x.fillText('❤️💛🖤  #RoyalLions  #MajestyUnited',540,1270);
+  setMsg('adminMsg','Flyer ready — preview below, then Download PNG.');
+ }
+ return false;};
+window.nlDownloadFlyer=function(){var c=$('flyerCanvas');if(!c)return;
+ if(!c.dataset.drawn){nlDrawFlyer();c.dataset.drawn='1';}
+ setTimeout(function(){var a=document.createElement('a');a.download='majesty-matchday-flyer.png';a.href=c.toDataURL('image/png');a.click();},350);};
+
+/* ---------- Player ID card + Scout report ---------- */
+function profileUrl(p){return location.origin+location.pathname+'#player-'+p.id;}
+window.nlIdCard=function(id){
+ var p=PLAYERS.find(function(r){return r.id===id;});if(!p)return;
+ var qr='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(profileUrl(p));
+ var w=window.open('','_blank');
+ w.document.write('<!doctype html><title>'+esc(p.name)+' ID Card</title><style>body{font-family:Arial;text-align:center;padding:24px}canvas{max-width:100%}button{padding:12px 22px;font-weight:900}@media print{button{display:none}}</style>'
+  +'<canvas id="c" width="1010" height="638"></canvas><p><button onclick="window.print()">Print / Save PDF</button></p>'
+  +'<script>var p='+JSON.stringify({name:p.name||'',nickname:p.nickname||'',position:p.position||'',shirt:p.shirt||'',age_group:p.age_group||'',photo:p.photo||''})+';'
+  +'var qr='+JSON.stringify(qr)+';var logo='+(typeof IMG!=='undefined'?JSON.stringify(IMG.logo):'""')+';'
+  +'var x=document.getElementById("c").getContext("2d");'
+  +'var g=x.createLinearGradient(0,0,1010,638);g.addColorStop(0,"#d71920");g.addColorStop(1,"#0b0b0d");x.fillStyle=g;x.fillRect(0,0,1010,638);'
+  +'x.fillStyle="#f2b705";x.fillRect(0,560,1010,10);x.fillStyle="#fff";x.font="900 34px Arial";x.fillText("MAJESTY UNITED FOOTBALL ACADEMY",42,62);'
+  +'x.font="700 26px Arial";x.fillStyle="#f2b705";x.fillText("THE ROYAL LIONS · PLAYER ID",42,100);'
+  +'x.fillStyle="#fff";x.font="900 62px Arial";x.fillText(p.name.toUpperCase(),330,240);'
+  +'x.font="700 34px Arial";x.fillStyle="#f2b705";x.fillText(p.nickname||"Royal Lion",330,292);'
+  +'x.fillStyle="#fff";x.font="400 32px Arial";'
+  +'x.fillText("Position: "+(p.position||"-"),330,356);x.fillText("Shirt: "+(p.shirt||"-"),330,406);x.fillText("Age Group: "+(p.age_group||"-"),330,456);'
+  +'function img(src,dx,dy,dw,dh,circle){if(!src)return;var i=new Image();i.crossOrigin="anonymous";i.onload=function(){x.save();if(circle){x.beginPath();x.arc(dx+dw/2,dy+dh/2,dw/2,0,7);x.clip();}x.drawImage(i,dx,dy,dw,dh);x.restore();};i.src=src;}'
+  +'img(p.photo,42,150,240,320,false);img(logo,880,28,100,100,true);img(qr,770,380,190,190,false);'
+  +'<\/script>');
+ w.document.close();
+};
+window.nlScoutReport=function(id){
+ var p=PLAYERS.find(function(r){return r.id===id;});if(!p)return;
+ var qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(profileUrl(p));
+ var w=window.open('','_blank');
+ w.document.write('<!doctype html><title>Scout Report - '+esc(p.name)+'</title>'
+  +'<style>body{font-family:Arial;color:#15151a;margin:0}header{background:#0b0b0d;color:#fff;padding:28px 36px;border-bottom:8px solid #d71920}h1{margin:0;text-transform:uppercase;font-size:42px}.gold{color:#f2b705}main{padding:30px 36px}.grid{display:grid;grid-template-columns:280px 1fr;gap:28px}img.photo{width:280px;height:340px;object-fit:cover}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.stats div{background:#111;color:#fff;text-align:center;padding:16px}.stats b{display:block;font-size:34px;color:#f2b705}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #ddd}td:first-child{font-weight:900;width:180px}button{padding:12px 22px;font-weight:900}@media print{button{display:none}}</style>'
+  +'<header><div class="gold" style="font-weight:900;letter-spacing:.2em">MAJESTY UNITED FOOTBALL ACADEMY · THE ROYAL LIONS</div><h1>Scout Report</h1><div>Sandy Kunda, Upper River Region, The Gambia · Est. 2023</div></header>'
+  +'<main><div class="grid"><div><img class="photo" src="'+esc(p.photo||(typeof IMG!=='undefined'?IMG.team:''))+'"><p><img src="'+qr+'" width="150" height="150"><br><small>Scan for live profile</small></p></div>'
+  +'<div><h2 style="font-size:38px;margin:0;text-transform:uppercase">'+esc(p.name||'')+'</h2><p style="color:#d71920;font-weight:900;font-size:20px">'+esc(p.nickname||'Royal Lion')+'</p>'
+  +'<div class="stats"><div><b>'+(+p.apps||0)+'</b>Appearances</div><div><b>'+(+p.goals||0)+'</b>Goals</div><div><b>'+(+p.assists||0)+'</b>Assists</div></div>'
+  +'<table><tr><td>Position</td><td>'+esc(p.position||'-')+'</td></tr><tr><td>Shirt Number</td><td>'+esc(p.shirt||'-')+'</td></tr>'
+  +'<tr><td>Age Group</td><td>'+esc(p.age_group||'-')+'</td></tr><tr><td>Strong Foot</td><td>'+esc(p.foot||'-')+'</td></tr>'
+  +'<tr><td>Status</td><td>'+esc(p.status||'-')+'</td></tr></table>'
+  +'<h3>Scout Summary</h3><p style="line-height:1.65">'+esc(p.notes||'Development notes available on request from the academy.')+'</p>'
+  +'<h3>Contact</h3><p>Majesty United Football Academy<br>Website: majestyunitedfa.com<br>Facebook: facebook.com/100095469210251<br>Head Coach: Abdoulie Jallow · Founder/CEO: Omar Kaabiya Makalo</p>'
+  +'</div></div><p><button onclick="window.print()">Print / Save as PDF</button></p></main>');
+ w.document.close();
+};
+/* Add ID/Scout buttons to profile modal + admin rows */
+var origOpen=window.openPlayer;
+window.openPlayer=function(id){origOpen(id);
+ var card=$('playerModalCard');if(!card)return;
+ var bar=el('<p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;padding:0 22px 22px"><button class="btn" onclick="nlIdCard('+id+')">🪪 Player ID Card</button><button class="btn gold" onclick="nlScoutReport('+id+')">📄 Scout Report PDF</button></p>');
+ card.appendChild(bar);};
+var origRenderAdmin=window.renderPlayerAdmin;
+if(typeof origRenderAdmin==='function'){window.renderPlayerAdmin=function(){origRenderAdmin();
+ document.querySelectorAll('#list-players .admactions').forEach(function(box){
+  var edit=box.querySelector('.editbtn');if(!edit)return;
+  var m=String(edit.getAttribute('onclick')||'').match(/\d+/);if(!m)return;
+  var b1=document.createElement('button');b1.className='editbtn';b1.textContent='ID Card';b1.onclick=function(){nlIdCard(+m[0]);};
+  var b2=document.createElement('button');b2.className='editbtn';b2.textContent='Scout PDF';b2.onclick=function(){nlScoutReport(+m[0]);};
+  box.appendChild(b1);box.appendChild(b2);});};}
+
+/* ---------- Training ---------- */
+var TRAINING=[];
+async function loadTraining(){
+ try{TRAINING=await sbFetch('/rest/v1/training?select=*&order=id.asc')||[];}catch(e){TRAINING=[];}
+ var pub=$('publicTraining');
+ if(pub)pub.innerHTML=TRAINING.length?TRAINING.map(function(x){return '<div class="result"><div><div class="tag">'+esc(x.session_date||'')+'</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc([x.focus,x.venue].filter(Boolean).join(' · '))+'</p></div></div>';}).join(''):'<p style="color:#666">Training sessions will appear here.</p>';
+ var list=$('list-training');
+ if(list)list.innerHTML=TRAINING.length?TRAINING.map(function(x){return '<div class="admrow"><div class="main"><div><h4>'+esc(x.title||'')+'</h4><p>'+esc([x.session_date,x.focus,x.venue].filter(Boolean).join(' · '))+'</p></div></div><div class="admactions"><button class="delbtn" onclick="nlDelTraining('+x.id+')">Delete</button></div></div>';}).join(''):'<p style="color:#666;margin-top:8px">No training sessions yet.</p>';
+}
+window.nlAddTraining=async function(e){e.preventDefault();if(needLogin())return false;
+ try{await ins('training',{session_date:$('trDate').value,title:$('trTitle').value,focus:$('trFocus').value,venue:$('trVenue').value});
+  e.target.reset();await loadTraining();setMsg('adminMsg','Training published 🏃');}
+ catch(err){setMsg('adminMsg','Training failed: '+err.message);}return false;};
+window.nlDelTraining=async function(id){try{await del('training',id);await loadTraining();}catch(err){setMsg('adminMsg','Delete failed: '+err.message);}};
+
+/* ---------- Fees ---------- */
+var FEES=[];
+window.nlRenderFees=function(){
+ var list=$('list-fees');if(!list)return;
+ var unpaid=$('feeUnpaidOnly')&&$('feeUnpaidOnly').checked;
+ var rows=FEES.filter(function(x){return !unpaid||x.status!=='Paid';});
+ var paid=FEES.filter(function(x){return x.status==='Paid';}).reduce(function(a,x){return a+(+x.amount||0);},0);
+ var owed=FEES.filter(function(x){return x.status!=='Paid';}).reduce(function(a,x){return a+(+x.amount||0);},0);
+ if($('feeTotals'))$('feeTotals').textContent='Collected: '+paid+' · Outstanding: '+owed+' · Records: '+FEES.length;
+ list.innerHTML=rows.length?rows.map(function(x){
+  var col=x.status==='Paid'?'#047857':(x.status==='Partial'?'#b45309':'#d71920');
+  return '<div class="admrow"><div class="main"><div><h4>'+esc(x.player_name||'')+' — '+esc(x.amount)+'</h4><p>'+esc(x.period||'')+' · <b style="color:'+col+'">'+esc(x.status||'')+'</b></p></div></div><div class="admactions"><button class="delbtn" onclick="nlDelFee('+x.id+')">Delete</button></div></div>';}).join('')
+  :'<p style="color:#666;margin-top:8px">No fee records.</p>';
+};
+async function loadFees(){if(!sbToken())return;
+ try{FEES=await sbFetch('/rest/v1/fees?select=*&order=id.desc',{headers:authHeaders()})||[];}catch(e){FEES=[];}
+ nlRenderFees();}
+window.nlAddFee=async function(e){e.preventDefault();if(needLogin())return false;
+ try{await ins('fees',{player_name:$('fePlayer').value,amount:+$('feAmount').value||0,period:$('fePeriod').value,status:$('feStatus').value});
+  e.target.reset();await loadFees();setMsg('adminMsg','Fee saved 💰');}
+ catch(err){setMsg('adminMsg','Fee failed: '+err.message);}return false;};
+window.nlDelFee=async function(id){try{await del('fees',id);await loadFees();}catch(err){setMsg('adminMsg','Delete failed: '+err.message);}};
+
+/* ---------- Inventory ---------- */
+var INVENTORY=[];
+async function loadInventory(){if(!sbToken())return;
+ try{INVENTORY=await sbFetch('/rest/v1/inventory?select=*&order=id.asc',{headers:authHeaders()})||[];}catch(e){INVENTORY=[];}
+ var list=$('list-inventory');if(!list)return;
+ list.innerHTML=INVENTORY.length?INVENTORY.map(function(x){return '<div class="admrow"><div class="main"><div><h4>'+esc(x.item||'')+' × '+esc(x.quantity)+'</h4><p>'+esc([x.holder,x.condition].filter(Boolean).join(' · '))+'</p></div></div><div class="admactions"><button class="delbtn" onclick="nlDelInventory('+x.id+')">Delete</button></div></div>';}).join(''):'<p style="color:#666;margin-top:8px">No inventory yet.</p>';
+}
+window.nlAddInventory=async function(e){e.preventDefault();if(needLogin())return false;
+ try{await ins('inventory',{item:$('inItem').value,quantity:+$('inQty').value||0,holder:$('inHolder').value,condition:$('inCond').value});
+  e.target.reset();$('inQty').value='1';await loadInventory();setMsg('adminMsg','Inventory saved 🎒');}
+ catch(err){setMsg('adminMsg','Inventory failed: '+err.message);}return false;};
+window.nlDelInventory=async function(id){try{await del('inventory',id);await loadInventory();}catch(err){setMsg('adminMsg','Delete failed: '+err.message);}};
+
+/* ---------- Poll ---------- */
+function pollTitle(){return localStorage.getItem('mufa_poll_title')||'Latest Match';}
+var POLL_VOTES=[];
+async function loadPoll(){
+ var title=pollTitle();
+ if($('pollTitle'))$('pollTitle').textContent=title;
+ if($('poTitle')&&!$('poTitle').value)$('poTitle').value=title;
+ try{POLL_VOTES=await sbFetch('/rest/v1/poll_votes?select=*&match_title=eq.'+encodeURIComponent(title))||[];}catch(e){POLL_VOTES=[];}
+ var names=(typeof PLAYERS!=='undefined'&&PLAYERS.length)?PLAYERS.map(function(p){return p.name;}):['Musa Kandeh','Rasidou','Bulel Mballow','Salieu Jallow','Abdoulie Touray','Yunusa Mballow'];
+ var counts={};POLL_VOTES.forEach(function(v){counts[v.player_name]=(counts[v.player_name]||0)+1;});
+ Object.keys(counts).forEach(function(n){if(names.indexOf(n)<0)names.push(n);});
+ var total=POLL_VOTES.length;
+ var voted=localStorage.getItem('mufa_poll_'+title);
+ var html=names.map(function(n){
+  var c=counts[n]||0,pct=total?Math.round(c/total*100):0;
+  return '<div><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>'+esc(n)+'</b>'
+   +(voted?'<span style="font-weight:900">'+pct+'% ('+c+')</span>'
+          :'<button class="btn gold" style="padding:9px 16px" onclick="nlVote(\''+esc(n).replace(/'/g,"\\'")+'\')">Vote</button>')
+   +'</div>'+(voted?'<div class="pollbar"><i style="width:'+pct+'%"></i></div>':'')+'</div>';
+ }).join('');
+ html+='<p style="color:#666;margin-top:8px">'+total+' vote'+(total===1?'':'s')+(voted?' · You voted for '+esc(voted)+' 🦁':' · One vote per device')+'</p>';
+ if($('pollBody'))$('pollBody').innerHTML=html;
+ if($('list-poll'))$('list-poll').innerHTML=html;
+}
+window.nlVote=async function(name){
+ var title=pollTitle();
+ if(localStorage.getItem('mufa_poll_'+title)){alert('You already voted for this match.');return;}
+ try{await sbFetch('/rest/v1/poll_votes',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({player_name:name,match_title:title})});
+  try{localStorage.setItem('mufa_poll_'+title,name);}catch(e){}
+  await loadPoll();}
+ catch(err){alert('Vote failed: '+err.message);}
+};
+window.nlSetPoll=function(e){e.preventDefault();
+ try{localStorage.setItem('mufa_poll_title',$('poTitle').value.trim());}catch(err){}
+ loadPoll();setMsg('adminMsg','Poll match set on this device. Fans see it after you share the match title — votes are stored per match title.');
+ return false;};
+window.nlResetPoll=async function(){if(needLogin())return;
+ if(!confirm('Delete all votes for "'+pollTitle()+'"?'))return;
+ try{await sbFetch('/rest/v1/poll_votes?match_title=eq.'+encodeURIComponent(pollTitle()),{method:'DELETE',headers:authH()});
+  try{localStorage.removeItem('mufa_poll_'+pollTitle());}catch(e){}
+  await loadPoll();setMsg('adminMsg','Poll votes reset.');}
+ catch(err){setMsg('adminMsg','Reset failed: '+err.message);}};
+
+/* ---------- Notifications + install ---------- */
+function showNotify(title,body){
+ try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body:body,icon:location.href});}catch(e){}
+}
+window.mufaNotify=async function(){
+ if(!('Notification' in window)){setMsg('notifyMsg','This browser does not support notifications.');return;}
+ try{var p=await Notification.requestPermission();
+  if(p==='granted'){setMsg('notifyMsg','Alerts on 🔔 You will be notified of live updates and results while the site is open.');
+   showNotify('Majesty United 🦁','Match alerts are on. Royal Lions!');}
+  else setMsg('notifyMsg','Alerts blocked in browser settings. Allow notifications for this site to enable.');
+ }catch(e){setMsg('notifyMsg','Could not enable alerts: '+e.message);}
+};
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;
+ var b=$('installBtn');if(b)b.style.display='inline-block';});
+window.mufaInstall=async function(){if(!deferredInstall){setMsg('notifyMsg','Use browser menu → Add to Home Screen to install.');return;}
+ deferredInstall.prompt();try{await deferredInstall.userChoice;}catch(e){}deferredInstall=null;};
+try{
+ var manifest={name:'Majesty United Football Academy',short_name:'Majesty United',start_url:location.pathname,display:'standalone',background_color:'#0b0b0d',theme_color:'#d71920',icons:[]};
+ var link=document.createElement('link');link.rel='manifest';
+ link.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+ document.head.appendChild(link);
+}catch(e){}
+
+/* ---------- Loaders / refresh ---------- */
+window.loadNextAdmin=function(id){
+ if(id==='live')loadLive(false);
+ if(id==='training')loadTraining();
+ if(id==='fees')loadFees();
+ if(id==='inventory')loadInventory();
+ if(id==='poll')loadPoll();
+ if(id==='flyer')nlDrawFlyer();
+};
+var origShow=window.showAdmin;
+if(typeof origShow==='function'){window.showAdmin=function(){origShow();loadLive(false);loadTraining();loadFees();loadInventory();loadPoll();};}
+loadLive(false);loadTraining();
+/* Poll needs PLAYERS; retry after public load */
+setTimeout(loadPoll,1200);setTimeout(loadPoll,3500);
+setInterval(function(){loadLive(true);},30000);
+applyLang(curLang);
+})();
+
 </script></body></html>
