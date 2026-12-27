@@ -220,6 +220,20 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
 .mrscore{font-size:56px;line-height:1;text-align:center;margin:14px 0}.mrphotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.mrphotos img{width:100%;height:110px;object-fit:cover;object-position:center top;cursor:pointer}
 .offlinebar{display:none;background:#111;color:#fff;text-align:center;padding:9px 14px;font-weight:800;font-size:13px}.offlinebar.on{display:block}
 .vbars14{display:flex;align-items:flex-end;gap:4px;min-height:150px;overflow-x:auto;padding-top:8px}.vbars14 .vbar{flex:1 0 34px}
+.hbar{display:grid;grid-template-columns:minmax(90px,38%) 1fr 34px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.hbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333}
+.hbar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--red),var(--gold));min-width:3px}
+.hbar b{text-align:right}
+.vrange{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.vrange button{border:2px solid #111;background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:44px}
+.vrange button.on{background:var(--red);color:#fff;border-color:var(--red)}
+#consentBanner{position:fixed;left:12px;right:12px;bottom:86px;z-index:999;background:#111;color:#fff;border:2px solid var(--gold);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none}
+#consentBanner p{line-height:1.5;margin:0 0 12px;font-size:14px}
+#consentBanner .row{display:flex;gap:10px}
+#consentBanner button{flex:1;min-height:48px;border-radius:12px;font-weight:900;cursor:pointer;border:0}
+#consentYes{background:var(--gold);color:#111}
+#consentNo{background:#333;color:#fff}
+@media(min-width:760px){#consentBanner{left:auto;max-width:430px;bottom:24px}}
 .typebadge{display:inline-block;background:#111;color:var(--gold);border-radius:999px;padding:3px 9px;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
 .exportgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.exportgrid button{padding:13px;border:0;background:#111;color:#fff;font-weight:900;cursor:pointer}
 </style><script>try{var _t=JSON.parse(localStorage.getItem("mufa_theme_vars")||"null");if(_t)for(var k in _t)document.documentElement.style.setProperty(k,_t[k]);}catch(e){}</script></head><body>
@@ -426,6 +440,16 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
      <div class="ovcard"><small>Total</small><b id="visit-total">–</b><p>Since counting started</p></div>
     </div>
     <div class="admcard"><h3>Last 14 Days</h3><div class="vbars vbars14" id="vBars"></div><p style="color:#666;margin-top:10px" id="visitSummary"></p></div>
+    <div class="admcard"><h3>🌍 Where Visitors Come From</h3>
+     <p style="color:#666;line-height:1.5">Only visitors who tapped “Yes” on the consent banner are counted. Country/region are approximate. No IP address, no name, no gender or age is stored — totals only.</p>
+     <div class="vrange" id="vRange">
+      <button type="button" data-days="7" onclick="setVisitRange(7,this)">7 days</button>
+      <button type="button" data-days="30" class="on" onclick="setVisitRange(30,this)">30 days</button>
+      <button type="button" data-days="90" onclick="setVisitRange(90,this)">90 days</button>
+      <button type="button" data-days="0" onclick="setVisitRange(0,this)">All time</button>
+     </div>
+     <div id="vBreakdowns"><p style="color:#666">Loading…</p></div>
+    </div>
    </div>
     <div class="admpanel" id="adm-players">
      <div class="pstats">
@@ -809,7 +833,7 @@ async function restoreSession(){
  try{await ensureFreshToken();if(sbToken())showAdmin();}
  catch(e){/* login screen already shown cleanly */}}
 async function loadVisitors(){if(!sbToken())return;
- try{const rows=await sbFetch('/rest/v1/visits?select=visit_date&limit=10000',{headers:authHeaders()});
+ try{const rows=await sbFetch('/rest/v1/visits?select=visit_date,country,region,timezone,language,device,page&limit=10000',{headers:authHeaders()});
   const today=new Date().toISOString().slice(0,10);
   document.getElementById('visit-today').textContent=rows.filter(r=>r.visit_date===today).length;
   document.getElementById('visit-total').textContent=rows.length;
@@ -906,9 +930,7 @@ async function loadPublic(){
   try{await loadTeams();}catch(e){}
  try{const n=await sbFetch('/rest/v1/news?select=headline&order=id.desc&limit=1');
   if(n&&n.length&&n[0].headline)document.getElementById('heroNews').textContent=n[0].headline;}catch(e){}
- if(!sessionStorage.getItem('mufa_visit_counted')){
-  try{await sbFetch('/rest/v1/visits',{method:'POST',headers:{'Prefer':'return=minimal'},body:'{}'});
-   sessionStorage.setItem('mufa_visit_counted','1');}catch(e){}}
+ /* Visit counting is consent-based: see analytics script at end of page. */
 }
 async function addResult(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Publishing result...');
@@ -1225,7 +1247,7 @@ async function loadDashboard(){if(!sbToken())return;
   const res=await Promise.all([
    sbFetch('/rest/v1/matches?select=*&order=id.desc',{headers:authHeaders()}),
    sbFetch('/rest/v1/news?select=*&order=id.desc',{headers:authHeaders()}),
-   sbFetch('/rest/v1/visits?select=visit_date&limit=10000',{headers:authHeaders()})
+   sbFetch('/rest/v1/visits?select=visit_date,country,region,timezone,language,device,page&limit=10000',{headers:authHeaders()})
   ]);
   const matches=sortMatchesDesc(res[0]||[]),news=res[1]||[],visits=res[2]||[];
   if(window.renderFormGuide)window.renderFormGuide(matches);
@@ -1251,6 +1273,7 @@ async function loadDashboard(){if(!sbToken())return;
   document.getElementById('vBars').innerHTML=days.map(function(d){
    return '<div class="vbar" title="'+esc(d.label)+': '+d.count+' visits"><b>'+d.count+'</b><i style="height:'+Math.max(4,Math.round(d.count/max*110))+'px"></i><small>'+esc(d.label)+'</small></div>';}).join('');
    const vs=document.getElementById('visitSummary');if(vs){const tot14=days.reduce(function(a,d){return a+d.count;},0);vs.textContent='Last 14 days: '+tot14+' visits · Average '+(tot14/14).toFixed(1)+' per day · Best day '+max+' visits.';}
+  window.__visitRows=visits;if(window.renderVisitorBreakdowns)window.renderVisitorBreakdowns();
  }catch(err){setMsg('adminMsg','Dashboard load failed: '+err.message);}}
 async function delMatch(id){if(!confirm('Delete this result for all visitors?'))return;
  try{await sbFetch('/rest/v1/matches?id=eq.'+id,{method:'DELETE',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'})});
@@ -2793,6 +2816,68 @@ document.querySelectorAll('img:not([loading])').forEach(function(img){
 
 loadFormGuide();loadStaff();loadTeams();renderVideos();loadFoundationGallery();
 if(window.applyLang)window.applyLang(window.mufaCurLang());
+})();
+</script>
+
+<div id="consentBanner" role="dialog" aria-label="Visitor counting consent">
+ <p><strong>Count my visit?</strong> Majesty United would like to count visits by country/region, language, device and page — to see where Royal Lions fans follow from. No name, no IP address stored, no exact location, no gender or age guessing. Only totals are kept.</p>
+ <div class="row"><button type="button" id="consentYes">Yes, count my visit</button><button type="button" id="consentNo">No thanks</button></div>
+</div>
+<script>
+(function(){
+ var KEY='mufa_analytics_consent';
+ function consent(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+ function setConsent(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+ function deviceKind(){var w=Math.min(screen.width||innerWidth,innerWidth||screen.width);var ua=navigator.userAgent||'';
+  if(/ipad|tablet/i.test(ua)||(w>=600&&w<1024&&navigator.maxTouchPoints>0))return 'tablet';
+  return w<760?'mobile':'desktop';}
+ function pageKind(){var h=(location.hash||'#home').slice(1);return ['home','matches','players','academy','more','admin'].indexOf(h)>=0?h:'home';}
+ function countryName(code){if(!code||code==='Unknown')return 'Unknown';
+  try{return new Intl.DisplayNames(['en'],{type:'region'}).of(code)||code;}catch(e){return code;}}
+ async function geo(){
+  try{var r=await fetch('/geo',{headers:{'Accept':'application/json'}});
+   if(r.ok){var j=await r.json();if(j&&(j.country||j.region))return{country:countryName(j.country),region:j.region||'Unknown'};}}catch(e){}
+  try{var t=await (await fetch('/cdn-cgi/trace')).text();
+   var m=t.match(/^loc=([A-Z]{2})$/m); /* country code only; the rest of the trace is discarded, IP never stored */
+   if(m)return{country:countryName(m[1]),region:'Unknown'};}catch(e){}
+  return{country:'Unknown',region:'Unknown'};}
+ async function recordVisit(){
+  if(consent()!=='yes')return;
+  try{if(sessionStorage.getItem('mufa_visit_counted'))return;}catch(e){}
+  var g=await geo();
+  var row={country:g.country,region:g.region,
+   timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Unknown'),
+   language:(navigator.language||'').slice(0,12)||null,
+   device:deviceKind(),page:pageKind()};
+  try{await sbFetch('/rest/v1/visits',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(row)});
+   try{sessionStorage.setItem('mufa_visit_counted','1');}catch(e){}}catch(e){}}
+ var banner=document.getElementById('consentBanner');
+ document.getElementById('consentYes').onclick=function(){setConsent('yes');banner.style.display='none';recordVisit();};
+ document.getElementById('consentNo').onclick=function(){setConsent('no');banner.style.display='none';};
+ if(consent()==='yes')recordVisit();
+ else if(!consent())setTimeout(function(){banner.style.display='block';},900);
+
+ /* Admin Visitors breakdowns (aggregate totals only) */
+ window.__vRangeDays=30;
+ window.setVisitRange=function(days,btn){window.__vRangeDays=days;
+  document.querySelectorAll('#vRange button').forEach(function(b){b.classList.toggle('on',b===btn);});
+  window.renderVisitorBreakdowns();};
+ function bars(title,rows,field){
+  var counts={};rows.forEach(function(r){var v=(r[field]||'').toString().trim()||'Not recorded';counts[v]=(counts[v]||0)+1;});
+  var items=Object.keys(counts).map(function(k){return[k,counts[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,8);
+  if(!items.length)return '<h4 style="margin:16px 0 6px">'+esc(title)+'</h4><p style="color:#666">No counted visits in this period yet.</p>';
+  var max=items[0][1];
+  return '<h4 style="margin:16px 0 6px">'+esc(title)+'</h4>'+items.map(function(it){
+   return '<div class="hbar"><span title="'+esc(it[0])+'">'+esc(it[0])+'</span><i style="width:'+Math.max(3,Math.round(it[1]/max*100))+'%"></i><b>'+it[1]+'</b></div>';}).join('');}
+ window.renderVisitorBreakdowns=function(){
+  var el=document.getElementById('vBreakdowns');if(!el)return;
+  var all=window.__visitRows||[];var days=window.__vRangeDays;
+  var rows=days?all.filter(function(r){return r.visit_date>=new Date(Date.now()-(days-1)*864e5).toISOString().slice(0,10);}):all;
+  var counted=rows.filter(function(r){return r.country||r.timezone||r.device;});
+  el.innerHTML='<p style="color:#666">'+counted.length+' counted visits with region details'+(days?' in the last '+days+' days':'')+' (older visits have no region details).</p>'
+   +bars('Country',counted,'country')+bars('Region',counted,'region')
+   +bars('Timezone',counted,'timezone')+bars('Device',counted,'device')
+   +bars('Language',counted,'language')+bars('Page',counted,'page');};
 })();
 </script>
 </body></html>
