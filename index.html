@@ -411,6 +411,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
        <button onclick="admGo('sponsors')">🤝 Sponsors</button>
      <button onclick="admGo('visitors')">👀 Visitors</button>
      <button onclick="admGo('attendance')">✅ Attendance</button>
+      <button onclick="admGo('finance');if(window.loadNextAdmin)loadNextAdmin('finance')">📒 Finance</button>
      <button onclick="admGo('applications')">📝 Applications</button>
      <button onclick="admGo('gallery')">📸 Gallery</button>
      <button onclick="admGo('settings')">🎨 Themes</button>
@@ -570,6 +571,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
      <div class="exportgrid">
       <button type="button" onclick="exportCsv('players')">Players CSV</button>
       <button type="button" onclick="exportCsv('fees')">Fees CSV</button>
+       <button type="button" onclick="exportCsv('finance_transactions')">Finance CSV</button>
       <button type="button" onclick="exportCsv('attendance')">Attendance CSV</button>
       <button type="button" onclick="exportCsv('applications')">Applications CSV</button>
       <button type="button" onclick="exportCsv('matches')">Matches CSV</button>
@@ -2004,7 +2006,7 @@ if(academyWrap){
 }
 
 /* ---------- Admin tabs + panels ---------- */
-var ADM2=[['live','🔴 Live'],['flyer','🎨 Flyer Maker'],['training','🏃 Training'],['fees','💰 Fees'],['inventory','🎒 Inventory'],['poll','🗳️ Poll']];
+var ADM2=[['live','🔴 Live'],['flyer','🎨 Flyer Maker'],['training','🏃 Training'],['fees','💰 Fees'],['finance','📒 Finance'],['inventory','🎒 Inventory'],['poll','🗳️ Poll']];
 var admNav=$('admNav'),adminPanel=$('adminPanel');
 ADM2.forEach(function(t){
  if(admNav){var b=document.createElement('button');b.textContent=t[1];b.dataset.adm=t[0];b.onclick=function(){admGo(t[0]);loadNextAdmin(t[0]);};admNav.appendChild(b);}
@@ -2057,6 +2059,33 @@ panel('fees','<form class="admin" onsubmit="return nlAddFee(event)"><h3>💰 Fee
  +'<div class="admcard"><h3>Fees</h3><p id="feeTotals" style="color:#555;font-weight:800;margin:8px 0"></p>'
  +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="feeUnpaidOnly" style="width:auto" onchange="nlRenderFees()"> Show unpaid / partial only</label>'
  +'<div id="list-fees"><p style="color:#666;margin-top:8px">Loading…</p></div></div>');
+panel('finance','<form class="admin" onsubmit="return nlSaveFinance(event)"><h3>📒 Finance — Income &amp; Expenditure (Private)</h3>'
+ +'<p style="color:#555;line-height:1.5;margin-top:6px">Private to logged-in admins only. Never shown to visitors. Balances are kept per currency, so Dalasi and Euro are never mixed.</p>'
+ +'<input type="hidden" id="finId">'
+ +'<label>Type</label><select id="finType" onchange="nlFinanceCats()"><option value="income">⬆ Income (money in)</option><option value="expense">⬇ Expenditure (money out)</option></select>'
+ +'<label>Date</label><input id="finDate" type="date" required>'
+ +'<label>Amount</label><input id="finAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="500" required>'
+ +'<label>Currency</label><select id="finCurrency"><option value="GMD">GMD — Gambian Dalasi</option><option value="EUR">EUR — Euro</option><option value="USD">USD — US Dollar</option><option value="GBP">GBP — British Pound</option></select>'
+ +'<label>Category</label><select id="finCategory"></select>'
+ +'<label>Description</label><input id="finDesc" maxlength="300" placeholder="e.g. Sponsor payment / Transport to East Park">'
+ +'<label>Payment method</label><select id="finMethod"><option>Cash</option><option>Wave</option><option>QMoney</option><option>Yonna</option><option>Bank</option><option>PayPal</option><option>Other</option></select>'
+ +'<label>Reference (optional)</label><input id="finRef" maxlength="120" placeholder="Receipt / transaction number">'
+ +'<label>Notes (optional)</label><textarea id="finNotes" rows="2" maxlength="500" placeholder="Any extra detail"></textarea>'
+ +'<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit" id="finSaveBtn">Save Entry</button>'
+ +'<button class="btn ghost" style="color:#111;border-color:#111;display:none" type="button" id="finCancelBtn" onclick="nlFinanceReset()">Cancel Edit</button></p></form>'
+ +'<div class="admcard"><h3>Balance</h3><div id="finSummary" style="margin-top:10px"><p style="color:#666">Loading…</p></div>'
+ +'<div id="finBreakdown" style="margin-top:12px"></div></div>'
+ +'<div class="admcard"><h3>Entries</h3>'
+ +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">Search</label><input id="finSearch" placeholder="Description, category, reference…" oninput="nlRenderFinance()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px">'
+ +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">Type</label><select id="finFType" onchange="nlRenderFinance()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px"><option value="">All — income &amp; expenditure</option><option value="income">Income only</option><option value="expense">Expenditure only</option></select>'
+ +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">Category</label><select id="finFCategory" onchange="nlRenderFinance()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px"><option value="">All categories</option></select>'
+ +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">Currency</label><select id="finFCurrency" onchange="nlRenderFinance()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px"><option value="">All currencies</option><option value="GMD">GMD</option><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option></select>'
+ +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">Month</label><input id="finFMonth" type="month" onchange="nlRenderFinance()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px">'
+ +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">From date</label><input id="finFFrom" type="date" onchange="nlRenderFinance()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px">'
+ +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">To date</label><input id="finFTo" type="date" onchange="nlRenderFinance()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px">'
+ +'<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" type="button" onclick="nlFinanceCsv()">⬇ CSV (filtered)</button>'
+ +'<button class="btn ghost" style="color:#111;border-color:#111" type="button" onclick="nlFinanceClearFilters()">Clear Filters</button></p>'
+ +'<div id="list-finance"><p style="color:#666;margin-top:8px">Loading…</p></div></div>');
 panel('inventory','<form class="admin" onsubmit="return nlAddInventory(event)"><h3>🎒 Kit & Equipment Inventory</h3>'
  +'<label>Item</label><input id="inItem" placeholder="Match balls / Red kits / Boots" required>'
  +'<label>Quantity</label><input id="inQty" type="number" min="0" step="1" value="1" required>'
@@ -2474,6 +2503,116 @@ window.nlAddFee=async function(e){e.preventDefault();if(needLogin())return false
  catch(err){setMsg('adminMsg','Fee failed: '+err.message);}return false;};
 window.nlDelFee=async function(id){try{await del('fees',id);await loadFees();}catch(err){setMsg('adminMsg','Delete failed: '+err.message);}};
 
+/* ---------- Finance (private, authenticated only) ---------- */
+var FINANCE=[];
+var FIN_CATS={income:['Player Fees','Sponsorship','Donation','Fundraising','Match Income','Kit Sales','Grant','Other Income'],
+ expense:['Transport','Food & Water','Kits & Equipment','Venue','Referee / Officials','Medical','Training','Travel','Communication','Printing / Media','Maintenance','Other Expense']};
+function finMoney(n,cur){return cur+' '+(+n||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
+window.nlFinanceCats=function(keep){
+ var sel=$('finCategory');if(!sel)return;var type=$('finType')?$('finType').value:'income';
+ var cur=keep||sel.value;
+ sel.innerHTML=FIN_CATS[type].map(function(c){return '<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>';}).join('');
+ if(cur&&FIN_CATS[type].indexOf(cur)<0)sel.innerHTML+='<option selected>'+esc(cur)+'</option>';};
+window.nlFinanceReset=function(){
+ if($('finId'))$('finId').value='';if($('finAmount'))$('finAmount').value='';
+ if($('finDesc'))$('finDesc').value='';if($('finRef'))$('finRef').value='';if($('finNotes'))$('finNotes').value='';
+ if($('finDate'))$('finDate').value=new Date().toISOString().slice(0,10);
+ if($('finSaveBtn'))$('finSaveBtn').textContent='Save Entry';
+ if($('finCancelBtn'))$('finCancelBtn').style.display='none';nlFinanceCats();};
+function finFiltered(){
+ var q=($('finSearch')?$('finSearch').value:'').trim().toLowerCase();
+ var ft=$('finFType')?$('finFType').value:'',fc=$('finFCategory')?$('finFCategory').value:'',
+     fu=$('finFCurrency')?$('finFCurrency').value:'',fm=$('finFMonth')?$('finFMonth').value:'',
+     ff=$('finFFrom')?$('finFFrom').value:'',fto=$('finFTo')?$('finFTo').value:'';
+ return FINANCE.filter(function(x){
+  if(ft&&x.type!==ft)return false;
+  if(fc&&x.category!==fc)return false;
+  if(fu&&x.currency!==fu)return false;
+  if(fm&&String(x.entry_date||'').slice(0,7)!==fm)return false;
+  if(ff&&String(x.entry_date||'')<ff)return false;
+  if(fto&&String(x.entry_date||'')>fto)return false;
+  if(q&&[x.description,x.category,x.reference,x.notes,x.payment_method].join(' ').toLowerCase().indexOf(q)<0)return false;
+  return true;});}
+window.nlRenderFinance=function(){
+ var list=$('list-finance');if(!list)return;
+ var rows=finFiltered();
+ /* category filter options from presets + real data, keep selection */
+ var fsel=$('finFCategory');
+ if(fsel){var keep=fsel.value,cats={};
+  FIN_CATS.income.concat(FIN_CATS.expense).forEach(function(c){cats[c]=1;});
+  FINANCE.forEach(function(x){if(x.category)cats[x.category]=1;});
+  fsel.innerHTML='<option value="">All categories</option>'+Object.keys(cats).sort().map(function(c){
+   return '<option'+(c===keep?' selected':'')+'>'+esc(c)+'</option>';}).join('');}
+ /* balance per currency for the filtered rows — never mix currencies */
+ var byCur={};
+ rows.forEach(function(x){var c=x.currency||'GMD';byCur[c]=byCur[c]||{inc:0,exp:0};
+  if(x.type==='income')byCur[c].inc+=(+x.amount||0);else byCur[c].exp+=(+x.amount||0);});
+ var curs=Object.keys(byCur).sort();
+ if($('finSummary'))$('finSummary').innerHTML=curs.length?curs.map(function(c){var b=byCur[c],bal=b.inc-b.exp;
+   return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px">'
+   +'<div style="background:#eaf7ee;border-radius:12px;padding:12px"><small style="font-weight:900;color:#137333">⬆ INCOME '+esc(c)+'</small><div style="font-size:20px;font-weight:900">'+esc(finMoney(b.inc,c))+'</div></div>'
+   +'<div style="background:#fdecec;border-radius:12px;padding:12px"><small style="font-weight:900;color:#b3261e">⬇ EXPENDITURE '+esc(c)+'</small><div style="font-size:20px;font-weight:900">'+esc(finMoney(b.exp,c))+'</div></div>'
+   +'<div style="background:'+(bal>=0?'#111':'#b3261e')+';color:#fff;border-radius:12px;padding:12px"><small style="font-weight:900">BALANCE '+esc(c)+'</small><div style="font-size:20px;font-weight:900">'+esc(finMoney(bal,c))+'</div></div></div>';}).join('')
+  :'<p style="color:#666">No entries match. Balance is GMD 0.00.</p>';
+ /* category breakdown for filtered rows */
+ var byCat={};
+ rows.forEach(function(x){var k=x.type+'|'+x.category+'|'+(x.currency||'GMD');
+  byCat[k]=(byCat[k]||0)+(+x.amount||0);});
+ var keys=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a];});
+ if($('finBreakdown'))$('finBreakdown').innerHTML=keys.length?'<h4 style="margin-bottom:6px">By Category</h4>'+keys.map(function(k){
+   var p=k.split('|');return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eee"><span>'+(p[0]==='income'?'⬆':'⬇')+' '+esc(p[1])+'</span><b style="color:'+(p[0]==='income'?'#137333':'#b3261e')+'">'+esc(finMoney(byCat[k],p[2]))+'</b></div>';}).join(''):'';
+ list.innerHTML=rows.length?rows.map(function(x){var inc=x.type==='income';
+   return '<div class="admrow"><div class="main"><div><h4>'+esc(x.description||x.category)+' <span style="color:'+(inc?'#137333':'#b3261e')+'">'+(inc?'+':'−')+esc(finMoney(x.amount,x.currency||'GMD'))+'</span></h4>'
+   +'<p>'+esc([x.entry_date,x.category,x.payment_method,x.reference].filter(Boolean).join(' · '))+'</p>'
+   +(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</div></div>'
+   +'<div class="admactions"><button class="delbtn" style="background:#111" onclick="nlEditFinance('+x.id+')">Edit</button> '
+   +'<button class="delbtn" onclick="nlDelFinance('+x.id+')">Delete</button></div></div>';}).join('')
+  :'<p style="color:#666;margin-top:8px">No finance entries yet. Add the first income or expenditure above.</p>';};
+async function loadFinance(){if(!sbToken())return;
+ try{FINANCE=await sbFetch('/rest/v1/finance_transactions?select=*&order=entry_date.desc,id.desc&limit=10000',{headers:authHeaders()})||[];}
+ catch(e){FINANCE=[];setMsg('adminMsg','Finance could not load: '+e.message);}
+ if($('finDate')&&!$('finDate').value)$('finDate').value=new Date().toISOString().slice(0,10);
+ nlFinanceCats();nlRenderFinance();}
+window.nlSaveFinance=async function(e){e.preventDefault();if(needLogin())return false;
+ var amount=parseFloat($('finAmount').value);
+ if(!(amount>0)){setMsg('adminMsg','Enter an amount bigger than 0.');return false;}
+ var row={entry_date:$('finDate').value,type:$('finType').value,category:$('finCategory').value,
+  description:$('finDesc').value.trim()||null,amount:amount,currency:$('finCurrency').value,
+  payment_method:$('finMethod').value,reference:$('finRef').value.trim()||null,
+  notes:$('finNotes').value.trim()||null,updated_at:new Date().toISOString()};
+ try{var id=$('finId').value;
+  if(id){await sbFetch('/rest/v1/finance_transactions?id=eq.'+id,{method:'PATCH',headers:authH(),body:JSON.stringify(row)});}
+  else{await ins('finance_transactions',row);}
+  nlFinanceReset();await loadFinance();
+  setMsg('adminMsg',(row.type==='income'?'Income':'Expenditure')+' saved 📒 '+finMoney(amount,row.currency));}
+ catch(err){setMsg('adminMsg','Finance save failed: '+err.message);}return false;};
+window.nlEditFinance=function(id){var x=FINANCE.find(function(r){return r.id===id;});if(!x)return;
+ $('finId').value=x.id;$('finType').value=x.type;nlFinanceCats(x.category);
+ $('finDate').value=x.entry_date||'';$('finAmount').value=x.amount;$('finCurrency').value=x.currency||'GMD';
+ $('finDesc').value=x.description||'';$('finMethod').value=x.payment_method||'Cash';
+ $('finRef').value=x.reference||'';$('finNotes').value=x.notes||'';
+ $('finSaveBtn').textContent='Save Changes';$('finCancelBtn').style.display='';
+ var f=$('adm-finance');if(f)f.scrollIntoView({behavior:'smooth'});};
+window.nlDelFinance=async function(id){var x=FINANCE.find(function(r){return r.id===id;});
+ if(!confirm('Delete this finance entry? '+(x?((x.description||x.category)+' '+finMoney(x.amount,x.currency||'GMD')):'')))return;
+ try{await del('finance_transactions',id);await loadFinance();setMsg('adminMsg','Finance entry deleted.');}
+ catch(err){setMsg('adminMsg','Delete failed: '+err.message);}};
+window.nlFinanceClearFilters=function(){
+ ['finSearch','finFType','finFCategory','finFCurrency','finFMonth','finFFrom','finFTo'].forEach(function(id){
+  if($(id))$(id).value='';});nlRenderFinance();};
+window.nlFinanceCsv=function(){if(needLogin())return;
+ var rows=finFiltered();
+ var cell=function(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ var head=['Date','Type','Category','Description','Amount','Currency','Signed Amount','Payment Method','Reference','Notes'];
+ var csv=[head.join(',')].concat(rows.map(function(x){
+  return [x.entry_date,x.type,x.category,x.description||'',x.amount,x.currency,
+   (x.type==='income'?1:-1)*(+x.amount||0),x.payment_method||'',x.reference||'',x.notes||'']
+   .map(cell).join(',');})).join('\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+ a.download='majesty-finance-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(a);a.click();a.remove();
+ setMsg('adminMsg','Finance CSV downloaded ('+rows.length+' rows). Keep it safe — private club money.');};
+
 /* ---------- Inventory ---------- */
 var INVENTORY=[];
 async function loadInventory(){if(!sbToken())return;
@@ -2556,12 +2695,13 @@ window.loadNextAdmin=function(id){
  if(id==='live'){loadLive(false);nlInitLive();}
  if(id==='training')loadTraining();
  if(id==='fees')loadFees();
+ if(id==='finance')loadFinance();
  if(id==='inventory')loadInventory();
  if(id==='poll')loadPoll();
  if(id==='flyer')nlDrawFlyer();
 };
 var origShow=window.showAdmin;
-if(typeof origShow==='function'){window.showAdmin=function(){origShow();loadLive(false);loadTraining();loadFees();loadInventory();loadPoll();};}
+if(typeof origShow==='function'){window.showAdmin=function(){origShow();loadLive(false);loadTraining();loadFees();loadFinance();loadInventory();loadPoll();};}
 loadLive(false);startLiveRealtime();loadTraining();
 /* Poll needs PLAYERS; retry after public load */
 setTimeout(loadPoll,1200);setTimeout(loadPoll,3500);
