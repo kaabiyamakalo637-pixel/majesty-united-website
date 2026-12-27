@@ -183,14 +183,30 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
 .attrow select{width:auto!important;min-width:130px}
 .statusel{width:auto!important;min-width:140px;padding:9px!important}
 .player{cursor:pointer}
-.teamcard{cursor:pointer;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.08);overflow:hidden;text-align:left;width:100%;border:0;padding:0;font:inherit;color:inherit}
+.teamgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.teamgrid{gap:14px}}
+@media(min-width:1024px){.teamgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.teamcard{cursor:pointer;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.08);overflow:hidden;text-align:left;width:100%;height:100%;border:0;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;border-radius:14px}
 .teamcard:focus{outline:3px solid var(--gold);outline-offset:2px}
-.teamcard .tphoto{width:100%;height:170px;object-fit:cover;object-position:center top;display:block}
-.teamcard .tplaceholder{height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(150deg,var(--black) 45%,var(--darkred));color:#fff;border-bottom:6px solid var(--gold)}
-.teamcard .tplaceholder b{font-size:52px;line-height:1;color:var(--gold);text-transform:uppercase}
-.teamcard .tplaceholder small{letter-spacing:.28em;text-transform:uppercase;font-size:11px;font-weight:800}
-.teamcard .bd{padding:16px}.teamcard h3{font-size:24px;text-transform:uppercase;line-height:1.05}
-.teamcard p{color:#555;line-height:1.5;font-size:14px;margin-top:6px}
+.teamcard:active{transform:scale(.99)}
+.teamcard .thead{position:relative;flex:none}
+.teamcard .tphoto{width:100%;height:104px;object-fit:cover;object-position:center top;display:block}
+@media(min-width:700px){.teamcard .tphoto{height:132px}}
+.teamcard .tagebadge{position:absolute;left:8px;bottom:8px;z-index:3;background:var(--gold);color:#111;font-weight:900;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.teamcard .tplaceholder{position:relative;height:104px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:12px;background:linear-gradient(120deg,var(--black) 52%,var(--darkred) 52.2%,var(--red));color:#fff}
+@media(min-width:700px){.teamcard .tplaceholder{height:132px}}
+.teamcard .tplaceholder:before{content:"";position:absolute;right:34px;top:-30%;width:10px;height:170%;background:var(--gold);transform:skewX(-18deg);opacity:.95}
+.teamcard .tplaceholder:after{content:"";position:absolute;inset:auto 0 0 0;height:5px;background:var(--gold)}
+.teamcard .tcrest{position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:92px;height:92px;border-radius:50%;object-fit:cover;opacity:.22;filter:grayscale(20%);z-index:1}
+.teamcard .tplaceholder b{position:relative;z-index:2;font-size:clamp(30px,8vw,44px);line-height:.95;color:var(--gold);text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.teamcard .tplaceholder small{position:relative;z-index:2;letter-spacing:.24em;text-transform:uppercase;font-size:9px;font-weight:800}
+.teamcard .bd{padding:11px 12px 12px;display:flex;flex-direction:column;flex:1}
+.teamcard .tag{font-size:10px}
+.teamcard h3{font-size:19px;text-transform:uppercase;line-height:1.02;margin-top:3px}
+.teamcard p{color:#555;line-height:1.4;font-size:12.5px;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.teamcard .tmeta{margin-top:auto;padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:900}
+.teamcard .tcount{color:#777;font-weight:800}
+.teamcard .tview{color:var(--red);white-space:nowrap}
 .teamdetailhero{width:100%;height:300px;object-fit:cover;object-position:center top;display:block}
 .teamdetailplace{height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(150deg,var(--black) 45%,var(--darkred));color:#fff;border-bottom:6px solid var(--gold)}
 .teamdetailplace b{font-size:72px;line-height:1;color:var(--gold);text-transform:uppercase}
@@ -233,7 +249,9 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
   <div class="stats"><div class="stat"><b>200+</b><small>Academy Members</small></div><div class="stat"><b>8</b><small>Development Groups</small></div><div class="stat"><b>1</b><small>United Community</small></div></div>
   <div class="leaguebox"><div class="kicker" style="color:var(--red)">Form &amp; Table</div><h2 class="title cond">League Table</h2><div id="leagueTableHome"><div class="kicker" style="color:var(--red)">Last 5</div><div class="formchips"><span class="fchip L" title="Huskers FA vs Majesty United 0:1">L</span><span class="fchip D" title="Young Ballers FA vs Majesty United 1:1">D</span><span class="fchip W" title="Sonko Kolong vs Majesty United 3:2">W</span></div><div style="overflow-x:auto"><table class="minitable"><thead><tr><th>Team</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>GF</th><th>GA</th><th>GD</th><th>Points</th></tr></thead><tbody><tr><td>Majesty United</td><td>3</td><td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>0</td><td><b>4</b></td></tr></tbody></table></div><p style="color:#666;margin-top:10px;font-size:13px">Form and table update automatically from published results.</p></div></div>
   <div style="margin-top:34px"><div class="kicker" style="color:var(--red)">Our Teams</div><h2 class="title cond">Every Age. <span>One Family.</span></h2>
-   <div class="grid g4" id="publicTeams"><p style="color:#666">Loading teams…</p></div></div>
+   <div class="teamgrid" id="publicTeams"><p style="color:#666">Loading teams…</p></div></div>
+  <div style="margin-top:34px"><div class="kicker" style="color:var(--red)">Our Staff</div><h2 class="title cond">The People <span>Behind The Lions</span></h2>
+   <div class="staffgrid" id="publicStaffHome"><p style="color:#666">Loading staff…</p></div></div>
    <div style="margin-top:34px"><div class="kicker" style="color:var(--red)">Club News</div><h2 class="title cond">Latest from <span>The Lions</span></h2>
   <div class="grid g3" id="publicNews">
    <article class="card"><img loading="lazy" decoding="async" class="ph" data-img="team" alt="Team"><div class="bd"><div class="tag">Match Report</div><h3>Three goals at Sonko Kolong</h3><p>Rasidou and a Musa Kandeh brace sealed a famous 3:2 festive win for The Royal Lions.</p></div></article>
@@ -285,6 +303,8 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
    <div class="staffrow"><span><b>Hon. Ousman Gaku</b><br><small style="color:#777">President</small></span><span>⭐</span></div>
   </div></div></div>
  </div>
+ <div style="margin-top:30px"><div class="kicker" style="color:var(--red)">Our Staff</div><h2 class="title cond">The People <span>Behind The Lions</span></h2>
+  <div class="staffgrid" id="publicStaffAcademy"><p style="color:#666">Loading staff…</p></div></div>
  <div class="card" style="margin-top:18px"><div class="bd"><div class="tag">Our History · December 2023</div><h3>Where our journey began</h3><p>First-ever player trials at Basse Mini Stadium on 24 December 2023. Today, 200+ members strong in Sandy Kunda, Upper River Region.</p></div></div>
  <div style="margin-top:30px"><div class="kicker" style="color:var(--red)">Join The Lions</div><h2 class="title cond">Join The <span>Academy</span></h2>
  <form class="admin" onsubmit="return submitApplication(event)"><h3>Player Application</h3>
@@ -981,14 +1001,16 @@ function teamBadge(t){const m=String(t.name||'').match(/U\d+(?:\/U?\d+)?/i);if(m
 function renderPublicTeams(){const el=document.getElementById('publicTeams');if(!el)return;
  if(!TEAMS.length){el.innerHTML='<p style="color:#666">Teams coming soon.</p>';return;}
  el.innerHTML=TEAMS.map(function(t){
-  const head=t.photo?'<img loading="lazy" decoding="async" class="tphoto" src="'+esc(t.photo)+'" alt="'+esc(t.name||'Majesty United team')+'">'
-   :'<div class="tplaceholder"><b class="cond">'+esc(teamBadge(t))+'</b><small>Majesty United</small></div>';
+  const badge=teamBadge(t);
+  const head=t.photo?'<div class="thead"><img loading="lazy" decoding="async" class="tphoto" src="'+esc(t.photo)+'" alt="'+esc(t.name||'Majesty United team')+'"><span class="tagebadge">'+esc(badge)+'</span></div>'
+   :'<div class="tplaceholder"><img loading="lazy" decoding="async" class="tcrest" src="'+esc((typeof IMG!=='undefined'&&IMG.logo)||'')+'" alt="" aria-hidden="true"><b class="cond">'+esc(badge)+'</b><small>Majesty United</small></div>';
   const count=teamPlayers(t).length;
+  const meta=count>0?count+(count===1?' Player':' Players'):'Squad coming soon';
   return '<button type="button" class="teamcard" onclick="openTeam('+t.id+')" aria-label="View Team '+esc(t.name||'')+'">'+head
    +'<div class="bd"><div class="tag">'+esc(t.age_group||'')+'</div><h3 class="cond">'+esc(t.name||'')+'</h3>'
    +(t.coach?'<p><b>Coach:</b> '+esc(t.coach)+'</p>':'')
    +(t.description?'<p>'+esc(t.description)+'</p>':'')
-   +'<p style="font-weight:800;color:var(--red)">'+count+' Players · View Team →</p></div></button>';}).join('');}
+   +'<div class="tmeta"><span class="tcount">'+meta+'</span><span class="tview">View Team →</span></div></div></button>';}).join('');}
 function renderAdminTeams(){const el=document.getElementById('list-teams');if(!el)return;
  el.innerHTML=TEAMS.length?TEAMS.map(function(t){
   const meta=[t.age_group,t.coach?'Coach: '+t.coach:'','Sort: '+(t.sort==null?0:t.sort),teamPlayers(t).length+' Players'].filter(Boolean).join(' · ');
@@ -2037,8 +2059,10 @@ css.textContent=[
 '.minitable th,.minitable td{padding:11px 8px;text-align:center;border-bottom:1px solid #eee}',
 '.minitable th{background:#0b0b0d;color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:.08em}',
 '.minitable td:first-child,.minitable th:first-child{text-align:left;font-weight:900;padding-left:16px}',
-'.staffcard img{height:230px;width:100%;object-fit:cover;object-position:center top}',
-'.staffinitial{height:230px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b0b0d,var(--darkred));color:var(--gold);font-size:64px;font-weight:900}',
+'.staffgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:1024px){.staffgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}',
+'.staffcard{border-radius:14px}.staffcard .bd{padding:11px 12px}.staffcard h3{font-size:17px;line-height:1.1}.staffcard p{font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
+'.staffcard img{height:128px;width:100%;object-fit:cover;object-position:center top}@media(min-width:700px){.staffcard img{height:150px}}',
+'.staffinitial{height:128px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b0b0d,var(--darkred));color:var(--gold);font-size:44px;font-weight:900}@media(min-width:700px){.staffinitial{height:150px}}',
 '.videocard{display:block;text-decoration:none;color:inherit}',
 '.videocard .play{height:190px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b0b0d,var(--darkred));color:#fff;font-size:54px}'
 ].join('');
@@ -2115,7 +2139,7 @@ function staffCard(x){
 function renderStaff(){
  var html=STAFF.length?STAFF.map(staffCard).join('')
   :'<p style="color:#666">Staff coming soon.</p>';
- ['publicStaffHome','publicStaffAcademy'].forEach(function(id){var e=$(id);if(e)e.innerHTML=html;});
+ ['publicStaffHome','publicStaffAcademy'].forEach(function(id){var e=$(id);if(e){e.classList.add('staffgrid');e.innerHTML=html;}});
  var el=$('list-staff');
  if(el)el.innerHTML=STAFF.length?STAFF.map(function(x){
   return '<div class="admrow"><div><b>'+esc(x.name||'')+'</b><p style="color:#666">'+esc(x.role||'')+'</p></div>'
@@ -2254,6 +2278,7 @@ if(typeof I18N!=='undefined'){
  "Loading form…":["Form wird geladen…","Chargement de la forme…","جارٍ تحميل المستوى…","Cargando racha…","Caricamento forma…"],
  "No results yet.":["Noch keine Ergebnisse.","Aucun résultat pour le moment.","لا نتائج بعد.","Aún no hay resultados.","Nessun risultato."],
  "Form and table update automatically from published results.":["Form und Tabelle aktualisieren sich automatisch aus veröffentlichten Ergebnissen.","La forme et le classement se mettent à jour automatiquement.","يتم تحديث المستوى والجدول تلقائيًا من النتائج المنشورة.","La racha y la tabla se actualizan automáticamente.","Forma e classifica si aggiornano automaticamente."],
+ "Squad coming soon":["Kader folgt bald","Effectif bientôt disponible","التشكيلة قادمة قريبًا","Plantilla próximamente","Rosa in arrivo"],
  "Our Staff":["Unser Team","Notre Staff","طاقمنا","Nuestro Personal","Il Nostro Staff"],
  "The People":["Die Menschen","Les Personnes","الأشخاص","Las Personas","Le Persone"],
  "Behind The Lions":["Hinter den Lions","Derrière les Lions","خلف الأسود","Detrás de los Leones","Dietro i Leoni"],
