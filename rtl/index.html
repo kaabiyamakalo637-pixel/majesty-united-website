@@ -6535,7 +6535,7 @@ async function rtlLoadPublicPlatform(){
   // Each public section loads independently: one failing table must not blank
   // the Newsroom, Promotions and Hosted Tournaments sections together.
   const [articlesResult,partnersResult,campaignsResult,tournamentsResult]=await Promise.allSettled([
-      rtlRequest('rtl_news_articles','?select=id,title,slug,summary,article_type,division,cover_image_url,published_at&status=eq.published&order=published_at.desc&limit=12'),
+      rtlRequest('rtl_news_articles','?select=id,title,slug,summary,body,article_type,division,cover_image_url,published_at,language,fixture_id&status=eq.published&order=published_at.desc&limit=48'),
       rtlRequest('rtl_promotion_partners','?select=id,name,description,logo_url,website_url&active=eq.true&order=name.asc'),
       rtlRequest('rtl_promotion_campaigns','?select=id,title,placement,image_url,target_url,partner_id&active=eq.true&order=created_at.desc'),
       rtlRequest('rtl_hosted_tournaments','?select=id,name,slug,description,venue,start_date,end_date,format,status&is_public=eq.true&order=start_date.asc.nullslast')
@@ -6546,7 +6546,9 @@ async function rtlLoadPublicPlatform(){
   const campaigns=settledRows(campaignsResult,'promotion campaigns')||[];
   const tournaments=settledRows(tournamentsResult,'hosted tournaments');
   try{
-    if(news)news.innerHTML=articles===null?'<article class="card"><h3>News is temporarily unavailable</h3><p>Please check back shortly for official RTL news and match reports.</p></article>':articles.length?articles.map(a=>`<article class="card">${a.cover_image_url?`<img src="${rtlEsc(a.cover_image_url)}" alt="${rtlEsc(a.title)}" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px">`:''}<small>${rtlEsc(a.article_type)}${a.division?' · '+rtlEsc(a.division):''} · ${a.published_at?new Date(a.published_at).toLocaleDateString():''}</small><h3>${rtlEsc(a.title)}</h3><p>${rtlEsc(a.summary||'')}</p></article>`).join(''):'<article class="card"><h3>No published stories yet</h3><p>Check back for official RTL news and match reports.</p></article>';
+    const siteLang=(localStorage.getItem('rtlWebsiteLanguage')||'EN').toLowerCase();
+    const shownArticles=articles===null?null:articles.filter(a=>!a.fixture_id||!a.language||a.language===siteLang).slice(0,12);
+    if(news)news.innerHTML=shownArticles===null?'<article class="card"><h3>News is temporarily unavailable</h3><p>Please check back shortly for official RTL news and match reports.</p></article>':shownArticles.length?shownArticles.map(a=>`<article class="card">${a.cover_image_url?`<img src="${rtlEsc(a.cover_image_url)}" alt="${rtlEsc(a.title)}" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px">`:''}<small>${rtlEsc(a.article_type)}${a.division?' · '+rtlEsc(a.division):''} · ${a.published_at?new Date(a.published_at).toLocaleDateString():''}</small><h3>${rtlEsc(a.title)}</h3><p>${rtlEsc(a.summary||'')}</p>${a.body?`<details><summary style="cursor:pointer;font-weight:800">Read full story</summary><p style="white-space:pre-line;line-height:1.6">${rtlEsc(a.body)}</p></details>`:''}</article>`).join(''):'<article class="card"><h3>No published stories yet</h3><p>Check back for official RTL news and match reports.</p></article>';
   }catch(e){console.warn('RTL newsroom render failed:',e);if(news)news.innerHTML='<article class="card"><h3>News is temporarily unavailable</h3><p>Please check back shortly for official RTL news and match reports.</p></article>';}
   try{
     if(promos){
@@ -7163,6 +7165,11 @@ if(qp) setTimeout(function(){ rtlOpenPlayerProfile(qp); }, 600);
     ['home','live','fixtures','rtl-newsroom','public-academy-registration'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});
   }
 })();
+</script>
+<script id="rtl-news-language-reload">
+/* Generated match news exists per language; reload newsroom on language change
+   so fans see one version, not EN/DE/FR/ES duplicates. */
+document.getElementById('rtl-language-select')?.addEventListener('change',()=>{setTimeout(()=>{if(typeof rtlLoadPublicPlatform==='function')rtlLoadPublicPlatform();},50);});
 </script>
 </body>
 </html>
