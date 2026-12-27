@@ -353,11 +353,18 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
 
 <section class="page" id="page-admin"><div class="wrap">
  <div class="kicker" style="color:var(--red)">Admin Dashboard</div><h2 class="title cond">Club <span>Control Room</span></h2>
- <div id="loginGate"><form class="admin" onsubmit="return sbLogin(event)"><h3>Admin Login</h3>
+ <div id="loginGate"><form class="admin" id="loginForm" onsubmit="return sbLogin(event)"><h3>Admin Login</h3>
   <label>Email</label><input id="aEmail" type="email" autocomplete="username" placeholder="you@example.com" required>
   <label>Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="Password" required>
-  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Log In</button></p>
-  <p id="authMsg" style="margin-top:12px;color:#555"></p></form></div>
+  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Log In</button><button type="button" id="forgotBtn" onclick="sbForgotPassword()" style="background:none;border:0;color:var(--red);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;min-height:48px;padding:10px 6px">Forgot password?</button></p>
+  <p id="authMsg" style="margin-top:12px;color:#555" role="status" aria-live="polite"></p></form>
+ <form class="admin" id="recoveryForm" style="display:none" onsubmit="return sbSetNewPassword(event)"><h3>Set a new password</h3>
+  <p style="color:#555;line-height:1.55">Reset link verified. Choose a new password with at least 8 characters.</p>
+  <label>New password</label><input id="rNewPass" type="password" autocomplete="new-password" placeholder="New password" minlength="8" required>
+  <label>Confirm new password</label><input id="rConfirmPass" type="password" autocomplete="new-password" placeholder="Repeat new password" minlength="8" required>
+  <p style="color:#555;margin-top:10px">Use at least 8 characters. Do not share your password with anyone.</p>
+  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit" id="recoverySaveBtn">Save new password</button><button type="button" onclick="sbCancelRecovery()" style="background:none;border:0;color:var(--red);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;min-height:48px;padding:10px 6px">Back to log in</button></p>
+  <p id="recoveryMsg" style="margin-top:12px;color:#555" role="status" aria-live="polite"></p></form></div>
   <div id="adminPanel" style="display:none">
    <div id="adminHead" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:2px solid var(--gold,#f5c542);border-radius:14px;padding:10px 14px;margin-bottom:12px">
     <div style="min-width:0"><b style="display:block">Admin</b><span id="adminHeadWho" style="color:#555;font-size:14px;word-break:break-all"></span></div>
@@ -577,6 +584,8 @@ TABS.forEach(([id,icon,label])=>{
 function go(id){document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='page-'+id));
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
  history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
+/* Capture a Supabase password-recovery callback before routing replaces the hash. */
+window.__mufaAuthCallback=(location.search||'')+' '+(location.hash||'');
 go((location.hash||'#home').slice(1) in {home:1,matches:1,players:1,academy:1,more:1,admin:1}?(location.hash||'#home').slice(1):'home');
 const tickText=' 🦁 Sonko Kolong 2:3 Majesty United — Rasidou ⚽ Musa Kandeh ⚽⚽ &nbsp;•&nbsp; Next: Munta K FA, Mon 28 Dec 8:00 AM, East Park &nbsp;•&nbsp; LK City 5:00 PM, SK East Mini Stadium &nbsp;•&nbsp; The Royal Lions &nbsp;•&nbsp;';
 document.getElementById('tick').innerHTML=tickText+tickText;
@@ -682,6 +691,99 @@ async function sbSignup(){setMsg('authMsg','Sign-ups are closed. Only Omar and C
   if(d&&d.access_token){saveSession(d,aEmail.value.trim());showAdmin();loadVisitors();}
   else setMsg('authMsg','Account created. Check your email to confirm, then log in.');
  }catch(err){setMsg('authMsg','Sign-up failed: '+err.message);}}
+/* ===== Admin password recovery (Supabase Auth) ===== */
+function showRecoveryForm(on){
+ const login=document.getElementById('loginForm'),rec=document.getElementById('recoveryForm'),
+ gate=document.getElementById('loginGate'),panel=document.getElementById('adminPanel');
+ if(gate)gate.style.display='block';if(panel)panel.style.display='none';
+ if(login)login.style.display=on?'none':'block';
+ if(rec)rec.style.display=on?'block':'none';
+ if(on){const f=document.getElementById('rNewPass');if(f)setTimeout(function(){f.focus();},50);}}
+async function sbForgotPassword(){
+ const emailEl=document.getElementById('aEmail'),btn=document.getElementById('forgotBtn');
+ const email=emailEl?emailEl.value.trim():'';
+ if(!email||email.indexOf('@')<1){setMsg('authMsg','Enter your admin email first, then tap Forgot password?');
+  if(emailEl)emailEl.focus();return;}
+ if(btn)btn.disabled=true;
+ setMsg('authMsg','Sending password reset email...');
+ try{
+  await sbFetch('/auth/v1/recover?redirect_to='+encodeURIComponent('https://majestyunitedfa.com/#admin'),
+   {method:'POST',body:JSON.stringify({email:email})});
+  setMsg('authMsg','If this email is an admin account, a password reset link has been sent. Check your inbox and spam folder. The link expires soon — never share it.');
+ }catch(err){
+  const m=String(err&&err.message||err||'');
+  if(/rate|too many|429/i.test(m))setMsg('authMsg','Too many reset emails. Wait a few minutes and try again.');
+  else if(/timed out|failed to fetch|network|load failed/i.test(m))setMsg('authMsg','Could not send the reset email. Check your connection and try again.');
+  /* Generic message otherwise: never reveal whether an email has an admin account. */
+  else setMsg('authMsg','If this email is an admin account, a password reset link has been sent. Check your inbox and spam folder. The link expires soon — never share it.');
+ }finally{
+  /* Short cooldown stops accidental repeat taps spamming reset emails. */
+  if(btn)setTimeout(function(){btn.disabled=false;},60000);}}
+function authCallbackParams(){
+ const raw=String(window.__mufaAuthCallback||'');const out={};
+ raw.split(/[\s#?&]+/).forEach(function(pair){
+  const i=pair.indexOf('=');if(i<1)return;
+  try{out[decodeURIComponent(pair.slice(0,i))]=decodeURIComponent(pair.slice(i+1).replace(/\+/g,' '));}catch(e){}});
+ return out;}
+async function handleRecoveryCallback(){
+ const p=authCallbackParams();
+ const isRecovery=p.type==='recovery'||(!!p.token_hash&&!p.type)||!!p.error||!!p.error_code;
+ if(!isRecovery){restoreSession();return;}
+ window.__mufaRecoveryMode=true;
+ go('admin'); /* also strips the one-time token out of the address bar/history */
+ if(p.error||p.error_code){
+  showRecoveryForm(false);
+  setMsg('authMsg','This reset link has expired or was already used. Tap Forgot password? to get a new link.');
+  return;}
+ try{
+  if(p.token_hash){
+   const d=await sbFetch('/auth/v1/verify',{method:'POST',
+    body:JSON.stringify({type:'recovery',token_hash:p.token_hash})});
+   if(!d||!d.access_token)throw new Error('no session');
+   saveSession(d,(d.user&&d.user.email)||'');
+  }else if(p.access_token){
+   saveSession({access_token:p.access_token,refresh_token:p.refresh_token||'',
+    expires_at:p.expires_at?+p.expires_at:0},'');
+   try{const u=await sbFetch('/auth/v1/user',{headers:{'Authorization':'Bearer '+p.access_token}});
+    if(u&&u.email)saveSession({access_token:p.access_token,refresh_token:p.refresh_token||'',
+     expires_at:p.expires_at?+p.expires_at:0,user:u},u.email);}catch(e){}
+  }else{throw new Error('no token');}
+  showRecoveryForm(true);
+  setMsg('recoveryMsg','Reset link verified. Choose a new password with at least 8 characters.');
+ }catch(err){
+  window.__mufaRecoveryMode=false;
+  clearSession('');
+  showRecoveryForm(false);
+  setMsg('authMsg','This reset link has expired or was already used. Tap Forgot password? to get a new link.');}}
+async function sbSetNewPassword(e){
+ e.preventDefault();
+ const a=document.getElementById('rNewPass'),b=document.getElementById('rConfirmPass'),
+ btn=document.getElementById('recoverySaveBtn');
+ if(!a||a.value.length<8){setMsg('recoveryMsg','Password must be at least 8 characters.');if(a)a.focus();return false;}
+ if(a.value!==(b?b.value:'')){setMsg('recoveryMsg','Passwords do not match. Type the same password twice.');if(b)b.focus();return false;}
+ if(btn)btn.disabled=true;
+ setMsg('recoveryMsg','Saving new password...');
+ try{
+  await sbFetch('/auth/v1/user',{method:'PUT',headers:{'Authorization':'Bearer '+sbToken()},
+   body:JSON.stringify({password:a.value})});
+  /* Sign out other sessions so an old logged-in device cannot stay in. */
+  try{await fetch(SB_URL+'/auth/v1/logout?scope=others',{method:'POST',
+   headers:{'apikey':SB_ANON,'Authorization':'Bearer '+sbToken()}});}catch(err){}
+  a.value='';if(b)b.value='';
+  window.__mufaRecoveryMode=false;
+  showRecoveryForm(false);showAdmin();loadVisitors();
+  setMsg('adminMsg','Password updated. You are logged in. Other signed-in sessions were signed out.');
+ }catch(err){
+  setMsg('recoveryMsg','Could not update the password. The link may have expired — tap Forgot password? to get a new link.');
+ }finally{if(btn)btn.disabled=false;}
+ return false;}
+function sbCancelRecovery(){
+ window.__mufaRecoveryMode=false;
+ const a=document.getElementById('rNewPass'),b=document.getElementById('rConfirmPass');
+ if(a)a.value='';if(b)b.value='';
+ clearSession('');
+ showRecoveryForm(false);
+ setMsg('authMsg','Password reset cancelled. Log in or tap Forgot password? for a new link.');}
 function sbLogout(){
  var msg='Sign out of admin?',done='Signed out.';
  try{if(typeof I18N!=='undefined'&&typeof curLang!=='undefined'&&curLang!=='en'){
@@ -697,6 +799,7 @@ function sbLogout(){
 function showAdmin(){document.getElementById('loginGate').style.display='none';document.getElementById('adminPanel').style.display='block';
  const who=document.getElementById('adminWho');if(who)who.textContent='Logged in as '+(sbEmail()||'admin');const hw=document.getElementById('adminHeadWho');if(hw)hw.textContent='Logged in as '+(sbEmail()||'admin');}
 async function restoreSession(){
+ if(window.__mufaRecoveryMode)return; /* never open admin before the new password is set */
  if(!sbToken()&&!sbRefreshToken())return;
  try{await ensureFreshToken();if(sbToken())showAdmin();}
  catch(e){/* login screen already shown cleanly */}}
@@ -1524,7 +1627,7 @@ async function loadPublic(){
   try{await sbFetch('/rest/v1/visits',{method:'POST',headers:{'Prefer':'return=minimal'},body:'{}'});
    sessionStorage.setItem('mufa_visit_counted','1');}catch(e){}}}
 
-restoreSession();
+handleRecoveryCallback();
 loadPublic();
 </script><script>
 /* ===== Next Level: Live, Flyer, ID, Scout, Training, Fees, Inventory, Poll, Notify, Languages ===== */
@@ -1776,6 +1879,29 @@ function applyLang(lang,manual){
  var lb2=document.getElementById('langBtn');if(lb2)lb2.setAttribute('aria-label','Language: '+({en:'English',de:'Deutsch',fr:'Français',ar:'العربية',es:'Español',it:'Italiano'}[curLang]||curLang));
 }
 window.mufaLang=function(lang){closeLangMenu();applyLang(lang,true);};
+Object.assign(I18N,{
+"Forgot password?":["Passwort vergessen?","Mot de passe oublié ?","هل نسيت كلمة المرور؟","¿Olvidaste tu contraseña?","Password dimenticata?"],
+"Set a new password":["Neues Passwort festlegen","Définir un nouveau mot de passe","تعيين كلمة مرور جديدة","Establecer una nueva contraseña","Imposta una nuova password"],
+"New password":["Neues Passwort","Nouveau mot de passe","كلمة المرور الجديدة","Nueva contraseña","Nuova password"],
+"Confirm new password":["Neues Passwort bestätigen","Confirmer le nouveau mot de passe","تأكيد كلمة المرور الجديدة","Confirmar la nueva contraseña","Conferma la nuova password"],
+"Repeat new password":["Neues Passwort wiederholen","Répéter le nouveau mot de passe","كرر كلمة المرور الجديدة","Repetir la nueva contraseña","Ripeti la nuova password"],
+"Save new password":["Neues Passwort speichern","Enregistrer le nouveau mot de passe","حفظ كلمة المرور الجديدة","Guardar la nueva contraseña","Salva la nuova password"],
+"Back to log in":["Zurück zur Anmeldung","Retour à la connexion","العودة إلى تسجيل الدخول","Volver a iniciar sesión","Torna all'accesso"],
+"Use at least 8 characters. Do not share your password with anyone.":["Mindestens 8 Zeichen verwenden. Teile dein Passwort mit niemandem.","Utilisez au moins 8 caractères. Ne partagez votre mot de passe avec personne.","استخدم 8 أحرف على الأقل. لا تشارك كلمة المرور مع أي شخص.","Usa al menos 8 caracteres. No compartas tu contraseña con nadie.","Usa almeno 8 caratteri. Non condividere la password con nessuno."],
+"Enter your admin email first, then tap Forgot password?":["Gib zuerst deine Admin-E-Mail ein und tippe dann auf „Passwort vergessen?“","Saisissez d'abord votre e-mail admin, puis touchez « Mot de passe oublié ? »","أدخل بريد المسؤول أولاً، ثم اضغط «هل نسيت كلمة المرور؟»","Escribe primero tu correo de administrador y luego toca «¿Olvidaste tu contraseña?»","Inserisci prima l'e-mail admin, poi tocca «Password dimenticata?»"],
+"Sending password reset email...":["E-Mail zum Zurücksetzen wird gesendet...","Envoi de l'e-mail de réinitialisation...","جارٍ إرسال بريد إعادة تعيين كلمة المرور...","Enviando el correo para restablecer la contraseña...","Invio dell'e-mail di reimpostazione..."],
+"If this email is an admin account, a password reset link has been sent. Check your inbox and spam folder. The link expires soon — never share it.":["Wenn diese E-Mail ein Admin-Konto ist, wurde ein Link zum Zurücksetzen gesendet. Prüfe Posteingang und Spam-Ordner. Der Link läuft bald ab — teile ihn niemals.","Si cet e-mail est un compte admin, un lien de réinitialisation a été envoyé. Vérifiez votre boîte de réception et vos spams. Le lien expire bientôt — ne le partagez jamais.","إذا كان هذا البريد حساب مسؤول، فقد أُرسل رابط إعادة التعيين. تحقق من البريد الوارد والرسائل غير المرغوبة. تنتهي صلاحية الرابط قريبًا — لا تشاركه أبدًا.","Si este correo es una cuenta de administrador, se ha enviado un enlace para restablecer la contraseña. Revisa tu bandeja de entrada y spam. El enlace caduca pronto: nunca lo compartas.","Se questa e-mail è un account admin, è stato inviato un link di reimpostazione. Controlla posta in arrivo e spam. Il link scade presto: non condividerlo mai."],
+"Too many reset emails. Wait a few minutes and try again.":["Zu viele Reset-E-Mails. Warte ein paar Minuten und versuche es erneut.","Trop d'e-mails de réinitialisation. Attendez quelques minutes et réessayez.","رسائل إعادة تعيين كثيرة جدًا. انتظر بضع دقائق وحاول مرة أخرى.","Demasiados correos de restablecimiento. Espera unos minutos e inténtalo de nuevo.","Troppe e-mail di reimpostazione. Attendi qualche minuto e riprova."],
+"Could not send the reset email. Check your connection and try again.":["Reset-E-Mail konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.","Impossible d'envoyer l'e-mail de réinitialisation. Vérifiez votre connexion et réessayez.","تعذر إرسال بريد إعادة التعيين. تحقق من الاتصال وحاول مرة أخرى.","No se pudo enviar el correo de restablecimiento. Revisa tu conexión e inténtalo de nuevo.","Impossibile inviare l'e-mail di reimpostazione. Controlla la connessione e riprova."],
+"This reset link has expired or was already used. Tap Forgot password? to get a new link.":["Dieser Link ist abgelaufen oder wurde bereits verwendet. Tippe auf „Passwort vergessen?“, um einen neuen Link zu erhalten.","Ce lien a expiré ou a déjà été utilisé. Touchez « Mot de passe oublié ? » pour en recevoir un nouveau.","انتهت صلاحية هذا الرابط أو استُخدم من قبل. اضغط «هل نسيت كلمة المرور؟» للحصول على رابط جديد.","Este enlace ha caducado o ya se usó. Toca «¿Olvidaste tu contraseña?» para recibir uno nuevo.","Questo link è scaduto o è già stato usato. Tocca «Password dimenticata?» per riceverne uno nuovo."],
+"Reset link verified. Choose a new password with at least 8 characters.":["Link bestätigt. Wähle ein neues Passwort mit mindestens 8 Zeichen.","Lien vérifié. Choisissez un nouveau mot de passe d'au moins 8 caractères.","تم التحقق من الرابط. اختر كلمة مرور جديدة من 8 أحرف على الأقل.","Enlace verificado. Elige una nueva contraseña de al menos 8 caracteres.","Link verificato. Scegli una nuova password di almeno 8 caratteri."],
+"Password must be at least 8 characters.":["Das Passwort muss mindestens 8 Zeichen haben.","Le mot de passe doit comporter au moins 8 caractères.","يجب أن تكون كلمة المرور 8 أحرف على الأقل.","La contraseña debe tener al menos 8 caracteres.","La password deve avere almeno 8 caratteri."],
+"Passwords do not match. Type the same password twice.":["Passwörter stimmen nicht überein. Gib zweimal dasselbe Passwort ein.","Les mots de passe ne correspondent pas. Saisissez deux fois le même mot de passe.","كلمتا المرور غير متطابقتين. اكتب كلمة المرور نفسها مرتين.","Las contraseñas no coinciden. Escribe la misma contraseña dos veces.","Le password non coincidono. Scrivi la stessa password due volte."],
+"Saving new password...":["Neues Passwort wird gespeichert...","Enregistrement du nouveau mot de passe...","جارٍ حفظ كلمة المرور الجديدة...","Guardando la nueva contraseña...","Salvataggio della nuova password..."],
+"Password updated. You are logged in. Other signed-in sessions were signed out.":["Passwort aktualisiert. Du bist angemeldet. Andere angemeldete Sitzungen wurden abgemeldet.","Mot de passe mis à jour. Vous êtes connecté. Les autres sessions ont été déconnectées.","تم تحديث كلمة المرور. أنت مسجل الدخول. تم تسجيل خروج الجلسات الأخرى.","Contraseña actualizada. Has iniciado sesión. Se cerraron las demás sesiones.","Password aggiornata. Hai effettuato l'accesso. Le altre sessioni sono state disconnesse."],
+"Could not update the password. The link may have expired — tap Forgot password? to get a new link.":["Passwort konnte nicht aktualisiert werden. Der Link ist vielleicht abgelaufen — tippe auf „Passwort vergessen?“ für einen neuen Link.","Impossible de mettre à jour le mot de passe. Le lien a peut-être expiré — touchez « Mot de passe oublié ? » pour en recevoir un nouveau.","تعذر تحديث كلمة المرور. ربما انتهت صلاحية الرابط — اضغط «هل نسيت كلمة المرور؟» للحصول على رابط جديد.","No se pudo actualizar la contraseña. El enlace puede haber caducado: toca «¿Olvidaste tu contraseña?» para recibir uno nuevo.","Impossibile aggiornare la password. Il link potrebbe essere scaduto: tocca «Password dimenticata?» per riceverne uno nuovo."],
+"Password reset cancelled. Log in or tap Forgot password? for a new link.":["Zurücksetzen abgebrochen. Melde dich an oder tippe auf „Passwort vergessen?“ für einen neuen Link.","Réinitialisation annulée. Connectez-vous ou touchez « Mot de passe oublié ? » pour un nouveau lien.","أُلغيت إعادة التعيين. سجل الدخول أو اضغط «هل نسيت كلمة المرور؟» للحصول على رابط جديد.","Restablecimiento cancelado. Inicia sesión o toca «¿Olvidaste tu contraseña?» para un nuevo enlace.","Reimpostazione annullata. Accedi o tocca «Password dimenticata?» per un nuovo link."]
+});
 window.I18N=I18N;window.applyLang=applyLang;window.mufaCurLang=function(){return curLang;};window.translateString=translateString;
 window.toggleLangMenu=function(e){if(e)e.stopPropagation();var w=document.getElementById('langWrap');if(!w)return;var open=w.classList.toggle('open');var b=document.getElementById('langBtn');if(b)b.setAttribute('aria-expanded',open?'true':'false');if(open){var cur=w.querySelector('.langopt.on')||w.querySelector('.langopt');if(cur)setTimeout(function(){cur.focus();},30);}};
 window.closeLangMenu=function(){var w=document.getElementById('langWrap');if(w)w.classList.remove('open');var b=document.getElementById('langBtn');if(b)b.setAttribute('aria-expanded','false');};
