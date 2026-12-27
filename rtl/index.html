@@ -2266,6 +2266,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
 #urr-third-division-public .urrfa-hero-art{position:relative;min-height:360px;display:flex;align-items:center;justify-content:center}
 #urr-third-division-public .urrfa-emblem{width:min(290px,25vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#071024 0 55%,#111027 56% 67%,rgba(132,19,42,.16) 68%);box-shadow:0 0 0 22px rgba(139,19,39,.07),0 0 70px rgba(139,19,39,.14)}
 #urr-third-division-public .urrfa-emblem span{font-size:40px;font-weight:900;letter-spacing:2px;color:#c6a12f}
+#urr-third-division-public .urrfa-emblem img{width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff;padding:10px;border:4px solid #c6a12f;box-sizing:border-box}
 #urr-third-division-public .urrfa-season{position:absolute;right:3%;bottom:12%;padding:8px 0 8px 22px;border-left:3px solid #b88c20;display:flex;flex-direction:column;gap:5px}
 #urr-third-division-public .urrfa-season strong{font-size:34px;color:#c6a12f;line-height:1}
 #urr-third-division-public .urrfa-season small{font-size:10px;letter-spacing:2px;color:#aab0bf;font-weight:800}
@@ -2337,6 +2338,49 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
 .rtl-profile-card img.rtl-profile-qr{width:160px;height:160px;background:#fff;padding:8px;border-radius:12px}
 .rtl-profile-history{text-align:left;font-size:13px;color:var(--muted)}
 </style>
+
+<style id="rtl-premium-website">
+/* Premium public website layer — additive; preserves existing auth/forms/data IDs */
+:root{--rtl-gold:#d9a92f;--rtl-gold2:#f4cf62;--rtl-ink:#04130c;--rtl-card:#0d2a1c;--rtl-card2:#123722}
+html{scroll-padding-top:84px} body{background:radial-gradient(900px 520px at 85% -80px,rgba(217,169,47,.16),transparent 60%),radial-gradient(760px 500px at -10% 22%,rgba(12,28,140,.20),transparent 58%),#04130c}
+header{background:rgba(4,19,12,.94);border-bottom:1px solid rgba(217,169,47,.35);box-shadow:0 10px 34px rgba(0,0,0,.28)}
+.nav{padding:10px 18px}.brand-crest{width:48px;height:48px;object-fit:contain;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px rgba(217,169,47,.75)}
+.nav-links{gap:15px}.nav-links a,.nav-login-link{min-height:40px;display:inline-flex;align-items:center}
+.hero{padding:54px 20px 74px;background:linear-gradient(90deg,#ce1126 0 33%,#fff 33% 35%,#0c1c8c 35% 67%,#fff 67% 69%,#3a7728 69% 100%) top/100% 6px no-repeat,radial-gradient(circle at 82% 18%,rgba(244,207,98,.24),transparent 30%),radial-gradient(circle at 12% 88%,rgba(58,119,40,.35),transparent 34%),linear-gradient(135deg,#071d12,#0b2d1d 58%,#071521);border-bottom:1px solid rgba(217,169,47,.45)}
+.hero-crest{filter:drop-shadow(0 16px 28px rgba(0,0,0,.45))}
+.hero .btn{min-height:50px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:13px 21px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.hero .btn:first-child{background:linear-gradient(135deg,var(--rtl-gold2),var(--rtl-gold));border-color:var(--rtl-gold);color:#171106}
+.hero .btn.secondary{background:rgba(255,255,255,.07);backdrop-filter:blur(8px)}
+section{padding:44px 20px;scroll-margin-top:78px}.section-heading{margin-bottom:20px}.section-heading h2{letter-spacing:-.7px}
+.card,.feature-card{border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),var(--rtl-card);border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 44px rgba(0,0,0,.20)}
+input,select,textarea{min-height:48px;border-radius:12px}button,.btn{min-height:48px}
+.rtl-premium-hub{padding:0 20px 8px;margin-top:-42px;position:relative;z-index:3}
+.rtl-premium-shell{max-width:1180px;margin:auto;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025)),#082016;border:1px solid rgba(217,169,47,.42);border-radius:26px;padding:20px;box-shadow:0 28px 70px rgba(0,0,0,.42)}
+.rtl-premium-top{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:15px}.rtl-premium-top h2{margin:2px 0 0;font-size:clamp(24px,4vw,36px);line-height:1.05;letter-spacing:-.8px}.rtl-premium-kicker{color:var(--rtl-gold2);font-size:11px;font-weight:900;letter-spacing:2.6px}.rtl-premium-app{flex:none;background:linear-gradient(135deg,var(--rtl-gold2),var(--rtl-gold));color:#171106;font-weight:900;border-radius:999px;padding:12px 17px;min-height:48px;display:inline-flex;align-items:center}
+.rtl-comp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.rtl-comp-card{display:flex;gap:14px;align-items:center;padding:15px;border-radius:19px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);transition:.2s}.rtl-comp-card:hover{transform:translateY(-2px);border-color:rgba(244,207,98,.65)}
+.rtl-comp-card img{width:66px;height:66px;object-fit:contain;background:#fff;border-radius:16px;padding:4px;flex:none}.rtl-comp-card small{color:var(--rtl-gold2);font-weight:900;letter-spacing:1.4px}.rtl-comp-card h3{margin:2px 0;font-size:18px;line-height:1.15}.rtl-comp-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+.rtl-match-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:13px}
+.rtl-match-box{border-radius:19px;padding:16px;min-height:128px;border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;gap:5px}.rtl-match-box small{font-weight:900;letter-spacing:1.7px}.rtl-match-box strong{font-size:19px;line-height:1.2}.rtl-match-box span{color:#e7eee9;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rtl-match-box em{margin-top:auto;font-style:normal;font-weight:900;font-size:13px}
+.rtl-match-live{background:linear-gradient(145deg,rgba(206,17,38,.88),rgba(92,5,20,.92))}.rtl-match-upcoming{background:linear-gradient(145deg,rgba(12,28,140,.92),rgba(5,13,66,.95))}.rtl-match-results{background:linear-gradient(145deg,rgba(58,119,40,.92),rgba(16,55,20,.95))}
+.rtl-quick-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:13px}.rtl-quick-row a{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;gap:7px;padding:10px;border-radius:15px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.13);font-weight:850;font-size:14px}
+#fixtures .grid>.card{border-top:5px solid #0c1c8c}#fixtures .grid>.card:nth-child(2){border-top-color:#3a7728}#fixtures .grid>.card:nth-child(3){border-top-color:var(--rtl-gold)}
+#live .feature-card{border-top:5px solid #ce1126}#rtl-newsroom .card{overflow:hidden}#rtl-contact .card{border-top:5px solid var(--rtl-gold)}
+.rtl-mobile-dock{display:none}
+@media(max-width:820px){
+ body{padding-bottom:76px}.nav{padding:8px 12px}.brand-crest{width:42px;height:42px}.hero{padding:30px 15px 62px}.hero-description{font-size:15px!important;line-height:1.55}.hero .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hero .btn{padding:12px 10px;text-align:center}
+ section{padding:30px 14px}.rtl-premium-hub{padding:0 12px 4px;margin-top:-38px}.rtl-premium-shell{padding:15px;border-radius:22px}.rtl-premium-top{align-items:center}.rtl-premium-app{padding:11px 13px;font-size:13px}
+ .rtl-comp-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:5px;margin-right:-15px;padding-right:15px}.rtl-comp-card{min-width:82%;scroll-snap-align:start}.rtl-comp-card img{width:58px;height:58px}
+ .rtl-match-row{grid-template-columns:1fr;gap:10px}.rtl-match-box{min-height:104px}.rtl-quick-row{grid-template-columns:1fr 1fr}
+ .grid{gap:12px}.card{padding:18px;border-radius:18px}
+ #urr-third-division-public .urrfa-hero{min-height:0!important;padding:30px 22px 58px!important}
+ .rtl-mobile-dock{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:10px;z-index:60;background:rgba(4,24,15,.96);border:1px solid rgba(217,169,47,.5);border-radius:20px;padding:7px;box-shadow:0 18px 46px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
+ .rtl-mobile-dock a{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;color:#dbe7de;font-size:11px;font-weight:850}.rtl-mobile-dock a span{font-size:18px;line-height:1}.rtl-mobile-dock a.active{background:linear-gradient(135deg,var(--rtl-gold2),var(--rtl-gold));color:#171106}
+ #rtl-consent-banner{bottom:92px!important}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+:focus-visible{outline:3px solid var(--rtl-gold2);outline-offset:3px}
+</style>
 </head>
 <body>
 
@@ -2399,6 +2443,32 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
       <a class="btn secondary" href="https://qa-ppr-tie-boundary-fix.rtl-matchday-preview.pages.dev/" target="_blank" rel="noopener">📱 Open RTL App — Test Version</a>
       <a class="btn secondary" href="#rtl-contact">Publish Your League</a>
     </div>
+  </div>
+</section>
+
+
+<section class="rtl-premium-hub" aria-labelledby="rtl-premium-title">
+  <div class="rtl-premium-shell">
+    <div class="rtl-premium-top">
+      <div><div class="rtl-premium-kicker">MATCHDAY HUB · 2027</div><h2 id="rtl-premium-title">Competitions, live scores &amp; results</h2></div>
+      <a class="rtl-premium-app" href="https://qa-ppr-tie-boundary-fix.rtl-matchday-preview.pages.dev/" target="_blank" rel="noopener">📱 RTL App · Test</a>
+    </div>
+    <div class="rtl-comp-row" aria-label="RTL competitions">
+      <a class="rtl-comp-card" href="#competition"><img src="rtl-crest.webp" alt="Rising Talents League crest"><div><small>RTL YOUTH</small><h3>U17 Competition</h3><p>Academy football · 2027 season</p></div></a>
+      <a class="rtl-comp-card" href="#competition"><img src="rtl-crest.webp" alt="Rising Talents League crest"><div><small>RTL YOUTH</small><h3>U19 Competition</h3><p>Academy football · 2027 season</p></div></a>
+      <a class="rtl-comp-card" href="#urr-third-division-public"><img src="assets/urrfa-crest.webp" alt="URRFA crest"><div><small>URRFA SENIOR</small><h3>URR Third Division</h3><p>Starts 9 January 2027</p></div></a>
+    </div>
+    <div class="rtl-match-row">
+      <a class="rtl-match-box rtl-match-live" href="#live"><small>🔴 LIVE NOW</small><strong>Live Match Centre</strong><span id="rtl-premium-live-summary">Checking live matches…</span><em>Open live centre →</em></a>
+      <a class="rtl-match-box rtl-match-upcoming" href="#fixtures"><small>🔵 UPCOMING</small><strong>Fixtures</strong><span id="rtl-premium-fixture-summary">Loading published fixtures…</span><em>See fixtures →</em></a>
+      <a class="rtl-match-box rtl-match-results" href="#fixtures"><small>🟢 RESULTS &amp; TABLE</small><strong>Results &amp; Standings</strong><span id="rtl-premium-result-summary">Loading published results…</span><em>See results →</em></a>
+    </div>
+    <nav class="rtl-quick-row" aria-label="Quick actions">
+      <a href="#rtl-newsroom">📰 News</a>
+      <a href="#public-academy-registration">📝 Registration</a>
+      <a href="#rtl-contact">💬 Publish your league</a>
+      <a href="#staff-login">🔐 Staff login</a>
+    </nav>
   </div>
 </section>
 
@@ -2500,7 +2570,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
         </div>
       </div>
       <div class="urrfa-hero-art" aria-label="URRFA 2027 season">
-        <div class="urrfa-emblem"><span>URRFA</span></div>
+        <div class="urrfa-emblem"><img src="assets/urrfa-crest.webp" alt="Upper River Region Football Association (URRFA) crest"></div>
         <div class="urrfa-season"><strong>2027</strong><small>SEASON</small></div>
       </div>
       <div class="urrfa-hero-foot"><span>THE RACE FOR PROMOTION</span><span>THE ROAD TO THE GAMBIA SECOND DIVISION STARTS HERE.</span></div>
@@ -2657,9 +2727,8 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
           <p>Voting closes when the match is officially ended.</p>
         </div>
       </div>
-      <div class="placeholder">
-        Fan voting will become active when the match and voting
-        systems are connected.
+      <div id="rtl-fan-vote-live" aria-live="polite">
+        <div class="placeholder">Loading voting…</div>
       </div>
     </div>
   </div>
@@ -4884,22 +4953,150 @@ async function rtlClearEventTheme(){const feedback=document.getElementById('rtl-
 document.addEventListener('DOMContentLoaded',()=>{rtlFetchCurrentTheme();const startInput=document.getElementById('rtl-theme-start');const endInput=document.getElementById('rtl-theme-end');const localStamp=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,16);};if(startInput&&!startInput.value)startInput.value=localStamp(new Date());if(endInput&&!endInput.value){const d=new Date();d.setHours(d.getHours()+24);endInput.value=localStamp(d);}document.getElementById('rtl-theme-mode')?.addEventListener('change',rtlApplyThemeMode);document.getElementById('rtl-theme-preset')?.addEventListener('change',rtlThemePresetChanged);document.getElementById('rtl-theme-one-colour')?.addEventListener('change',rtlAutoColourChanged);const colourSearch=document.getElementById('rtl-theme-colour-search');const colourSelect=document.getElementById('rtl-theme-one-colour');if(colourSearch&&colourSelect){const allColourOptions=Array.from(colourSelect.options);colourSearch.addEventListener('input',()=>{const q=colourSearch.value.trim().toLowerCase();const selected=colourSelect.value;colourSelect.replaceChildren(...allColourOptions.filter(o=>!q||o.text.toLowerCase().includes(q)||o.value.toLowerCase().includes(q)).map(o=>o.cloneNode(true)));if(Array.from(colourSelect.options).some(o=>o.value===selected))colourSelect.value=selected;else if(colourSelect.options.length){colourSelect.selectedIndex=0;rtlAutoColourChanged();}});}['rtl-theme-primary','rtl-theme-secondary','rtl-theme-accent'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{document.getElementById('rtl-theme-mode').value='custom';rtlApplyThemeMode();rtlUpdateThemePreview();}));document.getElementById('rtl-theme-manager-form')?.addEventListener('submit',rtlSaveTheme);rtlApplyThemeMode();});
 
 
+
+// Public Fan Vote (live). Reads open matches/candidates/results views and
+// votes through the anonymous device-token RPC (one vote per device/match).
+let rtlFanVoteSignature = '';
+function rtlFanVoteDeviceToken(){
+  let t = '';
+  try { t = localStorage.getItem('rtlFanVoteDevice') || ''; } catch(e) {}
+  if (!t || t.length < 32) {
+    const a = new Uint8Array(24); crypto.getRandomValues(a);
+    t = Array.from(a).map(x => x.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('rtlFanVoteDevice', t); } catch(e) {}
+  }
+  return t;
+}
+function rtlFanVoteVotedList(){
+  try { return JSON.parse(localStorage.getItem('rtlFanVoteVoted') || '[]'); }
+  catch(e) { return []; }
+}
+function rtlFanVoteMarkVoted(id){
+  const list = rtlFanVoteVotedList();
+  if (!list.includes(id)) list.push(id);
+  try { localStorage.setItem('rtlFanVoteVoted', JSON.stringify(list)); } catch(e) {}
+}
+async function rtlFanVoteFetch(path){
+  const r = await fetch(`${RTL_DATA_URL}/rest/v1/${path}`, {headers: rtlHeaders});
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function rtlLoadFanVote(){
+  const box = document.getElementById('rtl-fan-vote-live');
+  if (!box) return;
+  try {
+    const [matches, candidates, results] = await Promise.all([
+      rtlFanVoteFetch('rtl_fan_vote_open_matches?select=*&order=kickoff_at.asc.nullslast'),
+      rtlFanVoteFetch('rtl_fan_vote_candidates?select=*&order=team_name.asc,shirt_number.asc.nullslast,player_name.asc'),
+      rtlFanVoteFetch('rtl_fan_vote_results?select=*')
+    ]);
+    const signature = JSON.stringify([matches, candidates, results, rtlFanVoteVotedList()]);
+    if (signature === rtlFanVoteSignature) return;
+    rtlFanVoteSignature = signature;
+    if (!matches.length) {
+      box.innerHTML = '<div class="placeholder">No voting is open right now. ' +
+        'Voting opens for eligible matches — check back on matchday.</div>';
+      return;
+    }
+    const voted = rtlFanVoteVotedList();
+    box.innerHTML = matches.map(m => {
+      const cands = candidates.filter(c => c.vote_match_id === m.vote_match_id);
+      const counts = {};
+      results.filter(r => r.vote_match_id === m.vote_match_id)
+        .forEach(r => { counts[r.player_id] = Number(r.vote_count) || 0; });
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const already = voted.includes(m.vote_match_id);
+      const kickoff = m.kickoff_at
+        ? new Date(m.kickoff_at).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})
+        : 'Date to be confirmed';
+      const paid = m.voting_mode === 'paid';
+      const rows = cands.length ? cands.map(c => {
+        const n = counts[c.player_id] || 0;
+        const pct = total ? Math.round(n * 100 / total) : 0;
+        return `<div class="card" style="margin:10px 0">
+          <strong>${c.shirt_number ? rtlSafe(c.shirt_number) + ' · ' : ''}${rtlSafe(c.player_name)}</strong>
+          <p>${rtlSafe(c.team_name || '')} · ${n} vote${n === 1 ? '' : 's'} (${pct}%)</p>
+          <div style="height:10px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:var(--rtl-theme-accent,#D4AF37)"></div>
+          </div>
+          ${paid ? '' : `<button type="button" style="min-height:48px;margin-top:10px"
+            ${already ? 'disabled' : ''}
+            onclick="rtlCastFanVote('${m.vote_match_id}','${c.candidate_type}','${c.player_id}',this)">
+            ${already ? 'Vote recorded ✓' : 'Vote for ' + rtlSafe(c.player_name)}</button>`}
+        </div>`;
+      }).join('') : '<p>Players for this match will appear here once both squads are confirmed.</p>';
+      return `<article class="card" style="margin:14px 0" data-vote-match="${m.vote_match_id}">
+        <span class="status">${rtlSafe(m.competition_name || 'RTL')}</span>
+        <h3>${rtlSafe(m.home_team || 'Home')} vs ${rtlSafe(m.away_team || 'Away')}</h3>
+        <p>${rtlSafe(kickoff)} · ${total} vote${total === 1 ? '' : 's'} so far · One vote per device</p>
+        ${paid ? `<p>Paid voting (${rtlSafe(m.price_amount)} ${rtlSafe(m.currency)}) — please contact RTL to vote in this match.</p>` : ''}
+        ${already && !paid ? '<p><strong>Thank you — your vote is recorded.</strong></p>' : ''}
+        ${rows}
+        <p class="rtl-fan-vote-feedback" role="status" aria-live="polite"></p>
+      </article>`;
+    }).join('');
+  } catch(e) {
+    console.error('RTL fan vote load failed', e);
+    if (!rtlFanVoteSignature) {
+      box.innerHTML = '<div class="placeholder">Voting is temporarily unavailable. Please refresh the page.</div>';
+    }
+  }
+}
+async function rtlCastFanVote(voteMatchId, candidateType, playerId, btn){
+  const card = btn.closest('[data-vote-match]');
+  const feedback = card ? card.querySelector('.rtl-fan-vote-feedback') : null;
+  if (card) card.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  if (feedback) feedback.textContent = 'Recording your vote…';
+  try {
+    const r = await fetch(`${RTL_DATA_URL}/rest/v1/rpc/rtl_submit_anonymous_fan_vote`, {
+      method: 'POST',
+      headers: {...rtlHeaders, 'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        p_vote_match_id: voteMatchId,
+        p_candidate_type: candidateType,
+        p_player_id: playerId,
+        p_device_token: rtlFanVoteDeviceToken()
+      })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.message || 'Your vote could not be recorded. Please try again.');
+    rtlFanVoteMarkVoted(voteMatchId);
+    rtlFanVoteSignature = '';
+    await rtlLoadFanVote();
+  } catch(e) {
+    if (/already been recorded/i.test(e.message)) rtlFanVoteMarkVoted(voteMatchId);
+    if (feedback) feedback.textContent = e.message;
+    rtlFanVoteSignature = '';
+    setTimeout(rtlLoadFanVote, 1200);
+  }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  rtlLoadFanVote();
+  setInterval(() => { if (!document.hidden) rtlLoadFanVote(); }, 10000);
+});
+
 // Fan vote administration. Uses the existing rtl_fan_vote_matches migration tables.
 async function rtlLoadVoteManager(){
   const box=document.getElementById('rtl-vote-manager-list'),feedback=document.getElementById('rtl-vote-manager-feedback');
   if(!box)return; box.innerHTML=''; if(feedback)feedback.textContent='Loading voting matches...';
   try{
-    const configs=await rtlRequest('rtl_fan_vote_matches','?select=id,league_fixture_id,hosted_fixture_id,voting_mode,price_amount,currency,is_enabled,manually_closed_at&order=created_at.desc');
-    if(!configs.length){box.innerHTML='<div class="card">No voting matches exist yet. Create or refresh a fixture, then reload this section.</div>';if(feedback)feedback.textContent='Voting database is connected. No fixture voting records were found.';return;}
-    const leagueIds=configs.map(x=>x.league_fixture_id).filter(Boolean),hostedIds=configs.map(x=>x.hosted_fixture_id).filter(Boolean);
-    const [league,hosted]=await Promise.all([
-      leagueIds.length?rtlRequest('rtl_fixtures',`?select=id,match_date,kick_off,status,home_entry_id,away_entry_id&id=in.(${leagueIds.join(',')})`):Promise.resolve([]),
-      hostedIds.length?rtlRequest('rtl_hosted_tournament_fixtures',`?select=id,match_date,kick_off,status,home_team_id,away_team_id&id=in.(${hostedIds.join(',')})`):Promise.resolve([])
+    const configs=await rtlRequest('rtl_fan_vote_matches','?select=id,league_fixture_id,hosted_fixture_id,modern_fixture_id,voting_mode,price_amount,currency,is_enabled,manually_closed_at&order=created_at.desc');
+    if(!configs.length){box.innerHTML='<div class="card">No voting matches exist yet. Create a fixture, then reload this section.</div>';if(feedback)feedback.textContent='Voting database is connected. No fixture voting records were found.';return;}
+    const modernIds=configs.map(x=>x.modern_fixture_id).filter(Boolean),hostedIds=configs.map(x=>x.hosted_fixture_id).filter(Boolean);
+    const [modern,hosted,teams,competitions]=await Promise.all([
+      modernIds.length?rtlRequest('rtl_fixtures',`?select=id,kickoff_at,status,home_team_id,away_team_id,competition_id&id=in.(${modernIds.join(',')})`):Promise.resolve([]),
+      hostedIds.length?rtlRequest('rtl_hosted_tournament_fixtures',`?select=id,match_date,kick_off,status&id=in.(${hostedIds.join(',')})`):Promise.resolve([]),
+      rtlRequest('rtl_teams','?select=id,display_name'),
+      rtlRequest('rtl_competitions','?select=id,name')
     ]);
-    const fixtureMap=new Map([...league.map(f=>[f.id,{...f,source:'League fixture'}]),...hosted.map(f=>[f.id,{...f,source:'Hosted tournament'}])]);
-    box.innerHTML=configs.map(c=>{const f=fixtureMap.get(c.league_fixture_id||c.hosted_fixture_id)||{};const date=[f.match_date,f.kick_off].filter(Boolean).join(' · ');const closed=!!c.manually_closed_at;return `<article class="card" style="margin:12px 0"><strong>${rtlSafe(f.source||'Match voting')}</strong><p>${rtlSafe(date||'Fixture date unavailable')} · ${rtlSafe(f.status||'Status unavailable')}</p><p>Voting: <strong>${c.is_enabled&&!closed?'Enabled':'Closed'}</strong>${closed?' · Manually closed':''}</p><label for="rtl-vote-mode-${c.id}">Voting mode</label><select id="rtl-vote-mode-${c.id}"><option value="free" ${c.voting_mode==='free'?'selected':''}>Free</option><option value="paid" ${c.voting_mode==='paid'?'selected':''}>Paid</option></select><label for="rtl-vote-price-${c.id}">Price</label><input id="rtl-vote-price-${c.id}" type="number" min="0" step="0.01" value="${Number(c.price_amount||0)}"><label for="rtl-vote-currency-${c.id}">Currency</label><select id="rtl-vote-currency-${c.id}">${['GMD','EUR','USD','GBP','CHF'].map(v=>`<option value="${v}" ${c.currency===v?'selected':''}>${v}</option>`).join('')}</select><button type="button" onclick="rtlSaveVoteSettings('${c.id}',true)">Save and Open Voting</button> <button type="button" onclick="rtlSaveVoteSettings('${c.id}',false)">Close Voting</button></article>`;}).join('');
-    if(feedback)feedback.textContent=`${configs.length} match voting record(s) loaded.`;
-  }catch(e){console.error('RTL vote manager load failed',e);box.innerHTML='<div class="card"><strong>Voting database is not ready.</strong><p>Check that rtl_fans_live_vote_foundation.sql has been run on the RTL production database. Existing fixture and player data remain unchanged.</p></div>';if(feedback)feedback.textContent='Unable to load voting matches: '+e.message;}
+    const teamMap=new Map(teams.map(t=>[t.id,t.display_name])),compMap=new Map(competitions.map(c=>[c.id,c.name]));
+    const fixtureMap=new Map([
+      ...modern.map(f=>[f.id,{label:`${compMap.get(f.competition_id)||'RTL'} · ${teamMap.get(f.home_team_id)||'Home'} vs ${teamMap.get(f.away_team_id)||'Away'}`,date:f.kickoff_at?new Date(f.kickoff_at).toLocaleString():'',status:f.status}]),
+      ...hosted.map(f=>[f.id,{label:'Hosted tournament',date:[f.match_date,f.kick_off].filter(Boolean).join(' · '),status:f.status}])
+    ]);
+    box.innerHTML=configs.map(c=>{const f=fixtureMap.get(c.modern_fixture_id||c.hosted_fixture_id||c.league_fixture_id)||{label:'Match voting'};const closed=!!c.manually_closed_at;return `<article class="card" style="margin:12px 0"><strong>${rtlSafe(f.label)}</strong><p>${rtlSafe(f.date||'Fixture date unavailable')} · ${rtlSafe(f.status||'Status unavailable')}</p><p>Voting: <strong>${c.is_enabled&&!closed?'Enabled':'Closed'}</strong>${closed?' · Manually closed':''}</p><label for="rtl-vote-mode-${c.id}">Voting mode</label><select id="rtl-vote-mode-${c.id}"><option value="free" ${c.voting_mode==='free'?'selected':''}>Free</option><option value="paid" ${c.voting_mode==='paid'?'selected':''}>Paid</option></select><label for="rtl-vote-price-${c.id}">Price</label><input id="rtl-vote-price-${c.id}" type="number" min="0" step="0.01" value="${Number(c.price_amount||0)}"><label for="rtl-vote-currency-${c.id}">Currency</label><select id="rtl-vote-currency-${c.id}">${['GMD','EUR','USD','GBP','CHF'].map(v=>`<option value="${v}" ${c.currency===v?'selected':''}>${v}</option>`).join('')}</select><button type="button" onclick="rtlSaveVoteSettings('${c.id}',true)">Save and Open Voting</button> <button type="button" onclick="rtlSaveVoteSettings('${c.id}',false)">Close Voting</button></article>`;}).join('');
+    if(feedback)feedback.textContent=`${configs.length} match voting record(s) loaded. Open voting only when both squads have approved players.`;
+  }catch(e){console.error('RTL vote manager load failed',e);box.innerHTML='<div class="card"><strong>Voting database is not ready.</strong><p>Apply migration 202612270014_rtl_fan_vote_modern_fix.sql on the RTL database, then reload. Existing votes are preserved.</p></div>';if(feedback)feedback.textContent='Unable to load voting matches: '+e.message;}
 }
 async function rtlSaveVoteSettings(id,open){
   const feedback=document.getElementById('rtl-vote-manager-feedback');
@@ -6708,6 +6905,40 @@ if(qp) setTimeout(function(){ rtlOpenPlayerProfile(qp); }, 600);
   var yes=document.getElementById('rtl-consent-yes'), no=document.getElementById('rtl-consent-no');
   if(yes) yes.addEventListener('click',function(){try{localStorage.setItem(KEY,'yes');}catch(e){} if(banner)banner.hidden=true; recordVisit();});
   if(no) no.addEventListener('click',function(){try{localStorage.setItem(KEY,'no');}catch(e){} if(banner)banner.hidden=true;});
+})();
+</script>
+
+<nav class="rtl-mobile-dock" aria-label="RTL mobile navigation">
+  <a href="#home" data-dock="home" class="active"><span>⌂</span>Home</a>
+  <a href="#live" data-dock="live"><span>●</span>Live</a>
+  <a href="#fixtures" data-dock="fixtures"><span>⚽</span>Matches</a>
+  <a href="#rtl-newsroom" data-dock="rtl-newsroom"><span>📰</span>News</a>
+  <a href="#public-academy-registration" data-dock="public-academy-registration"><span>📝</span>Register</a>
+</nav>
+<script>
+(function(){
+  function clean(id){var el=document.getElementById(id);if(!el)return '';return (el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();}
+  function set(id,text){var el=document.getElementById(id);if(el&&text)el.textContent=text.length>150?text.slice(0,147)+'…':text;}
+  function refresh(){
+    var live=clean('live-match-list');
+    set('rtl-premium-live-summary',live||'No live match information published yet.');
+    var fixtures=clean('fixture-list');
+    set('rtl-premium-fixture-summary',fixtures||'Published fixtures will appear here.');
+    var results=clean('results-list'), table=clean('standings-list');
+    set('rtl-premium-result-summary',results&&!/loading/i.test(results)?results:(table||'Published results and standings will appear here.'));
+  }
+  refresh();setInterval(refresh,5000);
+  ['live-match-list','fixture-list','results-list','standings-list'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&window.MutationObserver)new MutationObserver(refresh).observe(el,{childList:true,subtree:true,characterData:true});
+  });
+  var links=[].slice.call(document.querySelectorAll('.rtl-mobile-dock a'));
+  function activate(id){links.forEach(function(a){a.classList.toggle('active',a.dataset.dock===id);});}
+  links.forEach(function(a){a.addEventListener('click',function(){activate(a.dataset.dock);});});
+  if(window.IntersectionObserver){
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)activate(e.target.id);});},{rootMargin:'-35% 0px -55% 0px'});
+    ['home','live','fixtures','rtl-newsroom','public-academy-registration'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});
+  }
 })();
 </script>
 </body>
