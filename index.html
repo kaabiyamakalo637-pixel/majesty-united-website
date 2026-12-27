@@ -1,5 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d71920">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Majesty United Football Academy | The Royal Lions</title>
 <meta name="description" content="Majesty United Football Academy — The Royal Lions of Sandy Kunda, Upper River Region, The Gambia. Developing Talent. Building Character. Fixtures, results, players, academy news and how to join.">
 <meta name="keywords" content="Majesty United, Majesty United Football Academy, Royal Lions, Sandy Kunda, Upper River Region, URR, Gambia football academy, youth football Gambia">
@@ -194,7 +197,15 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
 .teamplayer{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .leaguebox{margin-top:30px}.leaguebox .minitable{min-width:560px}.formchips{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.fchip{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}.fchip.W{background:#1d9e4b}.fchip.D{background:#c99700}.fchip.L{background:var(--red)}.minitable{width:100%;border-collapse:collapse;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.07);overflow:hidden}.minitable th,.minitable td{padding:11px 8px;text-align:center;border-bottom:1px solid #eee}.minitable th{background:#0b0b0d;color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:.08em}.minitable td:first-child,.minitable th:first-child{text-align:left;font-weight:900;padding-left:16px}
 .compfilter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.compfilter.tablefilter{margin:4px 0 12px}.compchip{appearance:none;border:2px solid #ddd;background:#fff;color:#222;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:13px;line-height:1}.compchip:hover{border-color:var(--red)}.compchip.on{background:#0b0b0d;color:#fff;border-color:#0b0b0d}.compbadge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;margin-bottom:7px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;line-height:1}.compbadge.friendly{background:#e7f6ec;color:#137a3f}.compbadge.league{background:#fde8e9;color:#b3121b}.compbadge.nawetan{background:#fff3cf;color:#8a6400}.compbadge.tournament{background:#e8efff;color:#174ea6}.compbadge.custom{background:#f0e8ff;color:#5b2ea6}.compempty{color:#666;background:#fff;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.07);margin-bottom:12px}.compcustom{display:none}
+.result[role=button]{cursor:pointer}.result[role=button]:hover{outline:2px solid var(--gold)}
+.calbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.calbtns button,.calbtns a{border:2px solid #111;background:#fff;color:#111;border-radius:999px;padding:7px 12px;font-weight:900;font-size:12px;cursor:pointer;text-decoration:none}
+.mrscore{font-size:56px;line-height:1;text-align:center;margin:14px 0}.mrphotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.mrphotos img{width:100%;height:110px;object-fit:cover;object-position:center top;cursor:pointer}
+.offlinebar{display:none;background:#111;color:#fff;text-align:center;padding:9px 14px;font-weight:800;font-size:13px}.offlinebar.on{display:block}
+.vbars14{display:flex;align-items:flex-end;gap:4px;min-height:150px;overflow-x:auto;padding-top:8px}.vbars14 .vbar{flex:1 0 34px}
+.typebadge{display:inline-block;background:#111;color:var(--gold);border-radius:999px;padding:3px 9px;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.exportgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.exportgrid button{padding:13px;border:0;background:#111;color:#fff;font-weight:900;cursor:pointer}
 </style><script>try{var _t=JSON.parse(localStorage.getItem("mufa_theme_vars")||"null");if(_t)for(var k in _t)document.documentElement.style.setProperty(k,_t[k]);}catch(e){}</script></head><body>
+<div class="offlinebar" id="offlineBar">You are offline — showing the saved Majesty United site.</div>
 <div class="utility"><div class="in"><span><b>The Royal Lions</b> · Sandy Kunda, URR</span><span>Est. 2023 · The Gambia</span><span>200+ Members</span></div></div>
 <header><div class="hin">
 <img loading="lazy" decoding="async" class="crest" data-img="logo" alt="Majesty United crest">
@@ -238,9 +249,9 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
  <div class="compfilter" aria-label="Competition filter"><button type="button" class="compchip on" data-comp-filter="All" onclick="setCompFilter('All')">All</button><button type="button" class="compchip" data-comp-filter="Friendly" onclick="setCompFilter('Friendly')">Friendly</button><button type="button" class="compchip" data-comp-filter="League" onclick="setCompFilter('League')">League</button><button type="button" class="compchip" data-comp-filter="Nawetan" onclick="setCompFilter('Nawetan')">Nawetan</button><button type="button" class="compchip" data-comp-filter="Tournament" onclick="setCompFilter('Tournament')">Tournament</button></div>
  <div class="leaguebox" style="margin-top:6px;margin-bottom:30px"><div class="kicker" style="color:var(--red)">Form &amp; Table</div><h2 class="title cond">League Table</h2><div id="formGuide"><div class="kicker" style="color:var(--red)">Last 5</div><div class="formchips"><span class="fchip L" title="Huskers FA vs Majesty United 0:1">L</span><span class="fchip D" title="Young Ballers FA vs Majesty United 1:1">D</span><span class="fchip W" title="Sonko Kolong vs Majesty United 3:2">W</span></div><div style="overflow-x:auto"><table class="minitable"><thead><tr><th>Team</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>GF</th><th>GA</th><th>GD</th><th>Points</th></tr></thead><tbody><tr><td>Majesty United</td><td>3</td><td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>0</td><td><b>4</b></td></tr></tbody></table></div><p style="color:#666;margin-top:10px;font-size:13px">Form and table update automatically from published results.</p></div></div>
  <div id="adminResults"></div><div id="staticResults">
- <div class="result win" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">27 Dec · Full-Time · Win</div><h3>Sonko Kolong vs Majesty United</h3><p style="color:#666">Rasidou ⚽ · Musa Kandeh ⚽⚽</p></div><div class="sc cond">2:3</div></div>
- <div class="result draw" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">26 Dec · Full-Time · Draw</div><h3>Young Ballers FA vs Majesty United</h3><p style="color:#666">LK Lower Basic School</p></div><div class="sc cond">1:1</div></div>
- <div class="result loss" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">25 Dec · Full-Time</div><h3>Huskers FA vs Majesty United</h3><p style="color:#666">Half-time 0:0 · Latri Kunda Sabiji</p></div><div class="sc cond">1:0</div></div>
+ <div class="result win" role="button" tabindex="0" data-competition="Friendly" onclick="openMatchReport(0)"><div><span class="compbadge friendly">Friendly</span><div class="tag">27 Dec · Full-Time · Win</div><h3>Sonko Kolong vs Majesty United</h3><p style="color:#666">Rasidou ⚽ · Musa Kandeh ⚽⚽</p></div><div class="sc cond">2:3</div></div>
+ <div class="result draw" role="button" tabindex="0" data-competition="Friendly" onclick="openMatchReport(1)"><div><span class="compbadge friendly">Friendly</span><div class="tag">26 Dec · Full-Time · Draw</div><h3>Young Ballers FA vs Majesty United</h3><p style="color:#666">LK Lower Basic School</p></div><div class="sc cond">1:1</div></div>
+ <div class="result loss" role="button" tabindex="0" data-competition="Friendly" onclick="openMatchReport(2)"><div><span class="compbadge friendly">Friendly</span><div class="tag">25 Dec · Full-Time</div><h3>Huskers FA vs Majesty United</h3><p style="color:#666">Half-time 0:0 · Latri Kunda Sabiji</p></div><div class="sc cond">1:0</div></div>
  </div><p class="compempty" id="compEmptyResults" style="display:none">No results in this competition yet.</p>
  <h2 class="title cond" style="margin-top:28px">Coming <span>Up</span></h2>
  <div id="publicFixtures"><div class="result" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">Mon 28 Dec · 8:00 AM</div><h3>Munta K FA vs Majesty United</h3><p style="color:#666">East Park</p></div></div>
@@ -294,16 +305,27 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
  <div class="grid g3">
   <article class="card"><div class="bd"><div class="tag">Majesty United Foundation</div><h3>Opportunity should reach everyone</h3><p>Football equipment, school supplies, medical &amp; mobility support, grassroots tournaments.</p></div></article>
   <article class="card"><div class="bd"><div class="tag">Support The Boys</div><h3>Help Our Boys Be Seen</h3><p>Filming equipment so our players can be seen by scouts. Every contribution counts.</p><p style="margin-top:12px"><a class="btn" href="https://gofund.me/3ed9e00ac" target="_blank" rel="noopener">Donate on GoFundMe</a></p></div></article>
-  <article class="card"><div class="bd"><div class="tag">Join / Partner</div><h3>Be part of the Lions</h3><p>Academy enquiries, partnerships and sponsorship — message us and join the Royal Lions family.</p><p style="margin-top:12px"><a class="btn gold" id="waJoinBtn" href="https://facebook.com/100095469210251" target="_blank" rel="noopener">WhatsApp Us</a></p></div></article>
+  <article class="card"><div class="bd"><div class="tag">Join / Partner</div><h3>Be part of the Lions</h3><p>Academy enquiries, partnerships and sponsorship — message us and join the Royal Lions family.</p><p style="margin-top:12px"><a class="btn gold" id="waJoinBtn" data-wa="join" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%2C%20I%20want%20to%20join%20%2F%20partner%20with%20the%20Royal%20Lions." target="_blank" rel="noopener">WhatsApp Us</a></p></div></article>
  </div>
  <div style="margin-top:30px"><div class="kicker" style="color:var(--red)">Gallery</div><h2 class="title cond">Lions In <span>Pictures</span></h2>
  <div class="galgrid" id="publicGallery"><p style="color:#666">Photos coming soon — matchday and photoshoot pictures will appear here.</p></div></div>
  <div style="margin-top:30px"><div class="kicker" style="color:var(--red)">Partner With Us</div><h2 class="title cond">Sponsor <span>Packages</span></h2>
  <div class="pkggrid">
-  <div class="pkg"><div class="tag" style="color:var(--gold)">Kit Sponsor</div><h3 class="cond">Kit Sponsor</h3><p>Your brand on the Royal Lions kit, team photos and matchday posts across our channels.</p><div class="price" data-pkg="kit">On request</div><a class="btn gold" href="https://facebook.com/100095469210251" target="_blank" rel="noopener">Contact Us</a></div>
-  <div class="pkg"><div class="tag" style="color:var(--gold)">Matchday Sponsor</div><h3 class="cond">Matchday Sponsor</h3><p>Your brand on matchday flyers, results posts and shout-outs on game days.</p><div class="price" data-pkg="matchday">On request</div><a class="btn gold" href="https://facebook.com/100095469210251" target="_blank" rel="noopener">Contact Us</a></div>
-  <div class="pkg"><div class="tag" style="color:var(--gold)">Academy Partner</div><h3 class="cond">Academy Partner</h3><p>Support training, equipment and player development for 200+ young Lions all season.</p><div class="price" data-pkg="partner">On request</div><a class="btn gold" href="https://facebook.com/100095469210251" target="_blank" rel="noopener">Contact Us</a></div>
+  <div class="pkg"><div class="tag" style="color:var(--gold)">Kit Sponsor</div><h3 class="cond">Kit Sponsor</h3><p>Your brand on the Royal Lions kit, team photos and matchday posts across our channels.</p><div class="price" data-pkg="kit">On request</div><a class="btn gold" data-wa="sponsor" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%2C%20I%20am%20interested%20in%20sponsoring%20the%20Royal%20Lions." target="_blank" rel="noopener">Contact Us</a></div>
+  <div class="pkg"><div class="tag" style="color:var(--gold)">Matchday Sponsor</div><h3 class="cond">Matchday Sponsor</h3><p>Your brand on matchday flyers, results posts and shout-outs on game days.</p><div class="price" data-pkg="matchday">On request</div><a class="btn gold" data-wa="sponsor" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%2C%20I%20am%20interested%20in%20sponsoring%20the%20Royal%20Lions." target="_blank" rel="noopener">Contact Us</a></div>
+  <div class="pkg"><div class="tag" style="color:var(--gold)">Academy Partner</div><h3 class="cond">Academy Partner</h3><p>Support training, equipment and player development for 200+ young Lions all season.</p><div class="price" data-pkg="partner">On request</div><a class="btn gold" data-wa="sponsor" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%2C%20I%20am%20interested%20in%20sponsoring%20the%20Royal%20Lions." target="_blank" rel="noopener">Contact Us</a></div>
  </div></div>
+  <form class="admin" style="margin-top:22px" onsubmit="return submitSponsor(event)"><h3>Sponsor Enquiry</h3>
+   <div class="formgrid">
+    <div><label>Company / Organisation</label><input id="spCompany" placeholder="Company name" required></div>
+    <div><label>Contact Person</label><input id="spContact" placeholder="Your name" required></div>
+    <div><label>Phone / WhatsApp</label><input id="spPhone" type="tel" placeholder="+220 ..."></div>
+    <div><label>Email</label><input id="spEmail" type="email" placeholder="you@company.com"></div>
+    <div><label>Package Interest</label><select id="spPackage"><option>Kit Sponsor</option><option>Matchday Sponsor</option><option>Academy Partner</option><option>Other / Not Sure</option></select></div>
+   </div>
+   <label>Message</label><textarea id="spMessage" rows="3" placeholder="Tell us how you would like to support the Royal Lions..."></textarea>
+   <p style="margin-top:14px"><button class="btn gold" type="submit">Send Sponsor Enquiry</button></p>
+   <p id="spMsg" style="margin-top:12px;color:#555;font-weight:700"></p></form>
  <div class="sponsors" style="margin-top:22px">Official Partners<div class="row" data-sponsors><span>Your Brand Here</span><span>Partner</span><span>Sponsor</span></div></div>
 </div></section>
 
@@ -365,7 +387,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
      <div class="ovcard"><small>Today</small><b id="visit-today">–</b><p>All visitors</p></div>
      <div class="ovcard"><small>Total</small><b id="visit-total">–</b><p>Since counting started</p></div>
     </div>
-    <div class="admcard"><h3>Last 7 Days</h3><div class="vbars" id="vBars"></div></div>
+    <div class="admcard"><h3>Last 14 Days</h3><div class="vbars vbars14" id="vBars"></div><p style="color:#666;margin-top:10px" id="visitSummary"></p></div>
    </div>
     <div class="admpanel" id="adm-players">
      <div class="pstats">
@@ -471,13 +493,21 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
      <div class="themes" id="themeGrid"></div>
      <p style="margin-top:16px"><button class="btn ghost" style="color:#111;border-color:#111" onclick="applyTheme('majesty')">Reset to Majesty Red</button></p></div>
     <div class="admcard"><h3>💬 WhatsApp &amp; Sponsor Prices</h3>
-     <p style="color:#555;margin:6px 0 10px;line-height:1.5">Saved on this device for now. Add the club WhatsApp number (with country code, e.g. +220...) and the floating WhatsApp button will use it. Until then it opens the Facebook page.</p>
+     <p style="color:#555;margin:6px 0 10px;line-height:1.5">WhatsApp number saves to Supabase for all visitors when you are logged in. Sponsor prices stay on this device for now.</p>
      <form class="admin" style="box-shadow:none;padding:0;margin:0" onsubmit="return saveLocalSettings(event)">
-      <label>WhatsApp Number</label><input id="setWa" type="tel" placeholder="+220 ...">
+      <label>WhatsApp Number</label><input id="setWa" type="tel" placeholder="+491781273801">
       <label>Kit Sponsor Price</label><input id="setPkgKit" placeholder="On request">
       <label>Matchday Sponsor Price</label><input id="setPkgMatchday" placeholder="On request">
       <label>Academy Partner Price</label><input id="setPkgPartner" placeholder="On request">
       <p style="margin-top:14px"><button class="btn" type="submit">Save Settings</button></p></form></div>
+    <div class="admcard"><h3>⬇️ Backup / Export CSV</h3><p style="color:#555;margin:6px 0 14px;line-height:1.5">Download club records as CSV files. Keep backups safe — they contain private player and fee information.</p>
+     <div class="exportgrid">
+      <button type="button" onclick="exportCsv('players')">Players CSV</button>
+      <button type="button" onclick="exportCsv('fees')">Fees CSV</button>
+      <button type="button" onclick="exportCsv('attendance')">Attendance CSV</button>
+      <button type="button" onclick="exportCsv('applications')">Applications CSV</button>
+      <button type="button" onclick="exportCsv('matches')">Matches CSV</button>
+     </div></div>
     <div class="admcard"><h3>Account</h3><p style="color:#555;margin:8px 0 14px" id="settingsWho"></p>
      <p><button class="btn" onclick="sbLogout()">Log Out</button></p></div>
     <div class="admcard"><h3>Club Links</h3><div class="quick" style="grid-template-columns:repeat(2,1fr)">
@@ -490,8 +520,9 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
  <p class="note" style="margin-top:16px"><b>Secure admin:</b> Log in with your Supabase Auth email and password. Results, headlines and visitor counts are stored in Supabase and visible to all visitors. First time? Tap <b>Create Account</b>, then confirm your email if asked, then log in.</p>
 </div></section>
 
-<a class="wafloat" id="waFloat" href="https://facebook.com/100095469210251" target="_blank" rel="noopener">💬 WhatsApp</a>
+<a class="wafloat" id="waFloat" data-wa="chat" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%21" target="_blank" rel="noopener">💬 WhatsApp</a>
 <div class="modalwrap" id="teamModal" onclick="if(event.target===this)closeTeam()"><div class="modalcard" id="teamModalCard"></div></div>
+<div class="modalwrap" id="matchModal" onclick="if(event.target===this)closeMatchReport()"><div class="modalcard" id="matchModalCard"></div></div>
 <div class="modalwrap" id="playerModal" onclick="if(event.target===this)closePlayer()"><div class="modalcard" id="playerModalCard"></div></div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
  <div class="lb-stage" id="lbStage">
@@ -530,31 +561,87 @@ cd();setInterval(cd,1000);
 const SB_URL='https://zmmmcbydniltjiocfdkx.supabase.co';
 const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InptbW1jYnlkbmlsdGppb2NmZGt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxMTY4NTEsImV4cCI6MjExMDY5Mjg1MX0.1cYTnmFGQn4wdEC1fDVxHHSbKomQXIB-9txbpVhxMlk';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function sbToken(){return sessionStorage.getItem('mufa_token')||'';}
-async function sbFetch(path,opts){
- opts=opts||{};const headers=Object.assign({'apikey':SB_ANON,'Content-Type':'application/json'},opts.headers||{});
+function sbToken(){try{return localStorage.getItem('mufa_token')||sessionStorage.getItem('mufa_token')||'';}catch(e){return '';}}
+function sbRefreshToken(){try{return localStorage.getItem('mufa_refresh_token')||'';}catch(e){return '';}}
+function sbEmail(){try{return localStorage.getItem('mufa_email')||sessionStorage.getItem('mufa_email')||'';}catch(e){return '';}}
+let _refreshPromise=null,_refreshTimer=null;
+function jwtExp(token){try{const part=String(token||'').split('.')[1];if(!part)return 0;
+ const json=atob(part.replace(/-/g,'+').replace(/_/g,'/'));return (JSON.parse(json).exp||0)*1000;}catch(e){return 0;}}
+function scheduleTokenRefresh(){
+ if(_refreshTimer)clearTimeout(_refreshTimer);
+ const exp=jwtExp(sbToken());if(!exp||!sbRefreshToken())return;
+ const delay=Math.max(5000,exp-Date.now()-60000);
+ _refreshTimer=setTimeout(function(){refreshSession().catch(function(){});},Math.min(delay,2147483647));}
+function saveSession(d,email){
+ if(!d||!d.access_token)return;
+ try{localStorage.setItem('mufa_token',d.access_token);
+  if(d.refresh_token)localStorage.setItem('mufa_refresh_token',d.refresh_token);
+  const em=(d.user&&d.user.email)||email||sbEmail();
+  if(em)localStorage.setItem('mufa_email',em);
+  localStorage.setItem('mufa_expires_at',String(d.expires_at?d.expires_at*1000:jwtExp(d.access_token)));
+  sessionStorage.removeItem('mufa_token');sessionStorage.removeItem('mufa_email');}catch(e){}
+ scheduleTokenRefresh();}
+function clearSession(msg){
+ try{localStorage.removeItem('mufa_token');localStorage.removeItem('mufa_refresh_token');
+  localStorage.removeItem('mufa_email');localStorage.removeItem('mufa_expires_at');
+  sessionStorage.removeItem('mufa_token');sessionStorage.removeItem('mufa_email');}catch(e){}
+ if(_refreshTimer)clearTimeout(_refreshTimer);
+ const panel=document.getElementById('adminPanel'),gate=document.getElementById('loginGate');
+ if(panel)panel.style.display='none';if(gate)gate.style.display='block';
+ if(msg)setMsg('authMsg',msg);}
+async function refreshSession(){
+ if(_refreshPromise)return _refreshPromise;
+ const rt=sbRefreshToken();
+ if(!rt){clearSession('Session expired. Please log in again.');throw new Error('Session expired. Please log in again.');}
+ _refreshPromise=(async function(){
+  const res=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{
+   method:'POST',headers:{'apikey':SB_ANON,'Content-Type':'application/json'},
+   body:JSON.stringify({refresh_token:rt})});
+  const text=await res.text();let d=null;try{d=text?JSON.parse(text):null;}catch(e){}
+  if(!res.ok||!d||!d.access_token){
+   clearSession('Session expired. Please log in again.');
+   throw new Error('Session expired. Please log in again.');}
+  saveSession(d);return d.access_token;})();
+ try{return await _refreshPromise;}finally{_refreshPromise=null;}}
+async function ensureFreshToken(){
+ const exp=jwtExp(sbToken());
+ if(sbRefreshToken()&&(!sbToken()||(exp&&exp-Date.now()<60000)))await refreshSession();
+ return sbToken();}
+async function sbFetch(path,opts,retried){
+ opts=opts||{};let headers=Object.assign({'apikey':SB_ANON,'Content-Type':'application/json'},opts.headers||{});
+ const isAuth=/^\/auth\/v1\//.test(path);
+ const authed=!!headers.Authorization&&!isAuth;
+ if(authed&&!retried){await ensureFreshToken();headers.Authorization='Bearer '+sbToken();}
  const res=await fetch(SB_URL+path,Object.assign({},opts,{headers:headers}));
  const text=await res.text();let data=null;try{data=text?JSON.parse(text):null;}catch(e){}
- if(!res.ok)throw new Error((data&&(data.message||data.msg||data.error_description||data.error))||('Request failed ('+res.status+')'));
- return data;
-}
+ if(!res.ok){
+  const msg=(data&&(data.message||data.msg||data.error_description||data.error))||('Request failed ('+res.status+')');
+  if(authed&&!retried&&(res.status===401||/jwt expired|invalid jwt|token.*expired/i.test(msg))){
+   await refreshSession();
+   const retryOpts=Object.assign({},opts,{headers:Object.assign({},opts.headers||{},{Authorization:'Bearer '+sbToken()})});
+   return sbFetch(path,retryOpts,true);}
+  throw new Error(msg);}
+ return data;}
 function authHeaders(){return {'Authorization':'Bearer '+sbToken()};}
 function setMsg(id,msg){const e=document.getElementById(id);if(e)e.textContent=msg;}
 async function sbLogin(e){e.preventDefault();setMsg('authMsg','Logging in...');
  try{const d=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:aEmail.value.trim(),password:aPass.value})});
-  sessionStorage.setItem('mufa_token',d.access_token);sessionStorage.setItem('mufa_email',(d.user&&d.user.email)||aEmail.value.trim());
+  saveSession(d,aEmail.value.trim());
   showAdmin();setMsg('adminMsg','Logged in.');loadVisitors();
  }catch(err){setMsg('authMsg','Login failed: '+err.message);}return false;}
 async function sbSignup(){if(!aEmail.value||!aPass.value){setMsg('authMsg','Enter email and password first, then tap Create Account.');return;}
  setMsg('authMsg','Creating account...');
  try{const d=await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:aEmail.value.trim(),password:aPass.value})});
-  if(d&&d.access_token){sessionStorage.setItem('mufa_token',d.access_token);sessionStorage.setItem('mufa_email',aEmail.value.trim());showAdmin();loadVisitors();}
+  if(d&&d.access_token){saveSession(d,aEmail.value.trim());showAdmin();loadVisitors();}
   else setMsg('authMsg','Account created. Check your email to confirm, then log in.');
  }catch(err){setMsg('authMsg','Sign-up failed: '+err.message);}}
-function sbLogout(){sessionStorage.removeItem('mufa_token');sessionStorage.removeItem('mufa_email');
- document.getElementById('adminPanel').style.display='none';document.getElementById('loginGate').style.display='block';setMsg('authMsg','Logged out.');}
+function sbLogout(){clearSession('Logged out.');}
 function showAdmin(){document.getElementById('loginGate').style.display='none';document.getElementById('adminPanel').style.display='block';
- const who=document.getElementById('adminWho');if(who)who.textContent='Logged in as '+(sessionStorage.getItem('mufa_email')||'admin');}
+ const who=document.getElementById('adminWho');if(who)who.textContent='Logged in as '+(sbEmail()||'admin');}
+async function restoreSession(){
+ if(!sbToken()&&!sbRefreshToken())return;
+ try{await ensureFreshToken();if(sbToken())showAdmin();}
+ catch(e){/* login screen already shown cleanly */}}
 async function loadVisitors(){if(!sbToken())return;
  try{const rows=await sbFetch('/rest/v1/visits?select=visit_date&limit=10000',{headers:authHeaders()});
   const today=new Date().toISOString().slice(0,10);
@@ -631,7 +718,7 @@ function renderMatches(rows){
  window._matchRows=rows;
  if(window.renderFormGuide)window.renderFormGuide(rows);
  var filtered=rows.filter(compInFilter);
- document.getElementById('adminResults').innerHTML=filtered.length?filtered.map(x=>'<div class="result'+resultClass(x.score,x.title)+'"><div>'+compBadge(x)+'<div class="tag">'+esc(x.match_date||'')+' · Full-Time</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.note||'')+'</p></div><div class="sc cond">'+esc(x.score||'')+'</div></div>').join('')
+ document.getElementById('adminResults').innerHTML=filtered.length?filtered.map(x=>'<div class="result'+resultClass(x.score,x.title)+'" role="button" tabindex="0" onclick="openMatchReport('+rows.indexOf(x)+')" onkeydown="if(event.key===\'Enter\')openMatchReport('+rows.indexOf(x)+')"><div>'+compBadge(x)+'<div class="tag">'+esc(x.match_date||'')+' · Full-Time</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.note||'')+'</p></div><div class="sc cond">'+esc(x.score||'')+'</div></div>').join('')
   :'<p class="compempty">No results in this competition yet.</p>';
  const st=document.getElementById('staticResults');if(st)st.style.display='none';
  const er=document.getElementById('compEmptyResults');if(er)er.style.display='none';
@@ -644,8 +731,8 @@ function renderMatches(rows){
  if(x.note)document.getElementById('latestNote').textContent=x.note;
  document.getElementById('latestKicker').textContent='Latest Result · '+compName(x)+' · '+(x.match_date||'')+' · Full-Time';}
 async function loadPublic(){
- try{const st=await sbFetch('/rest/v1/site_settings?select=theme&id=eq.1&limit=1');
-  if(st&&st.length&&st[0].theme)applyTheme(normalizeTheme(st[0].theme),false);}catch(e){}
+ try{const st=await sbFetch('/rest/v1/site_settings?select=theme,whatsapp&id=eq.1&limit=1');
+  if(st&&st.length){if(st[0].theme)applyTheme(normalizeTheme(st[0].theme),false);if(st[0].whatsapp)applyWhatsApp(st[0].whatsapp);}}catch(e){}
  try{renderMatches(await sbFetch('/rest/v1/matches?select=*&order=id.desc'));}catch(e){/* static fallback stays */}
  try{await loadSponsors();}catch(e){}
  try{await loadPlayers();}catch(e){}
@@ -838,7 +925,7 @@ function renderPublicFixtures(){const el=document.getElementById('publicFixtures
  if(!FIXTURES.length){filterStaticCompCards();return;}
  var filtered=FIXTURES.filter(compInFilter);
  el.innerHTML=filtered.length?filtered.map(function(x){
-  return '<div class="result"><div>'+compBadge(x)+'<div class="tag">'+esc(x.match_date||'Coming Up')+'</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.venue||'')+'</p></div></div>';}).join('')
+  return '<div class="result"><div>'+compBadge(x)+'<div class="tag">'+esc(x.match_date||'Coming Up')+'</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.venue||'')+'</p><div class="calbtns"><button type="button" onclick="downloadIcs('+FIXTURES.indexOf(x)+')">📅 Add to Calendar</button><a target="_blank" rel="noopener" href="'+googleCalUrl(x)+'">Google Calendar</a></div></div></div>';}).join('')
   :'<p class="compempty">No fixtures in this competition yet.</p>';
  var ef=document.getElementById('compEmptyFixtures');if(ef)ef.style.display='none';}
 async function loadFixtures(){FIXTURES=await sbFetch('/rest/v1/fixtures?select=*&order=id.asc')||[];
@@ -971,11 +1058,12 @@ async function loadDashboard(){if(!sbToken())return;
   document.getElementById('admNewsList').innerHTML=news.length?news.map(function(x,i){
    return '<div class="admrow"><div class="main">'+(x.image?'<img loading="lazy" decoding="async" class="admthumb playerphoto" src="'+esc(x.image)+'" alt="">':'')+'<div><h4 style="font-size:15px;line-height:1.4">'+esc(x.headline||'')+'</h4>'+(x.body?'<p>'+esc(x.body)+'</p>':'')+'<p>'+(i===0?'Live on homepage':'Previous news')+'</p></div></div><button class="delbtn" onclick="delNews('+x.id+')">Delete</button></div>';}).join('')
    :'<p style="color:#666;margin-top:8px">No headlines yet.</p>';
-  const days=[];for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);const key=d.toISOString().slice(0,10);
-   days.push({label:d.toLocaleDateString('en-GB',{weekday:'short'}),count:visits.filter(function(r){return r.visit_date===key;}).length});}
+  const days=[];for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5);const key=d.toISOString().slice(0,10);
+   days.push({label:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),count:visits.filter(function(r){return r.visit_date===key;}).length});}
   const max=Math.max.apply(null,days.map(function(d){return d.count;}).concat([1]));
   document.getElementById('vBars').innerHTML=days.map(function(d){
-   return '<div class="vbar"><b>'+d.count+'</b><i style="height:'+Math.max(4,Math.round(d.count/max*110))+'px"></i><small>'+esc(d.label)+'</small></div>';}).join('');
+   return '<div class="vbar" title="'+esc(d.label)+': '+d.count+' visits"><b>'+d.count+'</b><i style="height:'+Math.max(4,Math.round(d.count/max*110))+'px"></i><small>'+esc(d.label)+'</small></div>';}).join('');
+   const vs=document.getElementById('visitSummary');if(vs){const tot14=days.reduce(function(a,d){return a+d.count;},0);vs.textContent='Last 14 days: '+tot14+' visits · Average '+(tot14/14).toFixed(1)+' per day · Best day '+max+' visits.';}
  }catch(err){setMsg('adminMsg','Dashboard load failed: '+err.message);}}
 async function delMatch(id){if(!confirm('Delete this result for all visitors?'))return;
  try{await sbFetch('/rest/v1/matches?id=eq.'+id,{method:'DELETE',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'})});
@@ -987,7 +1075,7 @@ async function delNews(id){if(!confirm('Delete this headline?'))return;
  }catch(err){setMsg('adminMsg','Delete failed: '+err.message);}}
 function loadVisitors(){return loadDashboard();}
 function showAdmin(){document.getElementById('loginGate').style.display='none';document.getElementById('adminPanel').style.display='block';
- const email=sessionStorage.getItem('mufa_email')||'admin';
+ const email=sbEmail()||'admin';
  const who=document.getElementById('adminWho');if(who)who.textContent='Logged in as '+email+'. ';
  const sw=document.getElementById('settingsWho');if(sw)sw.textContent='Logged in as '+email;
  loadDashboard();loadLiveAdmin();}
@@ -1137,7 +1225,8 @@ function renderApplications(){const el=document.getElementById('list-application
   const meta=[x.age?'Age '+x.age:'',x.position,x.guardian?'Guardian: '+x.guardian:'',x.phone].filter(Boolean).join(' · ');
   const opts=['New','Contacted','Accepted','Rejected'].map(function(st){
    return '<option'+(x.status===st?' selected':'')+'>'+st+'</option>';}).join('');
-  return '<div class="admrow"><div><h4>'+esc(x.player_name||'')+'</h4><p>'+esc(meta)+'</p>'
+  const isSponsor=/^SPONSOR:/i.test(String(x.message||''));
+  return '<div class="admrow"><div><span class="typebadge">'+(isSponsor?'Sponsor Enquiry':'Join Academy')+'</span><h4>'+esc(x.player_name||'')+'</h4><p>'+esc(meta)+'</p>'
    +(x.message?'<p>'+esc(x.message)+'</p>':'')+'</div>'
    +'<div class="admactions"><select class="statusel" onchange="setAppStatus('+x.id+',this.value)">'+opts+'</select>'
    +(digits?'<a class="editbtn" style="background:#25d366;border-color:#25d366;text-decoration:none" href="https://wa.me/'+digits+'" target="_blank" rel="noopener">WhatsApp</a>':'')
@@ -1207,24 +1296,126 @@ function renderAttendance(){
 async function loadAttendance(){if(!sbToken())return;
  try{ATTENDANCE=await sbFetch('/rest/v1/attendance?select=*&order=session_date.desc,id.desc&limit=5000',{headers:authHeaders()})||[];
   renderAttendance();}catch(err){setMsg('adminMsg','Attendance load failed: '+err.message);}}
-/* WhatsApp + sponsor package prices (localStorage) */
+/* WhatsApp (site_settings) + sponsor package prices */
+let WA_NUMBER='491781273801';
+function waHref(kind,number){
+ const digits=String(number||WA_NUMBER).replace(/\D/g,'')||'491781273801';
+ const texts={chat:'Hello Majesty United!',join:'Hello Majesty United, I want to join / partner with the Royal Lions.',
+  sponsor:'Hello Majesty United, I am interested in sponsoring the Royal Lions.'};
+ return 'https://wa.me/'+digits+'?text='+encodeURIComponent(texts[kind]||texts.chat);}
+function applyWhatsApp(number){
+ const digits=String(number||'').replace(/\D/g,'');if(digits)WA_NUMBER=digits;
+ document.querySelectorAll('[data-wa]').forEach(function(e){e.href=waHref(e.dataset.wa,WA_NUMBER);});
+ const inp=document.getElementById('setWa');if(inp&&document.activeElement!==inp)inp.value='+'+WA_NUMBER;
+ try{localStorage.setItem('mufa_wa','+'+WA_NUMBER);}catch(e){}}
 function applyLocalSettings(){
  let wa='',prices={};
  try{wa=localStorage.getItem('mufa_wa')||'';prices=JSON.parse(localStorage.getItem('mufa_pkg_prices')||'{}');}catch(e){}
- const digits=String(wa).replace(/\D/g,'');
- const href=digits?'https://wa.me/'+digits:'https://facebook.com/100095469210251';
- ['waFloat','waJoinBtn'].forEach(function(id){const e=document.getElementById(id);if(e)e.href=href;});
+ applyWhatsApp(wa||WA_NUMBER);
  document.querySelectorAll('[data-pkg]').forEach(function(e){
   e.textContent=prices[e.dataset.pkg]||'On request';});
  const set=function(id,v){const e=document.getElementById(id);if(e)e.value=v||'';};
- set('setWa',wa);set('setPkgKit',prices.kit);set('setPkgMatchday',prices.matchday);set('setPkgPartner',prices.partner);}
-function saveLocalSettings(e){e.preventDefault();
- try{localStorage.setItem('mufa_wa',document.getElementById('setWa').value.trim());
+ set('setPkgKit',prices.kit);set('setPkgMatchday',prices.matchday);set('setPkgPartner',prices.partner);}
+async function saveLocalSettings(e){e.preventDefault();
+ const wa=document.getElementById('setWa').value.trim();
+ try{localStorage.setItem('mufa_wa',wa);
   localStorage.setItem('mufa_pkg_prices',JSON.stringify({
    kit:document.getElementById('setPkgKit').value.trim(),
    matchday:document.getElementById('setPkgMatchday').value.trim(),
    partner:document.getElementById('setPkgPartner').value.trim()}));}catch(err){}
- applyLocalSettings();setMsg('adminMsg','WhatsApp & sponsor prices saved on this device.');return false;}
+ applyLocalSettings();
+ if(sbToken()&&wa.replace(/\D/g,'')){
+  setMsg('adminMsg','Saving WhatsApp number for all visitors...');
+  try{await sbFetch('/rest/v1/site_settings',{method:'POST',
+    headers:Object.assign(authHeaders(),{'Prefer':'resolution=merge-duplicates,return=minimal'}),
+    body:JSON.stringify({id:1,whatsapp:'+'+wa.replace(/\D/g,'')})});
+   setMsg('adminMsg','WhatsApp number saved for all visitors: +'+wa.replace(/\D/g,''));
+  }catch(err){setMsg('adminMsg','WhatsApp saved on this device only — Supabase save failed: '+err.message);}
+ }else setMsg('adminMsg','Settings saved on this device. Log in to save WhatsApp for all visitors.');
+ return false;}
+/* Match report overlay */
+function openMatchReport(i){
+ const rows=window._matchRows&&window._matchRows.length?window._matchRows:[
+  {match_date:'27 Dec',title:'Sonko Kolong vs Majesty United',score:'2:3',note:'Rasidou ⚽ · Musa Kandeh ⚽⚽',competition:'Friendly'},
+  {match_date:'26 Dec',title:'Young Ballers FA vs Majesty United',score:'1:1',note:'LK Lower Basic School',competition:'Friendly'},
+  {match_date:'25 Dec',title:'Huskers FA vs Majesty United',score:'1:0',note:'Half-time 0:0 · Latri Kunda Sabiji',competition:'Friendly'}];
+ const x=rows[i]||rows[0];if(!x)return;
+ const photos=(typeof GALLERY!=='undefined'?GALLERY:[]).slice(0,6);
+ document.getElementById('matchModalCard').innerHTML=
+  '<div style="padding:22px">'+compBadge(x)
+  +'<div class="tag">'+esc(x.match_date||'')+' · Full-Time</div>'
+  +'<h2 class="cond" style="font-size:34px;text-transform:uppercase;line-height:1.05">'+esc(x.title||'')+'</h2>'
+  +'<div class="mrscore cond">'+esc(x.score||'')+'</div>'
+  +(x.note?'<p style="color:#444;line-height:1.6;text-align:center"><b>Scorers / Notes</b><br>'+esc(x.note)+'</p>':'')
+  +(photos.length?'<h3 style="margin-top:18px">Match Photos</h3><div class="mrphotos">'
+    +photos.map(function(g,gi){return '<img loading="lazy" src="'+esc(g.image||'')+'" alt="'+esc(g.title||'Majesty United photo')+'" onclick="closeMatchReport();go(\'more\');openLightbox('+gi+')">';}).join('')+'</div>':'')
+  +'<p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">'
+  +'<button class="btn gold" onclick="closeMatchReport();go(\'players\')">⭐ Vote Man of the Match</button>'
+  +'<button class="btn" onclick="shareMatch('+i+')">Share Report</button>'
+  +'<button class="btn ghost" style="color:#111;border-color:#111" onclick="closeMatchReport()">Close</button></p></div>';
+ document.getElementById('matchModal').classList.add('on');}
+function closeMatchReport(){document.getElementById('matchModal').classList.remove('on');}
+async function shareMatch(i){const x=(window._matchRows||[])[i]||{};
+ const text=(x.title||'Majesty United')+' '+(x.score||'')+' — Majesty United Football Academy';
+ try{if(navigator.share)await navigator.share({title:'Match Report',text:text,url:location.href});
+  else{await navigator.clipboard.writeText(text+' '+location.href);alert('Match report link copied.');}}catch(e){}}
+/* Calendar download */
+function parseFixtureDate(x){
+ const raw=String((x&&x.match_date)||'').trim();
+ const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+ const m=raw.match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?:\s+(\d{4}))?/i);
+ if(m){const t=raw.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i)||raw.match(/\b(\d{1,2}):(\d{2})\b/);
+  let h=t?parseInt(t[1],10):8;const min=t&&t[2]?parseInt(t[2],10):0;
+  if(t&&/pm/i.test(t[3]||'')&&h<12)h+=12;if(t&&/am/i.test(t[3]||'')&&h===12)h=0;
+  return new Date(m[3]?parseInt(m[3],10):2026,months[m[2].slice(0,3).toLowerCase()],parseInt(m[1],10),h,min);}
+ const d=new Date(raw);if(!isNaN(d))return d;
+ return new Date(Date.now()+864e5);}
+function icsDate(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');}
+function downloadIcs(i){const x=(typeof FIXTURES!=='undefined'?FIXTURES:[])[i];if(!x)return;
+ const start=parseFixtureDate(x),end=new Date(start.getTime()+2*3600e3);
+ const escIcs=function(v){return String(v||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');};
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Majesty United//Fixtures//EN','BEGIN:VEVENT',
+  'UID:majesty-fixture-'+(x.id||i)+'@majestyunitedfa.com','DTSTAMP:'+icsDate(new Date()),
+  'DTSTART:'+icsDate(start),'DTEND:'+icsDate(end),'SUMMARY:'+escIcs(x.title||'Majesty United match'),
+  'LOCATION:'+escIcs(x.venue||''),'DESCRIPTION:'+escIcs((x.competition||'Friendly')+' · Majesty United Football Academy'),
+  'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+ a.download='majesty-united-fixture.ics';document.body.appendChild(a);a.click();a.remove();}
+function googleCalUrl(x){const start=parseFixtureDate(x),end=new Date(start.getTime()+2*3600e3);
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title||'Majesty United match')
+  +'&dates='+icsDate(start)+'/'+icsDate(end)+'&details='+encodeURIComponent((x.competition||'Friendly')+' · Majesty United Football Academy')
+  +'&location='+encodeURIComponent(x.venue||'');}
+/* Sponsor enquiry */
+async function submitSponsor(e){e.preventDefault();setMsg('spMsg','Sending sponsor enquiry...');
+ try{await sbFetch('/rest/v1/applications',{method:'POST',headers:{'Prefer':'return=minimal'},
+   body:JSON.stringify({player_name:document.getElementById('spCompany').value.trim(),
+    age:null,position:document.getElementById('spPackage').value,
+    guardian:document.getElementById('spContact').value.trim(),
+    phone:document.getElementById('spPhone').value.trim(),
+    message:'SPONSOR: '+document.getElementById('spPackage').value
+     +' · Email: '+(document.getElementById('spEmail').value.trim()||'—')
+     +' · '+document.getElementById('spMessage').value.trim(),status:'New'})});
+  e.target.reset();
+  setMsg('spMsg','✅ Sponsor enquiry received! Thank you — Majesty United will contact you soon. 🦁');
+ }catch(err){setMsg('spMsg','Sending failed: '+err.message+'. Please message us on WhatsApp instead.');}return false;}
+/* CSV backup export */
+async function exportCsv(table){
+ if(!sbToken()){setMsg('adminMsg','Log in first to export.');return;}
+ setMsg('adminMsg','Preparing '+table+' CSV...');
+ try{const rows=await sbFetch('/rest/v1/'+table+'?select=*&limit=10000',{headers:authHeaders()})||[];
+  const keys=[];rows.forEach(function(r){Object.keys(r).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});});
+  const cell=function(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const csv=[keys.join(',')].concat(rows.map(function(r){return keys.map(function(k){return cell(r[k]);}).join(',');})).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+  a.download='majesty-'+table+'-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setMsg('adminMsg',table+' CSV downloaded ('+rows.length+' rows).');
+ }catch(err){setMsg('adminMsg','Export failed: '+err.message);}}
+/* Offline */
+function updateOfflineBar(){const b=document.getElementById('offlineBar');if(b)b.classList.toggle('on',!navigator.onLine);}
+window.addEventListener('online',updateOfflineBar);window.addEventListener('offline',updateOfflineBar);
+if('serviceWorker' in navigator){window.addEventListener('load',function(){
+ navigator.serviceWorker.register('sw.js').catch(function(){});updateOfflineBar();});}
 /* Wire into loaders */
 async function loadLiveAdmin(){
  const jobs=[loadSponsors(),loadPlayers(),loadFixtures(),loadGallery(),loadApplications(),loadAttendance()];
@@ -1234,8 +1425,8 @@ async function loadLiveAdmin(){
  if(bad&&sbToken())setMsg('adminMsg','Live data load failed: '+(bad.reason&&bad.reason.message||bad.reason));}
 async function loadPublic(){
  applyLocalSettings();
- try{const st=await sbFetch('/rest/v1/site_settings?select=theme&id=eq.1&limit=1');
-  if(st&&st.length&&st[0].theme)applyTheme(normalizeTheme(st[0].theme),false);}catch(e){}
+ try{const st=await sbFetch('/rest/v1/site_settings?select=theme,whatsapp&id=eq.1&limit=1');
+  if(st&&st.length){if(st[0].theme)applyTheme(normalizeTheme(st[0].theme),false);if(st[0].whatsapp)applyWhatsApp(st[0].whatsapp);}}catch(e){}
  try{renderMatches(await sbFetch('/rest/v1/matches?select=*&order=id.desc'));}catch(e){}
  try{await loadSponsors();}catch(e){}
  try{await loadPlayers();}catch(e){}
@@ -1248,7 +1439,7 @@ async function loadPublic(){
   try{await sbFetch('/rest/v1/visits',{method:'POST',headers:{'Prefer':'return=minimal'},body:'{}'});
    sessionStorage.setItem('mufa_visit_counted','1');}catch(e){}}}
 
-if(sbToken()){showAdmin();}
+restoreSession();
 loadPublic();
 </script><script>
 /* ===== Next Level: Live, Flyer, ID, Scout, Training, Fees, Inventory, Poll, Notify, Languages ===== */
@@ -1314,7 +1505,7 @@ var I18N_PATTERNS={
      [/^(\d+) votes?$/,'$1 voti'],
      [/^View photo: (.+)$/,'Vedi foto: $1'],
      [/^Logged in as (.+)$/,'Accesso come $1'],
-     [/^Edit Player — (.+)$/,'Modifica giocatore — $1']]
+     [/^Edit Player — (.+)$/,'Modifica giocatore — $1']], "Scorers / Notes": ["Torschützen / Notizen", "Buteurs / Notes", "الهدافون / ملاحظات", "Goleadores / Notas", "Marcatori / Note"], "Match Photos": ["Spielfotos", "Photos du match", "صور المباراة", "Fotos del partido", "Foto della partita"], "⭐ Vote Man of the Match": ["⭐ Spieler des Spiels wählen", "⭐ Voter pour l'homme du match", "⭐ صوّت لأفضل لاعب", "⭐ Vota al jugador del partido", "⭐ Vota il migliore in campo"], "Share Report": ["Bericht teilen", "Partager le rapport", "مشاركة التقرير", "Compartir informe", "Condividi rapporto"], "📅 Add to Calendar": ["📅 Zum Kalender hinzufügen", "📅 Ajouter au calendrier", "📅 أضف إلى التقويم", "📅 Añadir al calendario", "📅 Aggiungi al calendario"], "Sponsor Enquiry": ["Sponsorenanfrage", "Demande de sponsoring", "استفسار الرعاية", "Consulta de patrocinio", "Richiesta sponsor"], "Company / Organisation": ["Firma / Organisation", "Entreprise / Organisation", "الشركة / المنظمة", "Empresa / Organización", "Azienda / Organizzazione"], "Contact Person": ["Ansprechpartner", "Personne de contact", "الشخص المسؤول", "Persona de contacto", "Referente"], "Package Interest": ["Interesse am Paket", "Formule souhaitée", "الباقة المطلوبة", "Paquete de interés", "Pacchetto di interesse"], "Other / Not Sure": ["Andere / Nicht sicher", "Autre / Je ne sais pas", "أخرى / غير متأكد", "Otro / No estoy seguro", "Altro / Non so"], "Send Sponsor Enquiry": ["Sponsorenanfrage senden", "Envoyer la demande", "إرسال استفسار الرعاية", "Enviar consulta", "Invia richiesta sponsor"], "⬇️ Backup / Export CSV": ["⬇️ Sicherung / CSV-Export", "⬇️ Sauvegarde / Export CSV", "⬇️ نسخ احتياطي / تصدير CSV", "⬇️ Copia / Exportar CSV", "⬇️ Backup / Esporta CSV"], "Players CSV": ["Spieler CSV", "Joueurs CSV", "اللاعبون CSV", "Jugadores CSV", "Giocatori CSV"], "Fees CSV": ["Beiträge CSV", "Cotisations CSV", "الرسوم CSV", "Cuotas CSV", "Quote CSV"], "Attendance CSV": ["Anwesenheit CSV", "Présences CSV", "الحضور CSV", "Asistencia CSV", "Presenze CSV"], "Applications CSV": ["Bewerbungen CSV", "Candidatures CSV", "الطلبات CSV", "Solicitudes CSV", "Candidature CSV"], "Matches CSV": ["Spiele CSV", "Matchs CSV", "المباريات CSV", "Partidos CSV", "Partite CSV"], "Last 14 Days": ["Letzte 14 Tage", "14 derniers jours", "آخر 14 يومًا", "Últimos 14 días", "Ultimi 14 giorni"], "You are offline — showing the saved Majesty United site.": ["Du bist offline — gespeicherte Majesty-United-Seite wird gezeigt.", "Vous êtes hors ligne — affichage du site Majesty United enregistré.", "أنت غير متصل — يتم عرض موقع Majesty United المحفوظ.", "Estás sin conexión: mostrando el sitio guardado de Majesty United.", "Sei offline: viene mostrato il sito salvato di Majesty United."], "Session expired. Please log in again.": ["Sitzung abgelaufen. Bitte erneut anmelden.", "Session expirée. Veuillez vous reconnecter.", "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.", "Sesión caducada. Inicia sesión de nuevo.", "Sessione scaduta. Accedi di nuovo."]
 };
 var I18N_PHRASES={
  de:[['Full-Time','Endstand'],['Half-time','Halbzeit'],['Coming Up','Demnächst'],
@@ -1757,10 +1948,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();def
 window.mufaInstall=async function(){if(!deferredInstall){setMsg('notifyMsg','Use browser menu → Add to Home Screen to install.');return;}
  deferredInstall.prompt();try{await deferredInstall.userChoice;}catch(e){}deferredInstall=null;};
 try{
- var manifest={name:'Majesty United Football Academy',short_name:'Majesty United',start_url:location.pathname,display:'standalone',background_color:'#0b0b0d',theme_color:'#d71920',icons:[]};
- var link=document.createElement('link');link.rel='manifest';
- link.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
- document.head.appendChild(link);
+  document.head.appendChild(link);
 }catch(e){}
 
 /* ---------- Loaders / refresh ---------- */
