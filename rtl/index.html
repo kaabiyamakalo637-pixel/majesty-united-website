@@ -15,6 +15,12 @@ window.addEventListener('unhandledrejection', function(event) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101820">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="rtl-crest.webp" type="image/webp">
+<link rel="apple-touch-icon" href="rtl-crest.webp">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RTL">
 <title>Rising Talents League | United by Football</title>
 <style>
 :root {
@@ -2300,6 +2306,20 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
  #urr-third-division-public .urrfa-public-card{padding:24px}
  #urr-third-division-public .urrfa-public-card h3{font-size:23px!important}
 }
+
+/* RTL eligibility + permanent player ID */
+.rtl-elig-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.02em;margin:2px 4px 2px 0}
+.rtl-elig-ok{background:rgba(58,119,40,.25);color:#9fe08a;border:1px solid rgba(58,119,40,.6)}
+.rtl-elig-over{background:rgba(206,17,38,.22);color:#ff9aa6;border:1px solid rgba(206,17,38,.65)}
+.rtl-elig-unknown{background:rgba(199,155,36,.18);color:#e8c96a;border:1px solid rgba(199,155,36,.55)}
+.rtl-player-id{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(199,155,36,.16);color:#e8c96a;border:1px solid rgba(199,155,36,.5);font-size:11px;font-weight:800;letter-spacing:.04em;cursor:pointer;margin:2px 4px 2px 0}
+.rtl-elig-check{font-size:13px;margin:-6px 0 14px;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:#0b2117;color:var(--muted)}
+.rtl-elig-check strong{color:#fff}
+#rtl-player-profile-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+#rtl-player-profile-overlay[hidden]{display:none}
+.rtl-profile-card{background:var(--panel,#102b1e);color:#fff;border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;max-height:90vh;overflow:auto;padding:22px;text-align:center}
+.rtl-profile-card img.rtl-profile-qr{width:160px;height:160px;background:#fff;padding:8px;border-radius:12px}
+.rtl-profile-history{text-align:left;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -3105,6 +3125,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
 
     <label for="player-dob">Date of Birth</label>
     <input id="player-dob" type="date">
+    <p class="rtl-elig-check" id="player-eligibility-check">Eligibility (1 Jan 2027): enter date of birth to check U17 / U19.</p>
 
     <label for="player-photo-url">Player Photo URL (optional)</label>
     <input id="player-photo-url" type="url" placeholder="https://...">
@@ -3245,7 +3266,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
         <div><label>Position</label><select id="roster-player-position"><option value="">Select position</option><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option></select></div>
       </div>
       <div class="grid">
-        <div><label>Date of birth</label><input id="roster-player-dob" type="date"></div>
+        <div><label>Date of birth</label><input id="roster-player-dob" type="date"><p class="rtl-elig-check" id="roster-eligibility-check">Eligibility (1 Jan 2027): enter date of birth to check U17 / U19.</p></div>
         <div><label>Player photo URL (optional)</label><input id="roster-player-photo" type="url" placeholder="https://..."></div>
       </div>
       <button type="submit">Add Player</button><p id="academy-player-message"></p>
@@ -3673,7 +3694,8 @@ async function loadPublicLineups() {
                           ${player
                             ? rtlSafe(player.player_name) +
                               (player.is_captain ? ' (C)' : '') +
-                              (player.is_goalkeeper ? ' (GK)' : '')
+                              (player.is_goalkeeper ? ' (GK)' : '') +
+                              '<br>' + rtlPlayerIdChip(player)
                             : pos}
                         </div>
                       `;
@@ -3686,7 +3708,7 @@ async function loadPublicLineups() {
               <p>
                 ${items
                   .filter(x => x.selection_status === 'substitute')
-                  .map(x => rtlSafe(x.shirt_number) + ' ' + rtlSafe(x.player_name))
+                  .map(x => rtlSafe(x.shirt_number) + ' ' + rtlSafe(x.player_name) + ' ' + rtlPlayerIdChip(x))
                   .join(' · ') || 'None listed'}
               </p>
             </article>
@@ -4584,7 +4606,7 @@ async function loadAdminPlayerRoster(academyId) {
   box.textContent = 'Loading academy players...';
   try {
     const players = await rtlRequest('rtl_players', `?select=*&academy_id=eq.${encodeURIComponent(academyId)}&order=shirt_number.asc,full_name.asc`);
-    box.innerHTML = players.length ? players.map(p => `<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>#${rtlSafe(p.shirt_number)} · ${rtlSafe(p.position || 'Position not set')} · ${p.date_of_birth ? rtlSafe(p.date_of_birth) : 'DOB not entered'}</small><span class="sheet-status">${p.active ? 'Active' : 'Inactive'}</span></div><button type="button" onclick="rtlAdminTogglePlayer('${p.id}',${!p.active},'${p.academy_id}')">${p.active ? 'Deactivate' : 'Reactivate'}</button></div>`).join('') : '<p>No players registered for this academy yet.</p>';
+    box.innerHTML = players.length ? players.map(p => `<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>#${rtlSafe(p.shirt_number)} · ${rtlSafe(p.position || 'Position not set')} · ${p.date_of_birth ? rtlSafe(p.date_of_birth) : 'DOB not entered'}</small><span class="sheet-status">${p.active ? 'Active' : 'Inactive'}</span><span>${rtlPlayerIdChip(p)}${rtlEligibilityBadge(p)}</span></div><button type="button" onclick="rtlAdminTogglePlayer('${p.id}',${!p.active},'${p.academy_id}')">${p.active ? 'Deactivate' : 'Reactivate'}</button></div>`).join('') : '<p>No players registered for this academy yet.</p>';
   } catch (error) { box.textContent = 'Unable to load players: ' + error.message; }
 }
 
@@ -5393,10 +5415,10 @@ function renderAcademyRoster(){
   const box=document.getElementById('academy-player-roster');
   const eligible=document.getElementById('lineup-eligible-players');
   if(!box) return;
-  box.innerHTML=rtlAcademyRoster.length?rtlAcademyRoster.map(p=>`<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.position||'Position not set')} · ${p.date_of_birth?rtlSafe(p.date_of_birth):'Date of birth not set'}</small><span class="sheet-status">${p.active?'Active':'Inactive'}</span></div><div class="player-number">${rtlSafe(p.shirt_number)}</div><button type="button" onclick="toggleRosterPlayer('${p.id}',${!p.active})">${p.active?'Deactivate':'Activate'}</button></div>`).join(''):'<p>No players registered yet. Add your squad above.</p>';
+  box.innerHTML=rtlAcademyRoster.length?rtlAcademyRoster.map(p=>`<div class="player-row">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.position||'Position not set')} · ${p.date_of_birth?rtlSafe(p.date_of_birth):'Date of birth not set'}</small><span class="sheet-status">${p.active?'Active':'Inactive'}</span><span>${rtlPlayerIdChip(p)}${rtlEligibilityBadge(p)}</span></div><div class="player-number">${rtlSafe(p.shirt_number)}</div><button type="button" onclick="toggleRosterPlayer('${p.id}',${!p.active})">${p.active?'Deactivate':'Activate'}</button></div>`).join(''):'<p>No players registered yet. Add your squad above.</p>';
   if(eligible){
     const active=rtlAcademyRoster.filter(p=>p.active);
-    eligible.innerHTML=active.length?active.map(p=>`<div class="player-row" data-player-id="${p.id}">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.position||'Position not set')}</small></div><div class="player-number">${rtlSafe(p.shirt_number)}</div><select class="lineup-status" aria-label="Match status for ${rtlSafe(p.full_name)}"><option value="">Not selected</option><option value="starter">Starting XI</option><option value="substitute">Substitute</option></select><div class="player-pick-actions"><button type="button" data-pick="starter" onclick="setLineupPlayerStatus('${p.id}','starter')">STARTER</button><button type="button" data-pick="substitute" onclick="setLineupPlayerStatus('${p.id}','substitute')">SUB</button></div></div>`).join(''):'<p>No active eligible players. Register players first.</p>';
+    eligible.innerHTML=active.length?active.map(p=>`<div class="player-row" data-player-id="${p.id}">${rosterPhoto(p.photo_url,p.full_name)}<div class="player-meta"><strong>${rtlSafe(p.full_name)}</strong><small>${rtlSafe(p.position||'Position not set')}</small><span>${rtlPlayerIdChip(p)}${rtlEligibilityBadge(p)}</span></div><div class="player-number">${rtlSafe(p.shirt_number)}</div><select class="lineup-status" aria-label="Match status for ${rtlSafe(p.full_name)}"><option value="">Not selected</option><option value="starter">Starting XI</option><option value="substitute">Substitute</option></select><div class="player-pick-actions"><button type="button" data-pick="starter" onclick="setLineupPlayerStatus('${p.id}','starter')">STARTER</button><button type="button" data-pick="substitute" onclick="setLineupPlayerStatus('${p.id}','substitute')">SUB</button></div></div>`).join(''):'<p>No active eligible players. Register players first.</p>';
     eligible.querySelectorAll('.lineup-status').forEach(sel=>sel.addEventListener('change',renderSelectedLineup));
   }
   renderSelectedLineup();
@@ -6273,5 +6295,260 @@ rtlLoadSeniorPublic();
 </script>
 
 <script>rtlLoadPublicCompetitionCategories();</script>
+
+<script>
+/* ===== RTL core improvements: session refresh, eligibility, permanent player ID ===== */
+(function(){
+'use strict';
+var LS_REFRESH='rtlRefreshToken', LS_ACCESS='rtlAccessTokenPersist', LS_EXP='rtlTokenExpiresAt',
+    LS_ROLE='rtlStaffRolePersist', LS_NAME='rtlStaffNamePersist', LS_ACAD='rtlStaffAcademyIdPersist';
+var origFetch = window.fetch.bind(window);
+var refreshPromise = null;
+
+function jwtExp(token){ try{ var p=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return p.exp? p.exp*1000 : 0; }catch(e){ return 0; } }
+function storeTokens(data){
+  if(!data) return;
+  if(data.access_token){ sessionStorage.setItem('rtlAccessToken', data.access_token); localStorage.setItem(LS_ACCESS, data.access_token);
+    var exp = data.expires_at ? data.expires_at*1000 : (data.expires_in ? Date.now()+data.expires_in*1000 : jwtExp(data.access_token));
+    if(exp) localStorage.setItem(LS_EXP, String(exp)); }
+  if(data.refresh_token) localStorage.setItem(LS_REFRESH, data.refresh_token);
+  mirrorSession();
+}
+function mirrorSession(){
+  var role=sessionStorage.getItem('rtlStaffRole');
+  if(role){ localStorage.setItem(LS_ROLE, role);
+    localStorage.setItem(LS_NAME, sessionStorage.getItem('rtlStaffName')||'');
+    localStorage.setItem(LS_ACAD, sessionStorage.getItem('rtlStaffAcademyId')||''); }
+}
+function clearAuth(){
+  [LS_REFRESH,LS_ACCESS,LS_EXP,LS_ROLE,LS_NAME,LS_ACAD].forEach(function(k){ localStorage.removeItem(k); });
+  ['rtlAccessToken','rtlStaffRole','rtlStaffName','rtlStaffAcademyId'].forEach(function(k){ sessionStorage.removeItem(k); });
+}
+function cleanLogin(message){
+  var wasLoggedIn = !!localStorage.getItem(LS_ROLE) || !!sessionStorage.getItem('rtlStaffRole');
+  clearAuth();
+  if(!wasLoggedIn) return;
+  var login=document.getElementById('staff-login'); if(login) login.hidden=false;
+  var form=document.getElementById('rtl-login-form'); if(form) form.hidden=false;
+  ['rtl-admin-dashboard','rtl-academy-portal','rtl-referee-portal'].forEach(function(id){ var el=document.getElementById(id); if(el) el.hidden=true; });
+  var msg=document.getElementById('rtl-login-message');
+  if(msg) msg.textContent = message || 'Session expired. Please log in again.';
+  if(login) login.scrollIntoView({behavior:'smooth'});
+}
+function refreshSession(){
+  if(refreshPromise) return refreshPromise;
+  var rt = localStorage.getItem(LS_REFRESH);
+  if(!rt) return Promise.resolve(false);
+  refreshPromise = origFetch(RTL_DATA_URL + '/auth/v1/token?grant_type=refresh_token', {
+    method:'POST', headers:{apikey:RTL_DATA_KEY,'Content-Type':'application/json'},
+    body: JSON.stringify({refresh_token: rt})
+  }).then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('refresh failed')); })
+    .then(function(data){ storeTokens(data); scheduleRefresh(); return true; })
+    .catch(function(){ cleanLogin(); return false; })
+    .finally(function(){ refreshPromise=null; });
+  return refreshPromise;
+}
+var refreshTimer=null;
+function scheduleRefresh(){
+  clearTimeout(refreshTimer);
+  var exp = Number(localStorage.getItem(LS_EXP)||0);
+  if(!exp || !localStorage.getItem(LS_REFRESH)) return;
+  var delay = Math.max(5000, exp - Date.now() - 60000);
+  refreshTimer = setTimeout(function(){ refreshSession(); }, delay);
+}
+function tokenExpiringSoon(){
+  var exp = Number(localStorage.getItem(LS_EXP)||0);
+  if(!exp){ var t=sessionStorage.getItem('rtlAccessToken'); exp = t? jwtExp(t):0; }
+  return !!exp && exp - Date.now() < 60000;
+}
+function headerValue(headers, name){
+  if(!headers) return '';
+  if(typeof Headers!=='undefined' && headers instanceof Headers) return headers.get(name)||'';
+  for(var k in headers){ if(k.toLowerCase()===name.toLowerCase()) return headers[k]; }
+  return '';
+}
+function withToken(options, token){
+  var o = Object.assign({}, options||{});
+  var h = {};
+  if(o.headers && typeof Headers!=='undefined' && o.headers instanceof Headers){ o.headers.forEach(function(v,k){ h[k]=v; }); }
+  else if(o.headers){ for(var k in o.headers) h[k]=o.headers[k]; }
+  h['Authorization'] = 'Bearer ' + token;
+  o.headers = h;
+  return o;
+}
+window.fetch = function(input, options){
+  var url = typeof input==='string' ? input : (input && input.url) || '';
+  var isSupabase = url.indexOf(RTL_DATA_URL)===0;
+  var isAuthToken = isSupabase && url.indexOf('/auth/v1/token')>-1;
+  var auth = headerValue(options && options.headers, 'Authorization');
+  var bearer = auth.replace(/^Bearer\s+/i,'');
+  var isUserToken = isSupabase && !isAuthToken && bearer && bearer!==RTL_DATA_KEY;
+  function doFetch(opts){
+    return origFetch(input, opts).then(function(res){
+      if(isAuthToken && res.ok){
+        res.clone().json().then(function(data){ storeTokens(data); scheduleRefresh(); }).catch(function(){});
+      }
+      return res;
+    });
+  }
+  if(isUserToken && localStorage.getItem(LS_REFRESH) && tokenExpiringSoon()){
+    return refreshSession().then(function(ok){
+      var t = sessionStorage.getItem('rtlAccessToken');
+      return doFetch(ok && t ? withToken(options, t) : options);
+    });
+  }
+  return doFetch(options).then(function(res){
+    if(res.status===401 && isUserToken && localStorage.getItem(LS_REFRESH)){
+      return refreshSession().then(function(ok){
+        var t = sessionStorage.getItem('rtlAccessToken');
+        if(!ok || !t) return res;
+        return origFetch(input, withToken(options, t));
+      });
+    }
+    return res;
+  });
+};
+/* Restore persisted session after tab close / reload */
+(function restore(){
+  if(sessionStorage.getItem('rtlAccessToken')) { mirrorSession(); scheduleRefresh(); return; }
+  var rt=localStorage.getItem(LS_REFRESH), role=localStorage.getItem(LS_ROLE);
+  if(!rt || !role) return;
+  var access=localStorage.getItem(LS_ACCESS);
+  if(access) sessionStorage.setItem('rtlAccessToken', access);
+  sessionStorage.setItem('rtlStaffRole', role);
+  sessionStorage.setItem('rtlStaffName', localStorage.getItem(LS_NAME)||'');
+  sessionStorage.setItem('rtlStaffAcademyId', localStorage.getItem(LS_ACAD)||'');
+  if(tokenExpiringSoon()) refreshSession(); else scheduleRefresh();
+})();
+setInterval(mirrorSession, 3000);
+/* Logout clears persisted tokens too */
+var prevLogout = window.rtlLogout;
+window.rtlLogout = function(){ clearAuth(); if(prevLogout) prevLogout(); else location.reload(); };
+['rtl-journalist-logout'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el) el.addEventListener('click', function(){ clearAuth(); });
+});
+var prevSeniorLogout = window.rtlSeniorLogout;
+if(prevSeniorLogout) window.rtlSeniorLogout = function(){ clearAuth(); prevSeniorLogout(); };
+
+/* ===== Eligibility: reference date 1 Jan 2027 =====
+   U17 = under 17 on 1 Jan 2027  -> born after 1 Jan 2010
+   U19 = under 19 on 1 Jan 2027  -> born after 1 Jan 2008 */
+window.rtlEligibility = function(dob){
+  if(!dob) return {known:false, u17:false, u19:false, label:'DOB not entered'};
+  var d = new Date(dob + 'T00:00:00');
+  if(isNaN(d)) return {known:false, u17:false, u19:false, label:'DOB not entered'};
+  var u17 = d > new Date('2010-01-01T00:00:00');
+  var u19 = d > new Date('2008-01-01T00:00:00');
+  return {known:true, u17:u17, u19:u19,
+    label: u17 ? 'Eligible U17 & U19' : (u19 ? 'Eligible U19 only (over-age for U17)' : 'Over-age for U17 & U19')};
+};
+window.rtlEligibilityBadge = function(p){
+  var e = rtlEligibility(p && p.date_of_birth);
+  if(!e.known) return '<span class="rtl-elig-badge rtl-elig-unknown">⚠ DOB missing</span>';
+  if(e.u17) return '<span class="rtl-elig-badge rtl-elig-ok">✓ Eligible U17</span>';
+  if(e.u19) return '<span class="rtl-elig-badge rtl-elig-ok">✓ Eligible U19</span><span class="rtl-elig-badge rtl-elig-over">Over-age U17</span>';
+  return '<span class="rtl-elig-badge rtl-elig-over">✗ Over-age</span>';
+};
+function eligCheckText(dob){
+  var e = rtlEligibility(dob);
+  if(!e.known) return 'Eligibility (1 Jan 2027): enter date of birth to check U17 / U19.';
+  return 'Eligibility (1 Jan 2027): ' + e.label + '. U17 = born after 1 Jan 2010 · U19 = born after 1 Jan 2008.';
+}
+[['player-dob','player-eligibility-check'],['roster-player-dob','roster-eligibility-check']].forEach(function(pair){
+  var input=document.getElementById(pair[0]), box=document.getElementById(pair[1]);
+  if(input && box){ input.addEventListener('input', function(){ box.textContent = eligCheckText(input.value); }); }
+});
+/* Warn + organiser override confirm before registering an over-age player */
+document.addEventListener('submit', function(e){
+  var dobId = e.target.id==='rtl-player-form' ? 'player-dob' : (e.target.id==='academy-player-form' ? 'roster-player-dob' : null);
+  if(!dobId) return;
+  var dob=document.getElementById(dobId).value;
+  var elig=rtlEligibility(dob);
+  if(elig.known && !elig.u19){
+    if(!confirm('⚠ OVER-AGE PLAYER\n\nDate of birth ' + dob + ' is over-age for both U17 and U19 (reference 1 Jan 2027).\n\nRegister anyway as organiser override?')){
+      e.preventDefault(); e.stopImmediatePropagation();
+    }
+  } else if(elig.known && !elig.u17){
+    if(!confirm('This player is eligible for U19 only (over-age for U17, reference 1 Jan 2027).\n\nContinue registration?')){
+      e.preventDefault(); e.stopImmediatePropagation();
+    }
+  }
+}, true);
+/* Warn before reactivating (approving) an over-age player */
+['rtlAdminTogglePlayer','toggleRosterPlayer'].forEach(function(name){
+  var prev = window[name];
+  if(typeof prev!=='function') return;
+  window[name] = function(playerId, active){
+    if(active){
+      var rows = document.querySelectorAll('.player-row');
+      for(var i=0;i<rows.length;i++){
+        if(rows[i].innerHTML.indexOf(playerId)>-1 && rows[i].textContent.indexOf('Over-age')>-1 && rows[i].textContent.indexOf('Eligible')===-1){
+          if(!confirm('⚠ This player is OVER-AGE for U17 and U19 (1 Jan 2027).\n\nApprove / reactivate anyway as organiser override?')) return;
+          break;
+        }
+      }
+    }
+    return prev.apply(this, arguments);
+  };
+});
+
+/* ===== Permanent player ID ===== */
+window.rtlPermanentId = function(p){
+  var raw = String((p && (p.player_id || p.id)) || '');
+  if(!raw) return 'RTL-2027-------';
+  var hex = raw.replace(/[^a-fA-F0-9]/g,'').toUpperCase();
+  var code = hex ? hex.slice(-6).padStart(6,'0') : raw.slice(-6).toUpperCase();
+  return 'RTL-2027-' + code;
+};
+window.rtlPlayerIdChip = function(p){
+  var id = (p && (p.player_id || p.id)) || '';
+  return '<button type="button" class="rtl-player-id" title="Permanent RTL player ID — tap for profile" onclick="rtlOpenPlayerProfile(\'' + id + '\')">' + rtlPermanentId(p) + '</button>';
+};
+function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+window.rtlOpenPlayerProfile = function(playerId){
+  var overlay=document.getElementById('rtl-player-profile-overlay');
+  if(!overlay){
+    overlay=document.createElement('div'); overlay.id='rtl-player-profile-overlay';
+    overlay.innerHTML='<div class="rtl-profile-card" id="rtl-player-profile-card"></div>';
+    overlay.addEventListener('click', function(e){ if(e.target===overlay) overlay.hidden=true; });
+    document.body.appendChild(overlay);
+  }
+  overlay.hidden=false;
+  var card=document.getElementById('rtl-player-profile-card');
+  var link=location.origin+location.pathname+'?player='+encodeURIComponent(playerId);
+  var qr='https://api.qrserver.com/v1/create-qr-code/?size=320x320&data='+encodeURIComponent(link);
+  card.innerHTML='<p>Loading player profile…</p>';
+  function render(p, history){
+    card.innerHTML =
+      '<h3>'+esc(p.full_name||'RTL Player')+'</h3>' +
+      '<p><span class="rtl-player-id">'+rtlPermanentId(p)+'</span> '+rtlEligibilityBadge(p)+'</p>' +
+      '<p>'+esc(p.position||'Position not set')+(p.shirt_number?' · #'+esc(p.shirt_number):'')+'</p>' +
+      '<img class="rtl-profile-qr" alt="QR code to player profile" src="'+qr+'">' +
+      '<p style="font-size:12px;word-break:break-all">'+esc(link)+'</p>' +
+      '<h4>Player history</h4><div class="rtl-profile-history">'+history+'</div>' +
+      '<p><button type="button" onclick="document.getElementById(\'rtl-player-profile-overlay\').hidden=true">Close</button></p>';
+  }
+  fetch(RTL_DATA_URL+'/rest/v1/rtl_players?select=*&id=eq.'+encodeURIComponent(playerId), {headers: rtlAuthHeaders()})
+    .then(function(r){ return r.ok? r.json():[]; })
+    .then(function(rows){
+      var p=rows[0]||{id:playerId, full_name:'RTL Player'};
+      return fetch(RTL_DATA_URL+'/rest/v1/rtl_match_events?select=*&player_id=eq.'+encodeURIComponent(playerId)+'&order=created_at.desc&limit=30', {headers: rtlAuthHeaders()})
+        .then(function(r){ return r.ok? r.json():[]; }).catch(function(){ return []; })
+        .then(function(events){
+          var history = events.length ? events.map(function(ev){
+            return '<p>'+esc(String(ev.created_at||'').slice(0,10))+' · '+esc(String(ev.event_type||'event').replace(/_/g,' '))+(ev.minute!=null?' · '+esc(ev.minute)+"'":'')+'</p>';
+          }).join('') : '<p>No match events recorded yet. Goals, cards and appearances will build this player\'s permanent history here.</p>';
+          render(p, history);
+        });
+    })
+    .catch(function(){ render({id:playerId}, '<p>Profile details unavailable. Permanent ID remains valid.</p>'); });
+};
+/* Deep link ?player=<id> (QR target) */
+var qp=new URLSearchParams(location.search).get('player');
+if(qp) setTimeout(function(){ rtlOpenPlayerProfile(qp); }, 600);
+})();
+</script>
+
 </body>
 </html>
