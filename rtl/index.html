@@ -215,43 +215,89 @@ section { padding: 65px 22px; }
 
 /* RTL League Centre: fixtures, results and standings */
 /* Public partner cards use their own responsive grid, separate from site-wide grids. */
+#rtl-promotions .section-heading p{max-width:640px}
 #rtl-promotions #rtl-public-promotions.rtl-partners-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:20px;
   align-items:stretch;
 }
 #rtl-promotions #rtl-public-promotions .rtl-partner-card{
+  position:relative;
   display:flex;
   flex-direction:column;
   min-width:0;
   height:100%;
-  padding:26px;
+  padding:0 0 24px;
+  overflow:hidden;
+  border-radius:20px;
+  background:linear-gradient(160deg,rgba(16,52,34,.98),rgba(5,22,14,.98));
+  border:1px solid rgba(212,175,55,.28);
+  box-shadow:0 18px 40px rgba(0,0,0,.28);
 }
-#rtl-promotions #rtl-public-promotions .rtl-partner-card img{
-  display:block;
-  width:auto;
-  max-width:180px;
-  height:105px;
-  object-fit:contain;
-  object-position:left center;
-  margin-bottom:12px;
+#rtl-promotions #rtl-public-promotions .rtl-partner-card::before{
+  content:"";display:block;height:6px;
+  background:linear-gradient(90deg,#ce1126 0 33%,#0c1c8c 33% 66%,#3a7728 66% 100%);
+}
+#rtl-promotions #rtl-public-promotions .rtl-partner-logo{
+  display:flex;align-items:center;justify-content:center;
+  min-height:168px;margin:22px 22px 0;padding:20px;
+  border-radius:16px;
+  background:radial-gradient(circle at 50% 35%,#ffffff 0%,#f3ecd9 78%,#e9dfc4 100%);
+  box-shadow:inset 0 0 0 1px rgba(120,90,20,.18),0 10px 24px rgba(0,0,0,.22);
+}
+#rtl-promotions #rtl-public-promotions .rtl-partner-logo img{
+  display:block;width:auto;max-width:100%;height:128px;
+  object-fit:contain;object-position:center;margin:0;
+}
+#rtl-promotions #rtl-public-promotions .rtl-partner-initials{
+  display:flex;align-items:center;justify-content:center;
+  width:104px;height:104px;border-radius:50%;
+  background:linear-gradient(145deg,#14532d,#071b12);color:#f5c542;
+  font-size:34px;font-weight:900;letter-spacing:1px;
+  border:3px solid rgba(212,175,55,.65);
+}
+#rtl-promotions #rtl-public-promotions .rtl-partner-body{
+  display:flex;flex-direction:column;flex:1;padding:20px 24px 0;
+}
+#rtl-promotions #rtl-public-promotions .rtl-partner-badge{
+  align-self:flex-start;padding:5px 11px;border-radius:999px;
+  background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.5);
+  color:#f5c542;font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;
 }
 #rtl-promotions #rtl-public-promotions .rtl-partner-card h3{
-  overflow-wrap:anywhere;
-  line-height:1.3;
+  margin:13px 0 8px;font-size:23px;line-height:1.25;overflow-wrap:anywhere;
 }
 #rtl-promotions #rtl-public-promotions .rtl-partner-card p{
-  flex:1;
-  line-height:1.65;
+  flex:1;margin:0;line-height:1.7;font-size:15px;
 }
-#rtl-promotions #rtl-public-promotions .rtl-partner-card a{
-  display:inline-block;
-  align-self:flex-start;
-  margin-top:12px;
+#rtl-promotions #rtl-public-promotions .rtl-partner-visit{
+  display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  min-height:48px;margin-top:18px;padding:12px 20px;border-radius:999px;
+  background:linear-gradient(135deg,#f5c542,#c99612);color:#1a1205;
+  font-weight:900;text-decoration:none;
+  box-shadow:0 10px 22px rgba(201,150,18,.28);
+}
+#rtl-promotions #rtl-public-promotions .rtl-partner-visit:active{transform:translateY(1px)}
+#rtl-promotions #rtl-public-promotions .rtl-campaign-card img.rtl-campaign-image{
+  display:block;width:100%;height:190px;object-fit:cover;margin:0;
+}
+#rtl-promotions #rtl-public-promotions .rtl-partner-cta{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:30px;border-radius:20px;text-align:left;
+  background:linear-gradient(150deg,rgba(120,16,28,.92),rgba(40,6,12,.97));
+  border:1px solid rgba(245,197,66,.4);
+}
+#rtl-promotions #rtl-public-promotions .rtl-partner-cta h3{font-size:25px;margin:10px 0 8px}
+#rtl-promotions #rtl-public-promotions .rtl-partner-cta p{line-height:1.7;margin:0}
+@media(max-width:820px){
+  #rtl-promotions #rtl-public-promotions.rtl-partners-grid{grid-template-columns:minmax(0,1fr);gap:16px}
 }
 @media(max-width:520px){
-  #rtl-promotions #rtl-public-promotions.rtl-partners-grid{grid-template-columns:minmax(0,1fr);gap:14px}
-  #rtl-promotions #rtl-public-promotions .rtl-partner-card{padding:20px}
+  #rtl-promotions #rtl-public-promotions .rtl-partner-logo{min-height:148px;margin:18px 18px 0;padding:16px}
+  #rtl-promotions #rtl-public-promotions .rtl-partner-logo img{height:112px}
+  #rtl-promotions #rtl-public-promotions .rtl-partner-body{padding:18px 20px 0}
+  #rtl-promotions #rtl-public-promotions .rtl-partner-card h3{font-size:21px}
+  #rtl-promotions #rtl-public-promotions .rtl-partner-visit{width:100%;justify-content:center}
 }
 
 #fixtures .grid{grid-template-columns:1fr;gap:22px;align-items:stretch}
@@ -6227,27 +6273,42 @@ function rtlRefreshPushNotificationStatus(){
   message.textContent='Get match alerts on this device. Your browser will ask for permission.';
 }
 rtlRefreshPushNotificationStatus();
+function rtlPlainPushError(error){
+  const raw=String(error?.message||error||'');
+  if(error?.name==='NotAllowedError'||/permission/i.test(raw))return 'Notifications are blocked for this site. Open your browser site settings, allow notifications for majestyunitedfa.com, then tap Enable again.';
+  if(/service ?worker|MIME|script.*(failed|unsupported)|registration failed/i.test(raw))return 'Notifications are still being set up on the website. Please refresh this page and try again. If it still fails, tell Omar.';
+  if(/push service|AbortError|network|fetch|load failed/i.test(raw))return 'Could not reach the notification service. Check your internet connection and try again.';
+  if(/subscribe|subscription/i.test(raw))return 'Your browser could not create a notification subscription. Try Chrome or Samsung Internet, then tap Enable again.';
+  return 'Notifications could not be enabled right now. Please refresh the page and try again.';
+}
 async function rtlEnablePushNotifications() {
   const button=document.getElementById('rtl-push-toggle');
   const message=document.getElementById('rtl-push-message');
   const say=text=>{if(message)message.textContent=text;};
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){say('Push notifications are not supported by this browser. Try Chrome or Samsung Internet.');return;}
-  if(!window.isSecureContext){say('Notifications require a secure HTTPS connection.');return;}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){say('This browser does not support match notifications. Please try Chrome or Samsung Internet.');return;}
+  if(!window.isSecureContext){say('Notifications only work on the secure website (https). Please open majestyunitedfa.com/rtl/ and try again.');return;}
   try{
     if(button){button.disabled=true;button.textContent='Enabling notifications...';}
     const permission=await Notification.requestPermission();
-    if(permission!=='granted') throw new Error('Notification permission was not granted. Check your browser site settings.');
-    const swUrl=new URL('sw.js',window.location.href);
-    const scope=new URL('.',window.location.href).pathname;
-    const registration=await navigator.serviceWorker.register(swUrl.href,{scope});
+    if(permission!=='granted')throw new Error('Notification permission was not granted.');
+    const rtlBase=window.location.pathname.includes('/rtl/')?window.location.pathname.slice(0,window.location.pathname.indexOf('/rtl/')+5):'/rtl/';
+    const registration=await navigator.serviceWorker.register(window.location.origin+rtlBase+'sw.js',{scope:rtlBase,updateViaCache:'none'});
     await navigator.serviceWorker.ready;
     let subscription=await registration.pushManager.getSubscription();
-    if(!subscription) subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:rtlBase64UrlToBytes(RTL_PUSH_PUBLIC_KEY)});
-    const saved=await rtlPushRequest({action:'subscribe',subscription:subscription.toJSON(),userAgent:navigator.userAgent});
-    await rtlPushRequest({action:'test',endpoint:subscription.endpoint});
-    say('Notifications enabled. A test alert has been sent to this device.');
+    if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:rtlBase64UrlToBytes(RTL_PUSH_PUBLIC_KEY)});
+    await rtlPushRequest({action:'subscribe',subscription:subscription.toJSON(),userAgent:navigator.userAgent});
     if(button)button.textContent='🔔 Match Notifications ON';
-  }catch(error){say('Could not enable notifications: '+error.message);if(button)button.textContent='🔔 Enable Match Notifications';}
+    try{
+      await rtlPushRequest({action:'test',endpoint:subscription.endpoint});
+      say('Notifications are ON for this device. A test alert has been sent — check your notification bar.');
+    }catch(testError){
+      say('Notifications are ON for this device. The test alert could not be sent just now, but match alerts are saved for this device.');
+    }
+  }catch(error){
+    console.warn('RTL notifications:',error);
+    say(rtlPlainPushError(error));
+    if(button)button.textContent=Notification.permission==='denied'?'🔔 Notifications blocked':'🔔 Enable Match Notifications';
+  }
   finally{if(button)button.disabled=false;}
 }
 
@@ -6397,7 +6458,13 @@ async function rtlLoadPublicPlatform(){
       rtlRequest('rtl_hosted_tournaments','?select=id,name,slug,description,venue,start_date,end_date,format,status&is_public=eq.true&order=start_date.asc.nullslast')
     ]);
     if(news)news.innerHTML=articles.length?articles.map(a=>`<article class="card">${a.cover_image_url?`<img src="${rtlEsc(a.cover_image_url)}" alt="${rtlEsc(a.title)}" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px">`:''}<small>${rtlEsc(a.article_type)}${a.division?' · '+rtlEsc(a.division):''} · ${a.published_at?new Date(a.published_at).toLocaleDateString():''}</small><h3>${rtlEsc(a.title)}</h3><p>${rtlEsc(a.summary||'')}</p></article>`).join(''):'<article class="card"><h3>No published stories yet</h3><p>Check back for official RTL news and match reports.</p></article>';
-    if(promos){const phtml=partners.map(p=>`<article class="card rtl-partner-card">${p.logo_url?`<img src="${rtlEsc(p.logo_url)}" alt="${rtlEsc(p.name)}" loading="lazy">`:''}<h3>${rtlEsc(p.name)}</h3><p>${rtlEsc(p.description||'Official RTL partner')}</p>${p.website_url?`<a href="${rtlEsc(p.website_url)}" target="_blank" rel="noopener noreferrer">Visit partner</a>`:''}</article>`).join('');const chtml=campaigns.map(c=>`<article class="card">${c.image_url?`<img src="${rtlEsc(c.image_url)}" alt="${rtlEsc(c.title)}" loading="lazy" style="width:100%;max-height:180px;object-fit:cover;border-radius:9px">`:''}<h3>${rtlEsc(c.title)}</h3><small>${rtlEsc(c.placement.replaceAll('_',' '))}</small>${c.target_url?`<p><a href="${rtlEsc(c.target_url)}" target="_blank" rel="noopener noreferrer">Learn more</a></p>`:''}</article>`).join('');promos.innerHTML=phtml+chtml||'<article class="card"><h3>Partner with RTL</h3><p>Promotional opportunities for organisations supporting youth football.</p></article>';}
+    if(promos){
+      const initials=name=>String(name||'RTL').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'RTL';
+      const phtml=partners.map(p=>`<article class="card rtl-partner-card"><div class="rtl-partner-logo">${p.logo_url?`<img src="${rtlEsc(p.logo_url)}" alt="${rtlEsc(p.name)} logo" loading="lazy" onerror="this.outerHTML='<span class=\'rtl-partner-initials\'>${initials(p.name)}</span>'">`:`<span class="rtl-partner-initials" aria-hidden="true">${initials(p.name)}</span>`}</div><div class="rtl-partner-body"><span class="rtl-partner-badge">★ Official Partner</span><h3>${rtlEsc(p.name)}</h3><p>${rtlEsc(p.description||'Official RTL partner supporting football in the Upper River Region.')}</p>${p.website_url?`<a class="rtl-partner-visit" href="${rtlEsc(p.website_url)}" target="_blank" rel="noopener noreferrer">Visit partner <span aria-hidden="true">↗</span></a>`:''}</div></article>`).join('');
+      const chtml=campaigns.map(c=>`<article class="card rtl-partner-card rtl-campaign-card">${c.image_url?`<img class="rtl-campaign-image" src="${rtlEsc(c.image_url)}" alt="${rtlEsc(c.title)}" loading="lazy">`:''}<div class="rtl-partner-body"><span class="rtl-partner-badge">${rtlEsc(String(c.placement||'Campaign').replaceAll('_',' '))}</span><h3>${rtlEsc(c.title)}</h3><p>Official RTL campaign.</p>${c.target_url?`<a class="rtl-partner-visit" href="${rtlEsc(c.target_url)}" target="_blank" rel="noopener noreferrer">Learn more <span aria-hidden="true">↗</span></a>`:''}</div></article>`).join('');
+      const cta=`<article class="rtl-partner-cta"><span class="rtl-partner-badge">Partner with RTL</span><h3>Put your brand in front of Gambian football fans</h3><p>Partner profiles, academy spotlights and campaign placements for organisations supporting youth football in the Upper River Region.</p><a class="rtl-partner-visit" href="https://wa.me/491781273801?text=${encodeURIComponent('Hello Omar, I want to partner with / promote on Rising Talents League.')}" target="_blank" rel="noopener noreferrer">💬 Chat on WhatsApp</a></article>`;
+      promos.innerHTML=(phtml+chtml+cta)||cta;
+    }
     const regSelect=document.getElementById('rtl-register-tournament');const registrationCard=document.getElementById('rtl-hosted-public-registration');const registrationTournaments=tournaments.filter(t=>String(t.status||'').toLowerCase()==='registration');if(regSelect)regSelect.innerHTML='<option value="">Select an open tournament</option>'+registrationTournaments.map(t=>`<option value="${t.id}">${rtlEsc(t.name)}</option>`).join('');if(registrationCard)registrationCard.hidden=registrationTournaments.length===0;
     const hostedDateLabel=value=>{if(!value)return 'Date to be announced';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});};
     const hostedStatusLabel=value=>(value||'scheduled').replaceAll('_',' ').replace(/\\b\\w/g,ch=>ch.toUpperCase());
