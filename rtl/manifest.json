@@ -1,13 +1,18 @@
 {
   "name": "Rising Talents League",
   "short_name": "RTL",
-  "description": "Developing Talent. Building Futures. U17 and U19 academy football league, Upper River Region, The Gambia.",
+  "description": "Your Game. Your Stage. Your Future. Rising Talents League football competitions, Upper River Region, The Gambia.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#071b12",
   "theme_color": "#101820",
   "icons": [
-    { "src": "rtl-crest.webp", "sizes": "600x600", "type": "image/webp", "purpose": "any maskable" }
+    {
+      "src": "rtl-crest.webp",
+      "sizes": "600x600",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
   ]
 }

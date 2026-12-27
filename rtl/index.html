@@ -21,7 +21,8 @@ window.addEventListener('unhandledrejection', function(event) {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RTL">
-<title>Rising Talents League | United by Football</title>
+<title>Rising Talents League | Your Game. Your Stage. Your Future.</title>
+<meta name="description" content="Rising Talents League — Your Game. Your Stage. Your Future. Youth and senior football competitions in the Upper River Region, The Gambia. Publish your league or games on RTL.">
 <style>
 :root {
   --bg: #071b12;
@@ -2022,6 +2023,21 @@ body.rtl-event-theme img,body.rtl-event-theme video,body.rtl-event-theme canvas 
 @media(max-width:600px){.rtl-pro-match-card{padding:13px 13px 12px 15px;border-radius:11px}.rtl-pro-date{margin-bottom:10px}.rtl-pro-topline{margin-bottom:12px}.rtl-pro-teams{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:7px;min-height:38px}.rtl-pro-team{font-size:12px;line-height:1.22}.rtl-pro-score{min-height:35px;padding:5px 3px;font-size:18px}.rtl-pro-meta{gap:5px 10px;margin-top:10px;font-size:10px}.rtl-pro-details{margin-top:11px;padding-top:8px}.rtl-pro-details>summary{font-size:11px}.rtl-pro-details>summary span{display:none}.rtl-pro-clock{margin-top:7px;font-size:10px}}
 @media(max-width:370px){.rtl-pro-teams{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:5px}.rtl-pro-team{font-size:11px}.rtl-pro-score{font-size:16px}}
 
+
+/* RTL website alignment 2026-12-27: contact, test app, consent, sign out */
+.rtl-align-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.rtl-align-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.rtl-align-card h3{margin-top:0}
+.rtl-align-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.rtl-align-actions a,.rtl-align-actions button{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:8px;font-weight:800}
+.rtl-wa-btn{background:#1faa55;color:#fff!important}
+.rtl-test-badge{display:inline-block;background:#f5c518;color:#111;font-weight:900;font-size:12px;letter-spacing:1px;padding:3px 10px;border-radius:999px}
+#rtl-header-signout{min-height:44px;margin-left:10px}
+#rtl-consent-banner{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:#0b2117;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:640px;margin:auto}
+#rtl-consent-banner p{margin:0 0 12px;font-size:14px}
+#rtl-consent-banner .rtl-align-actions{margin-top:0}
+.footer-inner{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:center;text-align:center}
+@media(max-width:700px){.rtl-align-grid{grid-template-columns:1fr}.rtl-align-actions a,.rtl-align-actions button{flex:1 1 100%}}
 </style>
 
 <style>
@@ -2342,6 +2358,8 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
       <a href="#rtl-hosted-events" data-i18n="Tournaments">Tournaments</a>
       <a href="#fan-vote" data-i18n="Fan Vote">Fan Vote</a>
       <a href="#pathway" data-i18n="Talent Pathway">Talent Pathway</a>
+      <a href="#rtl-contact" data-i18n="Contact">Contact</a>
+      <a href="https://qa-ppr-tie-boundary-fix.rtl-matchday-preview.pages.dev/" target="_blank" rel="noopener" data-i18n="RTL App (Test)">RTL App (Test)</a>
       <label class="rtl-language-picker" for="rtl-language-select"><span data-i18n="Language">Language</span>
         <select id="rtl-language-select" aria-label="Website language">
           <option value="EN">English</option>
@@ -2352,6 +2370,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
       </label>
     </div>
     <a class="nav-login-link" id="rtl-header-access" href="#staff-login" data-i18n="Admin Login">Admin Login</a>
+    <button type="button" id="rtl-header-signout" hidden>🚪 Sign Out</button>
   </nav>
 </header>
 
@@ -2368,7 +2387,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
     </div>
     <h1 class="rtl-hero-title">UNITED BY FOOTBALL.</h1>
     <p class="hero-supporting-line">ONE PLATFORM FOR EVERY TALENT.</p>
-    <p class="hero-official-slogan">Developing Talent. Building Futures.</p>
+    <p class="hero-official-slogan">Your Game. Your Stage. Your Future.</p>
     <p class="hero-description">
       A competitive youth football platform created to identify,
       develop and promote outstanding football talent across
@@ -2377,6 +2396,8 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
     <div class="actions">
       <a class="btn" href="#competition">Explore the League</a>
       <a class="btn secondary" href="#fixtures">League Centre</a>
+      <a class="btn secondary" href="https://qa-ppr-tie-boundary-fix.rtl-matchday-preview.pages.dev/" target="_blank" rel="noopener">📱 Open RTL App — Test Version</a>
+      <a class="btn secondary" href="#rtl-contact">Publish Your League</a>
     </div>
   </div>
 </section>
@@ -2775,6 +2796,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
         <label for="rtl-urrfa-email">Email address</label><input type="email" id="rtl-urrfa-email" required autocomplete="username">
         <label for="rtl-urrfa-password">Password</label><input type="password" id="rtl-urrfa-password" required autocomplete="current-password">
         <button type="submit">Sign in to URRFA Management</button>
+        <button type="button" class="rtl-forgot-password-link" id="rtl-urrfa-forgot-password">Forgot password?</button>
         <p id="rtl-urrfa-login-message" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -3057,7 +3079,7 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
           <label for="rtl-theme-start">Start date and time</label><input id="rtl-theme-start" type="datetime-local">
           <label for="rtl-theme-end">End date and time</label><input id="rtl-theme-end" type="datetime-local">
           <p>For a champion celebration, set the end time to 24 hours after the start time.</p>
-          <div class="rtl-theme-preview" id="rtl-theme-preview"><strong>Theme preview</strong><p>Rising Talents League. Developing Talent. Building Futures.</p></div>
+          <div class="rtl-theme-preview" id="rtl-theme-preview"><strong>Theme preview</strong><p>Rising Talents League. Your Game. Your Stage. Your Future.</p></div>
           <button type="submit">Save and Schedule Theme</button>
           <button type="button" onclick="rtlClearEventTheme()">Restore Original RTL Colours Now</button>
           <p id="rtl-theme-feedback" role="status" aria-live="polite"></p>
@@ -3455,14 +3477,75 @@ body.rtl-event-theme :is(.hero,.hero-section) { background-color:var(--rtl-theme
   </section>
 </div>
 
+
+<section id="rtl-contact">
+  <div class="container">
+    <div class="section-heading">
+      <div class="eyebrow">Contact RTL</div>
+      <h2>Want your games or league published on RTL?</h2>
+      <p>League organisers, academies, clubs and tournament hosts can contact Omar directly. Your Game. Your Stage. Your Future.</p>
+    </div>
+    <div class="rtl-align-grid">
+      <article class="rtl-align-card">
+        <h3>💬 Chat with Omar</h3>
+        <p>Fastest way: WhatsApp <strong>+49 178 1273801</strong>, or email <strong>kaabiyamakalo637@gmail.com</strong>.</p>
+        <div class="rtl-align-actions">
+          <a class="rtl-wa-btn" href="https://wa.me/491781273801?text=Hello%20Omar%2C%20I%20want%20my%20games%20%2F%20league%20published%20on%20RTL.%20League%20name%3A%20%20Town%3A%20%20Number%20of%20teams%3A%20" target="_blank" rel="noopener">Chat on WhatsApp</a>
+          <a class="btn secondary" href="mailto:kaabiyamakalo637@gmail.com?subject=Publish%20my%20league%20on%20RTL&body=Hello%20Omar%2C%0A%0AI%20want%20my%20games%20%2F%20league%20published%20on%20RTL.%0ALeague%20name%3A%0ATown%3A%0ANumber%20of%20teams%3A%0APhone%2FWhatsApp%3A%0A">Send Email</a>
+        </div>
+      </article>
+      <article class="rtl-align-card">
+        <span class="rtl-test-badge">TEST VERSION</span>
+        <h3>📱 RTL App</h3>
+        <p>Try the new RTL app: live matches, fixtures, results, tables and league dashboards. This is the private test link — the official app address comes at launch.</p>
+        <div class="rtl-align-actions">
+          <a class="btn" href="https://qa-ppr-tie-boundary-fix.rtl-matchday-preview.pages.dev/" target="_blank" rel="noopener">Open RTL App (Test)</a>
+        </div>
+      </article>
+      <article class="rtl-align-card">
+        <h3>📝 Apply to publish your league</h3>
+        <form id="rtl-publish-league-form">
+          <label for="rtl-publish-name">Your name</label><input id="rtl-publish-name" required maxlength="120" autocomplete="name">
+          <label for="rtl-publish-league">League / tournament name</label><input id="rtl-publish-league" required maxlength="140">
+          <label for="rtl-publish-town">Village / town</label><input id="rtl-publish-town" maxlength="120">
+          <label for="rtl-publish-teams">Number of teams</label><input id="rtl-publish-teams" type="number" min="1" max="500">
+          <label for="rtl-publish-phone">Phone / WhatsApp</label><input id="rtl-publish-phone" type="tel" maxlength="40" autocomplete="tel">
+          <label for="rtl-publish-about">About your league</label><textarea id="rtl-publish-about" rows="3" maxlength="600"></textarea>
+          <div class="rtl-align-actions">
+            <button type="submit" class="rtl-wa-btn">Send by WhatsApp</button>
+            <button type="button" id="rtl-publish-email" class="secondary">Send by Email</button>
+          </div>
+          <p id="rtl-publish-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </article>
+      <article class="rtl-align-card">
+        <h3>Registration &amp; applications</h3>
+        <p>Choose the right form:</p>
+        <div class="rtl-align-actions">
+          <a class="btn secondary" href="#public-academy-registration">Academy Registration (U17/U19)</a>
+          <a class="btn secondary" href="#rtl-senior-registration">URRFA Club Registration</a>
+          <a class="btn secondary" href="#rtl-newsroom">Journalist Accreditation</a>
+          <a class="btn secondary" href="#rtl-hosted-events">Hosted Tournament Team Registration</a>
+        </div>
+        <h3 style="margin-top:24px">🏆 Designed and developed by Omar Kaabiya Makalo</h3>
+        <p>Rising Talents League website and app are designed and developed by Omar Kaabiya Makalo, founder of Majesty United Football Academy.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer>
   <div class="footer-inner">
     <span>Rising Talents League</span>
-    <span>Developing Talent. Building Futures.</span>
+    <span>Your Game. Your Stage. Your Future.</span>
+    <a href="#rtl-contact">Contact</a>
+    <a href="https://wa.me/491781273801?text=Hello%20Omar%2C%20I%20want%20my%20games%20%2F%20league%20published%20on%20RTL." target="_blank" rel="noopener">WhatsApp</a>
+    <a href="mailto:kaabiyamakalo637@gmail.com">Email</a>
+    <a href="https://qa-ppr-tie-boundary-fix.rtl-matchday-preview.pages.dev/" target="_blank" rel="noopener">RTL App (Test Version)</a>
     <a href="/">Majesty United Football Academy</a>
-    <span class="rtl-developer-credit">Designed &amp; Developed by Omar Kabbiya Makalo</span>
+    <span class="rtl-developer-credit">Designed and developed by Omar Kaabiya Makalo</span>
   </div>
 </footer>
 
@@ -6550,5 +6633,82 @@ if(qp) setTimeout(function(){ rtlOpenPlayerProfile(qp); }, 600);
 })();
 </script>
 
+
+<div id="rtl-consent-banner" hidden role="dialog" aria-label="Visitor counting consent">
+  <p><strong>Count my visit?</strong> We count visits by country/region, language, device and page so RTL can grow. No name, no IP stored, no exact location, no gender/age guessing — totals only.</p>
+  <div class="rtl-align-actions">
+    <button type="button" id="rtl-consent-yes">Yes, count my visit</button>
+    <button type="button" id="rtl-consent-no" class="secondary">No</button>
+  </div>
+</div>
+<script>
+(function(){
+  /* Header sign out: visible whenever a staff/journalist session exists */
+  var signoutBtn=document.getElementById('rtl-header-signout');
+  function refreshSignout(){ if(signoutBtn) signoutBtn.hidden=!sessionStorage.getItem('rtlAccessToken'); }
+  refreshSignout(); setInterval(refreshSignout,3000);
+  if(signoutBtn) signoutBtn.addEventListener('click',function(){
+    if(!confirm('Sign out of RTL?')) return;
+    sessionStorage.clear();
+    ['rtlAccessToken','rtlStaffRole','rtlStaffName','rtlStaffAcademyId'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+    location.hash='#home'; location.reload();
+  });
+  /* URRFA forgot password reuses staff recovery form */
+  var urrfaForgot=document.getElementById('rtl-urrfa-forgot-password');
+  if(urrfaForgot) urrfaForgot.addEventListener('click',function(){
+    var staffBtn=document.getElementById('rtl-staff-forgot-password');
+    var email=document.getElementById('rtl-urrfa-email');
+    var recEmail=document.getElementById('rtl-staff-recovery-email');
+    if(email&&recEmail&&email.value) recEmail.value=email.value;
+    if(staffBtn) staffBtn.click();
+    var card=document.getElementById('staff-login');
+    if(card) card.scrollIntoView({behavior:'smooth'});
+  });
+  /* Publish-league application: WhatsApp or email, nothing stored */
+  function publishText(){
+    var v=function(id){var el=document.getElementById(id);return el?el.value.trim():'';};
+    return 'Hello Omar, I want my games / league published on RTL.\nName: '+v('rtl-publish-name')+'\nLeague: '+v('rtl-publish-league')+'\nTown: '+v('rtl-publish-town')+'\nTeams: '+v('rtl-publish-teams')+'\nPhone/WhatsApp: '+v('rtl-publish-phone')+'\nAbout: '+v('rtl-publish-about');
+  }
+  var form=document.getElementById('rtl-publish-league-form');
+  if(form) form.addEventListener('submit',function(e){
+    e.preventDefault();
+    window.open('https://wa.me/491781273801?text='+encodeURIComponent(publishText()),'_blank','noopener');
+    var fb=document.getElementById('rtl-publish-feedback'); if(fb) fb.textContent='Opening WhatsApp… press send there to finish.';
+  });
+  var emailBtn=document.getElementById('rtl-publish-email');
+  if(emailBtn) emailBtn.addEventListener('click',function(){
+    location.href='mailto:kaabiyamakalo637@gmail.com?subject='+encodeURIComponent('Publish my league on RTL')+'&body='+encodeURIComponent(publishText());
+  });
+  /* Privacy-friendly visitor regions: consent first, aggregate only.
+     Same counter as the RTL app; competition label marks website visits. */
+  var KEY='rtlWebsiteAnalyticsConsent';
+  var banner=document.getElementById('rtl-consent-banner');
+  function recordVisit(){
+    if(sessionStorage.getItem('rtlWebsiteVisitCounted')) return;
+    sessionStorage.setItem('rtlWebsiteVisitCounted','1');
+    var device=/iPad|Tablet/i.test(navigator.userAgent)?'tablet':(/Mobi|Android|iPhone/i.test(navigator.userAgent)?'mobile':'desktop');
+    var tz='Unknown'; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Unknown';}catch(e){}
+    function send(country,region){
+      fetch('https://vjzoxzcezkowxtbbcncx.supabase.co/rest/v1/rpc/rtl_record_page_view',{
+        method:'POST',
+        headers:{apikey:RTL_DATA_KEY,Authorization:'Bearer '+RTL_DATA_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({p_country:country||'Unknown',p_region:region||'Unknown',p_timezone:tz,p_language:(navigator.language||'unknown').toLowerCase(),p_device:device,p_page:'home',p_competition:'RTL Website'})
+      }).catch(function(){});
+    }
+    fetch('/geo').then(function(r){return r.ok?r.json():null;}).then(function(g){
+      if(g&&(g.country||g.region)){send(g.country,g.region);return;}
+      return fetch('/cdn-cgi/trace').then(function(r){return r.text();}).then(function(t){
+        var m=t.match(/loc=([A-Z]{2})/); send(m?m[1]:'Unknown','Unknown');
+      });
+    }).catch(function(){send('Unknown','Unknown');});
+  }
+  var consent=null; try{consent=localStorage.getItem(KEY);}catch(e){}
+  if(consent==='yes') recordVisit();
+  else if(consent!=='no'&&banner) banner.hidden=false;
+  var yes=document.getElementById('rtl-consent-yes'), no=document.getElementById('rtl-consent-no');
+  if(yes) yes.addEventListener('click',function(){try{localStorage.setItem(KEY,'yes');}catch(e){} if(banner)banner.hidden=true; recordVisit();});
+  if(no) no.addEventListener('click',function(){try{localStorage.setItem(KEY,'no');}catch(e){} if(banner)banner.hidden=true;});
+})();
+</script>
 </body>
 </html>
