@@ -192,6 +192,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
 .teamdetailplace{height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(150deg,var(--black) 45%,var(--darkred));color:#fff;border-bottom:6px solid var(--gold)}
 .teamdetailplace b{font-size:72px;line-height:1;color:var(--gold);text-transform:uppercase}
 .teamplayer{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.leaguebox{margin-top:30px}.leaguebox .minitable{min-width:560px}.formchips{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.fchip{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}.fchip.W{background:#1d9e4b}.fchip.D{background:#c99700}.fchip.L{background:var(--red)}.minitable{width:100%;border-collapse:collapse;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.07);overflow:hidden}.minitable th,.minitable td{padding:11px 8px;text-align:center;border-bottom:1px solid #eee}.minitable th{background:#0b0b0d;color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:.08em}.minitable td:first-child,.minitable th:first-child{text-align:left;font-weight:900;padding-left:16px}
 </style><script>try{var _t=JSON.parse(localStorage.getItem("mufa_theme_vars")||"null");if(_t)for(var k in _t)document.documentElement.style.setProperty(k,_t[k]);}catch(e){}</script></head><body>
 <div class="utility"><div class="in"><span><b>The Royal Lions</b> · Sandy Kunda, URR</span><span>Est. 2023 · The Gambia</span><span>200+ Members</span></div></div>
 <header><div class="hin">
@@ -218,6 +219,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
    <div class="team"><img loading="lazy" decoding="async" data-img="logo" alt="Majesty United crest"><h3 id="latestAway">Majesty United</h3></div></div>
    <p class="scorers" id="latestNote">⚽ Rasidou &nbsp;·&nbsp; ⚽⚽ Musa Kandeh &nbsp;—&nbsp; What a win, Royal Lions family! 🦁</p></div>
   <div class="stats"><div class="stat"><b>200+</b><small>Academy Members</small></div><div class="stat"><b>8</b><small>Development Groups</small></div><div class="stat"><b>1</b><small>United Community</small></div></div>
+  <div class="leaguebox"><div class="kicker" style="color:var(--red)">Form &amp; Table</div><h2 class="title cond">League Table</h2><div id="leagueTableHome"><div class="kicker" style="color:var(--red)">Last 5</div><div class="formchips"><span class="fchip L" title="Huskers FA vs Majesty United 0:1">L</span><span class="fchip D" title="Young Ballers FA vs Majesty United 1:1">D</span><span class="fchip W" title="Sonko Kolong vs Majesty United 3:2">W</span></div><div style="overflow-x:auto"><table class="minitable"><thead><tr><th>Team</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>GF</th><th>GA</th><th>GD</th><th>Points</th></tr></thead><tbody><tr><td>Majesty United</td><td>3</td><td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>0</td><td><b>4</b></td></tr></tbody></table></div><p style="color:#666;margin-top:10px;font-size:13px">Form and table update automatically from published results.</p></div></div>
   <div style="margin-top:34px"><div class="kicker" style="color:var(--red)">Our Teams</div><h2 class="title cond">Every Age. <span>One Family.</span></h2>
    <div class="grid g4" id="publicTeams"><p style="color:#666">Loading teams…</p></div></div>
    <div style="margin-top:34px"><div class="kicker" style="color:var(--red)">Club News</div><h2 class="title cond">Latest from <span>The Lions</span></h2>
@@ -232,11 +234,12 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
 
 <section class="page" id="page-matches"><div class="wrap">
  <div class="kicker" style="color:var(--red)">Match Centre</div><h2 class="title cond">Fixtures &amp; <span>Results</span></h2>
+ <div class="leaguebox" style="margin-top:6px;margin-bottom:30px"><div class="kicker" style="color:var(--red)">Form &amp; Table</div><h2 class="title cond">League Table</h2><div id="formGuide"><div class="kicker" style="color:var(--red)">Last 5</div><div class="formchips"><span class="fchip L" title="Huskers FA vs Majesty United 0:1">L</span><span class="fchip D" title="Young Ballers FA vs Majesty United 1:1">D</span><span class="fchip W" title="Sonko Kolong vs Majesty United 3:2">W</span></div><div style="overflow-x:auto"><table class="minitable"><thead><tr><th>Team</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>GF</th><th>GA</th><th>GD</th><th>Points</th></tr></thead><tbody><tr><td>Majesty United</td><td>3</td><td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>0</td><td><b>4</b></td></tr></tbody></table></div><p style="color:#666;margin-top:10px;font-size:13px">Form and table update automatically from published results.</p></div></div>
  <div id="adminResults"></div><div id="staticResults">
  <div class="result win"><div><div class="tag">27 Dec · Full-Time · Win</div><h3>Sonko Kolong vs Majesty United</h3><p style="color:#666">Rasidou ⚽ · Musa Kandeh ⚽⚽</p></div><div class="sc cond">2:3</div></div>
  <div class="result draw"><div><div class="tag">26 Dec · Full-Time · Draw</div><h3>Young Ballers FA vs Majesty United</h3><p style="color:#666">LK Lower Basic School</p></div><div class="sc cond">1:1</div></div>
  <div class="result loss"><div><div class="tag">25 Dec · Full-Time</div><h3>Huskers FA vs Majesty United</h3><p style="color:#666">Half-time 0:0 · Latri Kunda Sabiji</p></div><div class="sc cond">1:0</div></div>
- </div><div style="margin-top:28px"><div class="kicker" style="color:var(--red)">Form Guide</div><h2 class="title cond">Season <span>Form</span></h2><div id="formGuide"><p style="color:#666">Loading form…</p></div></div>
+ </div>
  <h2 class="title cond" style="margin-top:28px">Coming <span>Up</span></h2>
  <div id="publicFixtures"><div class="result"><div><div class="tag">Mon 28 Dec · 8:00 AM</div><h3>Munta K FA vs Majesty United</h3><p style="color:#666">East Park</p></div></div>
  <div class="result"><div><div class="tag">Mon 28 Dec · 5:00 PM</div><h3>LK City vs Majesty United</h3><p style="color:#666">SK East Mini Stadium</p></div></div></div>
@@ -319,6 +322,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
      <div class="ovcard"><small>Latest Result</small><b id="ovLatest" style="font-size:clamp(20px,4.5vw,30px)">–</b><p id="ovLatestNote"></p></div>
      <div class="ovcard"><small>News Headlines</small><b id="ovNews">–</b><p>Homepage headline updates</p></div>
     </div>
+    <div class="admcard"><h3>🏆 League Table</h3><div id="leagueTableAdmin" style="margin-top:10px"><div class="kicker" style="color:var(--red)">Last 5</div><div class="formchips"><span class="fchip L" title="Huskers FA vs Majesty United 0:1">L</span><span class="fchip D" title="Young Ballers FA vs Majesty United 1:1">D</span><span class="fchip W" title="Sonko Kolong vs Majesty United 3:2">W</span></div><div style="overflow-x:auto"><table class="minitable"><thead><tr><th>Team</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>GF</th><th>GA</th><th>GD</th><th>Points</th></tr></thead><tbody><tr><td>Majesty United</td><td>3</td><td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>0</td><td><b>4</b></td></tr></tbody></table></div><p style="color:#666;margin-top:10px;font-size:13px">Form and table update automatically from published results.</p></div></div>
     <div class="quick">
      <button onclick="admGo('matches')">⚽ Add Result</button>
      <button onclick="admGo('news')">📰 Add News</button>
@@ -555,8 +559,30 @@ function resultClass(score,title){
  const m=String(score||'').match(/(\d+)\s*[:\-]\s*(\d+)/);if(!m)return '';
  const homeMajesty=/^\s*majesty/i.test(title||'');const maj=homeMajesty?+m[1]:+m[2];const opp=homeMajesty?+m[2]:+m[1];
  return maj>opp?' win':(maj===opp?' draw':' loss');}
+function matchDateValue(x){
+ var raw=String((x&&x.match_date)||'').trim();var created=Date.parse((x&&x.created_at)||'');
+ var iso=raw.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+ if(iso)return Date.UTC(+iso[1],+iso[2]-1,+iso[3]);
+ var months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+ var m=raw.toLowerCase().match(/(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+(\d{4}))?/);
+ if(!m){var m2=raw.toLowerCase().match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?/);
+  if(m2)m=[m2[0],m2[2],m2[1],m2[3]];}
+ if(m){var year=m[3]?+m[3]:(isNaN(created)?2026:new Date(created).getUTCFullYear());
+  return Date.UTC(year,months[m[2]],+m[1]);}
+ var slash=raw.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+ if(slash){var y=slash[3]?+slash[3]:(isNaN(created)?2026:new Date(created).getUTCFullYear());if(y<100)y+=2000;
+  return Date.UTC(y,+slash[2]-1,+slash[1]);}
+ return isNaN(created)?0:created;}
+function sortMatchesDesc(rows){
+ return (rows||[]).slice().sort(function(a,b){
+  var d=matchDateValue(b)-matchDateValue(a);if(d)return d;
+  var c=(Date.parse(b.created_at||'')||0)-(Date.parse(a.created_at||'')||0);if(c)return c;
+  return (+b.id||0)-(+a.id||0);});}
+window.sortMatchesDesc=sortMatchesDesc;
 function renderMatches(rows){
+ rows=sortMatchesDesc(rows);
  if(!rows||!rows.length)return;
+ if(window.renderFormGuide)window.renderFormGuide(rows);
  document.getElementById('adminResults').innerHTML=rows.map(x=>'<div class="result'+resultClass(x.score,x.title)+'"><div><div class="tag">'+esc(x.match_date||'')+' · Full-Time</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.note||'')+'</p></div><div class="sc cond">'+esc(x.score||'')+'</div></div>').join('');
  const st=document.getElementById('staticResults');if(st)st.style.display='none';
  const x=rows[0];const parts=String(x.title||'').split(/\s+vs\.?\s+/i);
@@ -873,7 +899,8 @@ async function loadDashboard(){if(!sbToken())return;
    sbFetch('/rest/v1/news?select=*&order=id.desc',{headers:authHeaders()}),
    sbFetch('/rest/v1/visits?select=visit_date&limit=10000',{headers:authHeaders()})
   ]);
-  const matches=res[0]||[],news=res[1]||[],visits=res[2]||[];
+  const matches=sortMatchesDesc(res[0]||[]),news=res[1]||[],visits=res[2]||[];
+  if(window.renderFormGuide)window.renderFormGuide(matches);
   const today=new Date().toISOString().slice(0,10);
   const todayCount=visits.filter(function(r){return r.visit_date===today;}).length;
   document.getElementById('ovToday').textContent=todayCount;
@@ -1725,8 +1752,13 @@ document.head.appendChild(css);
 
 /* --- 1. Form guide + mini table --- */
 window.renderFormGuide=function(rows){
- var el=$('formGuide'); if(!el)return;
- rows=(rows||[]).slice();
+ var targets=[$('formGuide'),$('leagueTableHome'),$('leagueTableAdmin')].filter(Boolean);
+ if(!targets.length)return;
+ rows=(window.sortMatchesDesc?window.sortMatchesDesc(rows):(rows||[]).slice());
+ if(!rows.length)rows=[
+  {match_date:'27 Dec',title:'Sonko Kolong vs Majesty United',score:'2:3'},
+  {match_date:'26 Dec',title:'Young Ballers FA vs Majesty United',score:'1:1'},
+  {match_date:'25 Dec',title:'Huskers FA vs Majesty United',score:'1:0'}];
  var parsed=[];
  rows.forEach(function(x){
   var m=String(x.score||'').match(/(\d+)\s*[:\-]\s*(\d+)/); if(!m)return;
@@ -1740,20 +1772,22 @@ window.renderFormGuide=function(rows){
   parsed.push({title:title,date:x.match_date||'',gf:gf,ga:ga,
    res:gf>ga?'W':(gf===ga?'D':'L')});
  });
- if(!parsed.length){el.innerHTML='<p style="color:#666">No results yet.</p>';return;}
+ if(!parsed.length){targets.forEach(function(el){el.innerHTML='<p style="color:#666">No results yet.</p>';});return;}
  var P=parsed.length,W=parsed.filter(function(r){return r.res==='W';}).length,
  D=parsed.filter(function(r){return r.res==='D';}).length,L=P-W-D,
  GF=parsed.reduce(function(a,r){return a+r.gf;},0),GA=parsed.reduce(function(a,r){return a+r.ga;},0),
  GD=GF-GA,PTS=W*3+D;
  /* rows arrive newest first; last 5 oldest->newest for reading left to right */
  var last5=parsed.slice(0,5).reverse();
- el.innerHTML='<div class="kicker" style="color:var(--red)">Last 5</div>'
+ var html='<div class="kicker" style="color:var(--red)">Last 5</div>'
   +'<div class="formchips">'+last5.map(function(r){
     return '<span class="fchip '+r.res+'" title="'+esc(r.title)+' '+r.gf+':'+r.ga+'">'+r.res+'</span>';}).join('')+'</div>'
   +'<div style="overflow-x:auto"><table class="minitable"><thead><tr>'
   +'<th>Team</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>GF</th><th>GA</th><th>GD</th><th>Points</th>'
   +'</tr></thead><tbody><tr><td>Majesty United</td><td>'+P+'</td><td>'+W+'</td><td>'+D+'</td><td>'+L+'</td><td>'+GF+'</td><td>'+GA+'</td><td>'+(GD>0?'+':'')+GD+'</td><td><b>'+PTS+'</b></td></tr></tbody></table></div>'
   +'<p style="color:#666;margin-top:10px;font-size:13px">Form and table update automatically from published results.</p>';
+ targets.forEach(function(el){el.innerHTML=html;});
+ if(typeof applyLang==='function'&&typeof curLang!=='undefined')applyLang(curLang);
 };
 async function loadFormGuide(){
  try{renderFormGuide(await sbFetch('/rest/v1/matches?select=*&order=id.desc'));}
@@ -1885,6 +1919,9 @@ async function loadFoundationGallery(){
 if(typeof I18N!=='undefined'){
  Object.assign(I18N,{
  "Form Guide":["Formkurve","Forme récente","دليل المستوى","Racha","Forma"],
+ "League Table":["Ligatabelle","Classement","جدول الدوري","Tabla de la Liga","Classifica"],
+ "Form & Table":["Form & Tabelle","Forme & Classement","المستوى والجدول","Racha y Tabla","Forma e Classifica"],
+ "🏆 League Table":["🏆 Ligatabelle","🏆 Classement","🏆 جدول الدوري","🏆 Tabla de la Liga","🏆 Classifica"],
  "Season":["Saison","Saison","الموسم","Temporada","Stagione"],
  "Form":["Form","Forme","المستوى","Racha","Forma"],
  "Last 5":["Letzte 5","5 derniers","آخر 5","Últimos 5","Ultime 5"],
