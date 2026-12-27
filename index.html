@@ -193,6 +193,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
 .teamdetailplace b{font-size:72px;line-height:1;color:var(--gold);text-transform:uppercase}
 .teamplayer{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .leaguebox{margin-top:30px}.leaguebox .minitable{min-width:560px}.formchips{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.fchip{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}.fchip.W{background:#1d9e4b}.fchip.D{background:#c99700}.fchip.L{background:var(--red)}.minitable{width:100%;border-collapse:collapse;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.07);overflow:hidden}.minitable th,.minitable td{padding:11px 8px;text-align:center;border-bottom:1px solid #eee}.minitable th{background:#0b0b0d;color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:.08em}.minitable td:first-child,.minitable th:first-child{text-align:left;font-weight:900;padding-left:16px}
+.compfilter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.compfilter.tablefilter{margin:4px 0 12px}.compchip{appearance:none;border:2px solid #ddd;background:#fff;color:#222;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:13px;line-height:1}.compchip:hover{border-color:var(--red)}.compchip.on{background:#0b0b0d;color:#fff;border-color:#0b0b0d}.compbadge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;margin-bottom:7px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;line-height:1}.compbadge.friendly{background:#e7f6ec;color:#137a3f}.compbadge.league{background:#fde8e9;color:#b3121b}.compbadge.nawetan{background:#fff3cf;color:#8a6400}.compbadge.tournament{background:#e8efff;color:#174ea6}.compbadge.custom{background:#f0e8ff;color:#5b2ea6}.compempty{color:#666;background:#fff;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.07);margin-bottom:12px}.compcustom{display:none}
 </style><script>try{var _t=JSON.parse(localStorage.getItem("mufa_theme_vars")||"null");if(_t)for(var k in _t)document.documentElement.style.setProperty(k,_t[k]);}catch(e){}</script></head><body>
 <div class="utility"><div class="in"><span><b>The Royal Lions</b> · Sandy Kunda, URR</span><span>Est. 2023 · The Gambia</span><span>200+ Members</span></div></div>
 <header><div class="hin">
@@ -234,15 +235,16 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
 
 <section class="page" id="page-matches"><div class="wrap">
  <div class="kicker" style="color:var(--red)">Match Centre</div><h2 class="title cond">Fixtures &amp; <span>Results</span></h2>
+ <div class="compfilter" aria-label="Competition filter"><button type="button" class="compchip on" data-comp-filter="All" onclick="setCompFilter('All')">All</button><button type="button" class="compchip" data-comp-filter="Friendly" onclick="setCompFilter('Friendly')">Friendly</button><button type="button" class="compchip" data-comp-filter="League" onclick="setCompFilter('League')">League</button><button type="button" class="compchip" data-comp-filter="Nawetan" onclick="setCompFilter('Nawetan')">Nawetan</button><button type="button" class="compchip" data-comp-filter="Tournament" onclick="setCompFilter('Tournament')">Tournament</button></div>
  <div class="leaguebox" style="margin-top:6px;margin-bottom:30px"><div class="kicker" style="color:var(--red)">Form &amp; Table</div><h2 class="title cond">League Table</h2><div id="formGuide"><div class="kicker" style="color:var(--red)">Last 5</div><div class="formchips"><span class="fchip L" title="Huskers FA vs Majesty United 0:1">L</span><span class="fchip D" title="Young Ballers FA vs Majesty United 1:1">D</span><span class="fchip W" title="Sonko Kolong vs Majesty United 3:2">W</span></div><div style="overflow-x:auto"><table class="minitable"><thead><tr><th>Team</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>GF</th><th>GA</th><th>GD</th><th>Points</th></tr></thead><tbody><tr><td>Majesty United</td><td>3</td><td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>0</td><td><b>4</b></td></tr></tbody></table></div><p style="color:#666;margin-top:10px;font-size:13px">Form and table update automatically from published results.</p></div></div>
  <div id="adminResults"></div><div id="staticResults">
- <div class="result win"><div><div class="tag">27 Dec · Full-Time · Win</div><h3>Sonko Kolong vs Majesty United</h3><p style="color:#666">Rasidou ⚽ · Musa Kandeh ⚽⚽</p></div><div class="sc cond">2:3</div></div>
- <div class="result draw"><div><div class="tag">26 Dec · Full-Time · Draw</div><h3>Young Ballers FA vs Majesty United</h3><p style="color:#666">LK Lower Basic School</p></div><div class="sc cond">1:1</div></div>
- <div class="result loss"><div><div class="tag">25 Dec · Full-Time</div><h3>Huskers FA vs Majesty United</h3><p style="color:#666">Half-time 0:0 · Latri Kunda Sabiji</p></div><div class="sc cond">1:0</div></div>
- </div>
+ <div class="result win" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">27 Dec · Full-Time · Win</div><h3>Sonko Kolong vs Majesty United</h3><p style="color:#666">Rasidou ⚽ · Musa Kandeh ⚽⚽</p></div><div class="sc cond">2:3</div></div>
+ <div class="result draw" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">26 Dec · Full-Time · Draw</div><h3>Young Ballers FA vs Majesty United</h3><p style="color:#666">LK Lower Basic School</p></div><div class="sc cond">1:1</div></div>
+ <div class="result loss" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">25 Dec · Full-Time</div><h3>Huskers FA vs Majesty United</h3><p style="color:#666">Half-time 0:0 · Latri Kunda Sabiji</p></div><div class="sc cond">1:0</div></div>
+ </div><p class="compempty" id="compEmptyResults" style="display:none">No results in this competition yet.</p>
  <h2 class="title cond" style="margin-top:28px">Coming <span>Up</span></h2>
- <div id="publicFixtures"><div class="result"><div><div class="tag">Mon 28 Dec · 8:00 AM</div><h3>Munta K FA vs Majesty United</h3><p style="color:#666">East Park</p></div></div>
- <div class="result"><div><div class="tag">Mon 28 Dec · 5:00 PM</div><h3>LK City vs Majesty United</h3><p style="color:#666">SK East Mini Stadium</p></div></div></div>
+ <div id="publicFixtures"><div class="result" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">Mon 28 Dec · 8:00 AM</div><h3>Munta K FA vs Majesty United</h3><p style="color:#666">East Park</p></div></div>
+ <div class="result" data-competition="Friendly"><div><span class="compbadge friendly">Friendly</span><div class="tag">Mon 28 Dec · 5:00 PM</div><h3>LK City vs Majesty United</h3><p style="color:#666">SK East Mini Stadium</p></div></div></div><p class="compempty" id="compEmptyFixtures" style="display:none">No fixtures in this competition yet.</p>
 </div></section>
 
 <section class="page" id="page-players"><div class="wrap">
@@ -342,6 +344,8 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
     <form class="admin" onsubmit="return addResult(event)"><h3>Add Match Result</h3>
      <label>Date</label><input id="rDate" placeholder="28 Dec" required>
      <label>Match</label><input id="rMatch" placeholder="Munta K FA vs Majesty United" required>
+     <label>Competition</label><select id="rCompetition" onchange="compCustomToggle('r')"><option value="Friendly">Friendly</option><option value="League">League</option><option value="Nawetan">Nawetan</option><option value="Tournament">Tournament</option><option value="__custom">Custom</option></select>
+     <div class="compcustom" id="rCompetitionCustomWrap"><label>Custom competition</label><input id="rCompetitionCustom" placeholder="e.g. Festive Games"></div>
      <label>Score</label><input id="rScore" placeholder="0:2" required>
      <label>Scorers / Note</label><input id="rNote" placeholder="Musa Kandeh ⚽">
      <p style="margin-top:14px"><button class="btn" type="submit">Publish Result</button></p></form>
@@ -393,6 +397,8 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
     <div class="admpanel" id="adm-fixtures">
      <form class="admin" onsubmit="return addFixture(event)"><h3>Add Fixture</h3>
      <label>Match</label><input id="fMatch" placeholder="Majesty United vs ..." required>
+     <label>Competition</label><select id="fCompetition" onchange="compCustomToggle('f')"><option value="Friendly">Friendly</option><option value="League">League</option><option value="Nawetan">Nawetan</option><option value="Tournament">Tournament</option><option value="__custom">Custom</option></select>
+     <div class="compcustom" id="fCompetitionCustomWrap"><label>Custom competition</label><input id="fCompetitionCustom" placeholder="e.g. Festive Games"></div>
      <label>Date &amp; Time</label><input id="fWhen" placeholder="Mon 28 Dec · 8:00 AM">
      <label>Venue</label><input id="fVenue" placeholder="East Park">
      <p style="margin-top:14px"><button class="btn" type="submit">Save Fixture</button></p></form>
@@ -579,12 +585,56 @@ function sortMatchesDesc(rows){
   var c=(Date.parse(b.created_at||'')||0)-(Date.parse(a.created_at||'')||0);if(c)return c;
   return (+b.id||0)-(+a.id||0);});}
 window.sortMatchesDesc=sortMatchesDesc;
+/* ===== Competition types: Friendly / League / Nawetan / Tournament / custom ===== */
+window.compFilter='All';window._matchRows=[];
+function compName(x){var v=String((x&&x.competition)||'').trim();return v||'Friendly';}
+function compKey(v){return String(v||'Friendly').trim().toLowerCase();}
+function compClass(x){var k=compKey(compName(x));return ['friendly','league','nawetan','tournament'].indexOf(k)>-1?k:'custom';}
+function compBadge(x){return '<span class="compbadge '+compClass(x)+'">'+esc(compName(x))+'</span>';}
+function compInFilter(x){return window.compFilter==='All'||compKey(compName(x))===compKey(window.compFilter);}
+function compFilterChipsHTML(){return '<div class="compfilter tablefilter" aria-label="Competition filter">'+['All','Friendly','League','Nawetan','Tournament'].map(function(v){return '<button type="button" class="compchip'+(window.compFilter===v?' on':'')+'" data-comp-filter="'+v+'" onclick="setCompFilter(\''+v+'\')">'+v+'</button>';}).join('')+'</div>';}
+function syncCompChips(){document.querySelectorAll('[data-comp-filter]').forEach(function(b){b.classList.toggle('on',b.dataset.compFilter===window.compFilter);});}
+function filterStaticCompCards(){
+ var anyResult=false,anyFixture=false;
+ document.querySelectorAll('#staticResults .result').forEach(function(el){
+  var show=window.compFilter==='All'||compKey(el.dataset.competition||'Friendly')===compKey(window.compFilter);
+  el.style.display=show?'':'none';if(show)anyResult=true;});
+ document.querySelectorAll('#publicFixtures .result[data-competition]').forEach(function(el){
+  var show=window.compFilter==='All'||compKey(el.dataset.competition||'Friendly')===compKey(window.compFilter);
+  el.style.display=show?'':'none';if(show)anyFixture=true;});
+ var er=document.getElementById('compEmptyResults');if(er)er.style.display=anyResult?'none':'';
+ var ef=document.getElementById('compEmptyFixtures');if(ef)ef.style.display=anyFixture?'none':'';}
+window.setCompFilter=function(v){
+ window.compFilter=v||'All';syncCompChips();
+ if(window._matchRows&&window._matchRows.length)renderMatches(window._matchRows);
+ else{filterStaticCompCards();if(window.renderFormGuide)window.renderFormGuide([]);}
+ if(typeof renderPublicFixtures==='function')renderPublicFixtures();
+ syncCompChips();};
+window.compCustomToggle=function(prefix){
+ var sel=document.getElementById(prefix+'Competition'),wrap=document.getElementById(prefix+'CompetitionCustomWrap'),
+ input=document.getElementById(prefix+'CompetitionCustom');
+ var custom=!!(sel&&sel.value==='__custom');
+ if(wrap)wrap.style.display=custom?'block':'none';
+ if(input){input.required=custom;if(custom)input.focus();}};
+function compValue(prefix){
+ var sel=document.getElementById(prefix+'Competition'),input=document.getElementById(prefix+'CompetitionCustom');
+ if(sel&&sel.value==='__custom')return (input&&input.value.trim())||'Friendly';
+ return (sel&&sel.value)||'Friendly';}
+window.compName=compName;window.compBadge=compBadge;window.compInFilter=compInFilter;
+window.compFilterChipsHTML=compFilterChipsHTML;
 function renderMatches(rows){
  rows=sortMatchesDesc(rows);
- if(!rows||!rows.length)return;
+ if(!rows||!rows.length)rows=[
+  {match_date:'27 Dec',title:'Sonko Kolong vs Majesty United',score:'2:3',note:'Rasidou ⚽ · Musa Kandeh ⚽⚽',competition:'Friendly'},
+  {match_date:'26 Dec',title:'Young Ballers FA vs Majesty United',score:'1:1',note:'LK Lower Basic School',competition:'Friendly'},
+  {match_date:'25 Dec',title:'Huskers FA vs Majesty United',score:'1:0',note:'Half-time 0:0 · Latri Kunda Sabiji',competition:'Friendly'}];
+ window._matchRows=rows;
  if(window.renderFormGuide)window.renderFormGuide(rows);
- document.getElementById('adminResults').innerHTML=rows.map(x=>'<div class="result'+resultClass(x.score,x.title)+'"><div><div class="tag">'+esc(x.match_date||'')+' · Full-Time</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.note||'')+'</p></div><div class="sc cond">'+esc(x.score||'')+'</div></div>').join('');
+ var filtered=rows.filter(compInFilter);
+ document.getElementById('adminResults').innerHTML=filtered.length?filtered.map(x=>'<div class="result'+resultClass(x.score,x.title)+'"><div>'+compBadge(x)+'<div class="tag">'+esc(x.match_date||'')+' · Full-Time</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.note||'')+'</p></div><div class="sc cond">'+esc(x.score||'')+'</div></div>').join('')
+  :'<p class="compempty">No results in this competition yet.</p>';
  const st=document.getElementById('staticResults');if(st)st.style.display='none';
+ const er=document.getElementById('compEmptyResults');if(er)er.style.display='none';
  const x=rows[0];const parts=String(x.title||'').split(/\s+vs\.?\s+/i);
  if(parts.length===2){document.getElementById('latestHome').textContent=parts[0];
   document.getElementById('latestAway').textContent=parts[1];
@@ -592,7 +642,7 @@ function renderMatches(rows){
  const sc=String(x.score||'').match(/(\d+)\s*[:\-]\s*(\d+)/);
  if(sc)document.getElementById('latestScore').innerHTML=sc[1]+'<span>:</span>'+sc[2];
  if(x.note)document.getElementById('latestNote').textContent=x.note;
- document.getElementById('latestKicker').textContent='Latest Result · '+(x.match_date||'')+' · Full-Time';}
+ document.getElementById('latestKicker').textContent='Latest Result · '+compName(x)+' · '+(x.match_date||'')+' · Full-Time';}
 async function loadPublic(){
  try{const st=await sbFetch('/rest/v1/site_settings?select=theme&id=eq.1&limit=1');
   if(st&&st.length&&st[0].theme)applyTheme(normalizeTheme(st[0].theme),false);}catch(e){}
@@ -610,8 +660,8 @@ async function loadPublic(){
 async function addResult(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Publishing result...');
  try{await sbFetch('/rest/v1/matches',{method:'POST',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'}),
-   body:JSON.stringify({match_date:rDate.value,title:rMatch.value,score:rScore.value,note:rNote.value})});
-  e.target.reset();await loadPublic();setMsg('adminMsg','Result published for all visitors.');go('matches');
+   body:JSON.stringify({match_date:rDate.value,title:rMatch.value,score:rScore.value,note:rNote.value,competition:compValue('r')})});
+  e.target.reset();compCustomToggle('r');await loadPublic();setMsg('adminMsg','Result published for all visitors.');go('matches');
  }catch(err){setMsg('adminMsg','Publish failed: '+err.message);}return false;}
 async function addNews(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Updating homepage...');
@@ -781,19 +831,23 @@ async function delPlayer(id){const p=PLAYERS.find(function(r){return r.id===id;}
  }catch(err){setMsg('adminMsg','Delete failed: '+err.message);}}
 function renderAdminFixtures(){const el=document.getElementById('list-fixtures');if(!el)return;
  el.innerHTML=FIXTURES.length?FIXTURES.map(function(x){
-  return '<div class="admrow"><div><h4>'+esc(x.title||'')+'</h4><p>'+esc([x.match_date,x.venue].filter(Boolean).join(' · '))+'</p></div>'
+  return '<div class="admrow"><div>'+compBadge(x)+'<h4>'+esc(x.title||'')+'</h4><p>'+esc([x.match_date,x.venue].filter(Boolean).join(' · '))+'</p></div>'
    +'<div class="admactions"><button class="delbtn" onclick="delFixture('+x.id+')">Delete</button></div></div>';}).join('')
  :'<p style="color:#666;margin-top:8px">No fixtures yet. Add the first one above.</p>';}
-function renderPublicFixtures(){const el=document.getElementById('publicFixtures');if(!el||!FIXTURES.length)return;
- el.innerHTML=FIXTURES.map(function(x){
-  return '<div class="result"><div><div class="tag">'+esc(x.match_date||'Coming Up')+'</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.venue||'')+'</p></div></div>';}).join('');}
+function renderPublicFixtures(){const el=document.getElementById('publicFixtures');if(!el)return;
+ if(!FIXTURES.length){filterStaticCompCards();return;}
+ var filtered=FIXTURES.filter(compInFilter);
+ el.innerHTML=filtered.length?filtered.map(function(x){
+  return '<div class="result"><div>'+compBadge(x)+'<div class="tag">'+esc(x.match_date||'Coming Up')+'</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.venue||'')+'</p></div></div>';}).join('')
+  :'<p class="compempty">No fixtures in this competition yet.</p>';
+ var ef=document.getElementById('compEmptyFixtures');if(ef)ef.style.display='none';}
 async function loadFixtures(){FIXTURES=await sbFetch('/rest/v1/fixtures?select=*&order=id.asc')||[];
  renderAdminFixtures();renderPublicFixtures();return FIXTURES;}
 async function addFixture(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Saving fixture...');
  try{await sbFetch('/rest/v1/fixtures',{method:'POST',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'}),
-   body:JSON.stringify({title:fMatch.value.trim(),match_date:fWhen.value.trim(),venue:fVenue.value.trim()})});
-  e.target.reset();await loadFixtures();setMsg('adminMsg','Fixture published for all visitors.');
+   body:JSON.stringify({title:fMatch.value.trim(),match_date:fWhen.value.trim(),venue:fVenue.value.trim(),competition:compValue('f')})});
+  e.target.reset();compCustomToggle('f');await loadFixtures();setMsg('adminMsg','Fixture published for all visitors.');
  }catch(err){setMsg('adminMsg','Fixture save failed: '+err.message);}return false;}
 async function delFixture(id){const x=FIXTURES.find(function(r){return r.id===id;});
  if(!confirm('Delete fixture "'+(x?x.title:'')+'" for all visitors?'))return;
@@ -912,7 +966,7 @@ async function loadDashboard(){if(!sbToken())return;
   if(matches.length){document.getElementById('ovLatest').textContent=(matches[0].title||'')+'  '+(matches[0].score||'');
    document.getElementById('ovLatestNote').textContent=[matches[0].match_date,matches[0].note].filter(Boolean).join(' · ');}
   document.getElementById('admMatchList').innerHTML=matches.length?matches.map(function(x){
-   return '<div class="admrow"><div><h4>'+esc(x.title||'')+' &nbsp;'+esc(x.score||'')+'</h4><p>'+esc([x.match_date,x.note].filter(Boolean).join(' · '))+'</p></div><button class="delbtn" onclick="delMatch('+x.id+')">Delete</button></div>';}).join('')
+   return '<div class="admrow"><div>'+compBadge(x)+'<h4>'+esc(x.title||'')+' &nbsp;'+esc(x.score||'')+'</h4><p>'+esc([x.match_date,x.note].filter(Boolean).join(' · '))+'</p></div><button class="delbtn" onclick="delMatch('+x.id+')">Delete</button></div>';}).join('')
    :'<p style="color:#666;margin-top:8px">No results published yet.</p>';
   document.getElementById('admNewsList').innerHTML=news.length?news.map(function(x,i){
    return '<div class="admrow"><div class="main">'+(x.image?'<img loading="lazy" decoding="async" class="admthumb playerphoto" src="'+esc(x.image)+'" alt="">':'')+'<div><h4 style="font-size:15px;line-height:1.4">'+esc(x.headline||'')+'</h4>'+(x.body?'<p>'+esc(x.body)+'</p>':'')+'<p>'+(i===0?'Live on homepage':'Previous news')+'</p></div></div><button class="delbtn" onclick="delNews('+x.id+')">Delete</button></div>';}).join('')
@@ -940,8 +994,8 @@ function showAdmin(){document.getElementById('loginGate').style.display='none';d
 async function addResult(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Publishing result...');
  try{await sbFetch('/rest/v1/matches',{method:'POST',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'}),
-   body:JSON.stringify({match_date:rDate.value,title:rMatch.value,score:rScore.value,note:rNote.value})});
-  e.target.reset();await loadPublic();await loadDashboard();setMsg('adminMsg','Result published for all visitors.');admGo('overview');
+   body:JSON.stringify({match_date:rDate.value,title:rMatch.value,score:rScore.value,note:rNote.value,competition:compValue('r')})});
+  e.target.reset();compCustomToggle('r');await loadPublic();await loadDashboard();setMsg('adminMsg','Result published for all visitors.');admGo('overview');
  }catch(err){setMsg('adminMsg','Publish failed: '+err.message);}return false;}
 async function addNews(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Updating homepage...');
@@ -1756,9 +1810,10 @@ window.renderFormGuide=function(rows){
  if(!targets.length)return;
  rows=(window.sortMatchesDesc?window.sortMatchesDesc(rows):(rows||[]).slice());
  if(!rows.length)rows=[
-  {match_date:'27 Dec',title:'Sonko Kolong vs Majesty United',score:'2:3'},
-  {match_date:'26 Dec',title:'Young Ballers FA vs Majesty United',score:'1:1'},
-  {match_date:'25 Dec',title:'Huskers FA vs Majesty United',score:'1:0'}];
+  {match_date:'27 Dec',title:'Sonko Kolong vs Majesty United',score:'2:3',competition:'Friendly'},
+  {match_date:'26 Dec',title:'Young Ballers FA vs Majesty United',score:'1:1',competition:'Friendly'},
+  {match_date:'25 Dec',title:'Huskers FA vs Majesty United',score:'1:0',competition:'Friendly'}];
+ if(window.compInFilter)rows=rows.filter(window.compInFilter);
  var parsed=[];
  rows.forEach(function(x){
   var m=String(x.score||'').match(/(\d+)\s*[:\-]\s*(\d+)/); if(!m)return;
@@ -1772,14 +1827,23 @@ window.renderFormGuide=function(rows){
   parsed.push({title:title,date:x.match_date||'',gf:gf,ga:ga,
    res:gf>ga?'W':(gf===ga?'D':'L')});
  });
- if(!parsed.length){targets.forEach(function(el){el.innerHTML='<p style="color:#666">No results yet.</p>';});return;}
+ if(!parsed.length){
+  var emptyHtml=(window.compFilterChipsHTML?window.compFilterChipsHTML():'')
+   +'<div class="kicker" style="color:var(--red)">Last 5</div><div class="formchips"></div>'
+   +'<div style="overflow-x:auto"><table class="minitable"><thead><tr>'
+   +'<th>Team</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>GF</th><th>GA</th><th>GD</th><th>Points</th>'
+   +'</tr></thead><tbody><tr><td>Majesty United</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><b>0</b></td></tr></tbody></table></div>'
+   +'<p style="color:#666;margin-top:10px;font-size:13px">No results in this competition yet.</p>';
+  targets.forEach(function(el){el.innerHTML=emptyHtml;});
+  if(typeof applyLang==='function'&&typeof curLang!=='undefined')applyLang(curLang);
+  return;}
  var P=parsed.length,W=parsed.filter(function(r){return r.res==='W';}).length,
  D=parsed.filter(function(r){return r.res==='D';}).length,L=P-W-D,
  GF=parsed.reduce(function(a,r){return a+r.gf;},0),GA=parsed.reduce(function(a,r){return a+r.ga;},0),
  GD=GF-GA,PTS=W*3+D;
  /* rows arrive newest first; last 5 oldest->newest for reading left to right */
  var last5=parsed.slice(0,5).reverse();
- var html='<div class="kicker" style="color:var(--red)">Last 5</div>'
+ var html=(window.compFilterChipsHTML?window.compFilterChipsHTML():'')+'<div class="kicker" style="color:var(--red)">Last 5</div>'
   +'<div class="formchips">'+last5.map(function(r){
     return '<span class="fchip '+r.res+'" title="'+esc(r.title)+' '+r.gf+':'+r.ga+'">'+r.res+'</span>';}).join('')+'</div>'
   +'<div style="overflow-x:auto"><table class="minitable"><thead><tr>'
@@ -1793,9 +1857,9 @@ async function loadFormGuide(){
  try{renderFormGuide(await sbFetch('/rest/v1/matches?select=*&order=id.desc'));}
  catch(e){/* static fallback: festive results */
   renderFormGuide([
-   {match_date:'27 Dec',title:'Sonko Kolong vs Majesty United',score:'2:3'},
-   {match_date:'26 Dec',title:'Young Ballers FA vs Majesty United',score:'1:1'},
-   {match_date:'25 Dec',title:'Huskers FA vs Majesty United',score:'1:0'}]);}
+   {match_date:'27 Dec',title:'Sonko Kolong vs Majesty United',score:'2:3',competition:'Friendly'},
+   {match_date:'26 Dec',title:'Young Ballers FA vs Majesty United',score:'1:1',competition:'Friendly'},
+   {match_date:'25 Dec',title:'Huskers FA vs Majesty United',score:'1:0',competition:'Friendly'}]);}
 }
 
 /* --- 2. Staff --- */
@@ -1919,6 +1983,18 @@ async function loadFoundationGallery(){
 if(typeof I18N!=='undefined'){
  Object.assign(I18N,{
  "Form Guide":["Formkurve","Forme récente","دليل المستوى","Racha","Forma"],
+ "All":["Alle","Tous","الكل","Todos","Tutti"],
+ "Friendly":["Freundschaft","Amical","ودي","Amistoso","Amichevole"],
+ "League":["Liga","Ligue","الدوري","Liga","Lega"],
+ "Nawetan":["Nawetan","Nawetan","Nawetan","Nawetan","Nawetan"],
+ "Tournament":["Turnier","Tournoi","بطولة","Torneo","Torneo"],
+ "Competition":["Wettbewerb","Compétition","المسابقة","Competición","Competizione"],
+ "Custom":["Benutzerdefiniert","Personnalisé","مخصص","Personalizado","Personalizzato"],
+ "Custom competition":["Eigener Wettbewerb","Compétition personnalisée","مسابقة مخصصة","Competición personalizada","Competizione personalizzata"],
+ "Competition filter":["Wettbewerbsfilter","Filtre de compétition","مرشح المسابقة","Filtro de competición","Filtro competizione"],
+ "e.g. Festive Games":["z. B. Festive Games","ex. Festive Games","مثال: Festive Games","ej. Festive Games","es. Festive Games"],
+ "No results in this competition yet.":["Noch keine Ergebnisse in diesem Wettbewerb.","Aucun résultat dans cette compétition.","لا نتائج في هذه المسابقة بعد.","Aún no hay resultados en esta competición.","Nessun risultato in questa competizione."],
+ "No fixtures in this competition yet.":["Noch keine Spiele in diesem Wettbewerb.","Aucun match dans cette compétition.","لا مباريات قادمة في هذه المسابقة بعد.","Aún no hay partidos en esta competición.","Nessuna partita in questa competizione."],
  "League Table":["Ligatabelle","Classement","جدول الدوري","Tabla de la Liga","Classifica"],
  "Form & Table":["Form & Tabelle","Forme & Classement","المستوى والجدول","Racha y Tabla","Forma e Classifica"],
  "🏆 League Table":["🏆 Ligatabelle","🏆 Classement","🏆 جدول الدوري","🏆 Tabla de la Liga","🏆 Classifica"],
