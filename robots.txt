@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /redesign-v2.html
+Disallow: /redesign-v3.html
+
+Sitemap: https://majestyunitedfa.com/sitemap.xml

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://majestyunitedfa.com/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://majestyunitedfa.com/icon-512.png</image:loc>
+      <image:title>Majesty United Football Academy crest — The Royal Lions</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://majestyunitedfa.com/rtl/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://majestyunitedfa.com/rtl/rtl-crest.webp</image:loc>
+      <image:title>Rising Talents League crest</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://majestyunitedfa.com/rtl/assets/urrfa-crest.webp</image:loc>
+      <image:title>URRFA crest</image:title>
+    </image:image>
+  </url>
+</urlset>
