@@ -334,7 +334,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
  <div id="loginGate"><form class="admin" onsubmit="return sbLogin(event)"><h3>Admin Login</h3>
   <label>Email</label><input id="aEmail" type="email" autocomplete="username" placeholder="you@example.com" required>
   <label>Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="Password" required>
-  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Log In</button><button class="btn gold" type="button" onclick="sbSignup()">Create Account</button></p>
+  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Log In</button></p>
   <p id="authMsg" style="margin-top:12px;color:#555"></p></form></div>
   <div id="adminPanel" style="display:none">
    <div class="admnav" id="admNav"></div>
@@ -517,7 +517,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
      <button onclick="loadDashboard();loadLiveAdmin();loadPublic()">↻ Refresh Data</button></div></div>
    </div>
   </div>
- <p class="note" style="margin-top:16px"><b>Secure admin:</b> Log in with your Supabase Auth email and password. Results, headlines and visitor counts are stored in Supabase and visible to all visitors. First time? Tap <b>Create Account</b>, then confirm your email if asked, then log in.</p>
+ <p class="note" style="margin-top:16px"><b>Secure admin:</b> Sign-ups are closed. Only Omar and Coach Jallow can log in with their admin email and password.</p>
 </div></section>
 
 <a class="wafloat" id="waFloat" data-wa="chat" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%21" target="_blank" rel="noopener">💬 WhatsApp</a>
@@ -607,12 +607,33 @@ async function ensureFreshToken(){
  const exp=jwtExp(sbToken());
  if(sbRefreshToken()&&(!sbToken()||(exp&&exp-Date.now()<60000)))await refreshSession();
  return sbToken();}
+const SB_PUBLIC_GET=/^\/rest\/v1\/(teams|sponsors|players|fixtures|staff|gallery|matches|news|site_settings|training|live_updates|poll_votes)(\?|$)/;
+function listLoadError(id,label,retry){
+ const el=document.getElementById(id);if(!el)return;
+ el.innerHTML='<p style="color:#666;margin-top:8px">'+esc(label)+' could not load. Check your connection.</p>'
+  +'<p style="margin-top:10px"><button type="button" class="btn" onclick="'+retry+'">↻ Retry</button></p>';}
+window.retryLoad=function(name){
+ const map={teams:function(){return loadTeams();},sponsors:function(){return loadSponsors();},
+  players:function(){return loadPlayers();},fixtures:function(){return loadFixtures();},
+  gallery:function(){return loadGallery();},staff:function(){return window.loadStaff?loadStaff():Promise.resolve();}};
+ if(map[name])return map[name]();};
 async function sbFetch(path,opts,retried){
  opts=opts||{};let headers=Object.assign({'apikey':SB_ANON,'Content-Type':'application/json'},opts.headers||{});
  const isAuth=/^\/auth\/v1\//.test(path);
+ const method=String(opts.method||'GET').toUpperCase();
+ const publicRead=method==='GET'&&SB_PUBLIC_GET.test(path);
+ if(publicRead)delete headers.Authorization; /* anon key only: expired admin token can never block public lists */
  const authed=!!headers.Authorization&&!isAuth;
  if(authed&&!retried){await ensureFreshToken();headers.Authorization='Bearer '+sbToken();}
- const res=await fetch(SB_URL+path,Object.assign({},opts,{headers:headers}));
+ const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+ const timeoutMs=opts.timeout||(path.indexOf('/storage/')===0?30000:12000);
+ const timer=ctrl?setTimeout(function(){ctrl.abort();},timeoutMs):null;
+ let res;
+ try{res=await fetch(SB_URL+path,Object.assign({},opts,{headers:headers,signal:ctrl?ctrl.signal:undefined}));}
+ catch(e){if(timer)clearTimeout(timer);
+  if(e&&e.name==='AbortError')throw new Error('Request timed out. Check your connection and retry.');
+  throw e;}
+ if(timer)clearTimeout(timer);
  const text=await res.text();let data=null;try{data=text?JSON.parse(text):null;}catch(e){}
  if(!res.ok){
   const msg=(data&&(data.message||data.msg||data.error_description||data.error))||('Request failed ('+res.status+')');
@@ -629,7 +650,7 @@ async function sbLogin(e){e.preventDefault();setMsg('authMsg','Logging in...');
   saveSession(d,aEmail.value.trim());
   showAdmin();setMsg('adminMsg','Logged in.');loadVisitors();
  }catch(err){setMsg('authMsg','Login failed: '+err.message);}return false;}
-async function sbSignup(){if(!aEmail.value||!aPass.value){setMsg('authMsg','Enter email and password first, then tap Create Account.');return;}
+async function sbSignup(){setMsg('authMsg','Sign-ups are closed. Only Omar and Coach Jallow can log in.');return; if(!aEmail.value||!aPass.value){return;}
  setMsg('authMsg','Creating account...');
  try{const d=await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:aEmail.value.trim(),password:aPass.value})});
   if(d&&d.access_token){saveSession(d,aEmail.value.trim());showAdmin();loadVisitors();}
@@ -824,8 +845,9 @@ function renderAdminSponsors(){const el=document.getElementById('list-sponsors')
    +'<div><h4>'+esc(x.name||'')+'</h4><p>'+esc([x.type,x.link].filter(Boolean).join(' · '))+'</p></div></div>'
    +'<div class="admactions"><button class="delbtn" onclick="delSponsor('+x.id+')">Delete</button></div></div>';}).join('')
  :'<p style="color:#666;margin-top:8px">No sponsors yet. Add the first one above — it will show on the website for all visitors.</p>';}
-async function loadSponsors(){SPONSORS=await sbFetch('/rest/v1/sponsors?select=*&order=id.desc')||[];
- renderAdminSponsors();renderPublicSponsors();return SPONSORS;}
+async function loadSponsors(){try{SPONSORS=await sbFetch('/rest/v1/sponsors?select=*&order=id.desc')||[];
+ renderAdminSponsors();renderPublicSponsors();}catch(e){listLoadError('list-sponsors','Sponsors',"retryLoad('sponsors')");}
+ return SPONSORS;}
 async function addSponsor(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Saving sponsor...');
  try{const file=document.getElementById('sLogo').files[0];
@@ -872,8 +894,11 @@ function refreshPositionFilter(){const sel=document.getElementById('plPosFilter'
  PLAYERS.forEach(function(p){if(p.position&&positions.indexOf(p.position)<0)positions.push(p.position);});
  positions.sort();sel.innerHTML='<option value="">All positions</option>'+positions.map(function(p){
   return '<option value="'+esc(p)+'"'+(p===cur?' selected':'')+'>'+esc(p)+'</option>';}).join('');}
-async function loadPlayers(){PLAYERS=await sbFetch('/rest/v1/players?select=*&order=id.asc')||[];
- refreshPositionFilter();renderPlayerAdmin();renderPublicPlayers();if(typeof TEAMS!=='undefined'&&TEAMS.length){renderPublicTeams();renderAdminTeams();}return PLAYERS;}
+async function loadPlayers(){try{PLAYERS=await sbFetch('/rest/v1/players?select=*&order=id.asc')||[];
+ refreshPositionFilter();renderPlayerAdmin();renderPublicPlayers();if(typeof TEAMS!=='undefined'&&TEAMS.length){renderPublicTeams();renderAdminTeams();}}
+ catch(e){listLoadError('list-players','Players',"retryLoad('players')");renderTopScorersSafe();}
+ return PLAYERS;}
+function renderTopScorersSafe(){try{if(typeof renderTopScorers==='function')renderTopScorers();}catch(e){}}
 function resetPlayerForm(){editingPlayerId=null;editingPlayerPhoto='';
  const f=document.getElementById('playerForm');if(f)f.reset();
  ['plApps','plGoalsInput','plAssistsInput'].forEach(function(id){document.getElementById(id).value='0';});
@@ -928,8 +953,9 @@ function renderPublicFixtures(){const el=document.getElementById('publicFixtures
   return '<div class="result"><div>'+compBadge(x)+'<div class="tag">'+esc(x.match_date||'Coming Up')+'</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.venue||'')+'</p><div class="calbtns"><button type="button" onclick="downloadIcs('+FIXTURES.indexOf(x)+')">📅 Add to Calendar</button><a target="_blank" rel="noopener" href="'+googleCalUrl(x)+'">Google Calendar</a></div></div></div>';}).join('')
   :'<p class="compempty">No fixtures in this competition yet.</p>';
  var ef=document.getElementById('compEmptyFixtures');if(ef)ef.style.display='none';}
-async function loadFixtures(){FIXTURES=await sbFetch('/rest/v1/fixtures?select=*&order=id.asc')||[];
- renderAdminFixtures();renderPublicFixtures();return FIXTURES;}
+async function loadFixtures(){try{FIXTURES=await sbFetch('/rest/v1/fixtures?select=*&order=id.asc')||[];
+ renderAdminFixtures();renderPublicFixtures();}catch(e){listLoadError('list-fixtures','Fixtures',"retryLoad('fixtures')");}
+ return FIXTURES;}
 async function addFixture(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Saving fixture...');
  try{await sbFetch('/rest/v1/fixtures',{method:'POST',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'}),
@@ -974,8 +1000,22 @@ function renderAdminTeams(){const el=document.getElementById('list-teams');if(!e
  const dl=document.getElementById('ageList');
  if(dl){TEAMS.forEach(function(t){if(t.age_group&&![].some.call(dl.options,function(o){return o.value===t.age_group;})){
    const o=document.createElement('option');o.value=t.age_group;dl.appendChild(o);}});}}
-async function loadTeams(){TEAMS=await sbFetch('/rest/v1/teams?select=*&order=sort.asc,id.asc')||[];
- renderAdminTeams();renderPublicTeams();return TEAMS;}
+const FALLBACK_TEAMS=[
+ {id:0,name:'Majesty U9',age_group:'2017',coach:'',description:'First steps, fun and ball mastery.',sort:1},
+ {id:0,name:'Majesty U11',age_group:'2015',coach:'',description:'Technique, teamwork and confidence.',sort:2},
+ {id:0,name:'Majesty U13',age_group:'2013',coach:'',description:'Game understanding and discipline.',sort:3},
+ {id:0,name:'Majesty U15',age_group:'2011',coach:'',description:'Tactics, speed and character.',sort:4},
+ {id:0,name:'Majesty U17/U18',age_group:'2008/09',coach:'',description:'Pathway to senior football and scouts.',sort:5},
+ {id:0,name:'Majesty U23',age_group:'U23',coach:'',description:'Development squad, senior ready.',sort:6},
+ {id:0,name:'Majesty Seniors',age_group:'Seniors',coach:'',description:'First team, Royal Lions pride.',sort:7},
+ {id:0,name:'Majesty Women',age_group:'Women',coach:'',description:'Women team, one family one roots.',sort:8}];
+async function loadTeams(){
+ try{TEAMS=await sbFetch('/rest/v1/teams?select=*&order=sort.asc,id.asc')||[];
+  if(!TEAMS.length)TEAMS=FALLBACK_TEAMS.slice();
+  renderAdminTeams();renderPublicTeams();}
+ catch(e){TEAMS=FALLBACK_TEAMS.slice();renderPublicTeams();
+  listLoadError('list-teams','Teams',"retryLoad('teams')");}
+ return TEAMS;}
 function resetTeamForm(){editingTeamId=null;editingTeamPhoto='';
  const f=document.getElementById('teamForm');if(f)f.reset();
  document.getElementById('tmSort').value='0';previewFile('tmPhoto','tmPhotoPreview');
@@ -1097,9 +1137,14 @@ async function addNews(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','L
 let GALLERY=[],APPLICATIONS=[],ATTENDANCE=[];
 function admGo(id){document.querySelectorAll('.admpanel').forEach(function(p){p.classList.toggle('on',p.id==='adm-'+id);});
  document.querySelectorAll('[data-adm]').forEach(function(b){b.classList.toggle('on',b.dataset.adm===id);});
+ if(id==='teams')loadTeams();
+ if(id==='sponsors')loadSponsors();
+ if(id==='players')loadPlayers();
+ if(id==='fixtures')loadFixtures();
+ if(id==='gallery')loadGallery();
+ if(id==='staff'&&typeof loadStaff==='function')loadStaff();
  if(sbToken()){if(id==='attendance'){renderAttendanceForm();loadAttendance();}
-  if(id==='applications')loadApplications();
-  if(id==='gallery')loadGallery();}}
+  if(id==='applications')loadApplications();}}
 function renderTopScorers(){
  const rows=PLAYERS.slice().sort(function(a,b){return (+b.goals||0)-(+a.goals||0)||(+b.assists||0)-(+a.assists||0);}).slice(0,5);
  const html=rows.length&&rows.some(function(p){return +p.goals>0;})?rows.map(function(p,i){
@@ -1194,8 +1239,9 @@ document.addEventListener('keydown',function(e){
  stage.addEventListener('touchend',function(e){if(lbTouchX===null)return;
   const dx=e.changedTouches[0].clientX-lbTouchX;lbTouchX=null;
   if(Math.abs(dx)>45)stepLightbox(dx<0?1:-1);},{passive:true});})();
-async function loadGallery(){GALLERY=await sbFetch('/rest/v1/gallery?select=*&order=id.desc')||[];
- renderGallery();return GALLERY;}
+async function loadGallery(){try{GALLERY=await sbFetch('/rest/v1/gallery?select=*&order=id.desc')||[];
+ renderGallery();}catch(e){listLoadError('list-gallery','Gallery',"retryLoad('gallery')");}
+ return GALLERY;}
 async function addGallery(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
  setMsg('adminMsg','Uploading photo...');
  try{const file=document.getElementById('gImage').files[0];
@@ -1418,21 +1464,21 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){
  navigator.serviceWorker.register('sw.js').catch(function(){});updateOfflineBar();});}
 /* Wire into loaders */
 async function loadLiveAdmin(){
- const jobs=[loadSponsors(),loadPlayers(),loadFixtures(),loadGallery(),loadApplications(),loadAttendance()];
+ const jobs=[loadSponsors(),loadPlayers(),loadFixtures(),loadTeams(),loadGallery(),loadApplications(),loadAttendance()];
+ if(typeof loadStaff==='function')jobs.push(loadStaff());
  const res=await Promise.allSettled(jobs);
  renderAttendanceForm();renderTopScorers();
  const bad=res.find(function(r){return r.status==='rejected';});
  if(bad&&sbToken())setMsg('adminMsg','Live data load failed: '+(bad.reason&&bad.reason.message||bad.reason));}
 async function loadPublic(){
  applyLocalSettings();
- try{const st=await sbFetch('/rest/v1/site_settings?select=theme,whatsapp&id=eq.1&limit=1');
-  if(st&&st.length){if(st[0].theme)applyTheme(normalizeTheme(st[0].theme),false);if(st[0].whatsapp)applyWhatsApp(st[0].whatsapp);}}catch(e){}
- try{renderMatches(await sbFetch('/rest/v1/matches?select=*&order=id.desc'));}catch(e){}
- try{await loadSponsors();}catch(e){}
- try{await loadPlayers();}catch(e){}
- try{await loadFixtures();}catch(e){}
- try{await loadGallery();}catch(e){}
- try{await loadNewsPublic();}catch(e){}
+ const jobs=[
+  sbFetch('/rest/v1/site_settings?select=theme,whatsapp&id=eq.1&limit=1').then(function(st){
+   if(st&&st.length){if(st[0].theme)applyTheme(normalizeTheme(st[0].theme),false);if(st[0].whatsapp)applyWhatsApp(st[0].whatsapp);}}),
+  sbFetch('/rest/v1/matches?select=*&order=id.desc').then(function(rows){renderMatches(rows);}),
+  loadSponsors(),loadPlayers(),loadFixtures(),loadTeams(),loadGallery(),loadNewsPublic()];
+ if(typeof loadStaff==='function')jobs.push(loadStaff());
+ await Promise.allSettled(jobs);
  const m=String(location.hash||'').match(/^#player-(\d+)$/);
  if(m){go('players');openPlayer(+m[1]);}
  if(!sessionStorage.getItem('mufa_visit_counted')){
@@ -2078,7 +2124,11 @@ window.loadStaff=async function(){
   {id:0,name:'Abdoulie Jallow',role:'Head Coach',bio:'The Maestro. Leads training, staff and matchdays.'},
   {id:0,name:'Da Youngest Leader',role:'Coach',bio:'Best young coach in URR. Tiki-Taka philosophy.'},
   {id:0,name:'Coach Touray',role:'Coach',bio:'The Motivator.'}];}
- renderStaff();return STAFF;
+ renderStaff();
+ if(STAFF.length&&STAFF[0].id===0){var _el=$('list-staff');
+  if(_el)_el.innerHTML='<p style="color:#666;margin-top:8px">Staff could not load from Supabase. Showing fallback.</p>'
+   +'<p style="margin-top:10px"><button type="button" class="btn" onclick="retryLoad(\'staff\')">↻ Retry</button></p>'+_el.innerHTML;}
+ return STAFF;
 };
 window.resetStaffForm=function(){editingStaffId=null;editingStaffPhoto='';
  var f=$('staffForm');if(f)f.reset();var so=$('stSort');if(so)so.value='0';
@@ -2237,7 +2287,7 @@ if(typeof I18N!=='undefined'){
 document.querySelectorAll('img:not([loading])').forEach(function(img){
  if(!img.classList.contains('bg')){img.loading='lazy';img.decoding='async';}});
 
-loadFormGuide();loadStaff();renderVideos();loadFoundationGallery();
+loadFormGuide();loadStaff();loadTeams();renderVideos();loadFoundationGallery();
 if(typeof applyLang==='function'&&typeof curLang!=='undefined')applyLang(curLang);
 })();
 </script>
