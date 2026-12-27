@@ -89,7 +89,35 @@ form.admin input,form.admin textarea{width:100%;padding:12px;border:1px solid #c
 .ticker{background:var(--red);color:#fff;overflow:hidden;white-space:nowrap;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
 .ticker div{display:inline-block;padding:9px 0;animation:tick 26s linear infinite}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-</style></head><body>
+.admnav{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}.admnav::-webkit-scrollbar{display:none}
+.admnav button{flex:none;border:2px solid #111;background:#fff;color:#111;font:inherit;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:11px 16px;border-radius:999px;cursor:pointer}
+.admnav button.on{background:var(--red);border-color:var(--red);color:#fff}
+.admpanel{display:none}.admpanel.on{display:block;animation:fade .3s ease}
+.ovgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:860px){.ovgrid{grid-template-columns:repeat(4,1fr)}}
+.ovcard{background:linear-gradient(135deg,#111 55%,var(--darkred));color:#fff;padding:20px;border-radius:16px;border-top:5px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.ovcard small{text-transform:uppercase;letter-spacing:.16em;font-size:10px;color:var(--gold);font-weight:900}
+.ovcard b{display:block;font-size:clamp(26px,6vw,40px);line-height:1.05;margin:6px 0;word-break:break-word}
+.ovcard p{opacity:.85;font-size:13px;line-height:1.45}
+.admcard{background:#fff;padding:20px;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.08);margin:16px 0}
+.admrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.admrow:last-child{border-bottom:0}.admrow h4{font-size:16px}.admrow p{color:#666;font-size:13px;margin-top:2px}
+.delbtn{flex:none;background:#fff;border:2px solid var(--red);color:var(--red);font:inherit;font-weight:900;font-size:12px;padding:8px 12px;border-radius:999px;cursor:pointer}
+.delbtn:hover{background:var(--red);color:#fff}
+.vbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:170px;margin-top:16px}
+.vbar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.vbar i{display:block;width:100%;max-width:44px;background:linear-gradient(180deg,var(--gold),var(--red));border-radius:8px 8px 0 0;min-height:4px}
+.vbar b{font-size:15px}.vbar small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#666;text-align:center}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.themebtn{border:3px solid var(--line);background:#fff;border-radius:16px;padding:14px;text-align:left;font:inherit;cursor:pointer}
+.themebtn.on{border-color:#111;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.swatches{display:flex;height:44px;border-radius:10px;overflow:hidden;margin-bottom:10px}.swatches i{flex:1}
+.themebtn b{display:block}.themebtn small{color:#666}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}@media(min-width:700px){.quick{grid-template-columns:repeat(4,1fr)}}
+.quick button,.quick a{border:0;background:#111;color:#fff;font:inherit;font-weight:900;text-align:center;padding:16px 10px;border-radius:14px;cursor:pointer}
+.quick button:hover,.quick a:hover{background:var(--red)}
+.localnote{background:#eef6ff;border-left:5px solid #2563eb;padding:12px 14px;border-radius:0 10px 10px 0;font-size:13px;line-height:1.5;margin-bottom:14px}
+form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;background:#fff}
+</style><script>try{var _t=JSON.parse(localStorage.getItem("mufa_theme_vars")||"null");if(_t)for(var k in _t)document.documentElement.style.setProperty(k,_t[k]);}catch(e){}</script></head><body>
 <div class="utility"><div class="in"><span><b>The Royal Lions</b> · Sandy Kunda, URR</span><span>Est. 2023 · The Gambia</span><span>200+ Members</span></div></div>
 <header><div class="hin">
 <img class="crest" data-img="logo" alt="Majesty United crest">
@@ -181,20 +209,86 @@ form.admin input,form.admin textarea{width:100%;padding:12px;border:1px solid #c
   <label>Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="Password" required>
   <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Log In</button><button class="btn gold" type="button" onclick="sbSignup()">Create Account</button></p>
   <p id="authMsg" style="margin-top:12px;color:#555"></p></form></div>
- <div id="adminPanel" style="display:none">
-  <div style="background:#111;color:#fff;padding:20px;border-radius:14px;margin:16px 0"><h3>Visitors (all visitors)</h3><p>Today: <b id="visit-today">–</b></p><p>Total: <b id="visit-total">–</b></p><p style="opacity:.8" id="adminWho"></p></div>
-  <form class="admin" onsubmit="return addResult(event)"><h3>Add Match Result</h3>
-   <label>Date</label><input id="rDate" placeholder="28 Dec" required>
-   <label>Match</label><input id="rMatch" placeholder="Munta K FA vs Majesty United" required>
-   <label>Score</label><input id="rScore" placeholder="0:2" required>
-   <label>Scorers / Note</label><input id="rNote" placeholder="Musa Kandeh ⚽">
-   <p style="margin-top:14px"><button class="btn" type="submit">Publish Result</button></p></form>
-  <form class="admin" onsubmit="return addNews(event)"><h3>Homepage Headline</h3>
-   <label>News text</label><textarea id="nText" rows="3" placeholder="Latest club news..." required></textarea>
-   <p style="margin-top:14px"><button class="btn gold" type="submit">Update Homepage</button></p></form>
-  <p id="adminMsg" style="margin:12px 0;color:#555"></p>
-  <p><button class="btn ghost" style="color:#111;border-color:#111" onclick="sbLogout()">Log Out</button></p>
- </div>
+  <div id="adminPanel" style="display:none">
+   <div class="admnav" id="admNav"></div>
+   <p id="adminMsg" style="margin:4px 0 12px;color:#555;font-weight:700"></p>
+   <div class="admpanel on" id="adm-overview">
+    <div class="ovgrid">
+     <div class="ovcard"><small>Visitors Today</small><b id="ovToday">–</b><p id="ovTotal">Total –</p></div>
+     <div class="ovcard"><small>Matches Published</small><b id="ovMatches">–</b><p>Results live for all visitors</p></div>
+     <div class="ovcard"><small>Latest Result</small><b id="ovLatest" style="font-size:clamp(20px,4.5vw,30px)">–</b><p id="ovLatestNote"></p></div>
+     <div class="ovcard"><small>News Headlines</small><b id="ovNews">–</b><p>Homepage headline updates</p></div>
+    </div>
+    <div class="quick">
+     <button onclick="admGo('matches')">⚽ Add Result</button>
+     <button onclick="admGo('news')">📰 Add News</button>
+     <button onclick="admGo('visitors')">👀 Visitors</button>
+     <button onclick="admGo('settings')">🎨 Themes</button>
+    </div>
+    <div class="admcard"><h3>Club Control Room v2</h3><p style="color:#555;line-height:1.55;margin-top:6px" id="adminWho"></p><p style="color:#555;line-height:1.55">Matches and News publish live through Supabase. Players, Fixtures and Sponsors are saved on this device for now, until their database tables are added.</p></div>
+   </div>
+   <div class="admpanel" id="adm-matches">
+    <form class="admin" onsubmit="return addResult(event)"><h3>Add Match Result</h3>
+     <label>Date</label><input id="rDate" placeholder="28 Dec" required>
+     <label>Match</label><input id="rMatch" placeholder="Munta K FA vs Majesty United" required>
+     <label>Score</label><input id="rScore" placeholder="0:2" required>
+     <label>Scorers / Note</label><input id="rNote" placeholder="Musa Kandeh ⚽">
+     <p style="margin-top:14px"><button class="btn" type="submit">Publish Result</button></p></form>
+    <div class="admcard"><h3>Published Results</h3><div id="admMatchList"><p style="color:#666;margin-top:8px">Loading…</p></div></div>
+   </div>
+   <div class="admpanel" id="adm-news">
+    <form class="admin" onsubmit="return addNews(event)"><h3>Homepage Headline</h3>
+     <label>News text</label><textarea id="nText" rows="3" placeholder="Latest club news..." required></textarea>
+     <p style="margin-top:14px"><button class="btn gold" type="submit">Update Homepage</button></p></form>
+    <div class="admcard"><h3>Headline History</h3><div id="admNewsList"><p style="color:#666;margin-top:8px">Loading…</p></div></div>
+   </div>
+   <div class="admpanel" id="adm-visitors">
+    <div class="ovgrid" style="grid-template-columns:repeat(2,1fr)">
+     <div class="ovcard"><small>Today</small><b id="visit-today">–</b><p>All visitors</p></div>
+     <div class="ovcard"><small>Total</small><b id="visit-total">–</b><p>Since counting started</p></div>
+    </div>
+    <div class="admcard"><h3>Last 7 Days</h3><div class="vbars" id="vBars"></div></div>
+   </div>
+   <div class="admpanel" id="adm-players">
+    <div class="localnote"><b>Saved on this device for now.</b> Player records will move to Supabase when the players table is added.</div>
+    <form class="admin" onsubmit="return addLocal(event,'players')"><h3>Add Player</h3>
+     <label>Name</label><input id="pName" placeholder="Player name" required>
+     <label>Nickname / Role</label><input id="pRole" placeholder="The Magician · No. 10">
+     <label>Position</label><input id="pPos" placeholder="Midfielder">
+     <p style="margin-top:14px"><button class="btn" type="submit">Save Player</button></p></form>
+    <div class="admcard"><h3>Players</h3><div id="list-players"></div></div>
+   </div>
+   <div class="admpanel" id="adm-fixtures">
+    <div class="localnote"><b>Saved on this device for now.</b> Fixtures will move to Supabase when the fixtures table is added.</div>
+    <form class="admin" onsubmit="return addLocal(event,'fixtures')"><h3>Add Fixture</h3>
+     <label>Match</label><input id="fMatch" placeholder="Majesty United vs ..." required>
+     <label>Date &amp; Time</label><input id="fWhen" placeholder="Mon 28 Dec · 8:00 AM">
+     <label>Venue</label><input id="fVenue" placeholder="East Park">
+     <p style="margin-top:14px"><button class="btn" type="submit">Save Fixture</button></p></form>
+    <div class="admcard"><h3>Upcoming Fixtures</h3><div id="list-fixtures"></div></div>
+   </div>
+   <div class="admpanel" id="adm-sponsors">
+    <div class="localnote"><b>Saved on this device for now.</b> Sponsors will move to Supabase when the sponsors table is added.</div>
+    <form class="admin" onsubmit="return addLocal(event,'sponsors')"><h3>Add Sponsor</h3>
+     <label>Sponsor Name</label><input id="sName" placeholder="Sponsor / partner name" required>
+     <label>Type</label><input id="sType" placeholder="Kit sponsor · Community partner">
+     <label>Link</label><input id="sLink" placeholder="https://...">
+     <p style="margin-top:14px"><button class="btn gold" type="submit">Save Sponsor</button></p></form>
+    <div class="admcard"><h3>Sponsors &amp; Partners</h3><div id="list-sponsors"></div></div>
+   </div>
+   <div class="admpanel" id="adm-settings">
+    <div class="admcard"><h3>🎨 Colour Theme</h3><p style="color:#555;margin:6px 0 14px;line-height:1.5">Pick a theme for the whole website on this device. Majesty Red is the official club theme.</p>
+     <div class="themes" id="themeGrid"></div>
+     <p style="margin-top:16px"><button class="btn ghost" style="color:#111;border-color:#111" onclick="applyTheme('majesty')">Reset to Majesty Red</button></p></div>
+    <div class="admcard"><h3>Account</h3><p style="color:#555;margin:8px 0 14px" id="settingsWho"></p>
+     <p><button class="btn" onclick="sbLogout()">Log Out</button></p></div>
+    <div class="admcard"><h3>Club Links</h3><div class="quick" style="grid-template-columns:repeat(2,1fr)">
+     <a href="https://facebook.com/100095469210251" target="_blank" rel="noopener">Facebook Page</a>
+     <a href="https://gofund.me/3ed9e00ac" target="_blank" rel="noopener">GoFundMe</a>
+     <button onclick="go('home')">View Website</button>
+     <button onclick="loadDashboard()">↻ Refresh Data</button></div></div>
+   </div>
+  </div>
  <p class="note" style="margin-top:16px"><b>Secure admin:</b> Log in with your Supabase Auth email and password. Results, headlines and visitor counts are stored in Supabase and visible to all visitors. First time? Tap <b>Create Account</b>, then confirm your email if asked, then log in.</p>
 </div></section>
 
@@ -294,6 +388,108 @@ async function addNews(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','L
   document.getElementById('heroNews').textContent=nText.value;e.target.reset();
   setMsg('adminMsg','Homepage updated for all visitors.');go('home');
  }catch(err){setMsg('adminMsg','Update failed: '+err.message);}return false;}
-if(sbToken()){showAdmin();loadVisitors();}
+/* ===== Club Control Room v2 ===== */
+const ADM_TABS=[['overview','Overview'],['matches','Matches'],['news','News'],['visitors','Visitors'],['players','Players'],['fixtures','Fixtures'],['sponsors','Sponsors'],['settings','Settings']];
+const admNav=document.getElementById('admNav');
+ADM_TABS.forEach(function(t){const b=document.createElement('button');b.textContent=t[1];b.dataset.adm=t[0];if(t[0]==='overview')b.className='on';b.onclick=function(){admGo(t[0]);};admNav.appendChild(b);});
+function admGo(id){document.querySelectorAll('.admpanel').forEach(function(p){p.classList.toggle('on',p.id==='adm-'+id);});
+ document.querySelectorAll('[data-adm]').forEach(function(b){b.classList.toggle('on',b.dataset.adm===id);});}
+const THEMES={
+ majesty:{name:'Majesty Red',desc:'Official Royal Lions',vars:{'--red':'#d71920','--darkred':'#8f0f16','--gold':'#f2b705','--paper':'#f4f4f6','--ink':'#15151a','--black':'#0b0b0d'}},
+ gold:{name:'Royal Gold',desc:'Gold & black premium',vars:{'--red':'#8a6400','--darkred':'#5c4300','--gold':'#f2b705','--paper':'#faf6ea','--ink':'#1a1608','--black':'#141005'}},
+ midnight:{name:'Midnight Black',desc:'Black & silver',vars:{'--red':'#26262e','--darkred':'#000000','--gold':'#d9d9e0','--paper':'#ececf0','--ink':'#101014','--black':'#050506'}},
+ blue:{name:'Royal Blue',desc:'Blue & gold',vars:{'--red':'#0b3d91','--darkred':'#06265c','--gold':'#f2b705','--paper':'#eef3fb','--ink':'#0d1830','--black':'#071224'}},
+ emerald:{name:'Emerald',desc:'Green & gold',vars:{'--red':'#047857','--darkred':'#064e3b','--gold':'#f2b705','--paper':'#edf7f2','--ink':'#0b2018','--black':'#04150f'}}
+};
+function applyTheme(key){const t=THEMES[key]||THEMES.majesty;
+ Object.keys(t.vars).forEach(function(k){document.documentElement.style.setProperty(k,t.vars[k]);});
+ try{localStorage.setItem('mufa_theme',key);localStorage.setItem('mufa_theme_vars',JSON.stringify(t.vars));}catch(e){}
+ document.querySelectorAll('[data-theme]').forEach(function(b){b.classList.toggle('on',b.dataset.theme===key);});
+ setMsg('adminMsg','Theme: '+t.name);}
+(function buildThemes(){const g=document.getElementById('themeGrid');if(!g)return;
+ Object.keys(THEMES).forEach(function(key){const t=THEMES[key];const b=document.createElement('button');
+  b.className='themebtn';b.dataset.theme=key;b.onclick=function(){applyTheme(key);};
+  b.innerHTML='<span class="swatches"><i style="background:'+t.vars['--red']+'"></i><i style="background:'+t.vars['--darkred']+'"></i><i style="background:'+t.vars['--gold']+'"></i><i style="background:'+t.vars['--black']+'"></i></span><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small>';
+  g.appendChild(b);});
+ let saved='majesty';try{saved=localStorage.getItem('mufa_theme')||'majesty';}catch(e){}
+ if(THEMES[saved]){document.querySelectorAll('[data-theme]').forEach(function(b){b.classList.toggle('on',b.dataset.theme===saved);});}
+})();
+const LOCAL_SEED={
+ players:[{a:'Bulel Mballow',b:'The Magician · No. 10',c:''},{a:'Salieu Jallow',b:'The Engine · Captain',c:''},{a:'Abdoulie Touray',b:'The Wall',c:'Goalkeeper'},{a:'Yunusa Mballow',b:'Mr Versatile',c:'Left Back / Centre-Back'}],
+ fixtures:[{a:'Munta K FA vs Majesty United',b:'Mon 28 Dec · 8:00 AM',c:'East Park'},{a:'LK City vs Majesty United',b:'Mon 28 Dec · 5:00 PM',c:'SK East Mini Stadium'}],
+ sponsors:[]
+};
+function localGet(kind){try{const v=JSON.parse(localStorage.getItem('mufa_'+kind)||'null');if(Array.isArray(v))return v;}catch(e){}
+ const seed=LOCAL_SEED[kind].slice();try{localStorage.setItem('mufa_'+kind,JSON.stringify(seed));}catch(e){}return seed;}
+function localSet(kind,rows){try{localStorage.setItem('mufa_'+kind,JSON.stringify(rows));}catch(e){}}
+function renderLocal(kind){const el=document.getElementById('list-'+kind);if(!el)return;const rows=localGet(kind);
+ el.innerHTML=rows.length?rows.map(function(r,i){return '<div class="admrow"><div><h4>'+esc(r.a)+'</h4><p>'+esc([r.b,r.c].filter(Boolean).join(' · '))+'</p></div><button class="delbtn" onclick="delLocal(\''+kind+'\','+i+')">Delete</button></div>';}).join('')
+ :'<p style="color:#666;margin-top:8px">Nothing saved yet. Add the first one above.</p>';}
+function addLocal(e,kind){e.preventDefault();
+ const fields={players:['pName','pRole','pPos'],fixtures:['fMatch','fWhen','fVenue'],sponsors:['sName','sType','sLink']}[kind];
+ const vals=fields.map(function(id){return document.getElementById(id).value.trim();});
+ const rows=localGet(kind);rows.unshift({a:vals[0],b:vals[1],c:vals[2]});localSet(kind,rows);renderLocal(kind);e.target.reset();
+ setMsg('adminMsg','Saved on this device.');return false;}
+function delLocal(kind,i){const rows=localGet(kind);if(!confirm('Delete "'+(rows[i]?rows[i].a:'')+'"?'))return;
+ rows.splice(i,1);localSet(kind,rows);renderLocal(kind);setMsg('adminMsg','Deleted.');}
+async function loadDashboard(){if(!sbToken())return;
+ try{
+  const res=await Promise.all([
+   sbFetch('/rest/v1/matches?select=*&order=id.desc',{headers:authHeaders()}),
+   sbFetch('/rest/v1/news?select=*&order=id.desc',{headers:authHeaders()}),
+   sbFetch('/rest/v1/visits?select=visit_date&limit=10000',{headers:authHeaders()})
+  ]);
+  const matches=res[0]||[],news=res[1]||[],visits=res[2]||[];
+  const today=new Date().toISOString().slice(0,10);
+  const todayCount=visits.filter(function(r){return r.visit_date===today;}).length;
+  document.getElementById('ovToday').textContent=todayCount;
+  document.getElementById('ovTotal').textContent='Total '+visits.length+' visits';
+  document.getElementById('visit-today').textContent=todayCount;
+  document.getElementById('visit-total').textContent=visits.length;
+  document.getElementById('ovMatches').textContent=matches.length;
+  document.getElementById('ovNews').textContent=news.length;
+  if(matches.length){document.getElementById('ovLatest').textContent=(matches[0].title||'')+'  '+(matches[0].score||'');
+   document.getElementById('ovLatestNote').textContent=[matches[0].match_date,matches[0].note].filter(Boolean).join(' · ');}
+  document.getElementById('admMatchList').innerHTML=matches.length?matches.map(function(x){
+   return '<div class="admrow"><div><h4>'+esc(x.title||'')+' &nbsp;'+esc(x.score||'')+'</h4><p>'+esc([x.match_date,x.note].filter(Boolean).join(' · '))+'</p></div><button class="delbtn" onclick="delMatch('+x.id+')">Delete</button></div>';}).join('')
+   :'<p style="color:#666;margin-top:8px">No results published yet.</p>';
+  document.getElementById('admNewsList').innerHTML=news.length?news.map(function(x,i){
+   return '<div class="admrow"><div><h4 style="font-size:15px;line-height:1.4">'+esc(x.headline||'')+'</h4><p>'+(i===0?'Live on homepage':'Previous headline')+'</p></div><button class="delbtn" onclick="delNews('+x.id+')">Delete</button></div>';}).join('')
+   :'<p style="color:#666;margin-top:8px">No headlines yet.</p>';
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);const key=d.toISOString().slice(0,10);
+   days.push({label:d.toLocaleDateString('en-GB',{weekday:'short'}),count:visits.filter(function(r){return r.visit_date===key;}).length});}
+  const max=Math.max.apply(null,days.map(function(d){return d.count;}).concat([1]));
+  document.getElementById('vBars').innerHTML=days.map(function(d){
+   return '<div class="vbar"><b>'+d.count+'</b><i style="height:'+Math.max(4,Math.round(d.count/max*110))+'px"></i><small>'+esc(d.label)+'</small></div>';}).join('');
+ }catch(err){setMsg('adminMsg','Dashboard load failed: '+err.message);}}
+async function delMatch(id){if(!confirm('Delete this result for all visitors?'))return;
+ try{await sbFetch('/rest/v1/matches?id=eq.'+id,{method:'DELETE',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'})});
+  setMsg('adminMsg','Result deleted.');await loadDashboard();await loadPublic();
+ }catch(err){setMsg('adminMsg','Delete failed: '+err.message);}}
+async function delNews(id){if(!confirm('Delete this headline?'))return;
+ try{await sbFetch('/rest/v1/news?id=eq.'+id,{method:'DELETE',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'})});
+  setMsg('adminMsg','Headline deleted.');await loadDashboard();await loadPublic();
+ }catch(err){setMsg('adminMsg','Delete failed: '+err.message);}}
+function loadVisitors(){return loadDashboard();}
+function showAdmin(){document.getElementById('loginGate').style.display='none';document.getElementById('adminPanel').style.display='block';
+ const email=sessionStorage.getItem('mufa_email')||'admin';
+ const who=document.getElementById('adminWho');if(who)who.textContent='Logged in as '+email+'. ';
+ const sw=document.getElementById('settingsWho');if(sw)sw.textContent='Logged in as '+email;
+ ['players','fixtures','sponsors'].forEach(renderLocal);loadDashboard();}
+async function addResult(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
+ setMsg('adminMsg','Publishing result...');
+ try{await sbFetch('/rest/v1/matches',{method:'POST',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'}),
+   body:JSON.stringify({match_date:rDate.value,title:rMatch.value,score:rScore.value,note:rNote.value})});
+  e.target.reset();await loadPublic();await loadDashboard();setMsg('adminMsg','Result published for all visitors.');admGo('overview');
+ }catch(err){setMsg('adminMsg','Publish failed: '+err.message);}return false;}
+async function addNews(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
+ setMsg('adminMsg','Updating homepage...');
+ try{await sbFetch('/rest/v1/news',{method:'POST',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'}),
+   body:JSON.stringify({headline:nText.value})});
+  document.getElementById('heroNews').textContent=nText.value;e.target.reset();
+  await loadDashboard();setMsg('adminMsg','Homepage updated for all visitors.');admGo('overview');
+ }catch(err){setMsg('adminMsg','Update failed: '+err.message);}return false;}
+
+if(sbToken()){showAdmin();}
 loadPublic();
 </script></body></html>
