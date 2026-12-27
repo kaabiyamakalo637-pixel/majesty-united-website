@@ -1531,7 +1531,7 @@ css.textContent=[
 '.livetl{margin-top:14px}.livetl div{display:flex;gap:14px;padding:10px 0;border-top:1px solid #333}.livetl b{color:var(--gold);min-width:52px}',
 '.lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lvgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}@media(max-width:700px){.lvgrid,.lvgrid3{grid-template-columns:1fr}}',
 '.lvconsole{background:#0b0b0d;color:#fff;border-top:8px solid var(--red);padding:18px;margin:14px 0}.lvteams{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}.lvteam img,.lvcrest{width:76px;height:76px;border-radius:50%;object-fit:contain;margin:0 auto 8px;display:grid;place-items:center;background:#17171d;border:3px solid var(--gold);color:var(--gold);font-weight:900;font-size:24px}.lvteam b{display:block;font-size:clamp(16px,4vw,24px);text-transform:uppercase;line-height:1.15}.lvbigscore{font-size:clamp(42px,11vw,76px);font-weight:900;line-height:1;direction:ltr}.lvphase{color:var(--gold);font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}',
-'.lvclock{font-size:44px;font-weight:900;text-align:center;direction:ltr}.lvbtnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lvbtnrow button{flex:1;min-width:104px}.lvscorebtns{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:8px 0}.lvscorebtns b{font-size:28px;min-width:42px;text-align:center}.lvpreview{background:#fff8dc;border-left:6px solid var(--gold);padding:14px;margin:14px 0}.lvpreview h4{margin:0 0 6px;text-transform:uppercase}.lvpreview p{margin:4px 0;color:#333}',
+'.lvclock{font-size:44px;font-weight:900;text-align:center;direction:ltr}.lvbtnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.lvbtnrow button{flex:1;min-width:104px}.lvscorebtns{display:grid;grid-template-columns:minmax(0,1fr) 48px 42px 48px;gap:8px;align-items:center;margin:8px 0}.lvscorebtns>span{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvscorebtns .btn{width:48px;height:48px;padding:0;display:grid;place-items:center;font-size:22px;line-height:1;clip-path:none;border-radius:10px}.lvscorebtns b{font-size:28px;min-width:42px;text-align:center}@media(max-width:420px){.lvscorebtns{grid-template-columns:minmax(0,1fr) 44px 36px 44px;gap:6px}.lvscorebtns .btn{width:44px;height:44px}}.lvpreview{background:#fff8dc;border-left:6px solid var(--gold);padding:14px;margin:14px 0}.lvpreview h4{margin:0 0 6px;text-transform:uppercase}.lvpreview p{margin:4px 0;color:#333}',
 '.livebanner .lvteams{margin:10px 0 4px}.livebanner .lvteam img,.livebanner .lvcrest{width:82px;height:82px}.livebanner .lvlatest{text-align:center;color:#ddd;font-weight:700;margin-top:8px}',
 'html[dir=rtl] .lvpreview{border-left:0;border-right:6px solid var(--gold)}',
 
@@ -2005,8 +2005,19 @@ window.nlLiveScore=function(side,delta){
  else LV.awayGoals=Math.max(0,LV.awayGoals+delta);
  nlLiveSync();
 };
-async function loadLive(notify){
- try{LIVE=await sbFetch('/rest/v1/live_updates?select=*&order=id.desc&limit=50')||[];}catch(e){LIVE=[];}
+var liveLoading=false,livePending={},liveRealtime=null,liveRealtimeRetry=0,livePublishing=false;
+function liveSort(){LIVE.sort(function(a,b){return (+b.id||0)-(+a.id||0);});}
+function liveMerge(rows){
+ var pending=Object.keys(livePending).map(function(k){return livePending[k];});
+ var seen={},out=[];
+ (rows||[]).forEach(function(x){if(x&&x.id!=null&&!seen[x.id]){seen[x.id]=1;out.push(x);}});
+ pending.forEach(function(x){
+  var confirmed=out.some(function(y){return y.minute===x.minute&&y.event===x.event&&y.score===x.score;});
+  if(!confirmed&&Date.now()-x._pendingAt<20000)out.unshift(x);else delete livePending[x.id];
+ });
+ LIVE=out;liveSort();
+}
+function renderLive(){
  var box=$('liveBox');
  if(box){
   if(LIVE.length){box.style.display='block';
@@ -2018,32 +2029,109 @@ async function loadLive(notify){
    }else{
     box.innerHTML='<div class="kicker" style="color:var(--gold)"><span class="livedot"></span><span>LIVE MATCH</span></div><h2 class="cond" style="font-size:clamp(30px,7vw,52px);text-transform:uppercase;margin-top:6px">'+esc(LIVE[0].score||'Majesty United Live')+'</h2><div class="livetl" id="liveTimeline"></div>';
    }
-   $('liveTimeline').innerHTML=LIVE.map(function(x){return '<div><b>'+esc(x.minute||'')+'</b><span>'+esc(lvTranslateEvent(x.event||''))+(x.score?' <small style="color:#aaa">('+esc(x.score)+')</small>':'')+'</span></div>';}).join('');
+   $('liveTimeline').innerHTML=LIVE.map(function(x){return '<div><b>'+esc(x.minute||'')+'</b><span>'+esc(lvTranslateEvent(x.event||''))+(x.score?' <small style="color:#aaa">('+esc(x.score)+')</small>':'')+(x._pending?' <small style="color:var(--gold)">Publishing…</small>':'')+'</span></div>';}).join('');
   }else box.style.display='none';
  }
  var list=$('list-live');
- if(list)list.innerHTML=LIVE.length?LIVE.map(function(x){return '<div class="admrow"><div class="main"><div><h4>'+esc(x.minute||'')+' · '+esc(lvTranslateEvent(x.event||''))+'</h4><p>'+esc(x.score||'')+'</p></div></div><div class="admactions"><button class="delbtn" onclick="nlDelLive('+x.id+')">Delete</button></div></div>';}).join(''):'<p style="color:#666;margin-top:8px">No live updates. Publish the first one above.</p>';
- if(LIVE.length&&LIVE[0].id>lastLiveId){
-  if(notify&&lastLiveId)showNotify('🔴 Majesty United Live',(LIVE[0].minute||'')+' '+(LIVE[0].event||''));
-  lastLiveId=LIVE[0].id;try{localStorage.setItem('mufa_last_live',String(lastLiveId));}catch(e){}
- }
- nlInitLive();
+ if(list)list.innerHTML=LIVE.length?LIVE.map(function(x){return '<div class="admrow"><div class="main"><div><h4>'+esc(x.minute||'')+' · '+esc(lvTranslateEvent(x.event||''))+'</h4><p>'+esc(x.score||'')+(x._pending?' · Publishing…':'')+'</p></div></div><div class="admactions">'+(x._pending?'<button class="delbtn" disabled>Publishing…</button>':'<button class="delbtn" onclick="nlDelLive('+x.id+')">Delete</button>')+'</div></div>';}).join(''):'<p style="color:#666;margin-top:8px">No live updates. Publish the first one above.</p>';
 }
-window.nlAddLive=async function(e){e.preventDefault();if(needLogin())return false;
+function liveNoteNew(notify){
+ var newest=LIVE.filter(function(x){return +x.id>0;})[0];
+ if(newest&&newest.id>lastLiveId){
+  if(notify&&lastLiveId)showNotify('🔴 Majesty United Live',(newest.minute||'')+' '+(newest.event||''));
+  lastLiveId=newest.id;try{localStorage.setItem('mufa_last_live',String(lastLiveId));}catch(e){}
+ }
+}
+async function loadLive(notify){
+ if(liveLoading)return;liveLoading=true;
+ try{var rows=await sbFetch('/rest/v1/live_updates?select=*&order=id.desc&limit=50')||[];liveMerge(rows);}
+ catch(e){/* keep last known/optimistic live state on a transient failure */}
+ finally{liveLoading=false;}
+ renderLive();liveNoteNew(notify);nlInitLive();
+}
+function liveApplyRealtime(payload){
+ if(!payload)return;
+ var type=payload.type||payload.eventType,rec=payload.record||payload.new,old=payload.old_record||payload.old;
+ if(type==='DELETE'&&old&&old.id!=null){LIVE=LIVE.filter(function(x){return String(x.id)!==String(old.id);});}
+ else if(rec&&rec.id!=null){
+  var i=LIVE.findIndex(function(x){return String(x.id)===String(rec.id);});
+  if(i>-1)LIVE[i]=rec;else LIVE.unshift(rec);
+  Object.keys(livePending).forEach(function(k){var x=livePending[k];if(x.minute===rec.minute&&x.event===rec.event&&x.score===rec.score){LIVE=LIVE.filter(function(y){return String(y.id)!==String(k);});delete livePending[k];}});
+  liveSort();LIVE=LIVE.slice(0,50);
+ }
+ renderLive();liveNoteNew(true);
+}
+/* Supabase Realtime (Phoenix websocket). If live_updates is not in the
+   supabase_realtime publication, joining simply yields no events and the
+   5-second poll below remains the fallback. */
+function startLiveRealtime(){
+ if(liveRealtime&&(liveRealtime.readyState===0||liveRealtime.readyState===1))return;
+ if(typeof WebSocket==='undefined')return;
+ var ws;
+ try{ws=new WebSocket(SB_URL.replace(/^https:/,'wss:').replace(/^http:/,'ws:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_ANON)+'&vsn=1.0.0');}
+ catch(e){return;}
+ liveRealtime=ws;var ref=0,heartbeat=null,joined=false;
+ function send(topic,event,payload){if(ws.readyState===1)ws.send(JSON.stringify({topic:topic,event:event,payload:payload||{},ref:String(++ref)}));}
+ ws.onopen=function(){
+  send('realtime:public:live_updates','phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'live_updates'}]},access_token:SB_ANON});
+  heartbeat=setInterval(function(){send('phoenix','heartbeat',{});},25000);
+ };
+ ws.onmessage=function(ev){
+  var msg;try{msg=JSON.parse(ev.data);}catch(e){return;}
+  if(msg.event==='phx_reply'&&msg.payload&&msg.payload.status==='ok'){joined=true;liveRealtimeRetry=0;loadLive(false);}
+  if(msg.event==='postgres_changes'&&msg.payload)liveApplyRealtime(msg.payload.data||msg.payload);
+  if(msg.event==='system'&&msg.payload&&msg.payload.status==='error'){try{ws.close();}catch(e){}}
+ };
+ ws.onerror=function(){try{ws.close();}catch(e){}};
+ ws.onclose=function(){
+  if(heartbeat)clearInterval(heartbeat);
+  if(liveRealtime===ws)liveRealtime=null;
+  var delay=Math.min(30000,1000*Math.pow(2,Math.min(liveRealtimeRetry++,5)));
+  setTimeout(startLiveRealtime,delay);
+ };
+}
+window.nlAddLive=async function(e){e.preventDefault();if(needLogin()||livePublishing)return false;
  nlLiveSync();
  var proj=lvProjected(),row={minute:lvMinuteLabel(),event:lvEventText(),score:lvScoreText(true)};
- try{await ins('live_updates',row);
-  LV.homeGoals=proj.home;LV.awayGoals=proj.away;
-  if($('lvPlayer'))$('lvPlayer').value='';if($('lvPlayerFree'))$('lvPlayerFree').value='';
-  if($('lvDetail'))$('lvDetail').value='';if($('lvEvent'))$('lvEvent').value='';if($('lvType')&&['goal','penalty_goal','own_goal','kickoff'].indexOf($('lvType').value)>-1)$('lvType').value='chance';
-  nlLiveSync();await loadLive(false);setMsg('adminMsg','Live update published 🔴');}
- catch(err){setMsg('adminMsg','Live publish failed: '+err.message);}return false;};
+ var tempId=-Date.now(),temp=Object.assign({id:tempId,_pending:true,_pendingAt:Date.now()},row);
+ var prevHome=LV.homeGoals,prevAway=LV.awayGoals;
+ livePublishing=true;
+ var btn=e.target&&e.target.querySelector?e.target.querySelector('button[type="submit"]'):null;
+ var btnText=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Publishing…';}
+ /* Optimistic: public banner + admin timeline + score update instantly. */
+ livePending[tempId]=temp;LIVE.unshift(temp);renderLive();
+ LV.homeGoals=proj.home;LV.awayGoals=proj.away;
+ if($('lvPlayer'))$('lvPlayer').value='';if($('lvPlayerFree'))$('lvPlayerFree').value='';
+ if($('lvDetail'))$('lvDetail').value='';if($('lvEvent'))$('lvEvent').value='';if($('lvType')&&['goal','penalty_goal','own_goal','kickoff'].indexOf($('lvType').value)>-1)$('lvType').value='chance';
+ nlLiveSync();setMsg('adminMsg','Publishing live update…');
+ try{
+  var saved=await sbFetch('/rest/v1/live_updates',{method:'POST',headers:Object.assign({},authH(),{Prefer:'return=representation'}),body:JSON.stringify(row)});
+  delete livePending[tempId];
+  LIVE=LIVE.filter(function(x){return String(x.id)!==String(tempId);});
+  if(saved&&saved[0])LIVE.unshift(saved[0]);
+  liveSort();renderLive();liveNoteNew(false);
+  setMsg('adminMsg','Live update published 🔴');
+  loadLive(false); /* reconcile in background, UI already updated */
+ }catch(err){
+  delete livePending[tempId];
+  LIVE=LIVE.filter(function(x){return String(x.id)!==String(tempId);});
+  LV.homeGoals=prevHome;LV.awayGoals=prevAway;
+  renderLive();nlLiveSync();
+  setMsg('adminMsg','Live publish failed: '+err.message);
+ }finally{
+  livePublishing=false;if(btn){btn.disabled=false;btn.textContent=btnText;}
+ }
+ return false;};
 window.nlDelLive=async function(id){if(needLogin())return;if(!confirm('Delete this live update?'))return;
- try{await del('live_updates',id);await loadLive(false);setMsg('adminMsg','Live update deleted.');}catch(err){setMsg('adminMsg','Delete failed: '+err.message);}};
+ var removed=LIVE.filter(function(x){return String(x.id)===String(id);});
+ LIVE=LIVE.filter(function(x){return String(x.id)!==String(id);});renderLive();
+ try{await del('live_updates',id);setMsg('adminMsg','Live update deleted.');loadLive(false);}
+ catch(err){LIVE=LIVE.concat(removed);liveSort();renderLive();setMsg('adminMsg','Delete failed: '+err.message);}};
 window.nlClearLive=async function(){if(needLogin())return;if(!confirm('Clear all live updates? Do this after full-time.'))return;
+ var previous=LIVE.slice();LIVE=[];livePending={};renderLive();
  try{await sbFetch('/rest/v1/live_updates?id=gt.0',{method:'DELETE',headers:authH()});
-  LV.phase='ft';LV.running=false;LV.startedAt=0;nlLiveSync();await loadLive(false);setMsg('adminMsg','Live cleared.');}
- catch(err){setMsg('adminMsg','Clear failed: '+err.message);}};
+  LV.phase='ft';LV.running=false;LV.startedAt=0;nlLiveSync();setMsg('adminMsg','Live cleared.');loadLive(false);}
+ catch(err){LIVE=previous;renderLive();setMsg('adminMsg','Clear failed: '+err.message);}};
 setInterval(function(){if(LV.running)nlLiveSync();},1000);
 
 /* ---------- Flyer maker ---------- */
@@ -2265,10 +2353,11 @@ window.loadNextAdmin=function(id){
 };
 var origShow=window.showAdmin;
 if(typeof origShow==='function'){window.showAdmin=function(){origShow();loadLive(false);loadTraining();loadFees();loadInventory();loadPoll();};}
-loadLive(false);loadTraining();
+loadLive(false);startLiveRealtime();loadTraining();
 /* Poll needs PLAYERS; retry after public load */
 setTimeout(loadPoll,1200);setTimeout(loadPoll,3500);
-setInterval(function(){loadLive(true);},30000);
+setInterval(function(){if(document.visibilityState==='visible')loadLive(true);},5000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){loadLive(true);startLiveRealtime();}});
 applyLang(curLang);
 })();
 
