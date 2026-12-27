@@ -323,7 +323,8 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
   <div class="staffgrid" id="publicStaffAcademy"><p style="color:#666">Loading staff…</p></div></div>
  <div class="card" style="margin-top:18px"><div class="bd"><div class="tag">Our History · December 2023</div><h3>Where our journey began</h3><p>First-ever player trials at Basse Mini Stadium on 24 December 2023. Today, 200+ members strong in Sandy Kunda, Upper River Region.</p></div></div>
  <div id="join-academy" style="margin-top:30px;scroll-margin-top:110px"><div class="kicker" style="color:var(--red)">Join The Lions</div><h2 class="title cond">Join The <span>Academy</span></h2>
- <p style="color:#555;line-height:1.6;margin-bottom:14px">Register a player here. Majesty United will contact the parent/guardian on WhatsApp with the next steps. Player details are private to academy admin and are not shown publicly.</p>
+ <p style="color:#555;line-height:1.6;margin-bottom:14px">Register a player here. Coach Jallow will contact the parent/guardian on WhatsApp with the next steps. Player details are private to academy admin and are not shown publicly.</p>
+ <p style="margin-bottom:14px"><a class="btn gold" data-wa="registration" href="https://wa.me/220877310239?text=Hello%20Coach%20Jallow%2C%20I%20want%20to%20register%20a%20player%20with%20Majesty%20United%20Football%20Academy." target="_blank" rel="noopener">💬 WhatsApp Coach Jallow — Registration</a></p>
  <form class="admin" id="joinAcademyForm" onsubmit="return submitApplication(event)"><h3>📝 Player Registration Form</h3>
   <div class="formgrid">
    <div><label>Player Full Name *</label><input id="apName" autocomplete="name" placeholder="Full name" required></div>
@@ -337,7 +338,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
   </div>
   <label>Message</label><textarea id="apMessage" rows="3" placeholder="Experience, preferred foot, medical notes we should know..."></textarea>
   <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;line-height:1.5"><input id="apConsent" type="checkbox" required style="width:22px;height:22px;flex:none;margin-top:2px"><span>I am the parent/guardian, or I have their permission. I agree that Majesty United may contact us on WhatsApp about registration and trials. *</span></label>
-  <p style="margin-top:14px"><button class="btn" type="submit">Send Registration</button></p>
+  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Send Registration</button><a class="btn gold" data-wa="registration" href="https://wa.me/220877310239?text=Hello%20Coach%20Jallow%2C%20I%20want%20to%20register%20a%20player%20with%20Majesty%20United%20Football%20Academy." target="_blank" rel="noopener">💬 WhatsApp Coach Jallow</a></p>
   <p id="apMsg" role="status" style="margin-top:12px;color:#555;font-weight:700"></p></form></div>
 </div></section>
 
@@ -346,7 +347,7 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
  <div class="grid g3">
   <article class="card"><div class="bd"><div class="tag">Majesty United Foundation</div><h3>Opportunity should reach everyone</h3><p>Football equipment, school supplies, medical &amp; mobility support, grassroots tournaments.</p></div></article>
   <article class="card"><div class="bd"><div class="tag">Support The Boys</div><h3>Help Our Boys Be Seen</h3><p>Filming equipment so our players can be seen by scouts. Every contribution counts.</p><p style="margin-top:12px"><a class="btn" href="https://gofund.me/3ed9e00ac" target="_blank" rel="noopener">Donate on GoFundMe</a></p></div></article>
-  <article class="card"><div class="bd"><div class="tag">Join / Partner</div><h3>Be part of the Lions</h3><p>Academy enquiries, partnerships and sponsorship — message us and join the Royal Lions family.</p><p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" onclick="openJoinAcademy()">📝 Registration Form</button><a class="btn gold" id="waJoinBtn" data-wa="join" href="https://wa.me/491781273801?text=Hello%20Majesty%20United%2C%20I%20want%20to%20join%20%2F%20partner%20with%20the%20Royal%20Lions." target="_blank" rel="noopener">WhatsApp Us</a></p></div></article>
+  <article class="card"><div class="bd"><div class="tag">Join / Partner</div><h3>Be part of the Lions</h3><p>For player registration, message Coach Jallow. For partnerships and sponsorship, message Omar and join the Royal Lions family.</p><p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" onclick="openJoinAcademy()">📝 Registration Form</button><a class="btn gold" id="waJoinBtn" data-wa="registration" href="https://wa.me/220877310239?text=Hello%20Coach%20Jallow%2C%20I%20want%20to%20register%20a%20player%20with%20Majesty%20United%20Football%20Academy." target="_blank" rel="noopener">💬 Registration — Coach Jallow</a><a class="btn gold" data-wa="partner" href="https://wa.me/491781273801?text=Hello%20Omar%2C%20I%20want%20to%20partner%20with%20Majesty%20United%20Football%20Academy." target="_blank" rel="noopener">💬 Partner / Sponsor — Omar</a></p></div></article>
  </div>
  <div style="margin-top:30px"><div class="kicker" style="color:var(--red)">Gallery</div><h2 class="title cond">Lions In <span>Pictures</span></h2>
  <div class="galgrid" id="publicGallery"><p style="color:#666">Photos coming soon — matchday and photoshoot pictures will appear here.</p></div></div>
@@ -555,9 +556,9 @@ form.admin select{width:100%;padding:12px;border:1px solid #ccc;font:inherit;bac
      <div class="themes" id="themeGrid"></div>
      <p style="margin-top:16px"><button class="btn ghost" style="color:#111;border-color:#111" onclick="applyTheme('majesty')">Reset to Majesty Red</button></p></div>
     <div class="admcard"><h3>💬 WhatsApp &amp; Sponsor Prices</h3>
-     <p style="color:#555;margin:6px 0 10px;line-height:1.5">WhatsApp number saves to Supabase for all visitors when you are logged in. Sponsor prices stay on this device for now.</p>
+     <p style="color:#555;margin:6px 0 10px;line-height:1.5">This is Omar’s WhatsApp for general, partner and sponsor enquiries. It saves to Supabase for all visitors when you are logged in. Player registration WhatsApp goes to Coach Jallow on +220 877310239. Sponsor prices stay on this device for now.</p>
      <form class="admin" style="box-shadow:none;padding:0;margin:0" onsubmit="return saveLocalSettings(event)">
-      <label>WhatsApp Number</label><input id="setWa" type="tel" placeholder="+491781273801">
+      <label>Omar WhatsApp — General / Partner / Sponsor</label><input id="setWa" type="tel" placeholder="+491781273801">
       <label>Kit Sponsor Price</label><input id="setPkgKit" placeholder="On request">
       <label>Matchday Sponsor Price</label><input id="setPkgMatchday" placeholder="On request">
       <label>Academy Partner Price</label><input id="setPkgPartner" placeholder="On request">
@@ -1440,8 +1441,8 @@ async function submitApplication(e){e.preventDefault();
     position:apPosition.value,guardian:apGuardian.value.trim(),phone:apPhone.value.trim(),
     message:details,status:'New'})});
   e.target.reset();
-  setMsg('apMsg','✅ Registration received! Thank you — Majesty United will contact the parent/guardian on WhatsApp with the next steps. 🦁');
- }catch(err){setMsg('apMsg','Sending failed: '+err.message+'. Please message us on WhatsApp instead.');}return false;}
+  setMsg('apMsg','✅ Registration received! Thank you — Coach Jallow will contact the parent/guardian on WhatsApp with the next steps. 🦁');
+ }catch(err){setMsg('apMsg','Sending failed: '+err.message+'. Please message Coach Jallow on WhatsApp instead: +220 877310239.');}return false;}
 function renderApplications(){const el=document.getElementById('list-applications');if(!el)return;
  el.innerHTML=APPLICATIONS.length?APPLICATIONS.map(function(x){
   const digits=String(x.phone||'').replace(/\D/g,'');
@@ -1519,11 +1520,14 @@ function renderAttendance(){
 async function loadAttendance(){if(!sbToken())return;
  try{ATTENDANCE=await sbFetch('/rest/v1/attendance?select=*&order=session_date.desc,id.desc&limit=5000',{headers:authHeaders()})||[];
   renderAttendance();}catch(err){setMsg('adminMsg','Attendance load failed: '+err.message);}}
-/* WhatsApp (site_settings) + sponsor package prices */
+/* WhatsApp: Omar (site_settings) for general/partner/sponsor; Coach Jallow for registration */
 let WA_NUMBER='491781273801';
+const COACH_JALLOW_WHATSAPP='220877310239';
 function waHref(kind,number){
- const digits=String(number||WA_NUMBER).replace(/\D/g,'')||'491781273801';
- const texts={chat:'Hello Majesty United!',join:'Hello Majesty United, I want to join / partner with the Royal Lions.',
+ const digits=kind==='registration'?COACH_JALLOW_WHATSAPP:(String(number||WA_NUMBER).replace(/\D/g,'')||'491781273801');
+ const texts={chat:'Hello Majesty United!',
+  registration:'Hello Coach Jallow, I want to register a player with Majesty United Football Academy.',
+  partner:'Hello Omar, I want to partner with Majesty United Football Academy.',
   sponsor:'Hello Majesty United, I am interested in sponsoring the Royal Lions.'};
  return 'https://wa.me/'+digits+'?text='+encodeURIComponent(texts[kind]||texts.chat);}
 function applyWhatsApp(number){
