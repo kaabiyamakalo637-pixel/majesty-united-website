@@ -108,12 +108,12 @@ form.admin input,form.admin textarea{width:100%;padding:12px;border:1px solid #c
  <div class="nextstrip"><div class="in"><div><div class="lab">Next Match · Mon 28 Dec · 8:00 AM · East Park</div><div class="fix cond">Munta K FA vs Majesty United</div><div style="color:#666;font-size:13px">Then: LK City vs Majesty United · 5:00 PM · SK East Mini Stadium</div></div>
  <div class="count"><div><b id="cd-d">–</b><small>Days</small></div><div><b id="cd-h">–</b><small>Hrs</small></div><div><b id="cd-m">–</b><small>Min</small></div><div><b id="cd-s">–</b><small>Sec</small></div></div></div></div>
  <div class="wrap">
-  <div class="kicker" style="color:var(--red)">Latest Result · Festive Games · Full-Time</div>
+  <div class="kicker" style="color:var(--red)" id="latestKicker">Latest Result · Festive Games · Full-Time</div>
   <div class="scorecard"><div class="score">
-   <div class="team"><div class="mono cond">SK</div><h3>Sonko Kolong</h3></div>
-   <div class="bigscore cond">2<span>:</span>3</div>
-   <div class="team"><img data-img="logo" alt="Majesty United crest"><h3>Majesty United</h3></div></div>
-   <p class="scorers">⚽ Rasidou &nbsp;·&nbsp; ⚽⚽ Musa Kandeh &nbsp;—&nbsp; What a win, Royal Lions family! 🦁</p></div>
+   <div class="team"><div class="mono cond" id="latestHomeMono">SK</div><h3 id="latestHome">Sonko Kolong</h3></div>
+   <div class="bigscore cond" id="latestScore">2<span>:</span>3</div>
+   <div class="team"><img data-img="logo" alt="Majesty United crest"><h3 id="latestAway">Majesty United</h3></div></div>
+   <p class="scorers" id="latestNote">⚽ Rasidou &nbsp;·&nbsp; ⚽⚽ Musa Kandeh &nbsp;—&nbsp; What a win, Royal Lions family! 🦁</p></div>
   <div class="stats"><div class="stat"><b>200+</b><small>Academy Members</small></div><div class="stat"><b>8</b><small>Development Groups</small></div><div class="stat"><b>1</b><small>United Community</small></div></div>
   <div style="margin-top:34px"><div class="kicker" style="color:var(--red)">Club News</div><h2 class="title cond">Latest from <span>The Lions</span></h2>
   <div class="grid g3">
@@ -127,11 +127,11 @@ form.admin input,form.admin textarea{width:100%;padding:12px;border:1px solid #c
 
 <section class="page" id="page-matches"><div class="wrap">
  <div class="kicker" style="color:var(--red)">Match Centre</div><h2 class="title cond">Fixtures &amp; <span>Results</span></h2>
- <div id="adminResults"></div>
+ <div id="adminResults"></div><div id="staticResults">
  <div class="result win"><div><div class="tag">27 Dec · Full-Time · Win</div><h3>Sonko Kolong vs Majesty United</h3><p style="color:#666">Rasidou ⚽ · Musa Kandeh ⚽⚽</p></div><div class="sc cond">2:3</div></div>
  <div class="result draw"><div><div class="tag">26 Dec · Full-Time · Draw</div><h3>Young Ballers FA vs Majesty United</h3><p style="color:#666">LK Lower Basic School</p></div><div class="sc cond">1:1</div></div>
  <div class="result loss"><div><div class="tag">25 Dec · Full-Time</div><h3>Huskers FA vs Majesty United</h3><p style="color:#666">Half-time 0:0 · Latri Kunda Sabiji</p></div><div class="sc cond">1:0</div></div>
- <h2 class="title cond" style="margin-top:28px">Coming <span>Up</span></h2>
+ </div><h2 class="title cond" style="margin-top:28px">Coming <span>Up</span></h2>
  <div class="result"><div><div class="tag">Mon 28 Dec · 8:00 AM</div><h3>Munta K FA vs Majesty United</h3><p style="color:#666">East Park</p></div></div>
  <div class="result"><div><div class="tag">Mon 28 Dec · 5:00 PM</div><h3>LK City vs Majesty United</h3><p style="color:#666">SK East Mini Stadium</p></div></div>
 </div></section>
@@ -176,9 +176,14 @@ form.admin input,form.admin textarea{width:100%;padding:12px;border:1px solid #c
 
 <section class="page" id="page-admin"><div class="wrap">
  <div class="kicker" style="color:var(--red)">Admin Dashboard</div><h2 class="title cond">Club <span>Control Room</span></h2>
- <div id="pinGate"><form class="admin" onsubmit="return unlock(event)"><label>Enter Admin PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><p style="margin-top:14px"><button class="btn" type="submit">Unlock</button></p></form></div>
+ <div id="loginGate"><form class="admin" onsubmit="return sbLogin(event)"><h3>Admin Login</h3>
+  <label>Email</label><input id="aEmail" type="email" autocomplete="username" placeholder="you@example.com" required>
+  <label>Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="Password" required>
+  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">Log In</button><button class="btn gold" type="button" onclick="sbSignup()">Create Account</button></p>
+  <p id="authMsg" style="margin-top:12px;color:#555"></p></form></div>
  <div id="adminPanel" style="display:none">
-  <form class="admin" onsubmit="return addResult(event)"><h3><div style="background:#111;color:#fff;padding:20px;border-radius:14px;margin:16px 0"><h3>Visitors</h3><p>Today on this device: <b id="visit-today">–</b></p><p>Total visits on this device: <b id="visit-total">–</b></p><p style="opacity:.8">Real all-visitor numbers: Cloudflare Dashboard → majestyunitedfa.com → Analytics. Full counter connects with Supabase admin setup.</p></div><script>(function(){try{var d=new Date().toISOString().slice(0,10);var k='mufa-visits';var v=JSON.parse(localStorage.getItem(k)||'{}');if(!sessionStorage.getItem('mufa-counted')){v[d]=(v[d]||0)+1;v.total=(v.total||0)+1;localStorage.setItem(k,JSON.stringify(v));sessionStorage.setItem('mufa-counted','1');}var a=document.getElementById('visit-today'),b=document.getElementById('visit-total');if(a)a.textContent=v[d]||0;if(b)b.textContent=v.total||0;}catch(e){}})();</script>Add Match Result</h3>
+  <div style="background:#111;color:#fff;padding:20px;border-radius:14px;margin:16px 0"><h3>Visitors (all visitors)</h3><p>Today: <b id="visit-today">–</b></p><p>Total: <b id="visit-total">–</b></p><p style="opacity:.8" id="adminWho"></p></div>
+  <form class="admin" onsubmit="return addResult(event)"><h3>Add Match Result</h3>
    <label>Date</label><input id="rDate" placeholder="28 Dec" required>
    <label>Match</label><input id="rMatch" placeholder="Munta K FA vs Majesty United" required>
    <label>Score</label><input id="rScore" placeholder="0:2" required>
@@ -187,9 +192,10 @@ form.admin input,form.admin textarea{width:100%;padding:12px;border:1px solid #c
   <form class="admin" onsubmit="return addNews(event)"><h3>Homepage Headline</h3>
    <label>News text</label><textarea id="nText" rows="3" placeholder="Latest club news..." required></textarea>
    <p style="margin-top:14px"><button class="btn gold" type="submit">Update Homepage</button></p></form>
-  <p><button class="btn ghost" style="color:#111;border-color:#111" onclick="resetAdmin()">Reset Admin Changes</button></p>
+  <p id="adminMsg" style="margin:12px 0;color:#555"></p>
+  <p><button class="btn ghost" style="color:#111;border-color:#111" onclick="sbLogout()">Log Out</button></p>
  </div>
- <p class="note" style="margin-top:16px"><b>Note:</b> This admin is front-end only (PIN in page code, changes saved in this browser's localStorage). It is not secure and other visitors won't see changes. A real secure admin needs a backend login (e.g. Supabase) — next step.</p>
+ <p class="note" style="margin-top:16px"><b>Secure admin:</b> Log in with your Supabase Auth email and password. Results, headlines and visitor counts are stored in Supabase and visible to all visitors. First time? Tap <b>Create Account</b>, then confirm your email if asked, then log in.</p>
 </div></section>
 
 <footer><div class="in"><img data-img="logo" alt="Majesty United crest">
@@ -217,15 +223,77 @@ const target=Date.UTC(2026,11,28,8,0,0);
 function cd(){let d=Math.max(0,target-Date.now());const days=Math.floor(d/864e5);d%=864e5;const h=Math.floor(d/36e5);d%=36e5;const m=Math.floor(d/6e4);const s=Math.floor(d%6e4/1e3);
  [['cd-d',days],['cd-h',h],['cd-m',m],['cd-s',s]].forEach(([i,v])=>document.getElementById(i).textContent=String(v).padStart(2,'0'));}
 cd();setInterval(cd,1000);
-function unlock(e){e.preventDefault();if(document.getElementById('pin').value==='2026'){document.getElementById('pinGate').style.display='none';document.getElementById('adminPanel').style.display='block';}else alert('Wrong PIN');return false;}
-function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function renderAdmin(){const r=JSON.parse(localStorage.getItem('mufa_results')||'[]');
- document.getElementById('adminResults').innerHTML=r.map(x=>'<div class="result win"><div><div class="tag">'+esc(x.date)+' · Full-Time</div><h3>'+esc(x.match)+'</h3><p style="color:#666">'+esc(x.note||'')+'</p></div><div class="sc cond">'+esc(x.score)+'</div></div>').join('');
- const n=localStorage.getItem('mufa_news');if(n)document.getElementById('heroNews').textContent=n;}
-function addResult(e){e.preventDefault();const r=JSON.parse(localStorage.getItem('mufa_results')||'[]');
- r.unshift({date:rDate.value,match:rMatch.value,score:rScore.value,note:rNote.value});
- localStorage.setItem('mufa_results',JSON.stringify(r));renderAdmin();go('matches');return false;}
-function addNews(e){e.preventDefault();localStorage.setItem('mufa_news',nText.value);renderAdmin();go('home');return false;}
-function resetAdmin(){localStorage.removeItem('mufa_results');localStorage.removeItem('mufa_news');location.reload();}
-renderAdmin();
+const SB_URL='https://zmmmcbydniltjiocfdkx.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InptbW1jYnlkbmlsdGppb2NmZGt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxMTY4NTEsImV4cCI6MjExMDY5Mjg1MX0.1cYTnmFGQn4wdEC1fDVxHHSbKomQXIB-9txbpVhxMlk';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function sbToken(){return sessionStorage.getItem('mufa_token')||'';}
+async function sbFetch(path,opts){
+ opts=opts||{};const headers=Object.assign({'apikey':SB_ANON,'Content-Type':'application/json'},opts.headers||{});
+ const res=await fetch(SB_URL+path,Object.assign({},opts,{headers:headers}));
+ const text=await res.text();let data=null;try{data=text?JSON.parse(text):null;}catch(e){}
+ if(!res.ok)throw new Error((data&&(data.message||data.msg||data.error_description||data.error))||('Request failed ('+res.status+')'));
+ return data;
+}
+function authHeaders(){return {'Authorization':'Bearer '+sbToken()};}
+function setMsg(id,msg){const e=document.getElementById(id);if(e)e.textContent=msg;}
+async function sbLogin(e){e.preventDefault();setMsg('authMsg','Logging in...');
+ try{const d=await sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:aEmail.value.trim(),password:aPass.value})});
+  sessionStorage.setItem('mufa_token',d.access_token);sessionStorage.setItem('mufa_email',(d.user&&d.user.email)||aEmail.value.trim());
+  showAdmin();setMsg('adminMsg','Logged in.');loadVisitors();
+ }catch(err){setMsg('authMsg','Login failed: '+err.message);}return false;}
+async function sbSignup(){if(!aEmail.value||!aPass.value){setMsg('authMsg','Enter email and password first, then tap Create Account.');return;}
+ setMsg('authMsg','Creating account...');
+ try{const d=await sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:aEmail.value.trim(),password:aPass.value})});
+  if(d&&d.access_token){sessionStorage.setItem('mufa_token',d.access_token);sessionStorage.setItem('mufa_email',aEmail.value.trim());showAdmin();loadVisitors();}
+  else setMsg('authMsg','Account created. Check your email to confirm, then log in.');
+ }catch(err){setMsg('authMsg','Sign-up failed: '+err.message);}}
+function sbLogout(){sessionStorage.removeItem('mufa_token');sessionStorage.removeItem('mufa_email');
+ document.getElementById('adminPanel').style.display='none';document.getElementById('loginGate').style.display='block';setMsg('authMsg','Logged out.');}
+function showAdmin(){document.getElementById('loginGate').style.display='none';document.getElementById('adminPanel').style.display='block';
+ const who=document.getElementById('adminWho');if(who)who.textContent='Logged in as '+(sessionStorage.getItem('mufa_email')||'admin');}
+async function loadVisitors(){if(!sbToken())return;
+ try{const rows=await sbFetch('/rest/v1/visits?select=visit_date&limit=10000',{headers:authHeaders()});
+  const today=new Date().toISOString().slice(0,10);
+  document.getElementById('visit-today').textContent=rows.filter(r=>r.visit_date===today).length;
+  document.getElementById('visit-total').textContent=rows.length;
+ }catch(err){setMsg('adminMsg','Visitor count failed: '+err.message);}}
+function resultClass(score,title){
+ const m=String(score||'').match(/(\d+)\s*[:\-]\s*(\d+)/);if(!m)return '';
+ const homeMajesty=/^\s*majesty/i.test(title||'');const maj=homeMajesty?+m[1]:+m[2];const opp=homeMajesty?+m[2]:+m[1];
+ return maj>opp?' win':(maj===opp?' draw':' loss');}
+function renderMatches(rows){
+ if(!rows||!rows.length)return;
+ document.getElementById('adminResults').innerHTML=rows.map(x=>'<div class="result'+resultClass(x.score,x.title)+'"><div><div class="tag">'+esc(x.match_date||'')+' · Full-Time</div><h3>'+esc(x.title||'')+'</h3><p style="color:#666">'+esc(x.note||'')+'</p></div><div class="sc cond">'+esc(x.score||'')+'</div></div>').join('');
+ const st=document.getElementById('staticResults');if(st)st.style.display='none';
+ const x=rows[0];const parts=String(x.title||'').split(/\s+vs\.?\s+/i);
+ if(parts.length===2){document.getElementById('latestHome').textContent=parts[0];
+  document.getElementById('latestAway').textContent=parts[1];
+  document.getElementById('latestHomeMono').textContent=parts[0].split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();}
+ const sc=String(x.score||'').match(/(\d+)\s*[:\-]\s*(\d+)/);
+ if(sc)document.getElementById('latestScore').innerHTML=sc[1]+'<span>:</span>'+sc[2];
+ if(x.note)document.getElementById('latestNote').textContent=x.note;
+ document.getElementById('latestKicker').textContent='Latest Result · '+(x.match_date||'')+' · Full-Time';}
+async function loadPublic(){
+ try{renderMatches(await sbFetch('/rest/v1/matches?select=*&order=id.desc'));}catch(e){/* static fallback stays */}
+ try{const n=await sbFetch('/rest/v1/news?select=headline&order=id.desc&limit=1');
+  if(n&&n.length&&n[0].headline)document.getElementById('heroNews').textContent=n[0].headline;}catch(e){}
+ if(!sessionStorage.getItem('mufa_visit_counted')){
+  try{await sbFetch('/rest/v1/visits',{method:'POST',headers:{'Prefer':'return=minimal'},body:'{}'});
+   sessionStorage.setItem('mufa_visit_counted','1');}catch(e){}}
+}
+async function addResult(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
+ setMsg('adminMsg','Publishing result...');
+ try{await sbFetch('/rest/v1/matches',{method:'POST',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'}),
+   body:JSON.stringify({match_date:rDate.value,title:rMatch.value,score:rScore.value,note:rNote.value})});
+  e.target.reset();await loadPublic();setMsg('adminMsg','Result published for all visitors.');go('matches');
+ }catch(err){setMsg('adminMsg','Publish failed: '+err.message);}return false;}
+async function addNews(e){e.preventDefault();if(!sbToken()){setMsg('adminMsg','Log in first.');return false;}
+ setMsg('adminMsg','Updating homepage...');
+ try{await sbFetch('/rest/v1/news',{method:'POST',headers:Object.assign(authHeaders(),{'Prefer':'return=minimal'}),
+   body:JSON.stringify({headline:nText.value})});
+  document.getElementById('heroNews').textContent=nText.value;e.target.reset();
+  setMsg('adminMsg','Homepage updated for all visitors.');go('home');
+ }catch(err){setMsg('adminMsg','Update failed: '+err.message);}return false;}
+if(sbToken()){showAdmin();loadVisitors();}
+loadPublic();
 </script></body></html>
