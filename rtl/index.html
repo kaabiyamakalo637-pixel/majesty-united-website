@@ -7495,19 +7495,22 @@ document.addEventListener("click",function(e){
    (res[2]||[]).forEach(function(c){comps[c.id]=c});
    fixtures=fixtures.filter(function(f){return comps[f.competition_id]&&comps[f.competition_id].is_published});
    if(!fixtures.length){box.innerHTML='';return}
-   box.innerHTML='<p style="font-weight:900;color:#ff394b">🔴 '+fixtures.length+(fixtures.length===1?' live game':' live games')+' now</p>'
-    +fixtures.map(function(f){
-      var h=teams[f.home_team_id]||{},a=teams[f.away_team_id]||{};
-      var label=(comps[f.competition_id].name||'')+(f.round_label?' · '+f.round_label:'');
-      var period=f.status==='half_time'||f.match_period==='half_time'?'HALF-TIME':'LIVE';
-      return '<article class="rtl-pro-match-card rtl-pro-match-card--live">'
-       +'<div class="rtl-pro-topline"><span class="rtl-pro-competition">'+esc(label)+'</span>'
-       +'<span class="rtl-pro-status"><i class="rtl-live-dot"></i> '+period+' '+clock(f)+'</span></div>'
-       +'<div class="rtl-pro-teams"><div class="rtl-pro-team">'+esc(h.display_name||'Home team')+'</div>'
-       +'<div class="rtl-pro-score">'+esc(f.home_score==null?0:f.home_score)+' : '+esc(f.away_score==null?0:f.away_score)+'</div>'
-       +'<div class="rtl-pro-team away">'+esc(a.display_name||'Away team')+'</div></div>'
-       +(f.venue?'<div class="rtl-pro-meta"><span>⌖ '+esc(f.venue)+'</span></div>':'')
-       +'</article>'}).join('');
+   function crest(t){return t&&t.crest_url?'<img class="rtl-web-compact-crest" src="'+esc(t.crest_url)+'" alt="">':'<span class="rtl-web-compact-crest rtl-web-compact-initials">'+esc(String((t&&t.display_name)||'?').split(/\s+/).slice(0,2).map(function(x){return x[0]||''}).join('').toUpperCase())+'</span>'}
+   function minute(f){if(f.status==='half_time'||f.match_period==='half_time')return 'HT';var sec=Number(f.clock_elapsed_seconds)||0;if(f.clock_started_at)sec+=Math.max(0,Math.floor((Date.now()-new Date(f.clock_started_at).getTime())/1000));return Math.max(1,Math.floor(sec/60)+1)+"'"}
+   var groups={},order=[];
+   fixtures.forEach(function(f){var label=(comps[f.competition_id].name||'')+(f.round_label?' · '+f.round_label:'');if(!groups[label]){groups[label]=[];order.push(label)}groups[label].push(f)});
+   box.innerHTML='<p style="font-weight:900;color:#ff394b;margin:0 0 6px">🔴 '+fixtures.length+(fixtures.length===1?' live game':' live games')+' now</p>'
+    +order.map(function(label){
+      return '<div class="rtl-web-compact-head">'+esc(label)+'</div>'
+       +groups[label].map(function(f){
+         var h=teams[f.home_team_id]||{},a=teams[f.away_team_id]||{};
+         return '<article class="rtl-web-compact-row"'+(f.venue?' title="'+esc(f.venue)+'"':'')+'>'
+          +'<div class="rtl-web-compact-status"><b>LIVE</b><span>'+minute(f)+'</span></div>'
+          +'<div class="rtl-web-compact-teams"><div>'+crest(h)+'<span>'+esc(h.display_name||'Home team')+'</span></div>'
+          +'<div>'+crest(a)+'<span>'+esc(a.display_name||'Away team')+'</span></div></div>'
+          +'<div class="rtl-web-compact-score"><span>'+esc(f.home_score==null?0:f.home_score)+'</span><span>'+esc(f.away_score==null?0:f.away_score)+'</span></div>'
+          +'</article>'}).join('');
+    }).join('');
    var sum=document.getElementById('rtl-premium-live-summary');
    if(sum)sum.textContent='🔴 '+fixtures.length+(fixtures.length===1?' live game':' live games')+' now — tap to follow live scores.';
   }).catch(function(){/* keep last good list */}).then(function(){busy=false});
@@ -7515,5 +7518,26 @@ document.addEventListener("click",function(e){
  load();setInterval(load,5000);
 })();
 </script>
+
+<style id="rtl-web-compact-cards">
+/* Compact match rows on website: many games, little scrolling */
+.rtl-web-compact-head{margin:10px 0 0;padding:6px 10px;background:rgba(206,17,38,.14);color:#f0c45b;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;border-radius:8px 8px 0 0}
+.rtl-web-compact-head:first-of-type{margin-top:0}
+.rtl-web-compact-row{display:grid;grid-template-columns:46px minmax(0,1fr) 26px;align-items:center;gap:8px;min-height:62px;padding:7px 10px;background:linear-gradient(110deg,rgba(4,17,13,.98),rgba(2,10,8,.98));border:1px solid rgba(206,17,38,.35);border-top:0;color:#f5f7f5}
+.rtl-web-compact-status{display:flex;flex-direction:column;gap:1px;font-size:11px;font-weight:800}
+.rtl-web-compact-status b{color:#ff394b;font-size:11px}
+.rtl-web-compact-status span{color:#ff394b;font-size:13px}
+.rtl-web-compact-teams{display:grid;gap:5px;min-width:0;font-size:13.5px;font-weight:800}
+.rtl-web-compact-teams>div{display:flex;align-items:center;gap:8px;min-width:0}
+.rtl-web-compact-teams span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtl-web-compact-crest{width:21px;height:21px;flex:0 0 21px;border-radius:50%;object-fit:cover;background:#fff}
+.rtl-web-compact-initials{display:grid;place-items:center;background:#1c2b24;color:#f0c45b;font-size:9px;font-weight:900}
+.rtl-web-compact-score{display:grid;gap:5px;text-align:right;font-size:14px;font-weight:950;line-height:21px}
+/* Existing public fixture/result/live cards: tighter */
+#fixture-list .rtl-pro-match-card,#results-list .rtl-pro-match-card,#live-match-list .rtl-pro-match-card,#rtl-senior-public-fixtures .rtl-pro-match-card{padding:9px 12px 8px 14px;margin:0 0 6px;border-radius:10px;box-shadow:none}
+#fixture-list .rtl-pro-teams,#results-list .rtl-pro-teams,#live-match-list .rtl-pro-teams,#rtl-senior-public-fixtures .rtl-pro-teams{min-height:34px;gap:8px}
+#fixture-list .rtl-pro-score,#results-list .rtl-pro-score,#live-match-list .rtl-pro-score,#rtl-senior-public-fixtures .rtl-pro-score{min-height:32px;font-size:17px;padding:3px 6px}
+#fixture-list .rtl-pro-topline,#results-list .rtl-pro-topline,#live-match-list .rtl-pro-topline,#rtl-senior-public-fixtures .rtl-pro-topline{margin-bottom:4px}
+</style>
 </body>
 </html>
