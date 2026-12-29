@@ -7944,7 +7944,7 @@ function renderPublic(){
  var matchLine=first.match||"Bena Basse vs Batapa 11";
  var compLine=[first.competition,first.round].filter(Boolean).join(" · ")||"URRFA Super Cup Final";
  if(!tk2Sel||!(tk2Sel.remaining>0))tk2Sel=types.filter(function(t){return t.remaining>0})[0]||null;
- el.innerHTML='<div class="tk2-wrap"><h2>🎟 Match Tickets</h2>'
+ el.innerHTML='<div class="tk2-wrap"><h2>🎟 Match Tickets</h2><p class="tk2-sub">Buy here, pay by Wave, URRFA confirm your payment, then your QR ticket on your phone automatically. Each QR enters once only.</p>'
  +'<div class="tk2-topbar"><img src="'+TK2_CRESTS.rtl+'" alt="Rising Talents League crest">'
  +'<img src="'+TK2_CRESTS.urrfa+'" alt="URRFA crest">'
  +'<div class="tk2-brand"><b>RISING TALENTS LEAGUE</b><small>Official digital ticketing with URRFA</small></div></div>'
