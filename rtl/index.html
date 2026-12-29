@@ -2537,7 +2537,7 @@ input,select,textarea{min-height:48px;border-radius:12px}button,.btn{min-height:
 </style>
 </head>
 <body>
-<a href="/tickets/" style="display:block;background:#e8b400;color:#111;text-align:center;font-family:system-ui,sans-serif;font-weight:900;font-size:19px;padding:16px 12px;text-decoration:none;position:relative;z-index:9999">🎟 SUPER CUP FINAL TICKETS D50 — TAP TO BUY 👉</a>
+<a href="/tickets/" style="display:block;background:#e8b400;color:#111;text-align:center;font-family:system-ui,sans-serif;font-weight:900;font-size:19px;padding:16px 12px;text-decoration:none;position:relative;z-index:9999">🎟 SUPER CUP FINAL TICKETS — PAVILION D50 · VIP D300 — TAP TO BUY 👉</a>
 
 
 <header>
@@ -7493,7 +7493,7 @@ document.addEventListener("click",function(e){
 .tk-spin{width:46px;height:46px;margin:12px auto;border:6px solid rgba(128,128,128,.35);border-top-color:#0a6b2d;border-radius:50%;animation:tksp 1s linear infinite}
 @keyframes tksp{to{transform:rotate(360deg)}}
 .tk-buyer-big{font-size:28px;font-weight:900;text-align:center;margin:6px 0}
-.tk-ticket-code{font-size:26px;font-weight:900;letter-spacing:1px;text-align:center;padding:10px}
+.tk-choice{border:3px solid #e8b400;border-radius:16px;padding:14px;margin:12px 0}.tk-choice-vip{border-color:#b8860b;background:linear-gradient(135deg,rgba(232,180,0,.22),rgba(232,180,0,.05))}.tk-choice-name{font-size:30px;font-weight:900;text-align:center;margin:4px 0}.tk-choice-desc{text-align:center;font-size:18px;font-weight:700;margin:4px 0}.tk-scan-type{font-size:34px;font-weight:900;text-align:center;margin:8px 0}.tk-scan-dir{font-size:22px;font-weight:900;text-align:center;background:#e8b400;color:#111;border-radius:12px;padding:12px;margin:8px 0}.tk-ticket-code{font-size:26px;font-weight:900;letter-spacing:1px;text-align:center;padding:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script id="rtl-ticketing-js">
@@ -7541,7 +7541,7 @@ function waNumber(phone){var d=String(phone||"").replace(/[^0-9]/g,"");
  if(d.indexOf("220")===0)return d; if(d.length===7)return "220"+d; return d;}
 function waSendLink(o){
  var codes=(o.tickets||[]).map(function(t){return t.serial}).join(", ");
- var text="Hello "+(o.buyer_name||"")+", your URRFA Super Cup Final ticket is ready 🎟\n"
+ var text="Hello "+(o.buyer_name||"")+", your URRFA Super Cup Final "+(o.type_name||"")+" ticket is ready 🎟\n"+(o.type_description?"("+o.type_description+")\n":"")
   +"Tap this link to open your QR ticket: "+buyerLink(o.buyer_token)+"\n"
   +"Show the QR at Basse Mini Stadium gate. One ticket = one entry, do not share it."
   +(codes?"\nBackup ticket code: "+codes:"")+"\nOrder: "+o.order_ref;
@@ -7551,7 +7551,9 @@ function saveBuyerOrder(o,phone){try{localStorage.setItem("rtl-ticket-order",
 function showBuyerOrder(o){
  var box=document.getElementById("tk-auto");if(!box)return;
  if(o.buyer_token)saveBuyerOrder(o);
- var head='<div class="tk-card"><p style="text-align:center"><b>'+esc(o.match||"")+'</b><br>'+esc(o.type_name||"")+'</p>'
+ var head='<div class="tk-card"><p style="text-align:center"><b>'+esc(o.match||"")+'</b></p>'
+  +'<div class="tk-choice-name">'+(String(o.type_name||"").toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(o.type_name||""))+'</div>'
+  +(o.type_description?'<div class="tk-choice-desc">'+esc(o.type_description)+'</div>':"")
   +'<div class="tk-buyer-big">'+esc(o.buyer_name||"")+'</div>';
  if(o.status==="approved"&&o.tickets&&o.tickets.length){
   box.innerHTML=head+'<p class="tk-wait">✅ YOUR TICKET IS READY<br><small>Show this QR at the gate. Do not share it.</small></p>'
@@ -7594,9 +7596,10 @@ function renderPublic(){
  el.innerHTML='<h2>🎟 Match Tickets</h2><p class="sub">Buy here, pay by Wave, URRFA confirm your payment, then your QR ticket appears here <b>automatically</b>. Each QR enters <b>once only</b>.</p><div id="tk-auto"></div>'
  +(navigator.onLine?"":'<p class="tk-warn">📴 You are offline. Tickets need internet.</p>')
  +(types.length?types.map(function(t,i){
-   return '<div class="tk-card"><p>'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
+   return '<div class="tk-card tk-choice'+(String(t.name||"").toUpperCase()==="VIP"?" tk-choice-vip":"")+'"><p>'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
    +'<p>'+esc(gambia(t.kickoff))+' · '+esc(t.venue||"Venue TBC")+'</p>'
-   +'<p><b>'+esc(t.name)+'</b>'+(t.is_test?' (test — no money)':"")+'</p>'
+   +'<div class="tk-choice-name">'+(String(t.name||"").toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(t.name))+(t.is_test?' (test — no money)':"")+'</div>'
+   +(t.description?'<div class="tk-choice-desc">'+esc(t.description)+'</div>':"")
    +'<p class="tk-price">'+money(t.price_gmd)+'</p>'
    +(t.remaining>0?'<form class="tk-form" data-buy="'+i+'">'
      +'<input name="name" required placeholder="Your full name" autocomplete="name">'
@@ -7604,7 +7607,7 @@ function renderPublic(){
      +'<label>How many? <input name="qty" type="number" min="1" max="10" value="1" required></label>'
      +(t.price_gmd>0?'<p>1) Send Wave <b>'+money(t.price_gmd)+'</b> per ticket to <b>'+esc(t.wave_number||"organiser (ask URRFA)")+'</b>.<br>2) Enter the Wave transaction ID below and send your screenshot to the organiser on WhatsApp.<br>3) Send your screenshot to URRFA on WhatsApp and <b>keep this page open</b> — your QR appears here automatically when they confirm. They can also send your ticket link on WhatsApp.</p>'
        +'<input name="payref" placeholder="Wave transaction ID">':"")
-     +'<button type="submit">'+(t.price_gmd>0?"Order ticket":"Get free ticket")+'</button></form>'
+     +'<button type="submit">'+(t.price_gmd>0?("ORDER "+esc(t.name)+" — "+money(t.price_gmd)):"Get free ticket")+'</button></form>'
      :'<p><b>SOLD OUT</b></p>')
    +'</div>';}).join("")
   :'<p class="muted">No tickets on sale right now.</p>')
@@ -7662,7 +7665,7 @@ function renderAdmin(){
  +'<div class="tk-stat"><b>'+tot.pending+'</b>Pending Wave</div></div>'
  +'<div class="tk-scroll"><table class="tk-table"><thead><tr><th>Match</th><th>Type</th><th>Price</th><th>Sold</th><th>Entered</th><th>Left</th><th>Gross</th><th>Sales</th></tr></thead><tbody>'
  +(dash.length?dash.map(function(d){
-   return '<tr><td>'+esc(d.match)+'<br><small>'+esc(gambia(d.kickoff))+'</small></td><td>'+esc(d.type_name)+(d.is_test?" (test)":"")
+   return '<tr><td>'+esc(d.match)+'<br><small>'+esc(gambia(d.kickoff))+'</small></td><td><b>'+esc(d.type_name)+'</b>'+(d.is_test?" (test)":"")+(d.type_description?'<br><small>'+esc(d.type_description)+'</small>':"")
    +'</td><td>'+money(d.price_gmd)+'</td><td>'+d.sold+' / '+d.quantity_total+'</td><td>'+d.scanned+'</td><td>'+d.remaining
    +'</td><td>'+money(d.gross_gmd)+'</td><td><button class="tk-btn" data-sales="'+d.type_id+'" data-open="'+(d.sales_open?"0":"1")+'">'
    +(d.sales_open?"Close":"Open")+'</button></td></tr>';}).join("")
@@ -7740,7 +7743,9 @@ function doScan(payload,gate){
   var ok=r.result==="accepted";
   box.className="tk-result "+(ok?"tk-ok":"tk-bad");
   box.innerHTML='<div class="tk-scan-msg">'+esc(r.message)+'</div>'
-   +(r.match?'<br>'+esc(r.match)+' · '+esc(r.type_name||""):"")
+   +(r.type_name?'<div class="tk-scan-type">'+(String(r.type_name).toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(r.type_name))+'</div>':"")
+   +(ok&&r.direction?'<div class="tk-scan-dir">'+esc(r.direction)+'</div>':"")
+   +(r.match?'<br>'+esc(r.match):"")
    +(r.buyer_name?'<br>'+esc(r.buyer_name):"")
    +(r.used_at?'<br>Used: '+esc(gambia(r.used_at))+' · Gate: '+esc(r.gate||""):"")
    +(r.serial?'<br>'+esc(r.serial):"");

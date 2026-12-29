@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buy Ticket D50 — URRFA Super Cup Final | Bena Basse vs Batapa 11</title>
-<meta name="description" content="Buy your D50 ticket for the URRFA Super Cup Final, Bena Basse vs Batapa 11, Saturday 2 January 2027, Basse Mini Stadium. Pay by Wave 833179503. No account needed.">
-<meta property="og:title" content="🎟 BUY D50 TICKET — Super Cup Final">
+<title>Tickets Pavilion D50 · VIP D300 — URRFA Super Cup Final | Bena Basse vs Batapa 11</title>
+<meta name="description" content="Buy Pavilion D50 or VIP D300 tickets for the URRFA Super Cup Final, Bena Basse vs Batapa 11, Saturday 2 January 2027, Basse Mini Stadium. Pay by Wave 833179503. No account needed.">
+<meta property="og:title" content="🎟 SUPER CUP FINAL TICKETS — Pavilion D50 · VIP D300">
 <meta property="og:description" content="Bena Basse vs Batapa 11 · Sat 2 Jan 2027 · Basse Mini Stadium · Wave 833179503">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b3d24;color:#fff}
@@ -37,7 +37,7 @@ h2{margin:4px 0 8px;font-size:24px}
 .buyername{font-size:30px;font-weight:900;text-align:center;margin:6px 0}
 .ticketcode{font-size:30px;font-weight:900;letter-spacing:1px;background:#e6f4ea;border:2px solid #0a6b2d;border-radius:14px;padding:14px;text-align:center;word-break:break-all}
 details.card{padding:14px 18px}details summary{font-weight:900;font-size:17px;cursor:pointer}
-.smallbtn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#0a6b2d;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+.choice{border:3px solid #e8b400;border-radius:16px;padding:16px;margin:14px 0}.choice-vip{background:linear-gradient(135deg,#fff7d6,#fff)}.choice-name{font-size:32px;font-weight:900;text-align:center;margin:4px 0}.choice-desc{text-align:center;font-size:19px;font-weight:700;margin:4px 0}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.choice-mini{border:3px solid #e8b400;border-radius:14px;padding:12px;text-align:center}.choice-mini b{font-size:24px;display:block}.choice-mini .p{font-size:30px;font-weight:900;color:#0a6b2d}.smallbtn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#0a6b2d;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
 </style></head><body><div class="wrap">
 <div class="top">
 <img class="crest" src="/rtl/assets/urrfa-crest.webp" alt="URRFA crest">
@@ -48,8 +48,11 @@ details.card{padding:14px 18px}details summary{font-weight:900;font-size:17px;cu
 <div class="card match">
 <div class="vs">Bena Basse FC<br>vs<br>Batapa 11 FC</div>
 <p><b>Saturday 2 January 2027</b><br>Basse Mini Stadium · Kick-off TBC</p>
-<div class="price">D50</div>
-<a class="big" href="#buy">BUY D50 TICKET 👇</a>
+<div class="choices">
+<div class="choice-mini"><b>🎟 PAVILION</b><span class="p">D50</span><br>Pavilion seating</div>
+<div class="choice-mini"><b>⭐ VIP</b><span class="p">D300</span><br>Closer to the pitch · comfortable chairs</div>
+</div>
+<a class="big" href="#buy">BUY TICKET 👇</a>
 <p>One ticket = one person = one entry. QR works once only.</p>
 </div>
 
@@ -58,7 +61,7 @@ details.card{padding:14px 18px}details summary{font-weight:900;font-size:17px;cu
 <div class="card">
 <h2>How to buy — 3 easy steps</h2>
 <div class="step"><div class="num">1</div><div><b>Write your name + WhatsApp number</b><p>Fill the form below. Your ticket will come to this phone automatically — no code to type.</p></div></div>
-<div class="step"><div class="num">2</div><div><b>Pay D50 by Wave</b><div class="wave">833179503</div>
+<div class="step"><div class="num">2</div><div><b>Pay by Wave</b> (Pavilion D50 · VIP D300)<div class="wave">833179503</div>
 <button class="copy" id="copywave" type="button">📋 Copy Wave number</button>
 <p>Write the Wave transaction ID in the form.</p></div></div>
 <div class="step"><div class="num">3</div><div><b>Send proof on WhatsApp</b><p>Send your Wave screenshot to URRFA. <b>Keep this page open</b> — when URRFA confirms, your QR ticket appears here by itself. URRFA can also send you the ticket link on WhatsApp.</p></div></div>
@@ -116,7 +119,9 @@ function showOrder(o,scroll){
  var box=document.getElementById("autoticket");if(!box)return;
  if(o.buyer_token){currentToken=o.buyer_token;saveOrder(o);}
  var head='<div class="card"><p style="text-align:center;margin:0"><b>'+esc(o.match||"Bena Basse FC vs Batapa 11 FC")+'</b><br>'
-  +esc(o.type_name||"GENERAL ADMISSION")+' · Basse Mini Stadium · Sat 2 Jan 2027</p>'
+  +'</p><div class="choice-name">'+(String(o.type_name||"").toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(o.type_name||"PAVILION"))+'</div>'
+  +(o.type_description?'<div class="choice-desc">'+esc(o.type_description)+'</div>':"")
+  +'<p style="text-align:center;margin:0">Basse Mini Stadium · Sat 2 Jan 2027</p>'
   +'<div class="buyername">'+esc(o.buyer_name||"")+'</div>';
  if(o.status==="approved"&&o.tickets&&o.tickets.length){
   box.innerHTML=head+'<p style="text-align:center;font-size:22px"><b>✅ YOUR TICKET IS READY</b><br>Show this QR at the gate. Do not share it.</p>'
@@ -154,16 +159,23 @@ function loadToken(token,scroll){
 }
 function renderBuy(){
  var el=document.getElementById("buyarea");
- var open=types.filter(function(t){return t.remaining>0});
+ var open=types;
  if(!open.length){el.innerHTML="<p><b>Tickets are not on sale right now.</b> Please check again or ask URRFA.</p>";return;}
- el.innerHTML=open.map(function(t,i){
-  return '<form data-buy="'+i+'"><p><b>'+esc(t.match)+'</b><br>'+esc(t.name)+' · <b>D'+Number(t.price_gmd).toLocaleString()+'</b></p>'
+ el.innerHTML='<p style="font-size:20px;text-align:center"><b>Choose your ticket 👇</b></p>'+open.map(function(t,i){
+  var vip=String(t.name||"").toUpperCase()==="VIP";
+  if(!(t.remaining>0))return '<div class="choice'+(vip?" choice-vip":"")+'"><div class="choice-name">'+(vip?"⭐ VIP":"🎟 "+esc(t.name))+'</div>'
+   +(t.description?'<div class="choice-desc">'+esc(t.description)+'</div>':"")
+   +'<p style="text-align:center;font-size:22px"><b>SOLD OUT</b></p></div>';
+  return '<form class="choice'+(vip?" choice-vip":"")+'" data-buy="'+i+'"><p style="text-align:center;margin:0"><b>'+esc(t.match)+'</b></p>'
+  +'<div class="choice-name">'+(vip?"⭐ VIP":"🎟 "+esc(t.name))+'</div>'
+  +(t.description?'<div class="choice-desc">'+esc(t.description)+'</div>':"")
+  +'<div class="price" style="text-align:center">D'+Number(t.price_gmd).toLocaleString()+'</div>'
   +'<label>1) Your full name</label><input name="name" required placeholder="Full name" autocomplete="name">'
   +'<label>Your WhatsApp / phone number</label><input name="phone" required placeholder="Phone number" autocomplete="tel" inputmode="tel">'
   +'<label>How many tickets?</label><select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>'
   +(t.price_gmd>0?'<label>2) Wave transaction ID</label><input name="payref" placeholder="After paying Wave 833179503">':"")
-  +'<p></p><button class="big" type="submit">ORDER TICKET — D'+Number(t.price_gmd).toLocaleString()+'</button></form>';
- }).join("<hr>");
+  +'<p></p><button class="big" type="submit">ORDER '+esc(t.name)+' — D'+Number(t.price_gmd).toLocaleString()+'</button></form>';
+ }).join("");
  el.querySelectorAll("[data-buy]").forEach(function(form){
   form.addEventListener("submit",function(ev){ev.preventDefault();
    var t=open[Number(form.getAttribute("data-buy"))],fd=new FormData(form);
