@@ -7482,7 +7482,7 @@ document.addEventListener("click",function(e){
 .tk-qr{background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:8px 0}
 .tk-qr-wrap{position:relative;display:inline-block;margin:8px 0}.tk-qr-wrap .tk-qr{margin:0}.tk-qr-used .tk-qr{filter:grayscale(1);opacity:.45}.tk-checked-stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.tk-checked-stamp span{transform:rotate(-24deg);border:6px solid #b00020;color:#b00020;background:rgba(255,255,255,.82);font-size:40px;font-weight:900;letter-spacing:2px;padding:6px 18px;border-radius:12px;text-align:center;line-height:1.05}
 .tk-code{word-break:break-all;font-family:monospace;font-size:12px}
-.tk-result{font-size:20px;font-weight:900;padding:16px;border-radius:14px;margin:10px 0;display:none}
+.tk-scan-msg{font-size:32px;line-height:1.15;margin-bottom:6px}.tk-result{font-size:20px;font-weight:900;padding:16px;border-radius:14px;margin:10px 0;display:none}
 .tk-ok{background:#0a6b2d;color:#fff}.tk-bad{background:#b00020;color:#fff}
 .tk-table{width:100%;border-collapse:collapse;font-size:13px}.tk-table th,.tk-table td{padding:6px;border-bottom:1px solid var(--line,#444);text-align:left}
 .tk-scroll{overflow-x:auto}.tk-warn{background:#5a4300;color:#ffe9a8;padding:10px;border-radius:10px;font-weight:700}
@@ -7525,7 +7525,7 @@ function qrHtml(tk){
  +(used?'<div class="tk-checked-stamp"><span>✓ CHECKED<br>USED</span></div>':"")+'</div>'
  +(used?'<p><b>⛔ This ticket has been checked at the gate. It cannot enter again.</b></p>'
        :'<p class="tk-code">'+esc(tk.payload)+'</p>'
-        +'<p>Show this QR at the gate. It works <b>once only</b> — after gate scan it will show CHECKED here, and a shared screenshot will show ALREADY USED.</p>')
+        +'<p>Show this QR at the gate. It works <b>once only</b> — after gate scan it will show CHECKED here, and a shared screenshot will show DUPLICATE — ALREADY USED.</p>')
  +'</div>';
 }
 function startTicketPoll(ref,phone){
@@ -7614,7 +7614,7 @@ function renderAdmin(){
  var tot=dash.reduce(function(a,d){a.sold+=d.sold;a.scanned+=d.scanned;a.remaining+=d.remaining;a.gross+=d.gross_gmd;a.pending+=d.pending_orders;return a},
    {sold:0,scanned:0,remaining:0,gross:0,pending:0});
  el.innerHTML='<h2>🎟 Ticketing — URRFA</h2>'
- +'<p class="sub">Create ticket types, confirm Wave payments, scan at the gate. A QR works <b>once only</b>; second scan shows ALREADY USED with time and gate.</p>'
+ +'<p class="sub">Create ticket types, confirm Wave payments, scan at the gate. A QR works <b>once only</b>; second scan shows DUPLICATE — ALREADY USED with time and gate.</p>'
  +(navigator.onLine?"":'<p class="tk-warn">📴 OFFLINE — scanner cannot check tickets. Do not allow entry until internet is back.</p>')
  +'<div class="tk-grid">'
  +'<div class="tk-stat"><b>'+tot.sold+'</b>Sold</div>'
@@ -7684,7 +7684,7 @@ function doScan(payload,gate){
  rpc("rtl_ticket_scan",{p_payload:String(payload||"").trim(),p_gate:gate||"Main gate"}).then(function(r){
   var ok=r.result==="accepted";
   box.className="tk-result "+(ok?"tk-ok":"tk-bad");
-  box.innerHTML=esc(r.message)
+  box.innerHTML='<div class="tk-scan-msg">'+esc(r.message)+'</div>'
    +(r.match?'<br>'+esc(r.match)+' · '+esc(r.type_name||""):"")
    +(r.buyer_name?'<br>'+esc(r.buyer_name):"")
    +(r.used_at?'<br>Used: '+esc(gambia(r.used_at))+' · Gate: '+esc(r.gate||""):"")
