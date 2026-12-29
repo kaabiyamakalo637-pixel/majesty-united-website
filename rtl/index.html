@@ -7503,5 +7503,264 @@ document.addEventListener("click",function(e){
 })();
 </script>
 
+
+<style id="rtl-ticketing-css">
+#rtl-tickets-public,#rtl-ticket-admin{margin:14px 0}
+.rtl-tickets-section{padding:28px 0}.tk-card{border:2px solid #d4a017;border-radius:16px;padding:14px;margin:10px 0;background:#101613;color:#fff}.tk-card a{color:#ffd34d}.tk-link{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;background:#d4a017;color:#111!important;text-decoration:none}.tk-form button{background:#d4a017;color:#111;border:0}
+.tk-card h3{margin:4px 0}.tk-price{font-size:22px;font-weight:900}
+.tk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.tk-stat{border:1px solid var(--line,#444);border-radius:12px;padding:10px;text-align:center}
+.tk-stat b{display:block;font-size:24px}
+.tk-form{display:grid;gap:8px;margin-top:10px}.tk-form input,.tk-form select{min-height:48px;font-size:16px;border-radius:10px;padding:8px;width:100%;box-sizing:border-box}
+.tk-form button,.tk-btn{min-height:52px;font-size:16px;font-weight:900;border-radius:12px;cursor:pointer}
+.tk-qr{background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:8px 0}
+.tk-code{word-break:break-all;font-family:monospace;font-size:12px}
+.tk-result{font-size:20px;font-weight:900;padding:16px;border-radius:14px;margin:10px 0;display:none}
+.tk-ok{background:#0a6b2d;color:#fff}.tk-bad{background:#b00020;color:#fff}
+.tk-table{width:100%;border-collapse:collapse;font-size:13px}.tk-table th,.tk-table td{padding:6px;border-bottom:1px solid var(--line,#444);text-align:left}
+.tk-scroll{overflow-x:auto}.tk-warn{background:#5a4300;color:#ffe9a8;padding:10px;border-radius:10px;font-weight:700}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script id="rtl-ticketing-js">
+/* RTL/URRFA digital ticketing — one-scan signed QR (29 Dec 2026).
+   Paid = manual Wave proof + staff approval, then QR issued. No card charge. */
+(function(){
+"use strict";
+var BASE="https://vjzoxzcezkowxtbbcncx.supabase.co/rest/v1/";
+var KEY="sb_publishable_jXbqW8KrK1Po2WuxJ0_18Q_RUr4xnVI";
+var types=[],dash=[],orders=[],fixtures=[],stream=null,scanTimer=null;
+function esc(x){return String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function token(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+ if(k&&/^sb-.*-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k)||"null");
+  if(v&&v.access_token)return v.access_token;
+  if(v&&v.currentSession&&v.currentSession.access_token)return v.currentSession.access_token;}}}catch(e){}return null}
+function rpc(name,args){
+ if(!navigator.onLine)return Promise.reject(new Error("📴 No internet. Ticketing needs internet — do not allow entry offline."));
+ var tok=token();
+ return fetch(BASE+"rpc/"+name,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+(tok||KEY),"Content-Type":"application/json"},
+  body:JSON.stringify(args||{})}).then(function(r){return r.text().then(function(t){
+   var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("Request failed ("+r.status+")"));
+   return d;})});
+}
+function gambia(iso){if(!iso)return"Date TBC";var d=new Date(iso);
+ var date=d.toLocaleDateString("en-GB",{timeZone:"Africa/Banjul",weekday:"short",day:"numeric",month:"short",year:"numeric"});
+ if(d.getUTCHours()===0&&d.getUTCMinutes()===0)return date+" · Time TBC";
+ return date+" · "+d.toLocaleTimeString("en-US",{timeZone:"Africa/Banjul",hour:"numeric",minute:"2-digit",hour12:true})+" Gambia time"}
+function money(n){return n===0?"FREE":"D"+Number(n).toLocaleString()}
+function qrHtml(tk){
+ return '<div class="tk-card"><h3>🎟 '+esc(tk.serial)+'</h3><p>Status: <b>'+esc(tk.status.toUpperCase())+'</b>'
+ +(tk.used_at?' · used '+esc(gambia(tk.used_at))+' at '+esc(tk.used_gate||""):"")+'</p>'
+ +'<div class="tk-qr" data-qr="'+esc(tk.payload)+'"></div>'
+ +'<p class="tk-code">'+esc(tk.payload)+'</p>'
+ +'<p>Show this QR at the gate. It works <b>once only</b> — a screenshot shared to another person will show ALREADY USED after first entry.</p></div>';
+}
+function drawQrs(root){root.querySelectorAll("[data-qr]").forEach(function(el){
+ el.innerHTML="";if(window.QRCode){new QRCode(el,{text:el.getAttribute("data-qr"),width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}
+ else el.textContent="QR image could not load — gate staff can type the code below.";});}
+
+/* ---------- public ---------- */
+function renderPublic(){
+ var el=document.getElementById("rtl-tickets-public");if(!el)return;
+ var last={};try{last=JSON.parse(localStorage.getItem("rtl-ticket-order")||"{}")}catch(e){}
+ el.innerHTML='<h2>🎟 Match Tickets</h2><p class="sub">Buy here, pay by Wave, staff confirm your payment, then your QR ticket appears. Each QR enters <b>once only</b>.</p>'
+ +(navigator.onLine?"":'<p class="tk-warn">📴 You are offline. Tickets need internet.</p>')
+ +(types.length?types.map(function(t,i){
+   return '<div class="tk-card"><p>'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
+   +'<p>'+esc(gambia(t.kickoff))+' · '+esc(t.venue||"Venue TBC")+'</p>'
+   +'<p><b>'+esc(t.name)+'</b>'+(t.is_test?' (test — no money)':"")+'</p>'
+   +'<p class="tk-price">'+money(t.price_gmd)+'</p><p>'+t.remaining+' ticket(s) left</p>'
+   +(t.remaining>0?'<form class="tk-form" data-buy="'+i+'">'
+     +'<input name="name" required placeholder="Your full name" autocomplete="name">'
+     +'<input name="phone" required placeholder="WhatsApp / phone number" autocomplete="tel">'
+     +'<label>How many? <input name="qty" type="number" min="1" max="10" value="1" required></label>'
+     +(t.price_gmd>0?'<p>1) Send Wave <b>'+money(t.price_gmd)+'</b> per ticket to <b>'+esc(t.wave_number||"organiser (ask URRFA)")+'</b>.<br>2) Enter the Wave transaction ID below and send your screenshot to the organiser on WhatsApp.<br>3) After staff confirm the money arrived, your QR appears under “My tickets”.</p>'
+       +'<input name="payref" placeholder="Wave transaction ID">':"")
+     +'<button type="submit">'+(t.price_gmd>0?"Order ticket":"Get free ticket")+'</button></form>'
+     :'<p><b>SOLD OUT</b></p>')
+   +'</div>';}).join("")
+  :'<p class="muted">No tickets on sale right now.</p>')
+ +'<div class="tk-card"><h3>My tickets</h3><form class="tk-form" id="tk-lookup">'
+ +'<input name="ref" required placeholder="Order reference (ORD-…)" value="'+esc(last.ref||"")+'">'
+ +'<input name="phone" required placeholder="Phone number you ordered with" value="'+esc(last.phone||"")+'">'
+ +'<button type="submit">Show my tickets</button></form><div id="tk-mine"></div></div>'
+ +'<p class="tk-msg" aria-live="polite"></p>';
+ el.querySelectorAll("[data-buy]").forEach(function(form){
+  form.addEventListener("submit",function(ev){ev.preventDefault();
+   var t=types[Number(form.getAttribute("data-buy"))],fd=new FormData(form);
+   msg(el,"Sending order…");
+   rpc("rtl_ticket_create_order",{p_type:t.type_id,p_name:fd.get("name"),p_phone:fd.get("phone"),
+     p_qty:Number(fd.get("qty")),p_payment_ref:fd.get("payref")||null})
+   .then(function(o){
+     try{localStorage.setItem("rtl-ticket-order",JSON.stringify({ref:o.order_ref,phone:fd.get("phone")}))}catch(e){}
+     var mine=el.querySelector("#tk-mine");
+     if(o.status==="approved"&&o.tickets&&o.tickets.length){
+       mine.innerHTML='<p><b>✅ Order '+esc(o.order_ref)+'</b> — your ticket(s):</p>'+o.tickets.map(qrHtml).join("");
+       drawQrs(mine);msg(el,"Ticket issued. Screenshot it now and keep your order reference "+o.order_ref);
+     }else{
+       mine.innerHTML='<p><b>⏳ Order '+esc(o.order_ref)+'</b> — waiting for staff to confirm your Wave payment of <b>'+money(o.amount_gmd)+'</b>. Come back here and tap “Show my tickets”.</p>';
+       msg(el,"Order received: "+o.order_ref);
+     }
+     loadPublic();
+   }).catch(function(e){msg(el,"⚠️ "+e.message)});
+  });});
+ el.querySelector("#tk-lookup").addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target),mine=el.querySelector("#tk-mine");
+  mine.innerHTML="<p>Checking…</p>";
+  rpc("rtl_ticket_my_order",{p_ref:fd.get("ref"),p_phone:fd.get("phone")}).then(function(o){
+   try{localStorage.setItem("rtl-ticket-order",JSON.stringify({ref:o.order_ref,phone:fd.get("phone")}))}catch(e){}
+   mine.innerHTML='<p><b>Order '+esc(o.order_ref)+'</b> · '+esc(o.type_name)+' · '+esc(o.status.replace("_"," ").toUpperCase())+'</p>'
+    +(o.tickets&&o.tickets.length?o.tickets.map(qrHtml).join("")
+      :o.status==="pending_payment"?'<p>⏳ Waiting for staff to confirm your Wave payment.</p>':"");
+   drawQrs(mine);
+  }).catch(function(e){mine.innerHTML="<p>⚠️ "+esc(e.message)+"</p>"});});
+}
+function msg(el,t){var m=el.querySelector(".tk-msg");if(m)m.textContent=t}
+function loadPublic(){rpc("rtl_ticket_public_types").then(function(d){types=d||[];renderPublic()})
+ .catch(function(e){var el=document.getElementById("rtl-tickets-public");
+  if(el)el.innerHTML='<h2>🎟 Match Tickets</h2><p>⚠️ '+esc(e.message)+'</p>'})}
+
+/* ---------- admin / gate ---------- */
+function renderAdmin(){
+ var el=document.getElementById("rtl-ticket-admin");if(!el)return;
+ var tot=dash.reduce(function(a,d){a.sold+=d.sold;a.scanned+=d.scanned;a.remaining+=d.remaining;a.gross+=d.gross_gmd;a.pending+=d.pending_orders;return a},
+   {sold:0,scanned:0,remaining:0,gross:0,pending:0});
+ el.innerHTML='<h2>🎟 Ticketing — URRFA</h2>'
+ +'<p class="sub">Create ticket types, confirm Wave payments, scan at the gate. A QR works <b>once only</b>; second scan shows ALREADY USED with time and gate.</p>'
+ +(navigator.onLine?"":'<p class="tk-warn">📴 OFFLINE — scanner cannot check tickets. Do not allow entry until internet is back.</p>')
+ +'<div class="tk-grid">'
+ +'<div class="tk-stat"><b>'+tot.sold+'</b>Sold</div>'
+ +'<div class="tk-stat"><b>'+tot.scanned+'</b>Scanned / entered</div>'
+ +'<div class="tk-stat"><b>'+tot.remaining+'</b>Remaining</div>'
+ +'<div class="tk-stat"><b>'+money(tot.gross)+'</b>Gross made</div>'
+ +'<div class="tk-stat"><b>'+tot.pending+'</b>Pending Wave</div></div>'
+ +'<div class="tk-scroll"><table class="tk-table"><thead><tr><th>Match</th><th>Type</th><th>Price</th><th>Sold</th><th>Entered</th><th>Left</th><th>Gross</th><th>Sales</th></tr></thead><tbody>'
+ +(dash.length?dash.map(function(d){
+   return '<tr><td>'+esc(d.match)+'<br><small>'+esc(gambia(d.kickoff))+'</small></td><td>'+esc(d.type_name)+(d.is_test?" (test)":"")
+   +'</td><td>'+money(d.price_gmd)+'</td><td>'+d.sold+' / '+d.quantity_total+'</td><td>'+d.scanned+'</td><td>'+d.remaining
+   +'</td><td>'+money(d.gross_gmd)+'</td><td><button class="tk-btn" data-sales="'+d.type_id+'" data-open="'+(d.sales_open?"0":"1")+'">'
+   +(d.sales_open?"Close":"Open")+'</button></td></tr>';}).join("")
+  :'<tr><td colspan="8">No ticket types yet. Create one below.</td></tr>')
+ +'</tbody></table></div>'
+ +'<p><button class="tk-btn" id="tk-export">⬇ Export sales CSV</button> <button class="tk-btn" id="tk-refresh">↻ Refresh</button></p>'
+ +'<div class="tk-card"><h3>➕ Create ticket type</h3><form class="tk-form" id="tk-create">'
+ +'<select name="fixture" required>'+fixtures.map(function(f){
+   return '<option value="'+f.fixture_id+'">'+esc(f.match)+' — '+esc(f.round||f.competition||"")+' ('+esc(gambia(f.kickoff))+')</option>'}).join("")+'</select>'
+ +'<input name="name" required placeholder="Type name e.g. General, VIP, Student">'
+ +'<label>Price (Dalasi, 0 = free) <input name="price" type="number" min="0" value="0" required></label>'
+ +'<label>Quantity <input name="qty" type="number" min="1" value="100" required></label>'
+ +'<input name="wave" placeholder="Wave number buyers pay to (for paid tickets)">'
+ +'<button type="submit">Create / update ticket type</button></form></div>'
+ +'<div class="tk-card"><h3>💳 Wave orders to confirm</h3>'
+ +(orders.filter(function(o){return o.status==="pending_payment"}).length
+   ?orders.filter(function(o){return o.status==="pending_payment"}).map(function(o){
+     return '<p><b>'+esc(o.order_ref)+'</b> · '+esc(o.match)+' · '+esc(o.type_name)+' × '+o.qty+' = <b>'+money(o.amount_gmd)
+     +'</b><br>'+esc(o.buyer_name)+' · '+esc(o.buyer_phone)+' · Wave ref: '+esc(o.payment_ref||"—")
+     +'<br><button class="tk-btn" data-approve="'+o.order_id+'">✅ Money received — issue QR</button> '
+     +'<button class="tk-btn" data-reject="'+o.order_id+'">❌ Reject</button></p>';}).join("")
+   :'<p class="muted">No pending Wave orders. Only approve after you see the money in Wave — a screenshot alone is not proof.</p>')
+ +'</div>'
+ +'<div class="tk-card"><h3>🚪 Gate scanner (staff only)</h3>'
+ +'<p class="tk-warn">Scanner needs internet. If offline, do not allow entry — a used ticket could enter again.</p>'
+ +'<form class="tk-form" id="tk-scan-form"><input name="gate" value="Main gate" placeholder="Gate name">'
+ +'<input name="payload" placeholder="Scan QR or paste ticket code" autocomplete="off">'
+ +'<button type="submit">Check ticket</button></form>'
+ +'<p><button class="tk-btn" id="tk-camera">📷 Open camera scanner</button></p>'
+ +'<video id="tk-video" playsinline style="width:100%;border-radius:12px;display:none"></video>'
+ +'<div class="tk-result" id="tk-scan-result" aria-live="assertive"></div></div>'
+ +'<p class="tk-msg" aria-live="polite"></p>';
+ el.querySelector("#tk-refresh").addEventListener("click",loadAdmin);
+ el.querySelector("#tk-export").addEventListener("click",exportCsv);
+ el.querySelectorAll("[data-sales]").forEach(function(b){b.addEventListener("click",function(){
+  rpc("rtl_ticket_set_sales",{p_type:b.getAttribute("data-sales"),p_open:b.getAttribute("data-open")==="1"})
+   .then(loadAdmin).catch(function(e){msg(el,"⚠️ "+e.message)});});});
+ el.querySelector("#tk-create").addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);
+  rpc("rtl_ticket_create_type",{p_fixture:fd.get("fixture"),p_name:fd.get("name"),
+    p_price:Number(fd.get("price")),p_qty:Number(fd.get("qty")),p_wave:fd.get("wave")||null,p_test:Number(fd.get("price"))===0})
+  .then(function(){msg(el,"✅ Ticket type saved");loadAdmin();loadPublic();})
+  .catch(function(e){msg(el,"⚠️ "+e.message)});});
+ el.querySelectorAll("[data-approve],[data-reject]").forEach(function(b){b.addEventListener("click",function(){
+  var approve=b.hasAttribute("data-approve");
+  if(!confirm(approve?"Confirm the Wave money has arrived? The QR will be issued now.":"Reject this order?"))return;
+  rpc("rtl_ticket_review_order",{p_order:b.getAttribute(approve?"data-approve":"data-reject"),p_approve:approve})
+  .then(function(){msg(el,approve?"✅ Approved — QR issued to buyer":"Order rejected");loadAdmin();})
+  .catch(function(e){msg(el,"⚠️ "+e.message)});});});
+ el.querySelector("#tk-scan-form").addEventListener("submit",function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);doScan(fd.get("payload"),fd.get("gate"));});
+ el.querySelector("#tk-camera").addEventListener("click",startCamera);
+}
+function doScan(payload,gate){
+ var box=document.getElementById("tk-scan-result");if(!box)return;
+ box.style.display="block";box.className="tk-result";box.textContent="Checking…";
+ rpc("rtl_ticket_scan",{p_payload:String(payload||"").trim(),p_gate:gate||"Main gate"}).then(function(r){
+  var ok=r.result==="accepted";
+  box.className="tk-result "+(ok?"tk-ok":"tk-bad");
+  box.innerHTML=esc(r.message)
+   +(r.match?'<br>'+esc(r.match)+' · '+esc(r.type_name||""):"")
+   +(r.buyer_name?'<br>'+esc(r.buyer_name):"")
+   +(r.used_at?'<br>Used: '+esc(gambia(r.used_at))+' · Gate: '+esc(r.gate||""):"")
+   +(r.serial?'<br>'+esc(r.serial):"");
+  if(navigator.vibrate)navigator.vibrate(ok?[120]:[80,60,80]);
+  loadAdminSoft();
+ }).catch(function(e){box.className="tk-result tk-bad";box.textContent="⚠️ "+e.message});
+}
+function startCamera(){
+ var video=document.getElementById("tk-video"),box=document.getElementById("tk-scan-result");
+ if(!("BarcodeDetector" in window)||!navigator.mediaDevices){
+  box.style.display="block";box.className="tk-result tk-bad";
+  box.textContent="Camera scanner not supported on this phone/browser. Paste or type the ticket code instead.";return;}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
+  stream=s;video.srcObject=s;video.style.display="block";video.play();
+  var det=new BarcodeDetector({formats:["qr_code"]});
+  scanTimer=setInterval(function(){det.detect(video).then(function(codes){
+   if(codes&&codes.length){stopCamera();
+    var gate=(document.querySelector('#tk-scan-form [name=gate]')||{}).value;
+    doScan(codes[0].rawValue,gate);}
+  }).catch(function(){});},400);
+ }).catch(function(e){box.style.display="block";box.className="tk-result tk-bad";
+  box.textContent="⚠️ Camera blocked: "+e.message+". Paste the code instead.";});
+}
+function stopCamera(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;
+ if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+ var v=document.getElementById("tk-video");if(v)v.style.display="none";}
+function exportCsv(){
+ var rows=[["Match","Competition","Round","Venue","Kickoff","Type","Price GMD","Quantity","Sold","Scanned entered","Remaining","Pending orders","Gross GMD"]];
+ dash.forEach(function(d){rows.push([d.match,d.competition||"",d.round||"",d.venue||"",d.kickoff||"",d.type_name,
+  d.price_gmd,d.quantity_total,d.sold,d.scanned,d.remaining,d.pending_orders,d.gross_gmd])});
+ var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="urrfa-ticket-sales.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function loadAdminSoft(){rpc("rtl_ticket_dashboard").then(function(d){dash=d||[]}).catch(function(){})}
+function loadAdmin(){
+ if(!token()){var el=document.getElementById("rtl-ticket-admin");
+  if(el)el.innerHTML='<h2>🎟 Ticketing — URRFA</h2><p>Staff sign in first, then open this section again.</p>';return;}
+ Promise.all([rpc("rtl_ticket_dashboard"),rpc("rtl_ticket_admin_orders",{p_fixture:null}),rpc("rtl_ticket_staff_fixtures")])
+ .then(function(r){dash=r[0]||[];orders=r[1]||[];fixtures=r[2]||[];renderAdmin();})
+ .catch(function(e){var el=document.getElementById("rtl-ticket-admin");
+  if(el)el.innerHTML='<h2>🎟 Ticketing — URRFA</h2><p>⚠️ '+esc(e.message)+'</p><p><button class="tk-btn" onclick="location.reload()">Reload</button></p>'});
+}
+function init(){
+ if(document.getElementById("rtl-tickets-public")){loadPublic();return;}
+ var s=document.createElement("section");s.id="rtl-tickets";s.className="rtl-tickets-section";
+ s.innerHTML='<div class="container"><div id="rtl-tickets-public"></div>'
+ +'<div class="tk-card"><h3>URRFA staff</h3><p>Ticket sales dashboard (sold, entered, remaining, gross made), Wave payment approval and the gate scanner are in the RTL app Admin.</p>'
+ +'<p><a class="tk-btn tk-link" href="https://qa-ppr-tie-boundary-fix.rtl-matchday-preview.pages.dev/" target="_blank" rel="noopener">Open RTL app — Admin Ticketing &amp; gate scanner</a></p></div></div>';
+ var quick=document.querySelector(".rtl-quick-row");
+ var hero=quick?quick.closest("section"):null;
+ if(hero&&hero.parentNode){hero.parentNode.insertBefore(s,hero.nextSibling);}
+ else if(document.body){document.body.insertBefore(s,document.body.firstChild);}
+ if(quick&&!quick.querySelector('[href="#rtl-tickets"]')){
+   var a=document.createElement("a");a.href="#rtl-tickets";a.textContent="🎟 Match Tickets";quick.appendChild(a);}
+ loadPublic();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+window.addEventListener("online",function(){loadPublic()});
+window.addEventListener("offline",function(){renderPublic()});
+})();
+</script>
+
 </body>
 </html>
