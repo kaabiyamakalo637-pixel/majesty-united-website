@@ -7720,7 +7720,17 @@ function tk2TrackingHtml(o){
   +'<div class="tk2-linkbox"><input readonly value="'+esc(link)+'" aria-label="Your tracking link">'
   +'<button type="button" data-tk2-copy-link="'+esc(link)+'">Copy</button></div>'
   +'<a class="tk2-btn wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("My URRFA Super Cup Final ticket link (keep private): "+link)+'">💬 Save / share link on WhatsApp</a></div>'}
+var tk2TokenMode=false,tk2TokenBuyMore=false;
+function tk2UrlToken(){try{return new URLSearchParams(location.search).get("t")||""}catch(e){return ""}}
+function tk2EnterTokenMode(loading){if(tk2TokenBuyMore&&!loading)return;tk2TokenMode=true;if(loading)tk2TokenBuyMore=false;var c=document.getElementById("tk2-checkout");if(c)c.style.display="none";
+ var d=document.querySelector("#rtl-tickets-public details");if(d)d.style.display="none";
+ var box=document.getElementById("tk-auto");if(box&&loading)box.innerHTML='<div class="tk-card" style="text-align:center"><p style="font-size:20px"><b>🎟 Loading your ticket…</b></p><p>Please wait — do not buy again.</p></div>';
+ var pub=document.getElementById("rtl-tickets-public");if(pub)pub.scrollIntoView({block:"start"})}
+function tk2ExitTokenMode(){tk2TokenMode=false;tk2TokenBuyMore=true;var c=document.getElementById("tk2-checkout");if(c){c.style.display="";c.scrollIntoView({behavior:"smooth",block:"start"})}
+ var d=document.querySelector("#rtl-tickets-public details");if(d)d.style.display=""}
+function tk2BindBuyMore(box){var b=box&&box.querySelector("[data-tk2-buy-more]");if(b)b.addEventListener("click",tk2ExitTokenMode)}
 function showBuyerOrder(o){
+ tk2EnterTokenMode(false);
  var box=document.getElementById("tk-auto");if(!box)return;
  if(o.buyer_token){tk2Token=o.buyer_token;saveBuyerOrder(o);}
  var rec=o.scope==="recipient";
@@ -7754,6 +7764,7 @@ function showBuyerOrder(o){
    +(rec?"":'<a class="tk2-btn wa" target="_blank" rel="noopener" href="'+tk2WaProofLink(o)+'">💬 Message URRFA on WhatsApp</a>')
    +tk2TrackingHtml(o)+'</div>';
  }
+ box.insertAdjacentHTML("beforeend",'<div style="text-align:center;margin-top:14px"><button type="button" class="tk2-btn ghost" data-tk2-buy-more>🎟 Buy more tickets</button></div>');tk2BindBuyMore(box);
  drawQrs(box);
  box.querySelectorAll("[data-tk2-copy-link]").forEach(function(b){
   b.addEventListener("click",function(){copyText(b.getAttribute("data-tk2-copy-link"),b,"Copy")})});
@@ -7774,11 +7785,12 @@ function startTicketPoll(tok){tk2Token=tok;
   }).catch(function(){});
  },5000);
 }
-function loadBuyerToken(tok){tk2Token=tok;
+function loadBuyerToken(tok){tk2Token=tok;tk2EnterTokenMode(true);
  rpc("rtl_ticket_by_token",{p_token:tok}).then(function(o){
   pollSig=o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
   showBuyerOrder(o);startTicketPoll(tok);
- }).catch(function(){});
+ }).catch(function(e){tk2EnterTokenMode(false);var box=document.getElementById("tk-auto");
+  if(box){box.innerHTML='<div class="tk-card" style="text-align:center"><p style="font-size:20px"><b>⚠️ Ticket link is not valid</b></p><p>'+esc(e.message)+'<br>Ask URRFA to send your ticket link again. Do not pay again.</p><button type="button" class="tk2-btn ghost" data-tk2-buy-more>🎟 Buy tickets</button></div>';tk2BindBuyMore(box)}});
 }
 function drawQrs(root){root.querySelectorAll("[data-qr]").forEach(function(el){
  el.innerHTML="";if(window.QRCode){new QRCode(el,{text:el.getAttribute("data-qr"),width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}
@@ -8052,7 +8064,10 @@ function renderPublic(){
     else lmsg.textContent="⚠️ "+e.message+" Check the phone number — local, +220 and 00220 are all accepted."});
   })(0);
  });
- if(last.token)loadBuyerToken(last.token);
+ var urlTok=tk2UrlToken();
+ if(urlTok&&!tk2TokenBuyMore)loadBuyerToken(urlTok);
+ else if(last.token&&!tk2TokenBuyMore)loadBuyerToken(last.token);
+ else if(tk2TokenMode)tk2EnterTokenMode(false);
 }
 function msg(el,t){var m=el.querySelector(".tk-msg");if(m)m.textContent=t}
 function loadPublic(){rpc("rtl_ticket_public_types").then(function(d){types=d||[];renderPublic()})
