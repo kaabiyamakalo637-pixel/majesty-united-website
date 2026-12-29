@@ -28,7 +28,7 @@ input,select{width:100%;min-height:56px;font-size:18px;padding:12px;border:2px s
 .wa{display:block;text-align:center;background:#25d366;color:#063b1e;font-size:20px;font-weight:900;padding:18px;border-radius:16px;text-decoration:none;margin:12px 0}
 .qrbox{position:relative;background:#fff;border:2px solid #ddd;border-radius:16px;padding:16px;text-align:center;margin:12px 0}
 .qrbox img,.qrbox canvas{margin:0 auto}
-.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);font-size:44px;font-weight:900;color:#b00020;border:6px solid #b00020;border-radius:16px;background:rgba(255,255,255,.82)}
+.stamp-void{background:rgba(176,0,32,.92);color:#fff}.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);font-size:44px;font-weight:900;color:#b00020;border:6px solid #b00020;border-radius:16px;background:rgba(255,255,255,.82)}
 .small{color:#d9e8dd;text-align:center;font-size:15px}
 h2{margin:4px 0 8px;font-size:24px}
 .wait{text-align:center}.wait .bigwait{font-size:26px;font-weight:900;line-height:1.2}
@@ -113,14 +113,18 @@ function waReceiverLink(o,tk){
   +"\nBackup ticket code: "+tk.serial;
  return "https://wa.me/"+waNumber(tk.holder_phone)+"?text="+encodeURIComponent(text);}
 function qrHtml(tk,idx,total,o){
- o=o||{};var used=tk.status==="used"||tk.status==="void";
+ o=o||{};var isVoid=tk.status==="void";var used=tk.status==="used"||isVoid;
  var vip=String(o.type_name||"").toUpperCase()==="VIP";
  var no=tk.ticket_no||(idx+1);
  return '<div class="qrbox '+(vip?"ticket-vip":"ticket-pav")+'" id="ticket-'+no+'">'
  +'<div class="ticket-head">'+(vip?"⭐ VIP":"🎟 PAVILION")+(o.type_subtitle?" | "+esc(o.type_subtitle):"")+'</div>'
  +'<div class="ticket-head">Ticket '+no+' of '+(total||o.qty||1)+'</div>'
  +(tk.holder_name?'<div class="holder">'+esc(tk.holder_name)+'</div><p style="margin:0">Gate name — say this name at the gate</p>':"")
- +(used?'<div class="stamp">✓ CHECKED</div><p><b>Already entered</b>'+(tk.used_gate?" at "+esc(tk.used_gate):"")+'</p>'
+ +(isVoid?'<div style="position:relative"><div style="height:250px;background:repeating-linear-gradient(45deg,#ddd 0 14px,#bbb 14px 28px);border-radius:12px"></div>'
+        +'<div class="stamp stamp-void">⛔ INVALID<br>VOID</div></div>'
+        +'<p><b>⛔ INVALID — this ticket was voided by URRFA and cannot be used for entry.</b>'
+        +'<br>Please contact URRFA on WhatsApp.</p>'
+       :used?'<div class="stamp">✓ CHECKED</div><p><b>Already entered</b>'+(tk.used_gate?" at "+esc(tk.used_gate):"")+'</p>'
        :'<div data-qr="'+esc(tk.payload)+'"></div><p>Show this QR at the gate. <b>Once only.</b></p>')
  +'<div class="ticketcode">'+esc(tk.serial)+'</div><p>Your ticket code (backup)</p>'
  +(!used&&tk.holder_phone?'<a class="wa-receiver" target="_blank" rel="noopener" href="'+waReceiverLink(o,tk)+'">💬 Send this ticket to '+esc(tk.holder_name||"receiver")+' on WhatsApp</a>':"")
@@ -143,8 +147,11 @@ function showOrder(o,scroll){
   +'<p style="text-align:center;margin:0">Basse Mini Stadium · Sat 2 Jan 2027</p>'
   +'<div class="buyername">'+esc(o.buyer_name||"")+'</div>'
   +((o.qty||1)>1?'<p style="text-align:center;font-size:20px"><b>'+o.qty+' tickets</b>'+(o.is_donate?" · 🎁 Buy for someone / donate":"")+'</p>':"");
- if(o.status==="approved"&&o.tickets&&o.tickets.length){
-  box.innerHTML=head+'<p style="text-align:center;font-size:22px"><b>✅ YOUR TICKET'+(o.tickets.length>1?"S ARE":" IS")+' READY</b><br>Show each QR at the gate. Do not share them.</p>'
+ if((o.status==="approved"||o.status==="voided")&&o.tickets&&o.tickets.length){
+  var allVoid=o.tickets.every(function(tk){return tk.status==="void"});
+  box.innerHTML=head+(allVoid
+   ?'<p style="text-align:center;font-size:22px"><b>⛔ INVALID — TICKET'+(o.tickets.length>1?"S":"")+' VOIDED</b><br>This ticket cannot be used for entry. Please contact URRFA on WhatsApp.</p>'
+   :'<p style="text-align:center;font-size:22px"><b>✅ YOUR TICKET'+(o.tickets.length>1?"S ARE":" IS")+' READY</b><br>Show each QR at the gate. Do not share them.</p>')
    +o.tickets.map(function(tk,i){return qrHtml(tk,i,o.tickets.length,o)}).join("")+'</div>';
  }else if(o.status==="pending_payment"){
   box.innerHTML=head+'<div class="wait"><div class="spin"></div>'
