@@ -2611,7 +2611,6 @@ input,select,textarea{min-height:48px;border-radius:12px}button,.btn{min-height:
       <a class="rtl-comp-card" href="#competition"><img src="rtl-crest.webp" alt="Rising Talents League crest"><div><small>RTL YOUTH</small><h3>U17 Competition</h3><p>Academy football · 2027 season</p></div></a>
       <a class="rtl-comp-card" href="#competition"><img src="rtl-crest.webp" alt="Rising Talents League crest"><div><small>RTL YOUTH</small><h3>U19 Competition</h3><p>Academy football · 2027 season</p></div></a>
       <a class="rtl-comp-card" href="#urr-third-division-public"><img src="assets/urrfa-crest.webp" alt="URRFA crest"><div><small>URRFA SENIOR</small><h3>URR Third Division</h3><p>Starts 13 January 2027</p></div></a>
-      <a class="rtl-comp-card" href="#crr-3rd-division-public"><img src="rtl-crest.webp" alt="Rising Talents League crest"><div><small>RTL STAFF · DRAFT FIXTURES</small><h3>CRR 3RD DIVISION</h3><p>EJ Stars fixtures · Weeks 1–9</p></div></a>
     </div>
     <div class="rtl-match-row">
       <a class="rtl-match-box rtl-match-live" href="#live"><small>🔴 LIVE NOW</small><strong>Live Match Centre</strong><span id="rtl-premium-live-summary">Checking live matches…</span><em>Open live centre →</em></a>
@@ -2627,16 +2626,6 @@ input,select,textarea{min-height:48px;border-radius:12px}button,.btn{min-height:
   </div>
 </section>
 
-<section id="crr-3rd-division-public" class="rtl-premium-hub" aria-labelledby="crr-title">
-  <div class="rtl-premium-shell">
-    <div class="rtl-premium-kicker">CENTRAL RIVER REGION NORTH · DRAFT FIXTURES 2026/2027</div>
-    <h2 id="crr-title">CRR 3RD DIVISION</h2>
-    <p>EJ Stars fixtures, Weeks 1–9. Blank dates, venues and opponents in the draft are shown as TBC.</p>
-    <div id="crr-public-fixtures"><p>Loading CRR 3RD DIVISION fixtures…</p></div>
-    <h3>Table</h3>
-    <div id="crr-public-standings"><p>Loading table…</p></div>
-  </div>
-</section>
 
 <section id="about">
   <div class="container">
@@ -6909,29 +6898,6 @@ document.getElementById('rtl-urrfa-login-form')?.addEventListener('submit',async
  }catch(err){msg.textContent=err.message;}
 });
 rtlLoadSeniorPublic();
-async function rtlLoadCrrPublic(){try{
- const cats=await rtlSeniorQuery('rtl_competition_categories','?select=id&slug=eq.crr-3rd-division&limit=1');
- if(!cats.length)throw new Error('missing');
- const cat=cats[0].id;
- const [clubs,fixtures,table]=await Promise.all([
-  rtlSeniorQuery('rtl_senior_clubs',`?select=id,club_name,crest_url&competition_category_id=eq.${cat}&season_year=eq.2027&status=eq.approved&order=club_name.asc`),
-  rtlSeniorQuery('rtl_senior_fixtures',`?select=id,home_club_id,away_club_id,scheduled_at,venue,status,home_score,away_score,round_label&competition_category_id=eq.${cat}&season_year=eq.2027&status=not.in.(draft,cancelled)&order=round_label.asc`),
-  rtlSeniorQuery('rtl_senior_standings',`?select=club_name,played,won,drawn,lost,goals_for,goals_against,goal_difference,points&competition_category_id=eq.${cat}&season_year=eq.2027&order=points.desc,goal_difference.desc,club_name.asc`)]);
- const names=Object.fromEntries(clubs.map(c=>[c.id,c.club_name]));
- const initials=n=>{const w=String(n||'?').split(/[\s-]+/).filter(Boolean);return (w.length===1?w[0].slice(0,2):w.slice(0,2).map(x=>x[0]).join('')).toUpperCase()};
- const badge=n=>`<span class="urrfa-club-badge urrfa-club-badge--initials urrfa-club-badge--sm" aria-hidden="true">${rtlSeniorEsc(initials(n))}</span>`;
- document.getElementById('crr-public-fixtures').innerHTML=fixtures.length?fixtures.map(f=>{
-  const dt=f.scheduled_at?new Date(f.scheduled_at):null;
-  const day=dt?dt.toLocaleDateString('en-GB',{timeZone:'Africa/Banjul',day:'2-digit'}):'TBC';
-  const mon=dt?dt.toLocaleDateString('en-GB',{timeZone:'Africa/Banjul',month:'short'}).toUpperCase():'DATE';
-  const yr=dt?dt.toLocaleDateString('en-GB',{timeZone:'Africa/Banjul',year:'numeric'}):'';
-  const time=dt?dt.toLocaleTimeString('en-GB',{timeZone:'Africa/Banjul',hour:'numeric',minute:'2-digit',hour12:true}).toUpperCase()+' Gambia time':'Time TBC';
-  const home=names[f.home_club_id]||'TBC',away=names[f.away_club_id]||'TBC';
-  return `<article class="rtl-pro-match-card rtl-pro-match-card--scheduled urrfa-public-fixture"><div class="rtl-pro-date"><strong>${rtlSeniorEsc(day)}</strong><span>${rtlSeniorEsc(mon)}</span><small>${rtlSeniorEsc(yr)}</small></div><div class="rtl-pro-topline"><span class="rtl-pro-competition">${rtlSeniorEsc(f.round_label||'CRR 3RD DIVISION')}</span><span class="rtl-pro-status">UPCOMING</span></div><div class="rtl-pro-teams"><div class="rtl-pro-team">${badge(home)}<span>${rtlSeniorEsc(home)}</span></div><div class="rtl-pro-score">VS</div><div class="rtl-pro-team away"><span>${rtlSeniorEsc(away)}</span>${badge(away)}</div></div><div class="rtl-pro-meta"><span>◷ ${rtlSeniorEsc(time)}</span><span>⌖ ${rtlSeniorEsc(f.venue||'Venue TBC')}</span></div></article>`}).join(''):'<p>Fixtures will be published after scheduling.</p>';
- const rows=(table||[]).filter(r=>r.club_name!=='TBC');
- document.getElementById('crr-public-standings').innerHTML=rows.length?`<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><span class="urrfa-table-club">${badge(r.club_name)}<span>${rtlSeniorEsc(r.club_name)}</span></span></td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.goals_for??0}</td><td>${r.goals_against??0}</td><td>${r.goal_difference}</td><td><strong>${r.points}</strong></td></tr>`).join('')}</tbody></table></div>`:'<p>Table will appear after clubs are confirmed.</p>';
-}catch(e){document.getElementById('crr-public-fixtures').innerHTML='<p>CRR 3RD DIVISION fixtures are temporarily unavailable.</p>';document.getElementById('crr-public-standings').innerHTML='';}}
-rtlLoadCrrPublic();
 
 </script>
 
