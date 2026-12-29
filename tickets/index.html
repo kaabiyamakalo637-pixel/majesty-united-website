@@ -31,6 +31,13 @@ input,select{width:100%;min-height:56px;font-size:18px;padding:12px;border:2px s
 .stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);font-size:44px;font-weight:900;color:#b00020;border:6px solid #b00020;border-radius:16px;background:rgba(255,255,255,.82)}
 .small{color:#d9e8dd;text-align:center;font-size:15px}
 h2{margin:4px 0 8px;font-size:24px}
+.wait{text-align:center}.wait .bigwait{font-size:26px;font-weight:900;line-height:1.2}
+.spin{width:54px;height:54px;margin:14px auto;border:7px solid #cfe8d6;border-top-color:#0a6b2d;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.buyername{font-size:30px;font-weight:900;text-align:center;margin:6px 0}
+.ticketcode{font-size:30px;font-weight:900;letter-spacing:1px;background:#e6f4ea;border:2px solid #0a6b2d;border-radius:14px;padding:14px;text-align:center;word-break:break-all}
+details.card{padding:14px 18px}details summary{font-weight:900;font-size:17px;cursor:pointer}
+.smallbtn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#0a6b2d;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
 </style></head><body><div class="wrap">
 <div class="top">
 <img class="crest" src="/rtl/assets/urrfa-crest.webp" alt="URRFA crest">
@@ -46,13 +53,15 @@ h2{margin:4px 0 8px;font-size:24px}
 <p>One ticket = one person = one entry. QR works once only.</p>
 </div>
 
+<div id="autoticket"></div>
+
 <div class="card">
 <h2>How to buy — 3 easy steps</h2>
-<div class="step"><div class="num">1</div><div><b>Write your name + WhatsApp number</b><p>Fill the form below. Keep your order reference (ORD-…).</p></div></div>
+<div class="step"><div class="num">1</div><div><b>Write your name + WhatsApp number</b><p>Fill the form below. Your ticket will come to this phone automatically — no code to type.</p></div></div>
 <div class="step"><div class="num">2</div><div><b>Pay D50 by Wave</b><div class="wave">833179503</div>
 <button class="copy" id="copywave" type="button">📋 Copy Wave number</button>
 <p>Write the Wave transaction ID in the form.</p></div></div>
-<div class="step"><div class="num">3</div><div><b>Send proof on WhatsApp</b><p>Send Wave screenshot + your order reference to URRFA. Staff confirm money arrived, then your QR ticket appears under <b>My Tickets</b> below.</p></div></div>
+<div class="step"><div class="num">3</div><div><b>Send proof on WhatsApp</b><p>Send your Wave screenshot to URRFA. <b>Keep this page open</b> — when URRFA confirms, your QR ticket appears here by itself. URRFA can also send you the ticket link on WhatsApp.</p></div></div>
 </div>
 
 <div class="card" id="buy">
@@ -62,16 +71,16 @@ h2{margin:4px 0 8px;font-size:24px}
 <div id="result"></div>
 </div>
 
-<div class="card" id="mytickets">
-<h2>📱 My Tickets</h2>
-<p>Already ordered? Put your order reference + phone number. Your QR appears here after URRFA confirms your Wave payment.</p>
+<details class="card" id="mytickets">
+<summary>Already ordered on another phone? Tap here</summary>
+<p>Only use this if your ticket is not showing above. Put your order reference + phone number.</p>
 <form id="lookup">
 <label>Order reference</label><input name="ref" required placeholder="ORD-…" autocomplete="off">
 <label>Phone / WhatsApp number</label><input name="phone" required placeholder="Your phone number" autocomplete="tel" inputmode="tel">
-<p></p><button class="big" type="submit">SHOW MY TICKET</button>
+<p></p><button class="smallbtn" type="submit">SHOW MY TICKET</button>
 </form>
 <div id="mine"></div>
-</div>
+</details>
 
 <p class="small">Do NOT share your QR with anyone — first scan enters, second scan shows DUPLICATE.<br>
 RTL × URRFA · Your Game. Your Stage. Your Future.</p>
@@ -90,16 +99,59 @@ document.getElementById("copywave").onclick=function(){var b=this;
  function done(){b.textContent="✅ Copied: 833179503"}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText("833179503").then(done).catch(done);else done();};
 function qrHtml(tk){
- var used=tk.status==="used"||tk.used_at;
- return '<div class="qrbox"><h3>🎟 '+esc(tk.serial)+'</h3>'
+ var used=tk.status==="used"||tk.status==="void";
+ return '<div class="qrbox">'
  +(used?'<div class="stamp">✓ CHECKED</div><p><b>Already entered</b>'+(tk.used_gate?" at "+esc(tk.used_gate):"")+'</p>'
        :'<div data-qr="'+esc(tk.payload)+'"></div><p>Show this QR at the gate. <b>Once only.</b></p>')
- +'</div>';}
+ +'<div class="ticketcode">'+esc(tk.serial)+'</div><p>Your ticket code (backup)</p></div>';}
 function drawQrs(root){root.querySelectorAll("[data-qr]").forEach(function(el){el.innerHTML="";
- if(window.QRCode)new QRCode(el,{text:el.getAttribute("data-qr"),width:230,height:230,correctLevel:QRCode.CorrectLevel.M});
- else el.textContent="QR could not load — show your order reference at the gate.";});}
-function waLink(ref,phone){var text="Hello URRFA, I paid D50 Wave for Super Cup Final ticket. My order reference: "+ref+" · Phone: "+phone+". I am sending my Wave screenshot now.";
+ if(window.QRCode)new QRCode(el,{text:el.getAttribute("data-qr"),width:250,height:250,correctLevel:QRCode.CorrectLevel.M});
+ else el.textContent="QR could not load — show your ticket code at the gate.";});}
+function waProofLink(o){var text="Hello URRFA, I paid Wave for Super Cup Final ticket. Name: "+(o.buyer_name||"")+" · Order: "+o.order_ref+". I am sending my Wave screenshot now. Please confirm and send my ticket.";
  return "https://wa.me/220833179503?text="+encodeURIComponent(text);}
+var pollTimer=null,currentToken=null,lastStatus="";
+function saveOrder(o,phone){try{localStorage.setItem("rtl-ticket-order",
+ JSON.stringify({ref:o.order_ref,phone:phone||o.buyer_phone||"",token:o.buyer_token||currentToken}))}catch(e){}}
+function showOrder(o,scroll){
+ var box=document.getElementById("autoticket");if(!box)return;
+ if(o.buyer_token){currentToken=o.buyer_token;saveOrder(o);}
+ var head='<div class="card"><p style="text-align:center;margin:0"><b>'+esc(o.match||"Bena Basse FC vs Batapa 11 FC")+'</b><br>'
+  +esc(o.type_name||"GENERAL ADMISSION")+' · Basse Mini Stadium · Sat 2 Jan 2027</p>'
+  +'<div class="buyername">'+esc(o.buyer_name||"")+'</div>';
+ if(o.status==="approved"&&o.tickets&&o.tickets.length){
+  box.innerHTML=head+'<p style="text-align:center;font-size:22px"><b>✅ YOUR TICKET IS READY</b><br>Show this QR at the gate. Do not share it.</p>'
+   +o.tickets.map(qrHtml).join("")+'</div>';
+ }else if(o.status==="pending_payment"){
+  box.innerHTML=head+'<div class="wait"><div class="spin"></div>'
+   +'<div class="bigwait">⏳ Waiting for URRFA confirmation…</div>'
+   +'<p style="font-size:18px">Keep this page open. Your QR ticket will appear here <b>automatically</b> — you do not need to type any code.</p>'
+   +'<p>Did you send your Wave screenshot to URRFA?</p>'
+   +'<a class="wa" target="_blank" rel="noopener" href="'+waProofLink(o)+'">💬 SEND WAVE SCREENSHOT ON WHATSAPP</a>'
+   +'<p>Order: <b>'+esc(o.order_ref)+'</b> · D'+Number(o.amount_gmd).toLocaleString()+'</p></div></div>';
+ }else{
+  box.innerHTML=head+'<p style="text-align:center;font-size:19px"><b>Order '+esc(o.status.replace("_"," ").toUpperCase())+'</b><br>Please contact URRFA on WhatsApp.</p>'
+   +'<a class="wa" target="_blank" rel="noopener" href="'+waProofLink(o)+'">💬 MESSAGE URRFA ON WHATSAPP</a></div>';
+ }
+ drawQrs(box);
+ if(scroll)box.scrollIntoView({behavior:"smooth"});
+}
+function startPoll(token){
+ if(pollTimer)clearInterval(pollTimer);
+ var tick=function(){rpc("rtl_ticket_by_token",{p_token:token}).then(function(o){
+   var sig=o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
+   if(sig!==lastStatus){lastStatus=sig;showOrder(o,o.status==="approved");}
+  }).catch(function(){});};
+ pollTimer=setInterval(tick,5000);
+}
+function loadToken(token,scroll){
+ currentToken=token;
+ rpc("rtl_ticket_by_token",{p_token:token}).then(function(o){
+  lastStatus=o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
+  showOrder(o,scroll);startPoll(token);
+ }).catch(function(e){
+  document.getElementById("autoticket").innerHTML='<div class="card wait"><p style="font-size:19px"><b>⚠️ '+esc(e.message)+'</b></p></div>';
+ });
+}
 function renderBuy(){
  var el=document.getElementById("buyarea");
  var open=types.filter(function(t){return t.remaining>0});
@@ -118,35 +170,30 @@ function renderBuy(){
    msg("Sending order…");
    rpc("rtl_ticket_create_order",{p_type:t.type_id,p_name:fd.get("name"),p_phone:fd.get("phone"),p_qty:Number(fd.get("qty")),p_payment_ref:fd.get("payref")||null})
    .then(function(o){
-    try{localStorage.setItem("rtl-ticket-order",JSON.stringify({ref:o.order_ref,phone:fd.get("phone")}))}catch(e){}
-    fillLookup(o.order_ref,fd.get("phone"));
-    var r=document.getElementById("result");
-    if(o.status==="approved"&&o.tickets&&o.tickets.length){
-      r.innerHTML='<p><b>✅ Ticket issued!</b></p><div class="ref">'+esc(o.order_ref)+'</div>'+o.tickets.map(qrHtml).join("");
-      drawQrs(r);msg("✅ Done. Keep your QR safe — do not share it.");
-    }else{
-      r.innerHTML='<p><b>✅ Order received!</b> Your order reference:</p><div class="ref">'+esc(o.order_ref)+'</div>'
-      +'<p><b>3) Now send proof:</b> Wave screenshot + this reference to URRFA on WhatsApp.</p>'
-      +'<a class="wa" target="_blank" rel="noopener" href="'+waLink(o.order_ref,fd.get("phone"))+'">💬 SEND PROOF ON WHATSAPP</a>'
-      +'<p>After URRFA confirms your D'+Number(o.amount_gmd).toLocaleString()+' arrived, tap <b>SHOW MY TICKET</b> below — your QR will appear.</p>';
-      msg("✅ Order "+o.order_ref+" received.");
-    }
-    r.scrollIntoView({behavior:"smooth"});
+    saveOrder(o,fd.get("phone"));fillLookup(o.order_ref,fd.get("phone"));
+    lastStatus=o.status+"|"+(o.tickets||[]).map(function(x){return x.serial+":"+x.status}).join(",");
+    showOrder(o,true);
+    if(o.buyer_token)startPoll(o.buyer_token);
+    msg(o.status==="approved"?"✅ Ticket ready above.":"✅ Order received — waiting above. Keep this page open.");
    }).catch(function(e){msg("⚠️ "+e.message)});});});
 }
-function fillLookup(ref,phone){var f=document.getElementById("lookup");f.ref.value=ref||"";f.phone.value=phone||"";}
-try{var last=JSON.parse(localStorage.getItem("rtl-ticket-order")||"{}");fillLookup(last.ref,last.phone);}catch(e){}
+function fillLookup(ref,phone){var f=document.getElementById("lookup");if(f){f.ref.value=ref||"";f.phone.value=phone||"";}}
 document.getElementById("lookup").addEventListener("submit",function(ev){ev.preventDefault();
  var fd=new FormData(ev.target),mine=document.getElementById("mine");
  mine.innerHTML="<p>Checking…</p>";
  rpc("rtl_ticket_my_order",{p_ref:String(fd.get("ref")).trim(),p_phone:fd.get("phone")}).then(function(o){
-  try{localStorage.setItem("rtl-ticket-order",JSON.stringify({ref:o.order_ref,phone:fd.get("phone")}))}catch(e){}
-  mine.innerHTML='<p><b>Order '+esc(o.order_ref)+'</b> · '+esc(o.type_name)+'</p>'
-   +(o.tickets&&o.tickets.length?o.tickets.map(qrHtml).join("")
-     :o.status==="pending_payment"?'<p>⏳ <b>Waiting for URRFA to confirm your Wave payment.</b><br>Did you send your screenshot + order reference on WhatsApp?</p><a class="wa" target="_blank" rel="noopener" href="'+waLink(o.order_ref,fd.get("phone"))+'">💬 SEND PROOF ON WHATSAPP</a>'
-     :'<p>Status: '+esc(o.status)+'</p>');
-  drawQrs(mine);
- }).catch(function(e){mine.innerHTML="<p>⚠️ "+esc(e.message)+"<br>Check your order reference and phone number are correct.</p>"});});
+  saveOrder(o,fd.get("phone"));mine.innerHTML="<p>✅ Found — your ticket is at the top of this page.</p>";
+  lastStatus=o.status+"|"+(o.tickets||[]).map(function(x){return x.serial+":"+x.status}).join(",");
+  showOrder(o,true);if(o.buyer_token)startPoll(o.buyer_token);
+ }).catch(function(e){mine.innerHTML="<p>⚠️ "+esc(e.message)+"</p>"});});
+/* Direct ticket link (?t=…) or saved order on this phone: show automatically. */
+(function(){
+ var q=new URLSearchParams(location.search),t=q.get("t");
+ var last={};try{last=JSON.parse(localStorage.getItem("rtl-ticket-order")||"{}")}catch(e){}
+ fillLookup(last.ref,last.phone);
+ if(t){loadToken(t,true);}
+ else if(last.token){loadToken(last.token,false);}
+})();
 rpc("rtl_ticket_public_types").then(function(d){types=d||[];renderBuy()})
  .catch(function(e){document.getElementById("buyarea").innerHTML="<p>⚠️ "+esc(e.message)+"<br>Check your internet and refresh this page.</p>"});
 </script></body></html>
