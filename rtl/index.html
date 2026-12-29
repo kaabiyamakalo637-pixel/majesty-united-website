@@ -8241,7 +8241,7 @@ function renderAdmin(){
    +(d.sales_open?"Close":"Open")+'</button></td></tr>';}).join("")
   :'<tr><td colspan="9">No ticket types yet. Create one below.</td></tr>')
  +'</tbody></table></div>'
- +'<p><button class="tk-btn" id="tk-export">⬇ Export sales CSV</button> <button class="tk-btn" id="tk-refresh">↻ Refresh</button></p>'
+ +'<p><button class="tk-btn" id="tk-export">⬇ Export sales CSV</button> <button class="tk-btn" id="tk-export-pdf">⬇ Download PDF Statement</button> <button class="tk-btn" id="tk-refresh">↻ Refresh</button></p>'
  +'<div class="tk-card"><h3>➕ Create ticket type</h3><form class="tk-form" id="tk-create">'
  +'<select name="fixture" required>'+fixtures.map(function(f){
    return '<option value="'+f.fixture_id+'">'+esc(f.match)+' — '+esc(f.round||f.competition||"")+' ('+esc(gambia(f.kickoff))+')</option>'}).join("")+'</select>'
@@ -8266,6 +8266,7 @@ function renderAdmin(){
  +'<p class="tk-msg" aria-live="polite"></p>';
  el.querySelector("#tk-refresh").addEventListener("click",loadAdmin);
  el.querySelector("#tk-export").addEventListener("click",exportCsv);
+ el.querySelector("#tk-export-pdf").addEventListener("click",exportPdfStatement);
  el.querySelectorAll("[data-sales]").forEach(function(b){b.addEventListener("click",function(){
   rpc("rtl_ticket_set_sales",{p_type:b.getAttribute("data-sales"),p_open:b.getAttribute("data-open")==="1"})
    .then(loadAdmin).catch(function(e){msg(el,"⚠️ "+e.message)});});});
@@ -8319,6 +8320,106 @@ function startCamera(){
 function stopCamera(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;
  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
  var v=document.getElementById("tk-video");if(v)v.style.display="none";}
+function tkPdfClean(v){return String(v==null?"":v).replace(/[−–—]/g,"-").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7E]/g,"").replace(/\s+/g," ").trim();}
+function tkPdfEsc(v){return tkPdfClean(v).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function tkPdfWrap(t,max){var w=tkPdfClean(t).split(" ").filter(Boolean),L=[],line="";if(!w.length)return[""];
+ w.forEach(function(x){while(x.length>max){if(line){L.push(line);line="";}L.push(x.slice(0,max));x=x.slice(max);}
+  if(!line)line=x;else if((line+" "+x).length<=max)line+=" "+x;else{L.push(line);line=x;}});
+ if(line)L.push(line);return L.length?L:[""];}
+function tkBuildStatementPdf(dashRows,orderRows){
+ var W=595,H=842,M=40,CW=W-2*M,pages=[],ops=[],y=0;
+ function text(x,yy,s,size,bold,color){ops.push((color||"0.07 0.07 0.07")+" rg BT /"+(bold?"F2":"F1")+" "+size+" Tf "+x.toFixed(1)+" "+yy.toFixed(1)+" Td ("+tkPdfEsc(s)+") Tj ET");}
+ function newPage(){ops=[];pages.push(ops);
+  ops.push("0.02 0.10 0.05 rg 0 "+(H-64)+" "+W+" 64 re f");
+  ops.push("0.85 0.65 0.05 rg 0 "+(H-68)+" "+W+" 4 re f");
+  text(M,H-38,"RISING TALENTS LEAGUE x URRFA",15,true,"1 1 1");
+  text(M,H-54,"Ticketing Statement - Private (authorised administrators only)",10,false,"1 0.9 0.6");
+  y=H-92;}
+ function ensure(h){if(y-h<M+24)newPage();}
+ function heading(s){ensure(30);y-=6;text(M,y,s,13,true,"0.02 0.35 0.12");y-=8;
+  ops.push("0.85 0.65 0.05 rg "+M+" "+y.toFixed(1)+" "+CW+" 1.6 re f");y-=14;}
+ function para(s,size){tkPdfWrap(s,Math.floor(CW/(size*0.52))).forEach(function(l){ensure(size+5);text(M,y,l,size,false);y-=size+5;});}
+ function table(headers,widths,rows,right){
+  var fs=8,lh=10.5,pad=4;
+  function row(cells,head,shade){
+   var wrapped=cells.map(function(c,i){return tkPdfWrap(c,Math.max(4,Math.floor((widths[i]-2*pad)/(fs*0.56))));});
+   var n=Math.max.apply(null,wrapped.map(function(w){return w.length;}));
+   var rh=n*lh+2*pad;ensure(rh+2);
+   var top=y,x=M;
+   if(head)ops.push("0.07 0.07 0.07 rg "+M+" "+(top-rh).toFixed(1)+" "+CW+" "+rh.toFixed(1)+" re f");
+   else if(shade)ops.push("0.95 0.97 0.95 rg "+M+" "+(top-rh).toFixed(1)+" "+CW+" "+rh.toFixed(1)+" re f");
+   wrapped.forEach(function(lines,i){lines.forEach(function(l,j){
+     var tx=x+pad;if(right&&right[i])tx=x+widths[i]-pad-l.length*fs*0.56;
+     text(tx,top-pad-fs-j*lh,l,fs,head,head?"1 1 1":"0.07 0.07 0.07");});x+=widths[i];});
+   ops.push("0.82 0.82 0.82 RG 0.5 w "+M+" "+(top-rh).toFixed(1)+" "+CW+" "+rh.toFixed(1)+" re S");
+   y=top-rh;}
+  row(headers,true,false);
+  if(!rows.length)row(headers.map(function(_,i){return i===0?"No entries.":"";}),false,false);
+  rows.forEach(function(r,i){row(r,false,i%2===1);});y-=10;}
+ var rows=(dashRows||[]).filter(function(d){return !d.is_test;});
+ var tot=rows.reduce(function(a,d){a.sold+=+d.sold||0;a.scanned+=+d.scanned||0;a.remaining+=+d.remaining||0;
+  a.gross+=+d.gross_gmd||0;a.pending+=+d.pending_orders||0;a.voided+=+d.voided||0;return a;},
+  {sold:0,scanned:0,remaining:0,gross:0,pending:0,voided:0});
+ var pendVal=(orderRows||[]).filter(function(o){return o.status==="pending_payment";})
+  .reduce(function(a,o){return a+(+o.amount_gmd||0);},0);
+ newPage();
+ text(M,y,"URRFA Super Cup Final - Ticket Sales Statement",16,true);y-=20;
+ para("Generated "+new Date().toLocaleString("en-GB")+" (phone time). Confirmed revenue counts approved orders only; pending Wave orders are not revenue until URRFA confirms the money arrived.",9);y-=4;
+ heading("Summary");
+ table(["Sold","Scanned / entered","Remaining","Gross made (confirmed)","Pending Wave"],
+  [95,115,95,120,90],
+  [[String(tot.sold),String(tot.scanned),String(tot.remaining),"D"+tot.gross.toLocaleString(),
+    tot.pending+" orders (D"+pendVal.toLocaleString()+" pending)"]],
+  [true,true,true,true,false]);
+ heading("Pavilion / VIP breakdown");
+ table(["Match","Type","Price","Sold","Entered","Voided","Left","Gross"],
+  [150,70,50,55,55,45,45,45],
+  rows.map(function(d){return [d.match||"",d.type_name||"","D"+(+d.price_gmd||0).toLocaleString(),
+    d.sold+" / "+d.quantity_total,String(d.scanned),String(d.voided||0),String(d.remaining),
+    "D"+(+d.gross_gmd||0).toLocaleString()];}),
+  [false,false,true,false,false,false,false,true]);
+ heading("Orders");
+ table(["Order","Buyer","Type","Qty","Amount","Status","Date"],
+  [85,140,70,35,60,80,45],
+  (orderRows||[]).map(function(o){return [o.order_ref||"",o.buyer_name||"",o.type_name||"",
+    String(o.qty||1),"D"+(+o.amount_gmd||0).toLocaleString(),
+    String(o.status||"").replace(/_/g," ").toUpperCase(),
+    String(o.created_at||"").slice(0,10)];}),
+  [false,false,false,true,true,false,false]);
+ para("Each QR ticket is valid for one person and one entry only. A second scan shows DUPLICATE - ALREADY USED. Gate staff cannot view this statement.",9);
+ /* assemble PDF */
+ var objs=[],offsets=[];
+ function obj(s){objs.push(s);return objs.length;}
+ var font1=obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+ var font2=obj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+ var pageIds=[];
+ pages.forEach(function(p,i){
+  p.push("0.45 0.45 0.45 rg BT /F1 8 Tf "+M+" 28 Td (RTL x URRFA Ticketing Statement - page "+(i+1)+" of "+pages.length+") Tj ET");
+  var stream=p.join("\n");
+  var cid=obj("<< /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream");
+  pageIds.push(obj("<< /Type /Page /Parent PAGES /MediaBox [0 0 "+W+" "+H+"] /Contents "+cid+" 0 R /Resources << /Font << /F1 "+font1+" 0 R /F2 "+font2+" 0 R >> >> >>"));
+ });
+ var pagesId=obj("<< /Type /Pages /Kids ["+pageIds.map(function(id){return id+" 0 R";}).join(" ")+"] /Count "+pageIds.length+" >>");
+ pageIds.forEach(function(id){objs[id-1]=objs[id-1].replace("PAGES",pagesId+" 0 R");});
+ var catalog=obj("<< /Type /Catalog /Pages "+pagesId+" 0 R >>");
+ var out="%PDF-1.4\n";
+ objs.forEach(function(s,i){offsets[i]=out.length;out+=(i+1)+" 0 obj\n"+s+"\nendobj\n";});
+ var xref=out.length;
+ out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+ offsets.forEach(function(o){out+=("0000000000"+o).slice(-10)+" 00000 n \n";});
+ out+="trailer\n<< /Size "+(objs.length+1)+" /Root "+catalog+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ var bytes=new Uint8Array(out.length);
+ for(var i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+ return bytes;
+}
+function exportPdfStatement(){
+ var bytes=tkBuildStatementPdf(dash,orders);
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+ a.download="urrfa-ticketing-statement-"+new Date().toISOString().slice(0,10)+".pdf";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+}
 function exportCsv(){
  var rows=[["Match","Competition","Round","Venue","Kickoff","Type","Price GMD","Quantity","Sold","Scanned entered","Voided","Remaining","Pending orders","Gross GMD"]];
  dash.forEach(function(d){rows.push([d.match,d.competition||"",d.round||"",d.venue||"",d.kickoff||"",d.type_name,
