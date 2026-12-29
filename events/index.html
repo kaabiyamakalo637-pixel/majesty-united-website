@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 5px;b
 var BASE="https://vjzoxzcezkowxtbbcncx.supabase.co/";
 var KEY="sb_publishable_jXbqW8KrK1Po2WuxJ0_18Q_RUr4xnVI";
 var qs=new URLSearchParams(location.search);
-var state={events:[],event:null,adminEvents:[],orders:{},gateAccess:[],user:null,orderShow:20,orderSearch:"",orderFilter:"all"};
+var state={events:[],event:null,adminEvents:[],orders:{},gateAccess:[],user:null,orderShow:20,orderSearch:"",orderFilter:"all",access:null};
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function token(){try{return sessionStorage.getItem("majesty-events-token")||""}catch(e){return""}}
 function rpc(name,args,auth){
@@ -338,10 +338,49 @@ function drawQrs(root){if(!root)return;root.querySelectorAll("[data-qr]").forEac
  if(window.QRCode)new QRCode(el,{text:el.getAttribute("data-qr"),width:250,height:250,correctLevel:QRCode.CorrectLevel.M});
  else el.textContent="QR could not load — show your ticket code at the gate.";})}
 
+
+/* ---------- invite / set password ---------- */
+function inviteParams(){
+ var h={};(location.hash||"").replace(/^#/,"").split("&").forEach(function(kv){
+  var i=kv.indexOf("=");if(i>0)h[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1))});
+ return h;
+}
+function jwtEmail(tok){try{var b=tok.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+ return JSON.parse(atob(b)).email||""}catch(e){return""}}
+function renderInvite(){
+ var h=inviteParams();
+ if(!h.access_token||(h.type!=="invite"&&h.type!=="recovery"))return false;
+ show("admin");
+ var el=document.getElementById("view-admin"),email=jwtEmail(h.access_token);
+ el.innerHTML='<div class="card"><h2>🎟 Welcome'+(email?", "+esc(email):"")+'</h2>'
+ +'<p>Create your password to finish your sign-in. You will then see only your assigned event.</p>'
+ +'<form id="inviteform"><label>New password (8+ characters)</label>'
+ +'<input name="password" type="password" required minlength="8" autocomplete="new-password">'
+ +'<label>Repeat password</label><input name="password2" type="password" required minlength="8" autocomplete="new-password">'
+ +'<button class="big green" type="submit">CREATE PASSWORD + SIGN IN</button>'
+ +'<p class="msg" id="invitemsg"></p></form></div>';
+ el.querySelector("#inviteform").onsubmit=function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);
+  if(fd.get("password")!==fd.get("password2")){
+   document.getElementById("invitemsg").textContent="⚠️ Passwords do not match";return}
+  document.getElementById("invitemsg").textContent="Saving…";
+  fetch(BASE+"auth/v1/user",{method:"PUT",
+   headers:{apikey:KEY,Authorization:"Bearer "+h.access_token,"Content-Type":"application/json"},
+   body:JSON.stringify({password:fd.get("password")})})
+  .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}
+   if(!r.ok)throw new Error((d&&(d.msg||d.message))||"Could not set password");
+   try{sessionStorage.setItem("majesty-events-token",h.access_token);
+       sessionStorage.setItem("majesty-events-email",email)}catch(err){}
+   history.replaceState(null,"",location.pathname);
+   renderAdmin();})})
+  .catch(function(err){document.getElementById("invitemsg").textContent="⚠️ "+err.message})};
+ return true;
+}
+
 /* ---------- admin ---------- */
 function loginHtml(el,after){
  el.innerHTML='<div class="card"><h2>🛠 Staff sign in</h2>'
- +'<p>Use your RTL staff email + password (Main Admin / organiser / gate staff).</p>'
+ +'<p>Organisers: sign in here — you will see only your event. Gate staff: use the 🚪 Gate scanner tab after sign-in.</p>'
  +'<form id="loginform"><label>Email</label><input name="email" type="email" required autocomplete="username">'
  +'<label>Password</label><input name="password" type="password" required autocomplete="current-password">'
  +'<button class="big" type="submit">SIGN IN</button><p class="msg" id="loginmsg"></p></form></div>';
@@ -364,16 +403,22 @@ function renderAdmin(){
  var el=document.getElementById("view-admin");
  if(!token()){loginHtml(el,renderAdmin);return}
  el.innerHTML='<div class="card"><p>Loading events admin…</p></div>';
- rpc("rtl_event_admin_list",{},true).then(function(list){
+ Promise.all([rpc("rtl_event_admin_list",{},true),
+  rpc("rtl_event_my_access",{},true).catch(function(){return null})])
+ .then(function(res){var list=res[0];state.access=res[1];
   state.adminEvents=list||[];
+  var canCreate=state.access?!!state.access.can_create_events
+   :state.adminEvents.some(function(e){return e.can_create_events});
   var email="";try{email=sessionStorage.getItem("majesty-events-email")||""}catch(e){}
   el.innerHTML='<div class="card"><h2>🛠 Events Admin</h2><p>Signed in: <b>'+esc(email)+'</b> '
   +'<button class="smallbtn grey" id="signout" type="button">Sign out</button></p>'
-  +'<button class="big green" id="newevent" type="button">➕ CREATE EVENT</button>'
+  +(canCreate?'<button class="big green" id="newevent" type="button">➕ CREATE EVENT</button>'
+    :'<p><b>Your event(s) only.</b> Dashboard, orders, confirm Wave, void and gate staff for your event below.</p>')
   +'<div id="eventform"></div><p class="msg" id="adminmsg"></p></div>'
   +state.adminEvents.map(adminEventHtml).join("");
   document.getElementById("signout").onclick=signOut;
-  document.getElementById("newevent").onclick=function(){eventForm(null)};
+  var ne=document.getElementById("newevent");
+  if(ne)ne.onclick=function(){eventForm(null)};
   state.adminEvents.forEach(bindAdminEvent);
  }).catch(function(err){
   el.innerHTML='<div class="card"><h2>⚠️ '+esc(err.message)+'</h2>'
@@ -399,16 +444,17 @@ function adminEventHtml(e){
  +(e.types||[]).map(function(t){
    return '<tr><td><b>'+esc(t.name)+'</b>'+(t.sales_open?"":" (closed)")+'</td><td>D'+Number(t.price_gmd).toLocaleString()
    +'</td><td>'+t.sold+'</td><td>D'+Number(t.gross_gmd).toLocaleString()+'</td><td>'+t.remaining+'</td></tr>'
-   +'<tr><td colspan="5"><button class="smallbtn gold" data-edittype="'+t.type_id+'" type="button">Edit type</button>'
+   +(e.can_edit?'<tr><td colspan="5"><button class="smallbtn gold" data-edittype="'+t.type_id+'" type="button">Edit type</button>'
    +'<button class="smallbtn grey" data-salestype="'+t.type_id+'" type="button">'+(t.sales_open?"Close sales":"Open sales")+'</button>'
-   +'<button class="smallbtn red" data-deltype="'+t.type_id+'" type="button">Delete type</button></td></tr>';
+   +'<button class="smallbtn red" data-deltype="'+t.type_id+'" type="button">Delete type</button></td></tr>':"");
   }).join("")+'</table><p>*Left is internal only — buyers never see remaining.</p>'
  +'<div class="typeform"></div>'
- +'<button class="smallbtn gold" data-addtype type="button">➕ Add ticket type</button>'
+ +(e.can_edit?'<button class="smallbtn gold" data-addtype type="button">➕ Add ticket type</button>'
  +'<button class="smallbtn" data-editevent type="button">✏️ Edit event</button>'
- +'<button class="smallbtn" data-publish type="button">'+(e.is_published?"Unpublish":"✅ Publish")+'</button>'
+ +'<button class="smallbtn" data-publish type="button">'+(e.is_published?"Unpublish":"✅ Publish")+'</button>':"")
  +'<button class="smallbtn grey" data-copylink type="button">📋 Copy link</button>'
- +'<button class="smallbtn red" data-delevent type="button">Delete event</button>'
+ +(e.is_main_admin?'<button class="smallbtn red" data-delevent type="button">Delete event</button>':"")
+ +(e.is_main_admin?organiserPanelHtml():"")
  +'<div class="editform"></div>'
  +'<h3>Orders</h3><input class="ordersearch" placeholder="🔎 Search name / phone / order ref">'
  +'<div style="margin:8px 0"><button class="smallbtn gold" data-ofilter="all" type="button">All</button>'
@@ -424,6 +470,78 @@ function adminEventHtml(e){
  +'<button class="big green" type="submit">Assign gate staff + send invite</button></form>'
  +'<div class="gatelist"></div>'
  +'</div>';
+}
+
+function organiserPanelHtml(){
+ return '<h3>👤 Event organiser sign-in</h3>'
+ +'<p>Invite the organiser for <b>this event only</b>. They create their own password from the email, '
+ +'then sign in here to see money, orders, confirm Wave, send tickets, void, and assign gate staff. '
+ +'They cannot see other events or football ticketing.</p>'
+ +'<form class="orgform"><label>Organiser full name</label><input name="fullname" required>'
+ +'<label>Organiser email</label><input name="email" type="email" required>'
+ +'<label class="donate"><input type="checkbox" name="canedit"> Allow editing event + ticket types</label>'
+ +'<label class="donate"><input type="checkbox" name="cancreate"> Allow creating new events</label>'
+ +'<button class="big green" type="submit">Invite organiser + send email</button></form>'
+ +'<div class="orglist"></div>';
+}
+function assignOrganiser(e,fullname,email,canEdit,canCreate,root){
+ adminMsg("Inviting organiser…");
+ fetch(BASE+"functions/v1/create-rtl-staff",{method:"POST",
+  headers:{apikey:KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},
+  body:JSON.stringify({full_name:String(fullname||"").trim(),email:String(email||"").trim(),
+   role:"event_organiser",event_id:e.event_id,can_edit:!!canEdit,
+   can_create_events:!!canCreate,redirect_to:"https://majestyunitedfa.com/events/"})})
+ .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(err){}
+   if(!r.ok||!d||d.success!==true)throw new Error((d&&d.error)||("Invite failed ("+r.status+")"));
+   return d})})
+ .then(function(d){
+  return rpc("rtl_event_organiser_assign",{p_email:email,p_event:e.event_id,
+   p_full_name:fullname,p_can_edit:!!canEdit,p_can_create_events:!!canCreate,
+   p_invited:!!d.invitation_sent},true)
+  .then(function(){adminMsg(d.invitation_sent
+    ?"✅ Invite email sent to "+email+". They create a password, then sign in here — this event only."
+    :"✅ Organiser access added for "+email+" — this event only. They sign in with their existing password.");
+   loadOrganiserList(e,root);});
+ })
+ .catch(function(edgeErr){
+  rpc("rtl_event_organiser_assign",{p_email:email,p_event:e.event_id,
+   p_full_name:fullname,p_can_edit:!!canEdit,p_can_create_events:!!canCreate,
+   p_invited:false},true)
+  .then(function(r){adminMsg(r.status==="active"
+    ?"✅ Organiser access active for "+email+" — this event only."
+    :"⏳ Organiser saved for "+email+" but invite email failed ("+edgeErr.message+"). Send the invite again.");
+   loadOrganiserList(e,root);})
+  .catch(function(err){adminMsg("⚠️ "+err.message)});
+ });
+}
+function loadOrganiserList(e,root){
+ var box=root.querySelector(".orglist");if(!box)return;
+ rpc("rtl_event_organiser_list",{p_event:e.event_id},true).then(function(rows){
+  box.innerHTML=(rows||[]).length?rows.map(function(a){
+   return '<p><b>'+esc(a.full_name||"")+'</b> · '+esc(a.email)
+   +' · <b>'+esc(a.status.replace("_"," ").toUpperCase())+'</b>'
+   +'<br><label class="donate"><input type="checkbox" data-orgedit="'+a.id+'" '+(a.can_edit?"checked":"")+(a.is_active?"":" disabled")+'> Can edit event + ticket types</label>'
+   +'<label class="donate"><input type="checkbox" data-orgcreate="'+a.id+'" '+(a.can_create_events?"checked":"")+(a.is_active?"":" disabled")+'> Can create new events</label>'
+   +(a.is_active?' <button class="smallbtn red" data-orgrevoke="'+a.id+'" type="button">Revoke organiser</button>':"")
+   +'</p>'}).join(""):'<p>No organiser invited yet.</p>';
+  function toggle(a,canEdit,canCreate){
+   rpc("rtl_event_organiser_assign",{p_email:a.email,p_event:e.event_id,
+    p_full_name:a.full_name,p_can_edit:canEdit,p_can_create_events:canCreate,
+    p_invited:false},true)
+   .then(function(){adminMsg("✅ Permissions updated for "+a.email);loadOrganiserList(e,root)})
+   .catch(function(err){alert(err.message);loadOrganiserList(e,root)})}
+  box.querySelectorAll("[data-orgedit]").forEach(function(c){c.onchange=function(){
+   var a=rows.filter(function(x){return x.id===c.getAttribute("data-orgedit")})[0];
+   toggle(a,c.checked,a.can_create_events)}});
+  box.querySelectorAll("[data-orgcreate]").forEach(function(c){c.onchange=function(){
+   var a=rows.filter(function(x){return x.id===c.getAttribute("data-orgcreate")})[0];
+   toggle(a,a.can_edit,c.checked)}});
+  box.querySelectorAll("[data-orgrevoke]").forEach(function(b){b.onclick=function(){
+   if(!confirm("Revoke this organiser? They will not see this event or its money."))return;
+   rpc("rtl_event_organiser_revoke",{p_id:b.getAttribute("data-orgrevoke")},true)
+   .then(function(){adminMsg("⛔ Organiser access revoked");loadOrganiserList(e,root)})
+   .catch(function(err){alert(err.message)})}});
+ }).catch(function(err){box.innerHTML='<p>⚠️ '+esc(err.message)+'</p>'});
 }
 function localInput(s){if(!s)return"";var d=new Date(s);
  function p(n){return(n<10?"0":"")+n}
@@ -479,9 +597,12 @@ function typeForm(e,t,host){
 }
 function bindAdminEvent(e){
  var root=document.getElementById("admin-event-"+e.event_id);if(!root)return;
- root.querySelector("[data-editevent]").onclick=function(){eventForm(e,root.querySelector(".editform"))};
- root.querySelector("[data-addtype]").onclick=function(){typeForm(e,null,root.querySelector(".typeform"))};
- root.querySelector("[data-publish]").onclick=function(){
+ var ee=root.querySelector("[data-editevent]");
+ if(ee)ee.onclick=function(){eventForm(e,root.querySelector(".editform"))};
+ var at=root.querySelector("[data-addtype]");
+ if(at)at.onclick=function(){typeForm(e,null,root.querySelector(".typeform"))};
+ var pb=root.querySelector("[data-publish]");
+ if(pb)pb.onclick=function(){
   rpc("rtl_event_upsert",{p_event:e.event_id,p_name:e.name,p_slug:e.slug,p_starts_at:e.starts_at,
    p_ends_at:e.ends_at,p_venue:e.venue,p_description:e.description,p_organiser:e.organiser_name,
    p_organiser_whatsapp:e.organiser_whatsapp,p_wave:e.wave_number,p_banner_color:e.banner_color,
@@ -491,7 +612,8 @@ function bindAdminEvent(e){
   var link="https://majestyunitedfa.com/events/?e="+e.slug;
   if(navigator.clipboard)navigator.clipboard.writeText(link);
   adminMsg("✅ Link copied: "+link)};
- root.querySelector("[data-delevent]").onclick=function(){
+ var de=root.querySelector("[data-delevent]");
+ if(de)de.onclick=function(){
   if(!confirm("Delete event '"+e.name+"'? This cannot be undone."))return;
   rpc("rtl_event_delete",{p_event:e.event_id},true).then(renderAdmin)
   .catch(function(err){alert(err.message)})};
@@ -507,7 +629,13 @@ function bindAdminEvent(e){
   if(!confirm("Delete this ticket type?"))return;
   rpc("rtl_event_type_delete",{p_type:b.getAttribute("data-deltype")},true)
   .then(renderAdmin).catch(function(err){alert(err.message)})}});
- loadOrders(e,root);loadGateList(e,root);
+ loadOrders(e,root);loadGateList(e,root);loadOrganiserList(e,root);
+ var of=root.querySelector(".orgform");
+ if(of)of.onsubmit=function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);
+  assignOrganiser(e,fd.get("fullname"),fd.get("email"),
+   !!ev.target.querySelector("[name=canedit]").checked,
+   !!ev.target.querySelector("[name=cancreate]").checked,root)};
  root.querySelector(".ordersearch").oninput=function(ev){
   state.orderSearch=ev.target.value.toLowerCase();state.orderShow=20;renderOrders(e,root)};
  root.querySelectorAll("[data-ofilter]").forEach(function(b){b.onclick=function(){
@@ -704,5 +832,5 @@ function startCamera(){
  }).catch(function(err){box.style.display="block";box.className="scanres bad";
   box.textContent="⚠️ Camera blocked: "+err.message+". Paste the code instead."});
 }
-loadEvents();
+if(!renderInvite())loadEvents();
 </script></body></html>
