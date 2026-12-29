@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Events & Tickets | Majesty United</title>
+<meta name="description" content="Buy digital QR tickets for concerts, conferences and community events. Pay by Wave, ticket appears automatically after organiser confirmation.">
+<meta property="og:title" content="🎟 Events & Tickets — Majesty">
+<meta property="og:description" content="Digital QR tickets for any event. One ticket, one person, one scan.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#14100c;color:#fff}
+.wrap{max-width:680px;margin:0 auto;padding:16px 14px 70px}
+.top{text-align:center;padding:14px 0 6px}.top h1{margin:6px 0 2px;font-size:34px;letter-spacing:.5px}
+.top p{margin:4px 0;color:#ffe9a8;font-weight:700}
+.nav{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.nav button,.nav a{padding:12px 18px;border-radius:999px;border:2px solid #e8b400;background:transparent;color:#ffe9a8;font-size:16px;font-weight:900;cursor:pointer;text-decoration:none}
+.nav button.on{background:#e8b400;color:#111}
+.card{background:#fff;color:#111;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.banner{border-radius:16px;padding:26px 18px;color:#fff;text-align:center;background-size:cover;background-position:center}
+.banner h2{font-size:30px;margin:4px 0;line-height:1.1;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.banner p{font-weight:800;margin:4px 0;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.big{display:block;width:100%;padding:18px;border:0;border-radius:16px;background:#e8b400;color:#111;font-size:21px;font-weight:900;text-align:center;text-decoration:none;cursor:pointer;margin:10px 0}
+.big.green{background:#0a6b2d;color:#fff}.big.red{background:#b00020;color:#fff}.big.grey{background:#444;color:#fff}
+.smallbtn{padding:10px 14px;border:0;border-radius:10px;background:#0a6b2d;color:#fff;font-size:15px;font-weight:900;cursor:pointer;margin:4px 4px 4px 0}
+.smallbtn.gold{background:#e8b400;color:#111}.smallbtn.red{background:#b00020}.smallbtn.grey{background:#555}
+label{display:block;font-weight:800;margin:12px 0 5px}
+input,select,textarea{width:100%;min-height:52px;font-size:17px;padding:11px;border:2px solid #bbb;border-radius:12px;font-family:inherit}
+textarea{min-height:84px}
+.msg{font-size:17px;font-weight:800;margin:10px 0;min-height:22px}
+.wave{font-size:28px;font-weight:900;letter-spacing:1px;background:#e6f4ea;border:2px dashed #0a6b2d;border-radius:14px;padding:12px;text-align:center;margin:8px 0}
+.wa{display:block;text-align:center;background:#25d366;color:#063b1e;font-size:18px;font-weight:900;padding:16px;border-radius:14px;text-decoration:none;margin:10px 0}
+.choice{border:3px solid #e8b400;border-radius:16px;padding:16px;margin:14px 0;background:linear-gradient(135deg,#fff7d6,#fff)}
+.choice-name{font-size:28px;font-weight:900;text-align:center;margin:4px 0}
+.subtitle{text-align:center;font-size:14px;font-weight:900;letter-spacing:2px;margin:2px 0}
+.choice-desc{text-align:center;font-size:17px;font-weight:700;margin:6px 0}
+.price{font-size:40px;font-weight:900;color:#0a6b2d;text-align:center;margin:4px 0}
+.perperson{text-align:center;font-weight:800;margin:2px 0}
+.total{font-size:23px;font-weight:900;text-align:center;margin:10px 0}
+.donate{display:block;border:2px dashed #e8b400;border-radius:14px;padding:14px;margin:12px 0;font-size:17px;font-weight:900;cursor:pointer}
+.donate input{width:24px;height:24px;vertical-align:middle;margin-right:8px;min-height:0}
+.receiver{border:1px solid #999;border-radius:12px;padding:10px;margin:10px 0;background:#fafafa}
+.qrbox{position:relative;background:#fff;border:3px solid #e8b400;border-radius:16px;padding:16px;text-align:center;margin:12px 0;color:#111}
+.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);font-size:42px;font-weight:900;color:#b00020;border:6px solid #b00020;border-radius:16px;background:rgba(255,255,255,.85);z-index:2}
+.stamp-void{background:rgba(176,0,32,.92);color:#fff}
+.ticket-head{font-size:21px;font-weight:900;margin:4px 0}
+.holder{font-size:27px;font-weight:900;margin:6px 0}
+.ticketcode{font-size:26px;font-weight:900;background:#e6f4ea;border:2px solid #0a6b2d;border-radius:14px;padding:12px;word-break:break-all}
+.wait{text-align:center}.spin{width:50px;height:50px;margin:14px auto;border:7px solid #e8d9a0;border-top-color:#b8860b;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.step{display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.num{flex:0 0 38px;height:38px;border-radius:50%;background:#0a6b2d;color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.step p{margin:2px 0;color:#333}
+.small{color:#d9cfb8;text-align:center;font-size:15px}
+details.card{padding:14px 18px}details summary{font-weight:900;font-size:17px;cursor:pointer}
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.stat{background:#fff7d6;border:2px solid #e8b400;border-radius:14px;padding:12px;text-align:center}
+.stat b{font-size:26px;display:block}
+.row{border:2px solid #ddd;border-radius:14px;padding:12px;margin:8px 0;cursor:pointer;background:#fff}
+.row .hd{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:900;background:#eee}
+.chip.ok{background:#cdeed6}.chip.pend{background:#fff0b3}.chip.bad{background:#ffd6d6}
+.expand{display:none;margin-top:10px;border-top:1px solid #eee;padding-top:10px}
+.row.open .expand{display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 5px;border-bottom:1px solid #eee;text-align:left}
+.scanres{border-radius:16px;padding:18px;text-align:center;font-size:20px;font-weight:900;margin:12px 0;display:none}
+.scanres.ok{background:#0a6b2d;color:#fff}.scanres.bad{background:#b00020;color:#fff}
+.scanres .nm{font-size:32px;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}.dash{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="wrap">
+<div class="top"><div style="font-size:44px">🎟️</div><h1>EVENTS &amp; TICKETS</h1>
+<p>Concerts · Conferences · Community events<br>One ticket = one person = one scan</p></div>
+<div class="nav">
+<button id="nav-events" class="on" type="button">🎟 Events</button>
+<button id="nav-admin" type="button">🛠 Admin</button>
+<button id="nav-gate" type="button">🚪 Gate scanner</button>
+</div>
+<div id="view-events"></div>
+<div id="view-admin" style="display:none"></div>
+<div id="view-gate" style="display:none"></div>
+<p class="small">Digital tickets by Majesty · Pay Wave → organiser confirms → QR appears automatically.<br>Do NOT share your QR — first scan enters, second scan shows DUPLICATE.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+"use strict";
+var BASE="https://vjzoxzcezkowxtbbcncx.supabase.co/";
+var KEY="sb_publishable_jXbqW8KrK1Po2WuxJ0_18Q_RUr4xnVI";
+var qs=new URLSearchParams(location.search);
+var state={events:[],event:null,adminEvents:[],orders:{},gateAccess:[],user:null,orderShow:20,orderSearch:"",orderFilter:"all"};
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function token(){try{return sessionStorage.getItem("majesty-events-token")||""}catch(e){return""}}
+function rpc(name,args,auth){
+ var h={apikey:KEY,"Content-Type":"application/json",Authorization:"Bearer "+(auth&&token()?token():KEY)};
+ return fetch(BASE+"rest/v1/rpc/"+name,{method:"POST",headers:h,body:JSON.stringify(args||{})})
+ .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||("Request failed ("+r.status+")"));return d})});
+}
+function fmtDate(s){if(!s)return"Date to confirm";var d=new Date(s);
+ return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Africa/Banjul"})
+ +" · "+d.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit",timeZone:"Africa/Banjul"})}
+function waNumber(phone){var d=String(phone||"").replace(/[^0-9]/g,"");
+ if(d.indexOf("220")===0)return d;if(d.length===7)return"220"+d;return d}
+function show(view){
+ ["events","admin","gate"].forEach(function(v){
+  document.getElementById("view-"+v).style.display=v===view?"":"none";
+  document.getElementById("nav-"+v).classList.toggle("on",v===view);});
+ window.scrollTo(0,0);
+}
+document.getElementById("nav-events").onclick=function(){show("events")};
+document.getElementById("nav-admin").onclick=function(){show("admin");renderAdmin()};
+document.getElementById("nav-gate").onclick=function(){show("gate");renderGate()};
+
+/* ---------- public events ---------- */
+function bannerHtml(e,big){
+ var bg=e.banner_image_url?("background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url('"+esc(e.banner_image_url)+"')")
+  :("background:"+esc(e.banner_color||"#7a1020"));
+ return '<div class="banner" style="'+bg+'"><h2>'+esc(e.name)+'</h2>'
+ +'<p>📅 '+esc(fmtDate(e.starts_at))+'</p>'
+ +(e.venue?'<p>📍 '+esc(e.venue)+'</p>':"")
+ +(e.organiser_name?'<p>By '+esc(e.organiser_name)+'</p>':"")+'</div>';
+}
+function fromPrice(e){var ps=(e.types||[]).map(function(t){return t.price_gmd});
+ return ps.length?("From D"+Math.min.apply(null,ps).toLocaleString()):"Tickets soon"}
+function loadEvents(){
+ var el=document.getElementById("view-events");
+ var slug=qs.get("e"),tok=qs.get("t");
+ if(tok){showTokenTicket(tok);return}
+ if(slug){
+  el.innerHTML='<div class="card"><p>Loading event…</p></div>';
+  rpc("rtl_event_public",{p_slug:slug}).then(function(e){state.event=e;renderEvent(e)})
+  .catch(function(err){el.innerHTML='<div class="card"><h2>⚠️ '+esc(err.message)+'</h2>'
+   +'<a class="big" href="/events/">See all events</a></div>'});
+  return;
+ }
+ el.innerHTML='<div class="card"><p>Loading events…</p></div>';
+ rpc("rtl_events_public").then(function(list){
+  state.events=list||[];
+  if(!state.events.length){
+   el.innerHTML='<div class="card" style="text-align:center"><h2>No events on sale right now</h2>'
+   +'<p>New concerts, conferences and community events will appear here. Check back soon 🎟️</p></div>';
+   return;
+  }
+  el.innerHTML=state.events.map(function(e){
+   return '<div class="card">'+bannerHtml(e)
+   +(e.description?'<p>'+esc(e.description)+'</p>':"")
+   +'<p style="text-align:center;font-size:22px;font-weight:900;color:#0a6b2d">'+esc(fromPrice(e))+'</p>'
+   +'<a class="big" href="/events/?e='+encodeURIComponent(e.slug)+'">VIEW TICKETS 🎟</a></div>';
+  }).join("");
+ }).catch(function(err){el.innerHTML='<div class="card"><h2>⚠️ '+esc(err.message)+'</h2></div>'});
+}
+function renderEvent(e){
+ var el=document.getElementById("view-events");
+ var types=(e.types||[]).filter(function(t){return t.sales_open});
+ var wave=e.wave_number||(types[0]&&types[0].wave_number)||"";
+ el.innerHTML='<div class="card">'+bannerHtml(e,true)
+ +(e.description?'<p style="font-size:17px">'+esc(e.description)+'</p>':"")
+ +'<a class="big" href="#buy">BUY TICKET 👇</a>'
+ +'<p style="text-align:center">Buy many in one order — or 🎁 buy for someone.</p></div>'
+ +'<div id="autoticket"></div>'
+ +'<div class="card"><h2>How to buy — 3 easy steps</h2>'
+ +'<div class="step"><div class="num">1</div><div><b>Write your name + WhatsApp number</b><p>Your ticket comes to this phone automatically — no code to type.</p></div></div>'
+ +'<div class="step"><div class="num">2</div><div><b>Pay by Wave</b> — one payment for all your tickets.'
+ +(wave?'<div class="wave">'+esc(wave)+'</div><button class="smallbtn gold" id="copywave" type="button">📋 Copy Wave number</button>':"")
+ +'<p>Write the Wave transaction ID in the form.</p></div></div>'
+ +'<div class="step"><div class="num">3</div><div><b>Send proof on WhatsApp</b><p>Send your Wave screenshot to the organiser. <b>Keep this page open</b> — when they confirm, your QR appears here by itself.</p></div></div></div>'
+ +'<div class="card" id="buy"><h2>🎟 Buy your ticket</h2><div id="buyarea"></div>'
+ +'<p class="msg" id="msg" aria-live="polite"></p><div id="result"></div></div>'
+ +'<details class="card"><summary>Already ordered on another phone? Tap here</summary>'
+ +'<form id="lookup"><label>Order reference</label><input name="ref" required placeholder="ORD-…">'
+ +'<label>Phone / WhatsApp number</label><input name="phone" required placeholder="Your phone number" inputmode="tel">'
+ +'<button class="big green" type="submit">SHOW MY TICKET</button></form><div id="mine"></div></details>'
+ +'<p style="text-align:center"><a href="/events/" style="color:#ffe9a8;font-weight:900">← All events</a></p>';
+ var cw=document.getElementById("copywave");
+ if(cw)cw.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(wave);
+  cw.textContent="✅ Copied: "+wave};
+ renderBuyForms(e,types);
+ document.getElementById("lookup").onsubmit=function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);
+  rpc("rtl_ticket_my_order",{p_ref:fd.get("ref"),p_phone:fd.get("phone")})
+  .then(function(o){document.getElementById("mine").innerHTML=orderHtml(o);drawQrs(document.getElementById("mine"))})
+  .catch(function(err){document.getElementById("mine").innerHTML='<p class="msg">⚠️ '+esc(err.message)+'</p>'})};
+ restoreSavedOrder(e);
+}
+function renderBuyForms(e,types){
+ var box=document.getElementById("buyarea");
+ if(!types.length){box.innerHTML="<p>Ticket sales are closed for this event.</p>";return}
+ box.innerHTML=types.map(function(t,ti){
+  var soldOut=t.remaining<=0;
+  return '<form class="choice" data-type="'+t.type_id+'">'
+  +'<div class="choice-name">🎟 '+esc(t.name)+'</div>'
+  +(t.subtitle?'<div class="subtitle">| '+esc(t.subtitle)+'</div>':"")
+  +(t.description?'<p class="choice-desc">'+esc(t.description)+'</p>':"")
+  +'<div class="price">D'+Number(t.price_gmd).toLocaleString()+'</div><p class="perperson">per person</p>'
+  +(soldOut?'<p class="total">⛔ SOLD OUT</p>':
+   '<label>How many tickets?</label><input name="qty" type="number" min="1" max="'+Math.min(50,t.remaining)+'" value="1" required>'
+   +'<label>Your full name</label><input name="name" required placeholder="Your name" autocomplete="name">'
+   +'<label>Your WhatsApp number</label><input name="phone" required placeholder="e.g. 7XX XXXX" inputmode="tel" autocomplete="tel">'
+   +'<label>Wave transaction ID (after paying)</label><input name="payref" placeholder="Wave transaction ID">'
+   +'<label class="donate"><input type="checkbox" name="donate"> 🎁 Buy for someone / donate</label>'
+   +'<div class="receivers"></div>'
+   +'<p class="total"></p>'
+   +'<button class="big" type="submit"></button>')
+  +'</form>';
+ }).join("");
+ box.querySelectorAll("form.choice").forEach(function(form){
+  var t=types.filter(function(x){return x.type_id===form.getAttribute("data-type")})[0];
+  if(!t||t.remaining<=0)return;
+  var qtyEl=form.querySelector("[name=qty]"),donEl=form.querySelector("[name=donate]");
+  function sync(){
+   var q=Math.max(1,Math.min(50,Number(qtyEl.value)||1));
+   form.querySelector(".total").textContent=q+" × D"+Number(t.price_gmd).toLocaleString()
+    +" = D"+(q*t.price_gmd).toLocaleString()+" total (one Wave payment)";
+   form.querySelector("button[type=submit]").textContent="BUY "+q+" "+t.name.toUpperCase()
+    +(q>1?" TICKETS":" TICKET")+" — D"+(q*t.price_gmd).toLocaleString();
+   var rc=form.querySelector(".receivers");
+   if(donEl.checked){
+    var old=[];rc.querySelectorAll(".receiver").forEach(function(r){
+     old.push([r.querySelector("[name=rname]").value,r.querySelector("[name=rphone]").value])});
+    rc.innerHTML="";
+    for(var i=0;i<q;i++){
+     rc.innerHTML+='<div class="receiver"><b>Ticket '+(i+1)+' receiver</b>'
+      +'<label>Receiver name (gate name)</label><input name="rname" value="'+esc((old[i]||[])[0]||"")+'" placeholder="Who is this ticket for?">'
+      +'<label>Receiver WhatsApp (optional)</label><input name="rphone" value="'+esc((old[i]||[])[1]||"")+'" placeholder="Receiver WhatsApp" inputmode="tel"></div>';
+    }
+   }else rc.innerHTML="";
+  }
+  qtyEl.oninput=sync;donEl.onchange=sync;sync();
+  form.onsubmit=function(ev){ev.preventDefault();submitOrder(e,t,form)};
+ });
+}
+function submitOrder(e,t,form){
+ var fd=new FormData(form),q=Number(fd.get("qty"))||1;
+ var names=[],phones=[];
+ form.querySelectorAll(".receiver").forEach(function(r){
+  names.push(r.querySelector("[name=rname]").value.trim());
+  phones.push(r.querySelector("[name=rphone]").value.trim());});
+ var msg=document.getElementById("msg");msg.textContent="Sending order…";
+ rpc("rtl_ticket_create_order",{p_type:t.type_id,p_name:fd.get("name"),p_phone:fd.get("phone"),
+  p_qty:q,p_payment_ref:fd.get("payref")||null,p_holder_names:names,p_holder_phones:phones,
+  p_donate:!!form.querySelector("[name=donate]").checked})
+ .then(function(o){
+  msg.textContent="";
+  try{localStorage.setItem("majesty-event-order-"+e.slug,
+   JSON.stringify({token:o.buyer_token,ref:o.order_ref}))}catch(err){}
+  showAutoOrder(o,e);
+  document.getElementById("autoticket").scrollIntoView({behavior:"smooth"});
+ }).catch(function(err){msg.textContent="⚠️ "+err.message});
+}
+var pollTimer=null;
+function showAutoOrder(o,e){
+ var box=document.getElementById("autoticket");if(!box)return;
+ box.innerHTML=orderHtml(o,e);drawQrs(box);
+ clearInterval(pollTimer);
+ if(o.status==="pending_payment"&&o.buyer_token){
+  pollTimer=setInterval(function(){
+   rpc("rtl_ticket_by_token",{p_token:o.buyer_token}).then(function(n){
+    if(n.status!==o.status){clearInterval(pollTimer);showAutoOrder(n,e)}
+   }).catch(function(){});
+  },5000);
+ }
+}
+function restoreSavedOrder(e){
+ try{
+  var s=JSON.parse(localStorage.getItem("majesty-event-order-"+e.slug)||"null");
+  if(s&&s.token)rpc("rtl_ticket_by_token",{p_token:s.token})
+   .then(function(o){showAutoOrder(o,e)}).catch(function(){});
+ }catch(err){}
+}
+function showTokenTicket(tok){
+ var el=document.getElementById("view-events");
+ el.innerHTML='<div class="card"><p>Loading your ticket…</p></div>';
+ rpc("rtl_ticket_by_token",{p_token:tok}).then(function(o){
+  el.innerHTML='<div id="autoticket"></div>'
+   +(o.event_slug?'<p style="text-align:center"><a href="/events/?e='+encodeURIComponent(o.event_slug)
+     +'" style="color:#ffe9a8;font-weight:900">← Event page</a></p>':"");
+  showAutoOrder(o,null);
+ }).catch(function(err){
+  el.innerHTML='<div class="card"><h2>⚠️ '+esc(err.message)+'</h2>'
+  +'<a class="big" href="/events/">See all events</a></div>'});
+}
+function proofWa(o,e){
+ var no=waNumber((e&&e.organiser_whatsapp)||o.organiser_whatsapp||o.wave_number);
+ var text="Hello, I paid Wave for "+(o.event_name||o.match||"the event")+" — "
+  +(o.qty||1)+" × "+(o.type_name||"")+" ticket"+((o.qty||1)>1?"s":"")
+  +" = D"+Number(o.amount_gmd).toLocaleString()+". Name: "+(o.buyer_name||"")
+  +" · Order: "+o.order_ref+". I am sending my Wave screenshot now. Please confirm and send my ticket"
+  +((o.qty||1)>1?"s":"")+".";
+ return "https://wa.me/"+no+"?text="+encodeURIComponent(text);
+}
+function orderHtml(o,e){
+ var head='<div class="card">';
+ if(o.status==="pending_payment"){
+  return head+'<div class="wait"><div class="spin"></div>'
+  +'<h2>⏳ Waiting for organiser confirmation…</h2>'
+  +'<p><b>'+esc(o.event_name||o.match||"")+'</b><br>'+(o.qty||1)+' × '+esc(o.type_name||"")
+  +' = <b>D'+Number(o.amount_gmd).toLocaleString()+'</b><br>Order '+esc(o.order_ref)+'</p>'
+  +'<p>Pay Wave <b>'+esc(o.wave_number||"")+'</b>, then send your screenshot:</p>'
+  +'<a class="wa" target="_blank" rel="noopener" href="'+proofWa(o,e)+'">💬 Send proof on WhatsApp</a>'
+  +'<p><b>Keep this page open</b> — your QR ticket appears here automatically once confirmed.</p></div></div>';
+ }
+ if(o.status==="rejected"||o.status==="cancelled"){
+  return head+'<h2>⛔ Order '+esc(o.status)+'</h2><p>Order '+esc(o.order_ref)
+  +' was not confirmed. Please contact the organiser on WhatsApp.</p>'
+  +'<a class="wa" target="_blank" rel="noopener" href="'+proofWa(o,e)+'">💬 Contact organiser</a></div>';
+ }
+ var allVoid=o.status==="voided";
+ return head+'<h2 style="text-align:center">'+(allVoid?"⛔ INVALID — TICKET(S) VOIDED":"✅ Your ticket"+((o.qty||1)>1?"s":"")+" — "+esc(o.event_name||o.match||""))+'</h2>'
+ +'<p style="text-align:center">'+esc(fmtDate(o.kickoff))+(o.venue?"<br>📍 "+esc(o.venue):"")+'</p>'
+ +(o.tickets||[]).map(function(tk,i){return ticketHtml(o,tk,i)}).join("")
+ +'</div>';
+}
+function ticketHtml(o,tk,i){
+ var isVoid=tk.status==="void",used=tk.status==="used";
+ var no=tk.ticket_no||(i+1);
+ return '<div class="qrbox" id="ticket-'+no+'">'
+ +'<div class="ticket-head">🎟 '+esc(o.type_name||"")+(o.type_subtitle?" | "+esc(o.type_subtitle):"")+'</div>'
+ +'<div class="ticket-head">Ticket '+no+' of '+(o.qty||1)+'</div>'
+ +(tk.holder_name?'<div class="holder">'+esc(tk.holder_name)+'</div><p style="margin:0">Gate name — say this name at the gate</p>':"")
+ +(isVoid?'<div style="position:relative"><div style="height:250px;background:repeating-linear-gradient(45deg,#ddd 0 14px,#bbb 14px 28px);border-radius:12px"></div>'
+   +'<div class="stamp stamp-void">⛔ INVALID<br>VOID</div></div>'
+   +'<p><b>⛔ INVALID — this ticket was voided and cannot be used for entry.</b><br>Please contact the organiser.</p>'
+  :used?'<div class="stamp">✓ CHECKED</div><p><b>Already entered</b>'+(tk.used_gate?" at "+esc(tk.used_gate):"")+'</p>'
+  :'<div data-qr="'+esc(tk.payload)+'"></div><p>Show this QR at the gate. <b>Once only.</b></p>')
+ +'<div class="ticketcode">'+esc(tk.serial)+'</div><p>Ticket code (backup)</p>'
+ +(!used&&!isVoid&&tk.holder_phone
+   ?'<a class="wa" target="_blank" rel="noopener" href="'+receiverWa(o,tk)+'">💬 Send this ticket to '+esc(tk.holder_name||"receiver")+' on WhatsApp</a>':"")
+ +'</div>';
+}
+function receiverWa(o,tk){
+ var no=tk.ticket_no||1;
+ var text="Hello "+(tk.holder_name||"")+", "+(o.buyer_name||"Someone")+" bought you a ticket for "
+  +(o.event_name||o.match||"an event")+" 🎟\nTap this link to open your QR ticket (Ticket "+no+" of "+(o.qty||1)+"): "
+  +"https://majestyunitedfa.com/events/?t="+encodeURIComponent(o.buyer_token||"")+"#ticket-"+no
+  +"\nShow the QR at the gate and say your name: "+(tk.holder_name||"")
+  +". One ticket = one entry, do not share it.\nBackup ticket code: "+tk.serial;
+ return "https://wa.me/"+waNumber(tk.holder_phone)+"?text="+encodeURIComponent(text);
+}
+function drawQrs(root){if(!root)return;root.querySelectorAll("[data-qr]").forEach(function(el){
+ el.innerHTML="";
+ if(window.QRCode)new QRCode(el,{text:el.getAttribute("data-qr"),width:250,height:250,correctLevel:QRCode.CorrectLevel.M});
+ else el.textContent="QR could not load — show your ticket code at the gate.";})}
+
+/* ---------- admin ---------- */
+function loginHtml(el,after){
+ el.innerHTML='<div class="card"><h2>🛠 Staff sign in</h2>'
+ +'<p>Use your RTL staff email + password (Main Admin / organiser / gate staff).</p>'
+ +'<form id="loginform"><label>Email</label><input name="email" type="email" required autocomplete="username">'
+ +'<label>Password</label><input name="password" type="password" required autocomplete="current-password">'
+ +'<button class="big" type="submit">SIGN IN</button><p class="msg" id="loginmsg"></p></form></div>';
+ el.querySelector("#loginform").onsubmit=function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);
+  document.getElementById("loginmsg").textContent="Signing in…";
+  fetch(BASE+"auth/v1/token?grant_type=password",{method:"POST",
+   headers:{apikey:KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({email:fd.get("email"),password:fd.get("password")})})
+  .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(e){}
+   if(!r.ok||!d.access_token)throw new Error((d&&(d.msg||d.message||d.error_description))||"Sign in failed");
+   try{sessionStorage.setItem("majesty-events-token",d.access_token);
+       sessionStorage.setItem("majesty-events-email",fd.get("email"))}catch(err){}
+   after();})})
+  .catch(function(err){document.getElementById("loginmsg").textContent="⚠️ "+err.message});};
+}
+function signOut(){try{sessionStorage.removeItem("majesty-events-token");
+ sessionStorage.removeItem("majesty-events-email")}catch(e){}renderAdmin()}
+function renderAdmin(){
+ var el=document.getElementById("view-admin");
+ if(!token()){loginHtml(el,renderAdmin);return}
+ el.innerHTML='<div class="card"><p>Loading events admin…</p></div>';
+ rpc("rtl_event_admin_list",{},true).then(function(list){
+  state.adminEvents=list||[];
+  var email="";try{email=sessionStorage.getItem("majesty-events-email")||""}catch(e){}
+  el.innerHTML='<div class="card"><h2>🛠 Events Admin</h2><p>Signed in: <b>'+esc(email)+'</b> '
+  +'<button class="smallbtn grey" id="signout" type="button">Sign out</button></p>'
+  +'<button class="big green" id="newevent" type="button">➕ CREATE EVENT</button>'
+  +'<div id="eventform"></div><p class="msg" id="adminmsg"></p></div>'
+  +state.adminEvents.map(adminEventHtml).join("");
+  document.getElementById("signout").onclick=signOut;
+  document.getElementById("newevent").onclick=function(){eventForm(null)};
+  state.adminEvents.forEach(bindAdminEvent);
+ }).catch(function(err){
+  el.innerHTML='<div class="card"><h2>⚠️ '+esc(err.message)+'</h2>'
+  +'<p>If you are gate staff, use the 🚪 Gate scanner tab.</p>'
+  +'<button class="big grey" id="signout2" type="button">Sign out</button></div>';
+  document.getElementById("signout2").onclick=signOut;});
+}
+function adminMsg(t){var m=document.getElementById("adminmsg");if(m)m.textContent=t}
+function adminEventHtml(e){
+ var sold=0,gross=0,pend=0,scan=0;
+ (e.types||[]).forEach(function(t){sold+=t.sold||0;gross+=Number(t.gross_gmd)||0;
+  pend+=t.pending_orders||0;scan+=t.scanned||0});
+ return '<div class="card" id="admin-event-'+e.event_id+'">'+bannerHtml(e)
+ +'<p style="text-align:center"><span class="chip '+(e.is_published?"ok":"pend")+'">'
+ +(e.is_published?"✅ PUBLISHED":"📝 DRAFT — not on sale")+'</span>'
+ +(e.is_test?' <span class="chip bad">TEST</span>':"")+'</p>'
+ +'<p style="text-align:center;word-break:break-all"><b>Link:</b> majestyunitedfa.com/events/?e='+esc(e.slug)+'</p>'
+ +'<div class="dash"><div class="stat"><b>'+sold+'</b>Sold</div>'
+ +'<div class="stat"><b>D'+gross.toLocaleString()+'</b>Gross</div>'
+ +'<div class="stat"><b>'+pend+'</b>Pending orders</div>'
+ +'<div class="stat"><b>'+scan+'</b>Entered</div></div>'
+ +'<table><tr><th>Type</th><th>Price</th><th>Sold</th><th>Gross</th><th>Left*</th></tr>'
+ +(e.types||[]).map(function(t){
+   return '<tr><td><b>'+esc(t.name)+'</b>'+(t.sales_open?"":" (closed)")+'</td><td>D'+Number(t.price_gmd).toLocaleString()
+   +'</td><td>'+t.sold+'</td><td>D'+Number(t.gross_gmd).toLocaleString()+'</td><td>'+t.remaining+'</td></tr>'
+   +'<tr><td colspan="5"><button class="smallbtn gold" data-edittype="'+t.type_id+'" type="button">Edit type</button>'
+   +'<button class="smallbtn grey" data-salestype="'+t.type_id+'" type="button">'+(t.sales_open?"Close sales":"Open sales")+'</button>'
+   +'<button class="smallbtn red" data-deltype="'+t.type_id+'" type="button">Delete type</button></td></tr>';
+  }).join("")+'</table><p>*Left is internal only — buyers never see remaining.</p>'
+ +'<div class="typeform"></div>'
+ +'<button class="smallbtn gold" data-addtype type="button">➕ Add ticket type</button>'
+ +'<button class="smallbtn" data-editevent type="button">✏️ Edit event</button>'
+ +'<button class="smallbtn" data-publish type="button">'+(e.is_published?"Unpublish":"✅ Publish")+'</button>'
+ +'<button class="smallbtn grey" data-copylink type="button">📋 Copy link</button>'
+ +'<button class="smallbtn red" data-delevent type="button">Delete event</button>'
+ +'<div class="editform"></div>'
+ +'<h3>Orders</h3><input class="ordersearch" placeholder="🔎 Search name / phone / order ref">'
+ +'<div style="margin:8px 0"><button class="smallbtn gold" data-ofilter="all" type="button">All</button>'
+ +'<button class="smallbtn grey" data-ofilter="pending_payment" type="button">Pending</button>'
+ +'<button class="smallbtn grey" data-ofilter="approved" type="button">Confirmed</button>'
+ +'<button class="smallbtn grey" data-ofilter="voided" type="button">Voided</button></div>'
+ +'<div class="orders"><p>Loading orders…</p></div>'
+ +'<h3>🚪 Gate staff (scan only)</h3>'
+ +'<p>Gate staff access is limited to ticket scanning and buyer-name verification. Gate accounts cannot view sales revenue, issue tickets, or export sales records. Financial access remains restricted to authorised administrators.</p>'
+ +'<form class="gateform"><label>Gate staff full name</label><input name="fullname" required>'
+ +'<label>Gate staff email</label><input name="email" type="email" required>'
+ +'<label>Gate</label><select name="gate"><option>Gate 1</option><option>Gate 2</option><option>Gate 3</option></select>'
+ +'<button class="big green" type="submit">Assign gate staff + send invite</button></form>'
+ +'<div class="gatelist"></div>'
+ +'</div>';
+}
+function localInput(s){if(!s)return"";var d=new Date(s);
+ function p(n){return(n<10?"0":"")+n}
+ return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
+function eventForm(e,host){
+ host=host||document.getElementById("eventform");
+ e=e||{};
+ host.innerHTML='<form class="evform"><h3>'+(e.event_id?"Edit event":"Create event")+'</h3>'
+ +'<label>Event name *</label><input name="name" required value="'+esc(e.name||"")+'" placeholder="e.g. Basse Concert Night">'
+ +'<label>Link name (slug, optional)</label><input name="slug" value="'+esc(e.slug||"")+'" placeholder="auto from name">'
+ +'<div class="grid2"><div><label>Date + time</label><input name="starts" type="datetime-local" value="'+localInput(e.starts_at)+'"></div>'
+ +'<div><label>End time (optional)</label><input name="ends" type="datetime-local" value="'+localInput(e.ends_at)+'"></div></div>'
+ +'<label>Venue</label><input name="venue" value="'+esc(e.venue||"")+'" placeholder="Venue, town">'
+ +'<label>Description</label><textarea name="description">'+esc(e.description||"")+'</textarea>'
+ +'<div class="grid2"><div><label>Organiser name</label><input name="organiser" value="'+esc(e.organiser_name||"")+'"></div>'
+ +'<div><label>Organiser WhatsApp</label><input name="orgwa" value="'+esc(e.organiser_whatsapp||"")+'" inputmode="tel"></div></div>'
+ +'<label>Wave number (buyers pay here)</label><input name="wave" value="'+esc(e.wave_number||"")+'" inputmode="tel" placeholder="Wave number">'
+ +'<div class="grid2"><div><label>Banner colour</label><input name="color" type="color" value="'+esc(e.banner_color||"#7a1020")+'"></div>'
+ +'<div><label>Banner image URL (optional)</label><input name="image" value="'+esc(e.banner_image_url||"")+'" placeholder="https://…"></div></div>'
+ +'<label class="donate"><input type="checkbox" name="published" '+(e.is_published?"checked":"")+'> Publish — put on sale</label>'
+ +'<button class="big green" type="submit">SAVE EVENT</button></form>';
+ host.scrollIntoView({behavior:"smooth"});
+ host.querySelector("form").onsubmit=function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);
+  function dt(v){return v?new Date(v).toISOString():null}
+  rpc("rtl_event_upsert",{p_event:e.event_id||null,p_name:fd.get("name"),p_slug:fd.get("slug")||null,
+   p_starts_at:dt(fd.get("starts")),p_ends_at:dt(fd.get("ends")),p_venue:fd.get("venue"),
+   p_description:fd.get("description"),p_organiser:fd.get("organiser"),
+   p_organiser_whatsapp:fd.get("orgwa"),p_wave:fd.get("wave"),p_banner_color:fd.get("color"),
+   p_banner_image_url:fd.get("image"),p_published:!!ev.target.querySelector("[name=published]").checked,
+   p_is_test:false},true)
+  .then(function(){renderAdmin()})
+  .catch(function(err){adminMsg("⚠️ "+err.message);alert(err.message)})};
+}
+function typeForm(e,t,host){
+ host.innerHTML='<form class="tyform"><h3>'+(t?"Edit ticket type":"Add ticket type")+'</h3>'
+ +'<label>Type name *</label><input name="name" required value="'+esc(t?t.name:"")+'" placeholder="e.g. GENERAL or VIP">'
+ +'<label>Subtitle</label><input name="subtitle" value="'+esc(t?t.subtitle||"":"")+'" placeholder="e.g. PREMIUM SEATING">'
+ +'<label>Description</label><textarea name="description">'+esc(t?t.description||"":"")+'</textarea>'
+ +'<div class="grid2"><div><label>Price D *</label><input name="price" type="number" min="0" required value="'+(t?t.price_gmd:"")+'"></div>'
+ +'<div><label>Quantity *</label><input name="qty" type="number" min="1" required value="'+(t?t.quantity_total:"")+'"></div></div>'
+ +'<label>Wave number (blank = event Wave)</label><input name="wave" value="'+esc(t?t.wave_number||"":"")+'" inputmode="tel">'
+ +'<label class="donate"><input type="checkbox" name="open" '+(!t||t.sales_open?"checked":"")+'> Sales open</label>'
+ +'<button class="big green" type="submit">SAVE TICKET TYPE</button></form>';
+ host.scrollIntoView({behavior:"smooth"});
+ host.querySelector("form").onsubmit=function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);
+  rpc("rtl_event_type_upsert",{p_type:t?t.type_id:null,p_event:e.event_id,p_name:fd.get("name"),
+   p_subtitle:fd.get("subtitle"),p_description:fd.get("description"),
+   p_price:Number(fd.get("price")),p_qty:Number(fd.get("qty")),p_wave:fd.get("wave")||null,
+   p_sales_open:!!ev.target.querySelector("[name=open]").checked},true)
+  .then(function(){renderAdmin()}).catch(function(err){alert(err.message)})};
+}
+function bindAdminEvent(e){
+ var root=document.getElementById("admin-event-"+e.event_id);if(!root)return;
+ root.querySelector("[data-editevent]").onclick=function(){eventForm(e,root.querySelector(".editform"))};
+ root.querySelector("[data-addtype]").onclick=function(){typeForm(e,null,root.querySelector(".typeform"))};
+ root.querySelector("[data-publish]").onclick=function(){
+  rpc("rtl_event_upsert",{p_event:e.event_id,p_name:e.name,p_slug:e.slug,p_starts_at:e.starts_at,
+   p_ends_at:e.ends_at,p_venue:e.venue,p_description:e.description,p_organiser:e.organiser_name,
+   p_organiser_whatsapp:e.organiser_whatsapp,p_wave:e.wave_number,p_banner_color:e.banner_color,
+   p_banner_image_url:e.banner_image_url,p_published:!e.is_published,p_is_test:e.is_test},true)
+  .then(renderAdmin).catch(function(err){alert(err.message)})};
+ root.querySelector("[data-copylink]").onclick=function(){
+  var link="https://majestyunitedfa.com/events/?e="+e.slug;
+  if(navigator.clipboard)navigator.clipboard.writeText(link);
+  adminMsg("✅ Link copied: "+link)};
+ root.querySelector("[data-delevent]").onclick=function(){
+  if(!confirm("Delete event '"+e.name+"'? This cannot be undone."))return;
+  rpc("rtl_event_delete",{p_event:e.event_id},true).then(renderAdmin)
+  .catch(function(err){alert(err.message)})};
+ root.querySelectorAll("[data-edittype]").forEach(function(b){b.onclick=function(){
+  var t=(e.types||[]).filter(function(x){return x.type_id===b.getAttribute("data-edittype")})[0];
+  typeForm(e,t,root.querySelector(".typeform"))}});
+ root.querySelectorAll("[data-salestype]").forEach(function(b){b.onclick=function(){
+  var t=(e.types||[]).filter(function(x){return x.type_id===b.getAttribute("data-salestype")})[0];
+  rpc("rtl_event_type_upsert",{p_type:t.type_id,p_event:e.event_id,p_name:t.name,p_subtitle:t.subtitle,
+   p_description:t.description,p_price:t.price_gmd,p_qty:t.quantity_total,p_wave:t.wave_number,
+   p_sales_open:!t.sales_open},true).then(renderAdmin).catch(function(err){alert(err.message)})}});
+ root.querySelectorAll("[data-deltype]").forEach(function(b){b.onclick=function(){
+  if(!confirm("Delete this ticket type?"))return;
+  rpc("rtl_event_type_delete",{p_type:b.getAttribute("data-deltype")},true)
+  .then(renderAdmin).catch(function(err){alert(err.message)})}});
+ loadOrders(e,root);loadGateList(e,root);
+ root.querySelector(".ordersearch").oninput=function(ev){
+  state.orderSearch=ev.target.value.toLowerCase();state.orderShow=20;renderOrders(e,root)};
+ root.querySelectorAll("[data-ofilter]").forEach(function(b){b.onclick=function(){
+  state.orderFilter=b.getAttribute("data-ofilter");state.orderShow=20;renderOrders(e,root)}});
+ root.querySelector(".gateform").onsubmit=function(ev){ev.preventDefault();
+  var fd=new FormData(ev.target);
+  assignEventGate(e,fd.get("fullname"),fd.get("email"),fd.get("gate"),root)};
+}
+function loadOrders(e,root){
+ rpc("rtl_event_admin_orders",{p_event:e.event_id},true).then(function(rows){
+  state.orders[e.event_id]=rows||[];renderOrders(e,root);
+ }).catch(function(err){
+  root.querySelector(".orders").innerHTML='<p>⚠️ '+esc(err.message)+'</p>'});
+}
+function orderStatusChip(s){
+ return '<span class="chip '+(s==="approved"?"ok":s==="pending_payment"?"pend":"bad")+'">'
+ +esc(s.replace("_payment","").toUpperCase())+'</span>'}
+function renderOrders(e,root){
+ var rows=(state.orders[e.event_id]||[]).filter(function(o){
+  if(state.orderFilter!=="all"&&o.status!==state.orderFilter)return false;
+  if(!state.orderSearch)return true;
+  return (o.buyer_name+" "+o.buyer_phone+" "+o.order_ref+" "+(o.payment_ref||"")+" "
+   +(o.holder_names||[]).join(" ")).toLowerCase().indexOf(state.orderSearch)>=0;});
+ var box=root.querySelector(".orders");
+ if(!rows.length){box.innerHTML="<p>No orders yet.</p>";return}
+ box.innerHTML='<p>Showing '+Math.min(state.orderShow,rows.length)+' of '+rows.length+' orders</p>'
+ +rows.slice(0,state.orderShow).map(function(o){return orderRowHtml(e,o)}).join("")
+ +(rows.length>state.orderShow?'<button class="big grey" data-loadmore type="button">Load more</button>':"");
+ box.querySelectorAll(".row").forEach(function(row){
+  row.querySelector(".hd").onclick=function(){row.classList.toggle("open")};});
+ var lm=box.querySelector("[data-loadmore]");
+ if(lm)lm.onclick=function(){state.orderShow+=20;renderOrders(e,root)};
+ bindOrderActions(e,root);
+}
+function buyerWa(o,e){
+ var text="Hello "+o.buyer_name+", your ticket for "+e.name+" is confirmed ✅\n"
+  +"Tap this link to open your QR ticket"+(o.qty>1?"s":"")+": "
+  +"https://majestyunitedfa.com/events/?t="+encodeURIComponent(o.buyer_token)
+  +"\nShow the QR at the gate and say your name. One ticket = one entry, do not share it.";
+ return "https://wa.me/"+waNumber(o.buyer_phone)+"?text="+encodeURIComponent(text);
+}
+function orderRowHtml(e,o){
+ var actions="";
+ if(o.status==="pending_payment"){
+  actions='<p>Wave ref: <b>'+esc(o.payment_ref||"—")+'</b> · Check money really arrived first (screenshot alone is not proof).</p>'
+  +'<button class="smallbtn" data-approve="'+o.order_id+'" type="button">✅ Money received — issue QR</button>'
+  +'<button class="smallbtn red" data-reject="'+o.order_id+'" type="button">❌ Reject</button>';
+ }else if(o.status==="approved"||o.status==="voided"){
+  actions='<a class="wa" target="_blank" rel="noopener" href="'+buyerWa(o,e)+'">💬 Send ticket to buyer on WhatsApp</a>'
+  +(o.tickets||[]).map(function(tk){
+    return '<p>Ticket '+(tk.ticket_no||1)+' · '+esc(tk.serial)+' · '+esc(tk.holder_name||"")
+    +' · <b>'+esc(tk.status.toUpperCase())+'</b>'
+    +(tk.status!=="void"?' <button class="smallbtn red" data-voidticket="'+o.order_id+'|'+esc(tk.serial)+'" type="button">⛔ Void this ticket</button>':"")
+    +(tk.void_reason?'<br>Void: '+esc(tk.void_reason)+(tk.voided_by_email?" by "+esc(tk.voided_by_email):""):"")
+    +'</p>'}).join("")
+  +(o.status==="approved"?'<button class="smallbtn red" data-voidorder="'+o.order_id+'" type="button">⛔ Void whole order ('+o.qty+' ticket'+(o.qty>1?"s":"")+')</button>':"");
+ }
+ return '<div class="row"><div class="hd"><div><b>'+esc(o.buyer_name)+'</b><br>'
+ +esc(o.buyer_phone)+' · '+esc(o.order_ref)+'<br>🎟 '+esc(o.type_name)+' × '+o.qty
+ +' · D'+Number(o.amount_gmd).toLocaleString()+'</div>'+orderStatusChip(o.status)+'</div>'
+ +'<div class="expand">'+(o.is_donate?'<p>🎁 Buy for someone: '+esc((o.holder_names||[]).filter(Boolean).join(", ")||"guests")+'</p>':"")
+ +actions+'</div></div>';
+}
+function bindOrderActions(e,root){
+ root.querySelectorAll("[data-approve]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();
+  if(!confirm("Confirm money received and issue QR ticket(s)?"))return;
+  rpc("rtl_ticket_review_order",{p_order:b.getAttribute("data-approve"),p_approve:true},true)
+  .then(function(){renderAdmin()}).catch(function(err){alert(err.message)})}});
+ root.querySelectorAll("[data-reject]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();
+  if(!confirm("Reject this order?"))return;
+  rpc("rtl_ticket_review_order",{p_order:b.getAttribute("data-reject"),p_approve:false},true)
+  .then(function(){renderAdmin()}).catch(function(err){alert(err.message)})}});
+ root.querySelectorAll("[data-voidticket]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();
+  var parts=b.getAttribute("data-voidticket").split("|");
+  if(!confirm("Void this ticket? It will show INVALID at the gate."))return;
+  var reason=prompt("Reason (optional)","")||null;
+  rpc("rtl_ticket_void",{p_order:parts[0],p_serial:parts[1],p_reason:reason},true)
+  .then(function(){renderAdmin()}).catch(function(err){alert(err.message)})}});
+ root.querySelectorAll("[data-voidorder]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();
+  if(!confirm("Void the WHOLE order? All its tickets will show INVALID."))return;
+  var reason=prompt("Reason (optional)","")||null;
+  rpc("rtl_ticket_void",{p_order:b.getAttribute("data-voidorder"),p_serial:null,p_reason:reason},true)
+  .then(function(){renderAdmin()}).catch(function(err){alert(err.message)})}});
+}
+function assignEventGate(e,fullname,email,gate,root){
+ adminMsg("Assigning gate staff…");
+ fetch(BASE+"functions/v1/create-rtl-staff",{method:"POST",
+  headers:{apikey:KEY,Authorization:"Bearer "+token(),"Content-Type":"application/json"},
+  body:JSON.stringify({full_name:String(fullname||"").trim(),email:String(email||"").trim(),
+   role:"gate_scanner",event_id:e.event_id,gate_label:gate,
+   redirect_to:"https://majestyunitedfa.com/events/"})})
+ .then(function(r){return r.text().then(function(t){var d=null;try{d=JSON.parse(t)}catch(err){}
+   if(!r.ok||!d||d.success!==true)throw new Error((d&&d.error)||("Invite failed ("+r.status+")"));
+   return d})})
+ .then(function(d){
+  /* Edge invite may only know competitions; ensure the event assignment row. */
+  return rpc("rtl_event_gate_assign",{p_email:email,p_event:e.event_id,p_gate:gate,p_full_name:fullname},true)
+  .then(function(){adminMsg(d.invitation_sent
+    ?"✅ Invite sent to "+email+". They create a password, then sign in — scanner only."
+    :"✅ Gate access added for "+email+" ("+gate+"). Scanner only, no money.");
+   loadGateList(e,root);});
+ })
+ .catch(function(edgeErr){
+  rpc("rtl_event_gate_assign",{p_email:email,p_event:e.event_id,p_gate:gate,p_full_name:fullname},true)
+  .then(function(r){adminMsg(r.status==="active"
+    ?"✅ Gate access active for "+email+" ("+gate+"). Scanner only, no money."
+    :"⏳ Gate access saved for "+email+" but invite email failed ("+edgeErr.message+"). They must sign up with this email, then sign in here.");
+   loadGateList(e,root);})
+  .catch(function(err){adminMsg("⚠️ "+err.message)});
+ });
+}
+function loadGateList(e,root){
+ var box=root.querySelector(".gatelist");
+ rpc("rtl_event_gate_list",{p_event:e.event_id},true).then(function(rows){
+  box.innerHTML=(rows||[]).length?rows.map(function(g){
+   return '<p><b>'+esc(g.gate_label)+'</b> · '+esc(g.full_name||"")+' · '+esc(g.email)
+   +' · <b>'+esc(g.status.replace("_"," ").toUpperCase())+'</b>'
+   +(g.is_active?' <button class="smallbtn red" data-gaterevoke="'+g.id+'" type="button">Revoke</button>':"")+'</p>';
+  }).join(""):'<p>No gate staff assigned yet.</p>';
+  box.querySelectorAll("[data-gaterevoke]").forEach(function(b){b.onclick=function(){
+   if(!confirm("Revoke this gate account? They will not be able to scan."))return;
+   rpc("rtl_ticket_gate_revoke",{p_id:b.getAttribute("data-gaterevoke")},true)
+   .then(function(){loadGateList(e,root)}).catch(function(err){alert(err.message)})}});
+ }).catch(function(err){box.innerHTML='<p>⚠️ '+esc(err.message)+'</p>'});
+}
+
+/* ---------- gate scanner ---------- */
+function renderGate(){
+ var el=document.getElementById("view-gate");
+ if(!token()){loginHtml(el,renderGate);return}
+ el.innerHTML='<div class="card"><p>Loading scanner…</p></div>';
+ rpc("rtl_ticket_my_gate_access",{},true).then(function(rows){
+  state.gateAccess=rows||[];
+  var names=state.gateAccess.map(function(g){return g.scope_name}).filter(Boolean);
+  el.innerHTML='<div class="card"><h2>🚪 Gate Scanner</h2>'
+  +'<p>'+(names.length?esc(names.join(" · ")):"Admin scanner")+' · Scan only — no money on this account.</p>'
+  +(navigator.onLine?"":'<p><b>📴 OFFLINE — scanner cannot check tickets. Do not allow entry until internet is back.</b></p>')
+  +'<p><b>Ask the buyer their name. Name must match the screen.</b></p>'
+  +'<form id="scanform"><label>Your gate</label><select name="gate">'
+  +["Gate 1","Gate 2","Gate 3"].map(function(x){
+     var sel=state.gateAccess[0]&&state.gateAccess[0].gate_label===x?" selected":"";
+     return '<option'+sel+'>'+x+'</option>'}).join("")
+  +'</select><label>Ticket QR code</label><input name="payload" placeholder="Scan QR or paste ticket code" autocomplete="off">'
+  +'<button class="big green" type="submit">CHECK TICKET</button></form>'
+  +'<button class="big grey" id="camera" type="button">📷 Open camera scanner</button>'
+  +'<video id="scanvideo" playsinline style="width:100%;border-radius:12px;display:none"></video>'
+  +'<div class="scanres" id="scanres" aria-live="assertive"></div>'
+  +'<button class="smallbtn grey" id="gate-signout" type="button">Sign out</button></div>';
+  document.getElementById("gate-signout").onclick=function(){signOut();show("gate");renderGate()};
+  document.getElementById("scanform").onsubmit=function(ev){ev.preventDefault();
+   var fd=new FormData(ev.target);doScan(fd.get("payload"),fd.get("gate"))};
+  document.getElementById("camera").onclick=startCamera;
+ }).catch(function(err){
+  el.innerHTML='<div class="card"><h2>⚠️ '+esc(err.message)+'</h2></div>'});
+}
+function doScan(payload,gate){
+ var box=document.getElementById("scanres");if(!box)return;
+ box.style.display="block";box.className="scanres";box.textContent="Checking…";
+ rpc("rtl_ticket_scan",{p_payload:String(payload||"").trim(),p_gate:gate||"Main gate"},true)
+ .then(function(r){
+  var ok=r.result==="accepted";
+  box.className="scanres "+(ok?"ok":"bad");
+  box.innerHTML='<div>'+esc(r.message)+'</div>'
+  +(r.buyer_name?'<div class="nm">'+esc(r.buyer_name)+'</div>':"")
+  +(ok&&r.buyer_name?'<div>🗣 Ask: what is your name?<br>Name must match</div>':"")
+  +(r.type_name?'<div>🎟 '+esc(r.type_name)+(r.type_subtitle?" | "+esc(r.type_subtitle):"")+'</div>':"")
+  +(ok&&r.direction?'<div>'+esc(r.direction)+'</div>':"")
+  +(r.ticket_no?'<div>Ticket '+r.ticket_no+' of '+(r.qty||1)
+    +(r.is_donate&&r.purchased_by?" · 🎁 bought by "+esc(r.purchased_by):"")+'</div>':"")
+  +(r.match?'<div>'+esc(r.match)+'</div>':"")
+  +(r.buyer_phone_last4?'<div>📱 Phone ending •••'+esc(r.buyer_phone_last4)+'</div>':"")
+  +(!ok&&r.used_at?'<div>Used: '+esc(fmtDate(r.used_at))+' · Gate: '+esc(r.gate||"")+'</div>':"")
+  +(r.serial?'<div>'+esc(r.serial)+'</div>':"");
+  if(navigator.vibrate)navigator.vibrate(ok?[120]:[80,60,80]);
+ }).catch(function(err){box.className="scanres bad";box.textContent="⚠️ "+err.message});
+}
+var scanStream=null,scanTimer=null;
+function startCamera(){
+ var video=document.getElementById("scanvideo"),box=document.getElementById("scanres");
+ if(!("BarcodeDetector" in window)||!navigator.mediaDevices){
+  box.style.display="block";box.className="scanres bad";
+  box.textContent="Camera scanner not supported on this phone/browser. Paste or type the ticket code instead.";return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
+  scanStream=s;video.srcObject=s;video.style.display="block";video.play();
+  var det=new BarcodeDetector({formats:["qr_code"]});
+  scanTimer=setInterval(function(){det.detect(video).then(function(codes){
+   if(codes&&codes.length){
+    clearInterval(scanTimer);
+    if(scanStream)scanStream.getTracks().forEach(function(t){t.stop()});
+    video.style.display="none";
+    var gate=(document.querySelector('#scanform [name=gate]')||{}).value;
+    doScan(codes[0].rawValue,gate);}
+  }).catch(function(){})},400);
+ }).catch(function(err){box.style.display="block";box.className="scanres bad";
+  box.textContent="⚠️ Camera blocked: "+err.message+". Paste the code instead."});
+}
+loadEvents();
+</script></body></html>
