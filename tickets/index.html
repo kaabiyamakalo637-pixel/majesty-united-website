@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buy Ticket D50 — URRFA Super Cup Final | Bena Basse vs Batapa 11</title>
+<meta name="description" content="Buy your D50 ticket for the URRFA Super Cup Final, Bena Basse vs Batapa 11, Saturday 2 January 2027, Basse Mini Stadium. Pay by Wave 833179503. No account needed.">
+<meta property="og:title" content="🎟 BUY D50 TICKET — Super Cup Final">
+<meta property="og:description" content="Bena Basse vs Batapa 11 · Sat 2 Jan 2027 · Basse Mini Stadium · Wave 833179503">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b3d24;color:#fff}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 60px}
+.crest{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:18px;padding:6px}
+.top{text-align:center;padding:10px 0 4px}.top h1{margin:8px 0 2px;font-size:30px;line-height:1.05}
+.top p{margin:4px 0;color:#ffe9a8;font-weight:700}
+.card{background:#fff;color:#111;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.match{text-align:center}.match .vs{font-size:26px;font-weight:900;line-height:1.15}
+.price{font-size:44px;font-weight:900;color:#0a6b2d;margin:6px 0}
+.big{display:block;width:100%;padding:20px;border:0;border-radius:16px;background:#e8b400;color:#111;font-size:24px;font-weight:900;text-align:center;text-decoration:none;cursor:pointer}
+.big:active{transform:scale(.99)}
+.step{display:flex;gap:12px;margin:14px 0;align-items:flex-start}
+.num{flex:0 0 40px;height:40px;border-radius:50%;background:#0a6b2d;color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.step b{font-size:18px}.step p{margin:2px 0;color:#333}
+.wave{font-size:30px;font-weight:900;letter-spacing:1px;background:#e6f4ea;border:2px dashed #0a6b2d;border-radius:14px;padding:12px;text-align:center;margin:8px 0}
+.copy{width:100%;padding:14px;border-radius:12px;border:2px solid #0a6b2d;background:#fff;font-size:17px;font-weight:800;cursor:pointer}
+label{display:block;font-weight:800;margin:14px 0 6px}
+input,select{width:100%;min-height:56px;font-size:18px;padding:12px;border:2px solid #bbb;border-radius:12px}
+.msg{font-size:18px;font-weight:800;margin:12px 0;min-height:24px}
+.ref{font-size:26px;font-weight:900;background:#fff7d6;border:2px solid #e8b400;border-radius:14px;padding:14px;text-align:center;word-break:break-all}
+.wa{display:block;text-align:center;background:#25d366;color:#063b1e;font-size:20px;font-weight:900;padding:18px;border-radius:16px;text-decoration:none;margin:12px 0}
+.qrbox{position:relative;background:#fff;border:2px solid #ddd;border-radius:16px;padding:16px;text-align:center;margin:12px 0}
+.qrbox img,.qrbox canvas{margin:0 auto}
+.stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);font-size:44px;font-weight:900;color:#b00020;border:6px solid #b00020;border-radius:16px;background:rgba(255,255,255,.82)}
+.small{color:#d9e8dd;text-align:center;font-size:15px}
+h2{margin:4px 0 8px;font-size:24px}
+</style></head><body><div class="wrap">
+<div class="top">
+<img class="crest" src="/rtl/assets/urrfa-crest.webp" alt="URRFA crest">
+<h1>🎟 SUPER CUP FINAL</h1>
+<p>URRFA · Digital Ticket · No account needed</p>
+</div>
+
+<div class="card match">
+<div class="vs">Bena Basse FC<br>vs<br>Batapa 11 FC</div>
+<p><b>Saturday 2 January 2027</b><br>Basse Mini Stadium · Kick-off TBC</p>
+<div class="price">D50</div>
+<a class="big" href="#buy">BUY D50 TICKET 👇</a>
+<p>One ticket = one person = one entry. QR works once only.</p>
+</div>
+
+<div class="card">
+<h2>How to buy — 3 easy steps</h2>
+<div class="step"><div class="num">1</div><div><b>Write your name + WhatsApp number</b><p>Fill the form below. Keep your order reference (ORD-…).</p></div></div>
+<div class="step"><div class="num">2</div><div><b>Pay D50 by Wave</b><div class="wave">833179503</div>
+<button class="copy" id="copywave" type="button">📋 Copy Wave number</button>
+<p>Write the Wave transaction ID in the form.</p></div></div>
+<div class="step"><div class="num">3</div><div><b>Send proof on WhatsApp</b><p>Send Wave screenshot + your order reference to URRFA. Staff confirm money arrived, then your QR ticket appears under <b>My Tickets</b> below.</p></div></div>
+</div>
+
+<div class="card" id="buy">
+<h2>🎟 Buy your ticket</h2>
+<div id="buyarea"><p>Loading tickets…</p></div>
+<p class="msg" id="msg" aria-live="polite"></p>
+<div id="result"></div>
+</div>
+
+<div class="card" id="mytickets">
+<h2>📱 My Tickets</h2>
+<p>Already ordered? Put your order reference + phone number. Your QR appears here after URRFA confirms your Wave payment.</p>
+<form id="lookup">
+<label>Order reference</label><input name="ref" required placeholder="ORD-…" autocomplete="off">
+<label>Phone / WhatsApp number</label><input name="phone" required placeholder="Your phone number" autocomplete="tel" inputmode="tel">
+<p></p><button class="big" type="submit">SHOW MY TICKET</button>
+</form>
+<div id="mine"></div>
+</div>
+
+<p class="small">Do NOT share your QR with anyone — first scan enters, second scan shows DUPLICATE.<br>
+RTL × URRFA · Your Game. Your Stage. Your Future.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+"use strict";
+var BASE="https://vjzoxzcezkowxtbbcncx.supabase.co/rest/v1/";
+var KEY="sb_publishable_jXbqW8KrK1Po2WuxJ0_18Q_RUr4xnVI";
+var types=[];
+function esc(x){return String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rpc(name,args){return fetch(BASE+"rpc/"+name,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})}).then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.hint))||("Request failed ("+r.status+")"));return d})})}
+function msg(t){document.getElementById("msg").textContent=t}
+document.getElementById("copywave").onclick=function(){var b=this;
+ function done(){b.textContent="✅ Copied: 833179503"}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText("833179503").then(done).catch(done);else done();};
+function qrHtml(tk){
+ var used=tk.status==="used"||tk.used_at;
+ return '<div class="qrbox"><h3>🎟 '+esc(tk.serial)+'</h3>'
+ +(used?'<div class="stamp">✓ CHECKED</div><p><b>Already entered</b>'+(tk.used_gate?" at "+esc(tk.used_gate):"")+'</p>'
+       :'<div data-qr="'+esc(tk.payload)+'"></div><p>Show this QR at the gate. <b>Once only.</b></p>')
+ +'</div>';}
+function drawQrs(root){root.querySelectorAll("[data-qr]").forEach(function(el){el.innerHTML="";
+ if(window.QRCode)new QRCode(el,{text:el.getAttribute("data-qr"),width:230,height:230,correctLevel:QRCode.CorrectLevel.M});
+ else el.textContent="QR could not load — show your order reference at the gate.";});}
+function waLink(ref,phone){var text="Hello URRFA, I paid D50 Wave for Super Cup Final ticket. My order reference: "+ref+" · Phone: "+phone+". I am sending my Wave screenshot now.";
+ return "https://wa.me/220833179503?text="+encodeURIComponent(text);}
+function renderBuy(){
+ var el=document.getElementById("buyarea");
+ var open=types.filter(function(t){return t.remaining>0});
+ if(!open.length){el.innerHTML="<p><b>Tickets are not on sale right now.</b> Please check again or ask URRFA.</p>";return;}
+ el.innerHTML=open.map(function(t,i){
+  return '<form data-buy="'+i+'"><p><b>'+esc(t.match)+'</b><br>'+esc(t.name)+' · <b>D'+Number(t.price_gmd).toLocaleString()+'</b></p>'
+  +'<label>1) Your full name</label><input name="name" required placeholder="Full name" autocomplete="name">'
+  +'<label>Your WhatsApp / phone number</label><input name="phone" required placeholder="Phone number" autocomplete="tel" inputmode="tel">'
+  +'<label>How many tickets?</label><select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>'
+  +(t.price_gmd>0?'<label>2) Wave transaction ID</label><input name="payref" placeholder="After paying Wave 833179503">':"")
+  +'<p></p><button class="big" type="submit">ORDER TICKET — D'+Number(t.price_gmd).toLocaleString()+'</button></form>';
+ }).join("<hr>");
+ el.querySelectorAll("[data-buy]").forEach(function(form){
+  form.addEventListener("submit",function(ev){ev.preventDefault();
+   var t=open[Number(form.getAttribute("data-buy"))],fd=new FormData(form);
+   msg("Sending order…");
+   rpc("rtl_ticket_create_order",{p_type:t.type_id,p_name:fd.get("name"),p_phone:fd.get("phone"),p_qty:Number(fd.get("qty")),p_payment_ref:fd.get("payref")||null})
+   .then(function(o){
+    try{localStorage.setItem("rtl-ticket-order",JSON.stringify({ref:o.order_ref,phone:fd.get("phone")}))}catch(e){}
+    fillLookup(o.order_ref,fd.get("phone"));
+    var r=document.getElementById("result");
+    if(o.status==="approved"&&o.tickets&&o.tickets.length){
+      r.innerHTML='<p><b>✅ Ticket issued!</b></p><div class="ref">'+esc(o.order_ref)+'</div>'+o.tickets.map(qrHtml).join("");
+      drawQrs(r);msg("✅ Done. Keep your QR safe — do not share it.");
+    }else{
+      r.innerHTML='<p><b>✅ Order received!</b> Your order reference:</p><div class="ref">'+esc(o.order_ref)+'</div>'
+      +'<p><b>3) Now send proof:</b> Wave screenshot + this reference to URRFA on WhatsApp.</p>'
+      +'<a class="wa" target="_blank" rel="noopener" href="'+waLink(o.order_ref,fd.get("phone"))+'">💬 SEND PROOF ON WHATSAPP</a>'
+      +'<p>After URRFA confirms your D'+Number(o.amount_gmd).toLocaleString()+' arrived, tap <b>SHOW MY TICKET</b> below — your QR will appear.</p>';
+      msg("✅ Order "+o.order_ref+" received.");
+    }
+    r.scrollIntoView({behavior:"smooth"});
+   }).catch(function(e){msg("⚠️ "+e.message)});});});
+}
+function fillLookup(ref,phone){var f=document.getElementById("lookup");f.ref.value=ref||"";f.phone.value=phone||"";}
+try{var last=JSON.parse(localStorage.getItem("rtl-ticket-order")||"{}");fillLookup(last.ref,last.phone);}catch(e){}
+document.getElementById("lookup").addEventListener("submit",function(ev){ev.preventDefault();
+ var fd=new FormData(ev.target),mine=document.getElementById("mine");
+ mine.innerHTML="<p>Checking…</p>";
+ rpc("rtl_ticket_my_order",{p_ref:String(fd.get("ref")).trim(),p_phone:fd.get("phone")}).then(function(o){
+  try{localStorage.setItem("rtl-ticket-order",JSON.stringify({ref:o.order_ref,phone:fd.get("phone")}))}catch(e){}
+  mine.innerHTML='<p><b>Order '+esc(o.order_ref)+'</b> · '+esc(o.type_name)+'</p>'
+   +(o.tickets&&o.tickets.length?o.tickets.map(qrHtml).join("")
+     :o.status==="pending_payment"?'<p>⏳ <b>Waiting for URRFA to confirm your Wave payment.</b><br>Did you send your screenshot + order reference on WhatsApp?</p><a class="wa" target="_blank" rel="noopener" href="'+waLink(o.order_ref,fd.get("phone"))+'">💬 SEND PROOF ON WHATSAPP</a>'
+     :'<p>Status: '+esc(o.status)+'</p>');
+  drawQrs(mine);
+ }).catch(function(e){mine.innerHTML="<p>⚠️ "+esc(e.message)+"<br>Check your order reference and phone number are correct.</p>"});});
+rpc("rtl_ticket_public_types").then(function(d){types=d||[];renderBuy()})
+ .catch(function(e){document.getElementById("buyarea").innerHTML="<p>⚠️ "+esc(e.message)+"<br>Check your internet and refresh this page.</p>"});
+</script></body></html>
