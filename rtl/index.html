@@ -7569,7 +7569,7 @@ function renderPublic(){
    return '<div class="tk-card"><p>'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
    +'<p>'+esc(gambia(t.kickoff))+' · '+esc(t.venue||"Venue TBC")+'</p>'
    +'<p><b>'+esc(t.name)+'</b>'+(t.is_test?' (test — no money)':"")+'</p>'
-   +'<p class="tk-price">'+money(t.price_gmd)+'</p><p>'+t.remaining+' ticket(s) left</p>'
+   +'<p class="tk-price">'+money(t.price_gmd)+'</p>'
    +(t.remaining>0?'<form class="tk-form" data-buy="'+i+'">'
      +'<input name="name" required placeholder="Your full name" autocomplete="name">'
      +'<input name="phone" required placeholder="WhatsApp / phone number" autocomplete="tel">'
