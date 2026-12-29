@@ -2101,7 +2101,7 @@ panel('finance','<div class="admcard"><h3>📒 Majesty United Finance Centre (Pr
  +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">Report period</label><select id="finReportPeriod" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px"><option value="week">Weekly</option><option value="month" selected>Monthly</option><option value="year">Yearly</option></select>'
  +'<label style="display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:12px 0 5px">Date inside the period</label><input id="finReportDate" type="date" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px">'
  +'<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn gold" type="button" onclick="nlFinanceReportCsv()">⬇ Download Report CSV</button>'
- +'<button class="btn" type="button" onclick="nlFinanceReportPrint()">🖨 Print / Save PDF Statement</button></p></div>'
+ +'<button class="btn" type="button" onclick="nlFinanceReportPdf()">⬇ Download PDF Statement</button></p></div>'
  +'<div class="admcard"><h3>📱 Majesty Pay — Payment Requests</h3>'
  +'<p style="color:#555;line-height:1.5;margin-top:6px">Create a payment request, send it to the parent by WhatsApp, they pay by Wave / QMoney / Yonna, then tap <b>Mark Paid</b> when the money arrives. The income is recorded automatically and a digital receipt can be sent back by WhatsApp. Manual confirmation only — no money moves through this website.</p>'
  +'<form class="admin" style="box-shadow:none;padding:0;margin-top:10px" onsubmit="return nlCreatePayRequest(event)">'
@@ -2845,23 +2845,123 @@ window.nlFinanceReportCsv=function(){if(needLogin())return;
   .map(finCsvCell).join(','));});
  finDownload('majesty-finance-'+d.range.period+'-'+d.range.from+'.csv',lines.join('\n'));
  setMsg('adminMsg',d.range.label+' downloaded 📊');};
-window.nlFinanceReportPrint=function(){if(needLogin())return;
- var d=finReportData();
- var rows=d.curs.map(function(c){return '<tr><td>'+esc(c)+'</td><td>'+esc(finMoney(d.opening[c]||0,c))+'</td><td>'+esc(finMoney(d.inc[c]||0,c))+'</td><td>'+esc(finMoney(d.exp[c]||0,c))+'</td><td><b>'+esc(finMoney(d.closing[c]||0,c))+'</b></td><td>'+esc(finMoney((d.outIn[c]||0)+(d.payPending[c]||0),c))+'</td><td>'+esc(finMoney(d.outOut[c]||0,c))+'</td></tr>';}).join('');
- var cats=Object.keys(d.cats).sort().map(function(k){var p=k.split('|');
-  return '<tr><td>'+(p[0]==='income'?'⬆ Income':'⬇ Expenditure')+'</td><td>'+esc(p[1])+'</td><td>'+esc(finMoney(d.cats[k],p[2]))+'</td></tr>';}).join('');
- var tx=d.during.map(function(x){return '<tr><td>'+esc(x.entry_date)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.payment_status||'paid')+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description||'')+'</td><td>'+esc(x.payer_name||'')+'</td><td>'+esc((x.type==='income'?'+':'−')+finMoney(x.amount,x.currency||'GMD'))+'</td><td>'+esc(x.payment_method||'')+'</td></tr>';}).join('');
- var html='<!doctype html><html><head><meta charset="utf-8"><title>'+esc(d.range.label)+' — Majesty United</title>'
-  +'<style>body{font-family:Arial,sans-serif;margin:32px;color:#111}h1{margin-bottom:2px}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #ccc;padding:7px;text-align:left;font-size:13px}th{background:#111;color:#fff}.gold{color:#9a7b00}@media print{button{display:none}}</style></head><body>'
-  +'<h1>🦁 Majesty United Football Academy</h1><p class="gold"><b>Finance Centre — '+esc(d.range.label)+'</b><br>'+esc(d.range.from)+' to '+esc(d.range.to)+' · Generated '+new Date().toLocaleDateString('en-GB')+'</p>'
-  +'<h2>Summary</h2><table><tr><th>Currency</th><th>Opening</th><th>Income</th><th>Expenditure</th><th>Closing</th><th>Outstanding to receive</th><th>Outstanding to pay</th></tr>'+rows+'</table>'
-  +'<h2>Category Breakdown</h2><table><tr><th>Type</th><th>Category</th><th>Amount</th></tr>'+(cats||'<tr><td colspan="3">No paid income or expenditure in this period.</td></tr>')+'</table>'
-  +'<h2>Transactions</h2><table><tr><th>Date</th><th>Type</th><th>Status</th><th>Category</th><th>Description</th><th>Payer/Payee</th><th>Amount</th><th>Account</th></tr>'+(tx||'<tr><td colspan="8">No transactions in this period.</td></tr>')+'</table>'
-  +'<p>Private club statement. Outstanding entries are listed but do not change the closing balance until paid.</p>'
-  +'<button onclick="window.print()">Print / Save PDF</button><script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>';
- var w=window.open('','_blank');
- if(!w){setMsg('adminMsg','Allow pop-ups to print the statement, or download the CSV report.');return;}
- w.document.write(html);w.document.close();};
+/* ----- PDF statement: real .pdf file generated on the phone, no print dialog ----- */
+function finPdfClean(v){return String(v==null?'':v)
+ .replace(/[−–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"')
+ .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ .replace(/[^\x20-\x7E]/g,'').replace(/\s+/g,' ').trim();}
+function finPdfEsc(v){return finPdfClean(v).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+function finPdfWrap(text,maxChars){
+ var words=finPdfClean(text).split(' ').filter(Boolean),lines=[],line='';
+ if(!words.length)return [''];
+ words.forEach(function(w){
+  while(w.length>maxChars){if(line){lines.push(line);line='';}lines.push(w.slice(0,maxChars));w=w.slice(maxChars);}
+  if(!line)line=w;
+  else if((line+' '+w).length<=maxChars)line+=' '+w;
+  else{lines.push(line);line=w;}});
+ if(line)lines.push(line);
+ return lines.length?lines:[''];}
+function finBuildStatementPdf(d){
+ var W=595,H=842,M=40,CW=W-2*M,pages=[],ops=[],y=0;
+ function newPage(){ops=[];pages.push(ops);y=H-M;
+  ops.push('0.65 0.05 0.08 rg 0 '+(H-64)+' '+W+' 64 re f');
+  ops.push('0.85 0.65 0.05 rg 0 '+(H-68)+' '+W+' 4 re f');
+  text(M,H-38,'MAJESTY UNITED FOOTBALL ACADEMY',15,true,'1 1 1');
+  text(M,H-54,'Finance Centre - Private Statement',10,false,'1 0.9 0.6');
+  y=H-92;}
+ function text(x,yy,str,size,bold,color){
+  ops.push((color||'0.07 0.07 0.07')+' rg BT /'+(bold?'F2':'F1')+' '+size+' Tf '+x.toFixed(1)+' '+yy.toFixed(1)+' Td ('+finPdfEsc(str)+') Tj ET');}
+ function ensure(h){if(y-h<M+24)newPage();}
+ function heading(str){ensure(30);y-=6;text(M,y,str,13,true,'0.65 0.05 0.08');y-=8;
+  ops.push('0.85 0.65 0.05 rg '+M+' '+y.toFixed(1)+' '+CW+' 1.6 re f');y-=14;}
+ function para(str,size){finPdfWrap(str,Math.floor(CW/(size*0.52))).forEach(function(l){
+   ensure(size+5);text(M,y,l,size,false);y-=size+5;});}
+ function table(headers,widths,rows,alignRight){
+  var fs=8,lh=10.5,pad=4;
+  function rowCells(cells,isHead,shade){
+   var wrapped=cells.map(function(c,i){return finPdfWrap(c,Math.max(4,Math.floor((widths[i]-2*pad)/(fs*0.56))));});
+   var n=Math.max.apply(null,wrapped.map(function(w){return w.length;}));
+   var rh=n*lh+2*pad;
+   ensure(rh+2);
+   var top=y,x=M;
+   if(isHead)ops.push('0.07 0.07 0.07 rg '+M+' '+(top-rh).toFixed(1)+' '+CW+' '+rh.toFixed(1)+' re f');
+   else if(shade)ops.push('0.96 0.95 0.92 rg '+M+' '+(top-rh).toFixed(1)+' '+CW+' '+rh.toFixed(1)+' re f');
+   wrapped.forEach(function(lines,i){
+    lines.forEach(function(l,j){
+     var tx=x+pad;
+     if(alignRight&&alignRight[i])tx=x+widths[i]-pad-l.length*fs*0.56;
+     text(tx,top-pad-fs-j*lh,l,fs,isHead,isHead?'1 1 1':'0.07 0.07 0.07');});
+    x+=widths[i];});
+   ops.push('0.82 0.82 0.82 RG 0.5 w '+M+' '+(top-rh).toFixed(1)+' '+CW+' '+rh.toFixed(1)+' re S');
+   y=top-rh;}
+  rowCells(headers,true,false);
+  if(!rows.length)rowCells(headers.map(function(_,i){return i===0?'No entries in this period.':'';}),false,false);
+  rows.forEach(function(r,i){rowCells(r,false,i%2===1);});
+  y-=10;}
+ newPage();
+ text(M,y,d.range.label,17,true);y-=20;
+ para(d.range.from+' to '+d.range.to+'  |  Generated '+new Date().toLocaleDateString('en-GB'),10);
+ y-=6;
+ heading('Summary');
+ table(['Currency','Opening','Income','Expenditure','Closing','To receive','To pay'],
+  [52,78,78,86,82,72,67],
+  d.curs.map(function(c){return [c,finMoney(d.opening[c]||0,c),finMoney(d.inc[c]||0,c),
+   finMoney(d.exp[c]||0,c),finMoney(d.closing[c]||0,c),
+   finMoney((d.outIn[c]||0)+(d.payPending[c]||0),c),finMoney(d.outOut[c]||0,c)];}),
+  [false,true,true,true,true,true,true]);
+ para('Closing balance = opening balance + income - expenditure. Outstanding amounts do not change the closing balance until paid.',9);
+ heading('Category Breakdown');
+ table(['Type','Category','Amount'],[110,300,105],
+  Object.keys(d.cats).sort().map(function(k){var q=k.split('|');
+   return [q[0]==='income'?'Income':'Expenditure',q[1],finMoney(d.cats[k],q[2])];}),
+  [false,false,true]);
+ heading('Transactions ('+d.during.length+')');
+ table(['Date','Type','Category','Description / Payer','Amount','Account'],
+  [62,52,105,168,78,50],
+  d.during.map(function(x){
+   var desc=[x.description,x.payer_name].filter(Boolean).join(' - ');
+   if((x.payment_status||'paid')!=='paid')desc=(desc?desc+' ':'')+'(OUTSTANDING)';
+   if(x.is_opening_balance)desc=(desc?desc+' ':'')+'(OPENING BALANCE)';
+   return [x.entry_date||'',x.type||'',x.category||'',desc,
+    (x.type==='income'?'+':'-')+finMoney(x.amount,x.currency||'GMD'),x.payment_method||''];}),
+  [false,false,false,false,true,false]);
+ para('Private club statement - Majesty United Football Academy. Keep this file safe.',9);
+ /* assemble PDF with correct xref offsets (ASCII only) */
+ var objects=[];
+ objects.push('<< /Type /Catalog /Pages 2 0 R >>');
+ var kids=pages.map(function(_,i){return (5+i*2)+' 0 R';}).join(' ');
+ objects.push('<< /Type /Pages /Kids ['+kids+'] /Count '+pages.length+' >>');
+ objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+ objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ pages.forEach(function(pageOps,i){
+  var footer='0.45 0.45 0.45 rg BT /F1 8 Tf '+M+' 26 Td (Majesty United Finance Centre - private) Tj ET '
+   +'BT /F1 8 Tf '+(W-M-52)+' 26 Td (Page '+(i+1)+' of '+pages.length+') Tj ET';
+  var stream=pageOps.join('\n')+'\n'+footer;
+  objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] '
+   +'/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+i*2)+' 0 R >>');
+  objects.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');});
+ var pdf='%PDF-1.4\n',offsets=[];
+ objects.forEach(function(body,i){offsets.push(pdf.length);
+  pdf+=(i+1)+' 0 obj\n'+body+'\nendobj\n';});
+ var xref=pdf.length;
+ pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+ offsets.forEach(function(o){pdf+=('0000000000'+o).slice(-10)+' 00000 n \n';});
+ pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ var bytes=new Uint8Array(pdf.length);
+ for(var i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&0xff;
+ return bytes;}
+window.nlFinanceReportPdf=function(){if(needLogin())return;
+ try{
+  var d=finReportData();
+  var bytes=finBuildStatementPdf(d);
+  var blob=new Blob([bytes],{type:'application/pdf'});
+  var name='majesty-finance-statement-'+d.range.period+'-'+d.range.from+'.pdf';
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  setMsg('adminMsg',d.range.label+' PDF downloaded 📄 '+name);}
+ catch(err){setMsg('adminMsg','PDF download failed: '+err.message+' You can still download the CSV report.');}};
+window.nlFinanceReportPrint=window.nlFinanceReportPdf;
 /* ----- Majesty Pay ----- */
 window.nlCreatePayRequest=async function(e){e.preventDefault();if(needLogin())return false;
  var amount=parseFloat($('mpAmount').value);
