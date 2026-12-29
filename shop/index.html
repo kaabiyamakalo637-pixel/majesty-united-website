@@ -170,7 +170,44 @@ button,.btn{background:linear-gradient(180deg,#e01a38,#a50d26);box-shadow:0 8px 
 <button disabled>Coming soon</button><div class="mini"><button type="button" data-preview="Unbreakable preview|114 pages · Field-manual mental strength: science visuals, reset protocols, 21-day plan. Coming soon.">👁 Preview</button><button type="button" data-share="Unbreakable preview">↗ Share</button></div></div></article>
 </div>
 <section class="panel" id="ordersPanel"><h2>📦 My orders on this phone</h2><p>Orders you start here are saved on this device. Tap an order to ask us on WhatsApp about delivery.</p><div id="myOrders"><p>No orders yet on this phone.</p></div></section>
-<section class="panel"><h2>⭐ Reviews</h2><p class="stars">☆☆☆☆☆</p><p>No reviews yet — be the first buyer to review. Real reviews only, we never post fake ones. After delivery, send your review on WhatsApp and we will add it here with your permission.</p></section><div class="how">
+<section class="panel" id="reviews"><h2>⭐ Buyer Reviews</h2>
+<p class="stars" id="revAvg">☆☆☆☆☆</p>
+<p id="revSummary">Loading reviews…</p>
+<div id="revList"></div>
+<h3 style="margin-top:18px">✍️ Write a review</h3>
+<p>Real reviews only. Your review is checked by Omar before it appears here.</p>
+<form id="revForm" style="display:grid;gap:10px;margin-top:10px">
+<label>Product
+<select id="revProduct" required style="width:100%;padding:12px;border-radius:10px">
+<option value="">Choose product…</option>
+<option>Football Academy Starter Pack</option>
+<option>Football Academy PRO</option>
+<option>Match Detail Book 2027 · Digital</option>
+<option>Match Detail Book 2027 · Print</option>
+<option>The Royal Lion Mindset</option>
+<option>Unbreakable on the Pitch</option>
+</select></label>
+<label>Your name <input id="revName" required maxlength="60" placeholder="Your name" style="width:100%;padding:12px;border-radius:10px"></label>
+<label>Star rating
+<select id="revRating" required style="width:100%;padding:12px;border-radius:10px">
+<option value="">Choose stars…</option>
+<option value="5">★★★★★ 5 — Excellent</option>
+<option value="4">★★★★☆ 4 — Very good</option>
+<option value="3">★★★☆☆ 3 — Good</option>
+<option value="2">★★☆☆☆ 2 — Fair</option>
+<option value="1">★☆☆☆☆ 1 — Poor</option>
+</select></label>
+<label>Your review <textarea id="revText" required minlength="3" maxlength="1000" rows="4" placeholder="How was the product?" style="width:100%;padding:12px;border-radius:10px"></textarea></label>
+<label>Order reference (optional) <input id="revOrder" maxlength="60" placeholder="MUFA-…" style="width:100%;padding:12px;border-radius:10px"></label>
+<input id="revHoney" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<button type="submit" id="revSubmit">Send review for approval</button>
+<p id="revMsg" role="status"></p>
+</form>
+<div id="revAdmin" style="display:none;margin-top:18px;border-top:1px solid #555;padding-top:14px">
+<h3>🛡️ Review moderation (Omar)</h3>
+<div id="revPending"><p>Loading pending reviews…</p></div>
+</div>
+</section><div class="how">
 <div><b>1 · Choose a format</b><p>For digital orders, tap Pay and send the exact amount by Wave. For print, check availability on WhatsApp first.</p></div>
 <div><b>2 · Send proof</b><p>Send your Wave screenshot + order reference on WhatsApp. We check the money really arrived before delivery — screenshot alone is not enough.</p></div>
 <div><b>3 · Get your product</b><p>We send digital orders by WhatsApp or email after verification. For printed books, confirm availability and collection with us on WhatsApp before paying.</p></div>
@@ -290,4 +327,74 @@ el('share').onclick=async()=>{
  catch{window.prompt('Copy this shop link',url)}
 };
 })();
-</script></body></html>
+</script>
+<script>
+(function(){
+var SB='https://zmmmcbydniltjiocfdkx.supabase.co';
+var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InptbW1jYnlkbmlsdGppb2NmZGt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxMTY4NTEsImV4cCI6MjExMDY5Mjg1MX0.1cYTnmFGQn4wdEC1fDVxHHSbKomQXIB-9txbpVhxMlk';
+function esc(x){return String(x==null?'':x).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function stars(n){n=Math.round(n);return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)}
+function headers(auth){var h={'apikey':ANON,'Content-Type':'application/json'};if(auth){var t='';try{t=localStorage.getItem('mufa_token')||''}catch(e){}if(t)h.Authorization='Bearer '+t}return h}
+function loadReviews(){
+ fetch(SB+'/rest/v1/shop_reviews?status=eq.approved&select=product,reviewer_name,rating,review_text,created_at&order=created_at.desc&limit=50',{headers:headers(false)})
+ .then(function(r){return r.json()}).then(function(rows){
+  var list=document.getElementById('revList'),sum=document.getElementById('revSummary'),avg=document.getElementById('revAvg');
+  if(!Array.isArray(rows)||!rows.length){avg.textContent='☆☆☆☆☆';sum.textContent='No reviews yet — be the first buyer to review. Real reviews only, we never post fake ones.';list.innerHTML='';return}
+  var total=rows.reduce(function(a,r){return a+r.rating},0),mean=total/rows.length;
+  avg.textContent=stars(mean);sum.innerHTML='<b>'+mean.toFixed(1)+' / 5</b> from '+rows.length+' approved review'+(rows.length>1?'s':'');
+  list.innerHTML=rows.map(function(r){return '<div class="order" style="margin-top:10px"><b>'+stars(r.rating)+'</b> <b>'+esc(r.reviewer_name)+'</b> · '+esc(r.product)+'<br><span class="note">'+new Date(r.created_at).toLocaleDateString()+'</span><p style="margin-top:6px">'+esc(r.review_text)+'</p></div>'}).join('');
+ }).catch(function(){document.getElementById('revSummary').textContent='Reviews could not load. Check your connection.'});
+}
+loadReviews();
+var form=document.getElementById('revForm'),started=Date.now();
+form.addEventListener('submit',function(ev){
+ ev.preventDefault();
+ var msg=document.getElementById('revMsg'),btn=document.getElementById('revSubmit');
+ if(document.getElementById('revHoney').value){msg.textContent='Thank you.';return}
+ if(Date.now()-started<3000){msg.textContent='Please take a moment, then send again.';return}
+ var last=0;try{last=+localStorage.getItem('mufaReviewAt')||0}catch(e){}
+ if(Date.now()-last<60000){msg.textContent='Please wait a minute before sending another review.';return}
+ var text=document.getElementById('revText').value.trim();
+ if((text.match(/https?:\/\//g)||[]).length>1){msg.textContent='Please remove links from your review.';return}
+ btn.disabled=true;msg.textContent='Sending…';
+ fetch(SB+'/rest/v1/shop_reviews',{method:'POST',headers:Object.assign(headers(false),{'Prefer':'return=minimal'}),body:JSON.stringify({
+  product:document.getElementById('revProduct').value,
+  reviewer_name:document.getElementById('revName').value.trim(),
+  rating:+document.getElementById('revRating').value,
+  review_text:text,
+  order_ref:document.getElementById('revOrder').value.trim()||null,
+  status:'pending'})})
+ .then(function(r){if(!r.ok)throw new Error(r.status);
+  try{localStorage.setItem('mufaReviewAt',String(Date.now()))}catch(e){}
+  form.reset();msg.textContent='✅ Thank you! Your review was sent. It will appear here after Omar approves it.';})
+ .catch(function(){msg.textContent='Could not send. Check your connection and try again.'})
+ .finally(function(){btn.disabled=false});
+});
+/* Omar moderation: reuses Majesty admin login on this domain */
+var email='';try{email=(localStorage.getItem('mufa_email')||'').toLowerCase()}catch(e){}
+if(email==='kaabiyamakalo637@gmail.com'){
+ document.getElementById('revAdmin').style.display='block';
+ window.revModerate=function(id,status){
+  fetch(SB+'/rest/v1/shop_reviews?id=eq.'+id,{method:'PATCH',headers:Object.assign(headers(true),{'Prefer':'return=minimal'}),body:JSON.stringify({status:status,moderated_at:new Date().toISOString()})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);loadPending();loadReviews();})
+  .catch(function(){alert('Could not update. Log in again on the Majesty homepage admin, then return here.')});
+ };
+ window.revDelete=function(id){
+  if(!confirm('Delete this review permanently?'))return;
+  fetch(SB+'/rest/v1/shop_reviews?id=eq.'+id,{method:'DELETE',headers:headers(true)})
+  .then(function(r){if(!r.ok)throw new Error(r.status);loadPending();loadReviews();})
+  .catch(function(){alert('Could not delete. Log in again on the Majesty homepage admin, then return here.')});
+ };
+ function loadPending(){
+  fetch(SB+'/rest/v1/shop_reviews?status=eq.pending&select=*&order=created_at.asc',{headers:headers(true)})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(rows){
+   var el=document.getElementById('revPending');
+   if(!rows.length){el.innerHTML='<p>No pending reviews. ✅</p>';return}
+   el.innerHTML=rows.map(function(r){return '<div class="order" style="margin-top:10px"><b>'+stars(r.rating)+'</b> <b>'+esc(r.reviewer_name)+'</b> · '+esc(r.product)+(r.order_ref?' · '+esc(r.order_ref):'')+'<br><span class="note">'+new Date(r.created_at).toLocaleString()+'</span><p style="margin:6px 0">'+esc(r.review_text)+'</p><button type="button" onclick="revModerate(\''+r.id+'\',\'approved\')">✅ Approve</button> <button type="button" onclick="revModerate(\''+r.id+'\',\'rejected\')">❌ Reject</button> <button type="button" onclick="revDelete(\''+r.id+'\')">🗑️ Delete</button></div>'}).join('');
+  }).catch(function(){document.getElementById('revPending').innerHTML='<p>Session expired. Log in again on the <a href="https://majestyunitedfa.com/">Majesty homepage admin</a>, then return here.</p>'});
+ }
+ loadPending();
+}
+})();
+</script>
+</body></html>
