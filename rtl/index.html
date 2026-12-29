@@ -7488,6 +7488,19 @@ document.addEventListener("click",function(e){
 .tk-ok{background:#0a6b2d;color:#fff}.tk-bad{background:#b00020;color:#fff}
 .tk-table{width:100%;border-collapse:collapse;font-size:13px}.tk-table th,.tk-table td{padding:6px;border-bottom:1px solid var(--line,#444);text-align:left}
 .tk-scroll{overflow-x:auto}.tk-warn{background:#5a4300;color:#ffe9a8;padding:10px;border-radius:10px;font-weight:700}
+.tk-row{border:1px solid var(--line,#444);border-radius:12px;margin:6px 0;overflow:hidden}
+.tk-row-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;color:inherit;border:0;padding:10px 12px;cursor:pointer;font:inherit}
+.tk-row-main{flex:1;min-width:0}.tk-row-name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-row-sub{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-chip{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(128,128,128,.25);white-space:nowrap}
+.tk-chip-vip{background:#111;color:#f5c542;border:1px solid #f5c542}.tk-chip-pav{background:#0a6b2d;color:#fff}
+.tk-chip-ok{background:#0a6b2d;color:#fff}.tk-chip-pend{background:#b8860b;color:#fff}.tk-chip-void{background:#b00020;color:#fff}
+.tk-row-body{padding:0 12px 12px}.tk-list-tools{display:flex;gap:8px;margin:8px 0}
+.tk-list-tools input{flex:1;min-width:0;padding:10px;border-radius:10px}
+.tk-list-tools select{padding:10px;border-radius:10px}
+.tk-danger{border:1px solid #b00020;border-radius:12px;padding:8px 10px;margin-top:10px}
+.tk-danger summary{color:#ff6b6b;font-weight:800;cursor:pointer}
+.tk-more{width:100%;padding:12px;margin-top:8px}
 .tk-wa-send{display:block;text-align:center;background:#25d366;color:#063b1e!important;font-size:21px;font-weight:900;padding:18px;border-radius:14px;text-decoration:none;margin:10px 0}
 .tk-wait{text-align:center;font-size:22px;font-weight:900;line-height:1.25;padding:10px}
 .tk-spin{width:46px;height:46px;margin:12px auto;border:6px solid rgba(128,128,128,.35);border-top-color:#0a6b2d;border-radius:50%;animation:tksp 1s linear infinite}
@@ -7738,6 +7751,7 @@ function voidOrderBlock(o){
 }
 function bindVoidButtons(el){
  el.querySelectorAll("[data-void-order],[data-void-ticket]").forEach(function(b){
+  if(b.dataset.tkVoidBound2)return;b.dataset.tkVoidBound2="1";
   b.addEventListener("click",function(){
    var serial=b.getAttribute("data-serial");
    var scanned=b.getAttribute("data-scanned")==="1";
@@ -7756,6 +7770,119 @@ function bindVoidButtons(el){
    .catch(function(e){msg(el,"⚠️ "+e.message)});
   });});
 }
+
+var tkListState={confirmed:{q:"",type:"all",show:20,open:{}},pending:{q:"",type:"all",show:20,open:{}},voided:{q:"",type:"all",show:20,open:{}}};
+function tkTypeKind(o){return /vip/i.test(o.type_name||"")?"vip":"pavilion"}
+function tkStatusChip(o){
+ if(o.status==="approved")return '<span class="tk-chip tk-chip-ok">CONFIRMED</span>';
+ if(o.status==="voided")return '<span class="tk-chip tk-chip-void">VOID</span>';
+ return '<span class="tk-chip tk-chip-pend">PENDING</span>';
+}
+function tkOrderDetail(kind,o){
+ var h='<p class="tk-row-sub" style="white-space:normal">'+esc(o.buyer_phone)+' · '+esc(o.order_ref)
+  +' · '+esc(o.match||"")+' · '+money(o.amount_gmd)
+  +(o.payment_ref?' · Wave ref: '+esc(o.payment_ref):"")
+  +(o.is_donate?'<br>🎁 Buy for someone: '+esc((o.holder_names||[]).filter(Boolean).join(", ")||"receiver names not given"):"")+'</p>';
+ if(kind==="pending"){
+  return h+'<button class="tk-btn" data-approve="'+o.order_id+'">✅ Money received — issue QR</button> '
+   +'<button class="tk-btn" data-reject="'+o.order_id+'">❌ Reject</button>';
+ }
+ if(kind==="confirmed"){
+  return h+'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket'+(o.qty>1?"s":"")+' to buyer on WhatsApp</a>'
+   +(o.holder_phones||[]).map(function(ph,hi){return ph?'<a class="tk-wa-receiver" target="_blank" rel="noopener" href="'
+     +waReceiverLink(o,{holder_name:(o.holder_names||[])[hi]||("Guest "+(hi+1)),holder_phone:ph,ticket_no:hi+1,serial:""})
+     +'">💬 Send Ticket '+(hi+1)+' to '+esc((o.holder_names||[])[hi]||"receiver")+' on WhatsApp</a>':""}).join("")
+   +'<details class="tk-danger"><summary>⛔ Void / invalid — mistaken confirmation only</summary>'+voidOrderBlock(o)+'</details>';
+ }
+ return h+voidOrderBlock(o);
+}
+function tkOrderRow(kind,o){
+ var st=tkListState[kind],open=!!st.open[o.order_id],tk=tkTypeKind(o);
+ return '<div class="tk-row"><button type="button" class="tk-row-head" data-tk-toggle="'+kind+'" data-order="'+o.order_id+'" aria-expanded="'+open+'">'
+  +'<span class="tk-row-main"><span class="tk-row-name">'+esc(o.buyer_name)+'</span>'
+  +'<br><span class="tk-row-sub">'+esc(o.buyer_phone)+' · '+esc(o.order_ref)+'</span></span>'
+  +'<span class="tk-chip '+(tk==="vip"?"tk-chip-vip":"tk-chip-pav")+'">'+(tk==="vip"?"⭐ VIP":"🎟 PAVILION")+' × '+o.qty+'</span>'
+  +tkStatusChip(o)+'<span>'+(open?"▾":"▸")+'</span></button>'
+  +(open?'<div class="tk-row-body">'+tkOrderDetail(kind,o)+'</div>':"")+'</div>';
+}
+function tkFiltered(kind,status){
+ var st=tkListState[kind],q=st.q.trim().toLowerCase();
+ return orders.filter(function(o){return o.status===status})
+  .filter(function(o){return st.type==="all"||tkTypeKind(o)===st.type})
+  .filter(function(o){if(!q)return true;
+   return [o.buyer_name,o.buyer_phone,o.order_ref,o.payment_ref,(o.holder_names||[]).join(" ")]
+    .join(" ").toLowerCase().indexOf(q)>-1});
+}
+function tkListInner(kind,status,emptyMsg){
+ var st=tkListState[kind],all=tkFiltered(kind,status),shown=all.slice(0,st.show);
+ var h='<div class="tk-list-tools"><input type="search" placeholder="🔎 Search name, phone or order…" '
+  +'value="'+esc(st.q)+'" data-tk-search="'+kind+'" aria-label="Search orders">'
+  +'<select data-tk-filter="'+kind+'" aria-label="Filter ticket type">'
+  +'<option value="all"'+(st.type==="all"?" selected":"")+'>All tickets</option>'
+  +'<option value="pavilion"'+(st.type==="pavilion"?" selected":"")+'>🎟 Pavilion</option>'
+  +'<option value="vip"'+(st.type==="vip"?" selected":"")+'>⭐ VIP</option></select></div>';
+ if(!all.length)return h+'<p class="muted">'+emptyMsg+'</p>';
+ h+='<p class="tk-row-sub">Showing '+shown.length+' of '+all.length+' order'+(all.length>1?"s":"")+' — tap an order to open it.</p>'
+  +shown.map(function(o){return tkOrderRow(kind,o)}).join("");
+ if(all.length>shown.length)h+='<button type="button" class="tk-btn tk-more" data-tk-more="'+kind+'">Load more ('+(all.length-shown.length)+' more)</button>';
+ return h;
+}
+function tkListCard(kind,title,status,emptyMsg){
+ return '<div class="tk-card"><h3>'+title+'</h3><div id="tk-list-'+kind+'" data-tk-status="'+status+'" data-tk-empty="'+esc(emptyMsg)+'">'
+  +tkListInner(kind,status,emptyMsg)+'</div></div>';
+}
+function tkRefreshList(el,kind,keepFocus){
+ var box=el.querySelector("#tk-list-"+kind);if(!box)return;
+ box.innerHTML=tkListInner(kind,box.getAttribute("data-tk-status"),box.getAttribute("data-tk-empty"));
+ bindOrderLists(el);
+ if(keepFocus){var inp=box.querySelector("[data-tk-search]");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
+}
+function bindApproveReject(el){
+ el.querySelectorAll("[data-approve],[data-reject]").forEach(function(b){
+  if(b.dataset.tkBound)return;b.dataset.tkBound="1";
+  b.addEventListener("click",function(){
+  var approve=b.hasAttribute("data-approve");
+  if(!confirm(approve?"Confirm the Wave money has arrived? The QR will be issued now.":"Reject this order?"))return;
+  rpc("rtl_ticket_review_order",{p_order:b.getAttribute(approve?"data-approve":"data-reject"),p_approve:approve})
+  .then(function(o){
+    if(approve&&o&&o.buyer_token){
+      var box=document.createElement("div");box.className="tk-card";
+      box.innerHTML='<h3>✅ Payment confirmed — '+esc(o.buyer_name||"buyer")+'</h3>'
+       +'<p>The buyer QR also appears automatically on their phone. Send the direct ticket link now:</p>'
+       +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket'+((o.qty||1)>1?"s":"")+' to buyer on WhatsApp</a>'
+       +(o.tickets||[]).filter(function(tk){return tk.holder_phone}).map(function(tk){
+         return '<a class="tk-wa-receiver" target="_blank" rel="noopener" href="'+waReceiverLink(o,tk)+'">💬 Send Ticket '+(tk.ticket_no||1)+' to '+esc(tk.holder_name||"receiver")+' on WhatsApp</a>'}).join("");
+      el.insertBefore(box,el.firstChild.nextSibling);
+      box.scrollIntoView({behavior:"smooth"});
+      msg(el,"✅ Approved — tap the green WhatsApp button to send the ticket.");
+      setTimeout(loadAdmin,120000);
+    }else{msg(el,approve?"✅ Approved — QR issued to buyer":"Order rejected");loadAdmin();}
+  })
+  .catch(function(e){msg(el,"⚠️ "+e.message)});});});
+}
+function bindOrderLists(el){
+ el.querySelectorAll("[data-tk-search]").forEach(function(inp){
+  if(inp.dataset.tkBound)return;inp.dataset.tkBound="1";
+  inp.addEventListener("input",function(){var k=inp.getAttribute("data-tk-search");
+   tkListState[k].q=inp.value;tkListState[k].show=20;tkRefreshList(el,k,true)});});
+ el.querySelectorAll("[data-tk-filter]").forEach(function(sel){
+  if(sel.dataset.tkBound)return;sel.dataset.tkBound="1";
+  sel.addEventListener("change",function(){var k=sel.getAttribute("data-tk-filter");
+   tkListState[k].type=sel.value;tkListState[k].show=20;tkRefreshList(el,k,false)});});
+ el.querySelectorAll("[data-tk-more]").forEach(function(b){
+  if(b.dataset.tkBound)return;b.dataset.tkBound="1";
+  b.addEventListener("click",function(){var k=b.getAttribute("data-tk-more");
+   tkListState[k].show+=20;tkRefreshList(el,k,false)});});
+ el.querySelectorAll("[data-tk-toggle]").forEach(function(b){
+  if(b.dataset.tkBound)return;b.dataset.tkBound="1";
+  b.addEventListener("click",function(){var k=b.getAttribute("data-tk-toggle"),id=b.getAttribute("data-order");
+   tkListState[k].open[id]=!tkListState[k].open[id];tkRefreshList(el,k,false)});});
+ bindApproveReject(el);
+ el.querySelectorAll("[data-void-order],[data-void-ticket]").forEach(function(b){
+  if(b.dataset.tkVoidBound)return;b.dataset.tkVoidBound="1";});
+ bindVoidButtons(el);
+}
+
 /* ---------- admin / gate ---------- */
 function renderAdmin(){
  var el=document.getElementById("rtl-ticket-admin");if(!el)return;
@@ -7788,32 +7915,10 @@ function renderAdmin(){
  +'<input name="wave" placeholder="Wave number buyers pay to (for paid tickets)">'
  +'<button type="submit">Create / update ticket type</button></form></div>'
  +(orders.filter(function(o){return o.status==="approved"}).length
-   ?'<div class="tk-card"><h3>✅ Confirmed — send ticket to buyer</h3>'
-    +orders.filter(function(o){return o.status==="approved"}).map(function(o){
-      return '<p><b>'+esc(o.buyer_name)+'</b> · '+esc(o.buyer_phone)+' · '+esc(o.order_ref)+' · '+esc(o.type_name)+' × '+o.qty
-      +(o.is_donate?" · 🎁 Buy for someone":"")+'</p>'
-      +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket'+(o.qty>1?"s":"")+' to buyer on WhatsApp</a>'
-      +voidOrderBlock(o)
-      +(o.holder_phones||[]).map(function(ph,hi){return ph?'<a class="tk-wa-receiver" target="_blank" rel="noopener" href="'
-        +waReceiverLink(o,{holder_name:(o.holder_names||[])[hi]||("Guest "+(hi+1)),holder_phone:ph,ticket_no:hi+1,serial:""})
-        +'">💬 Send Ticket '+(hi+1)+' to '+esc((o.holder_names||[])[hi]||"receiver")+' on WhatsApp</a>':""}).join("");}).join("")
-    +'</div>':"")
+   ?tkListCard("confirmed","✅ Confirmed — send ticket to buyer","approved","No confirmed orders match."):"")
  +(orders.filter(function(o){return o.status==="voided"}).length
-   ?'<div class="tk-card"><h3>⛔ Voided orders — invalid</h3>'
-    +orders.filter(function(o){return o.status==="voided"}).map(function(o){
-      return '<p><b>'+esc(o.buyer_name)+'</b> · '+esc(o.buyer_phone)+' · '+esc(o.order_ref)
-      +' · '+esc(o.type_name)+' × '+o.qty+'</p>'+voidOrderBlock(o);}).join("")
-    +'</div>':"")
- +'<div class="tk-card"><h3>💳 Wave orders to confirm</h3>'
- +(orders.filter(function(o){return o.status==="pending_payment"}).length
-   ?orders.filter(function(o){return o.status==="pending_payment"}).map(function(o){
-     return '<p><b>'+esc(o.order_ref)+'</b> · '+esc(o.match)+' · '+esc(o.type_name)+' × '+o.qty+' = <b>'+money(o.amount_gmd)
-     +'</b><br>'+esc(o.buyer_name)+' · '+esc(o.buyer_phone)+' · Wave ref: '+esc(o.payment_ref||"—")
-     +(o.is_donate?'<br>🎁 Buy for someone: '+esc((o.holder_names||[]).filter(Boolean).join(", ")||"receiver names not given"):"")
-     +'<br><button class="tk-btn" data-approve="'+o.order_id+'">✅ Money received — issue QR</button> '
-     +'<button class="tk-btn" data-reject="'+o.order_id+'">❌ Reject</button></p>';}).join("")
-   :'<p class="muted">No pending Wave orders. Only approve after you see the money in Wave — a screenshot alone is not proof.</p>')
- +'</div>'
+   ?tkListCard("voided","⛔ Voided orders — invalid","voided","No voided orders match."):"")
+ +tkListCard("pending","💳 Wave orders to confirm","pending_payment","No pending Wave orders match. Only approve after you see the money in Wave — a screenshot alone is not proof.")
  +'<div class="tk-card"><h3>🚪 Gate scanner (staff only)</h3>'
  +'<p class="tk-warn">Scanner needs internet. If offline, do not allow entry — a used ticket could enter again.</p>'
  +'<form class="tk-form" id="tk-scan-form"><input name="gate" value="Main gate" placeholder="Gate name">'
@@ -7834,26 +7939,7 @@ function renderAdmin(){
     p_price:Number(fd.get("price")),p_qty:Number(fd.get("qty")),p_wave:fd.get("wave")||null,p_test:Number(fd.get("price"))===0})
   .then(function(){msg(el,"✅ Ticket type saved");loadAdmin();loadPublic();})
   .catch(function(e){msg(el,"⚠️ "+e.message)});});
- el.querySelectorAll("[data-approve],[data-reject]").forEach(function(b){b.addEventListener("click",function(){
-  var approve=b.hasAttribute("data-approve");
-  if(!confirm(approve?"Confirm the Wave money has arrived? The QR will be issued now.":"Reject this order?"))return;
-  rpc("rtl_ticket_review_order",{p_order:b.getAttribute(approve?"data-approve":"data-reject"),p_approve:approve})
-  .then(function(o){
-    if(approve&&o&&o.buyer_token){
-      var box=document.createElement("div");box.className="tk-card";
-      box.innerHTML='<h3>✅ Payment confirmed — '+esc(o.buyer_name||"buyer")+'</h3>'
-       +'<p>The buyer QR also appears automatically on their phone. Send the direct ticket link now:</p>'
-       +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket'+((o.qty||1)>1?"s":"")+' to buyer on WhatsApp</a>'
-       +(o.tickets||[]).filter(function(tk){return tk.holder_phone}).map(function(tk){
-         return '<a class="tk-wa-receiver" target="_blank" rel="noopener" href="'+waReceiverLink(o,tk)+'">💬 Send Ticket '+(tk.ticket_no||1)+' to '+esc(tk.holder_name||"receiver")+' on WhatsApp</a>'}).join("");
-      el.insertBefore(box,el.firstChild.nextSibling);
-      box.scrollIntoView({behavior:"smooth"});
-      msg(el,"✅ Approved — tap the green WhatsApp button to send the ticket.");
-      setTimeout(loadAdmin,120000);
-    }else{msg(el,approve?"✅ Approved — QR issued to buyer":"Order rejected");loadAdmin();}
-  })
-  .catch(function(e){msg(el,"⚠️ "+e.message)});});});
- bindVoidButtons(el);
+ bindOrderLists(el);
  el.querySelector("#tk-scan-form").addEventListener("submit",function(ev){ev.preventDefault();
   var fd=new FormData(ev.target);doScan(fd.get("payload"),fd.get("gate"));});
  el.querySelector("#tk-camera").addEventListener("click",startCamera);
