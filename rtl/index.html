@@ -7493,7 +7493,7 @@ document.addEventListener("click",function(e){
 .tk-spin{width:46px;height:46px;margin:12px auto;border:6px solid rgba(128,128,128,.35);border-top-color:#0a6b2d;border-radius:50%;animation:tksp 1s linear infinite}
 @keyframes tksp{to{transform:rotate(360deg)}}
 .tk-buyer-big{font-size:28px;font-weight:900;text-align:center;margin:6px 0}
-.tk-choice{border:3px solid #e8b400;border-radius:16px;padding:14px;margin:12px 0}.tk-choice-vip{border-color:#b8860b;background:linear-gradient(135deg,rgba(232,180,0,.22),rgba(232,180,0,.05))}.tk-choice-name{font-size:30px;font-weight:900;text-align:center;margin:4px 0}.tk-choice-desc{text-align:center;font-size:18px;font-weight:700;margin:4px 0}.tk-scan-type{font-size:34px;font-weight:900;text-align:center;margin:8px 0}.tk-scan-dir{font-size:22px;font-weight:900;text-align:center;background:#e8b400;color:#111;border-radius:12px;padding:12px;margin:8px 0}.tk-ticket-code{font-size:26px;font-weight:900;letter-spacing:1px;text-align:center;padding:10px}
+.tk-choice{border:3px solid #e8b400;border-radius:16px;padding:14px;margin:12px 0}.tk-choice-vip{border-color:#b8860b;background:linear-gradient(135deg,rgba(232,180,0,.22),rgba(232,180,0,.05))}.tk-choice-name{font-size:30px;font-weight:900;text-align:center;margin:4px 0}.tk-choice-desc{text-align:center;font-size:18px;font-weight:700;margin:4px 0}.tk-scan-type{font-size:34px;font-weight:900;text-align:center;margin:8px 0}.tk-scan-dir{font-size:22px;font-weight:900;text-align:center;background:#e8b400;color:#111;border-radius:12px;padding:12px;margin:8px 0}.tk-choice-pav{border-color:#0a6b2d;background:linear-gradient(135deg,rgba(10,107,45,.28),rgba(10,107,45,.06))}.tk-choice-vip{border-color:#e8b400;background:linear-gradient(135deg,#111,#2a2103);color:#ffe9a8}.tk-subtitle{text-align:center;font-size:16px;font-weight:900;letter-spacing:2px;margin:2px 0}.tk-perperson{text-align:center;font-weight:800;margin:2px 0}.tk-total{font-size:24px;font-weight:900;text-align:center;margin:10px 0}.tk-donate{display:block;border:2px dashed #e8b400;border-radius:14px;padding:14px;margin:12px 0;font-size:18px;font-weight:900;cursor:pointer}.tk-donate input{width:26px;height:26px;vertical-align:middle;margin-right:8px}.tk-receiver{border:1px solid #888;border-radius:12px;padding:10px;margin:10px 0}.tk-receiver b{display:block;margin-bottom:6px}.tk-ticket-pav{border:4px solid #0a6b2d!important;background:linear-gradient(180deg,rgba(10,107,45,.20),transparent 45%)}.tk-ticket-vip{border:4px solid #e8b400!important;background:linear-gradient(180deg,#111,#2a2103 55%,transparent);color:#ffe9a8}.tk-ticket-head{text-align:center;font-size:22px;font-weight:900;margin:4px 0}.tk-holder{font-size:28px;font-weight:900;text-align:center;margin:6px 0}.tk-wa-receiver{display:block;text-align:center;background:#25d366;color:#063b1e;font-size:18px;font-weight:900;padding:14px;border-radius:14px;text-decoration:none;margin:10px 0}.tk-ticket-code{font-size:26px;font-weight:900;letter-spacing:1px;text-align:center;padding:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script id="rtl-ticketing-js">
@@ -7523,9 +7523,23 @@ function gambia(iso){if(!iso)return"Date TBC";var d=new Date(iso);
  if(d.getUTCHours()===0&&d.getUTCMinutes()===0)return date+" · Time TBC";
  return date+" · "+d.toLocaleTimeString("en-US",{timeZone:"Africa/Banjul",hour:"numeric",minute:"2-digit",hour12:true})+" Gambia time"}
 function money(n){return n===0?"FREE":"D"+Number(n).toLocaleString()}
-function qrHtml(tk){
- var used=tk.status==="used"||tk.status==="void";
- return '<div class="tk-card"><h3>🎟 '+esc(tk.serial)+'</h3><p>Status: <b>'+esc(tk.status.toUpperCase())+'</b>'
+function waReceiverLink(o,tk){
+ var no=tk.ticket_no||1;
+ var text="Hello "+(tk.holder_name||"")+", "+(o.buyer_name||"Someone")+" bought you a URRFA Super Cup Final "
+  +(o.type_name||"")+(o.type_subtitle?" | "+o.type_subtitle:"")+" ticket 🎟\n"
+  +"Tap this link to open your QR ticket (Ticket "+no+" of "+(o.qty||1)+"): "+buyerLink(o.buyer_token)+"#ticket-"+no+"\n"
+  +"Show the QR at Basse Mini Stadium gate and say your name: "+(tk.holder_name||"")+". One ticket = one entry, do not share it."
+  +"\nBackup ticket code: "+tk.serial;
+ return "https://wa.me/"+waNumber(tk.holder_phone)+"?text="+encodeURIComponent(text);}
+function qrHtml(tk,idx,total,o){
+ o=o||{};var used=tk.status==="used"||tk.status==="void";
+ var vip=String(o.type_name||"").toUpperCase()==="VIP";
+ var no=tk.ticket_no||(idx+1);
+ return '<div class="tk-card '+(vip?"tk-ticket-vip":"tk-ticket-pav")+'" id="ticket-'+no+'">'
+ +'<div class="tk-ticket-head">'+(vip?"⭐ VIP":"🎟 PAVILION")+(o.type_subtitle?" | "+esc(o.type_subtitle):"")+'</div>'
+ +'<div class="tk-ticket-head">Ticket '+no+' of '+(total||o.qty||1)+'</div>'
+ +(tk.holder_name?'<div class="tk-holder">'+esc(tk.holder_name)+'</div><p style="text-align:center;margin:0">Gate name — say this name at the gate</p>':"")
+ +'<h3 style="text-align:center">'+esc(tk.serial)+'</h3><p style="text-align:center">Status: <b>'+esc(tk.status.toUpperCase())+'</b>'
  +(tk.used_at?' · used '+esc(gambia(tk.used_at))+' at '+esc(tk.used_gate||""):"")+'</p>'
  +'<div class="tk-qr-wrap'+(used?' tk-qr-used':"")+'">'
  +(used?'<div class="tk-qr" style="width:220px;height:220px;background:repeating-linear-gradient(45deg,#ddd 0 14px,#bbb 14px 28px)"></div>'
@@ -7533,7 +7547,8 @@ function qrHtml(tk){
  +(used?'<div class="tk-checked-stamp"><span>✓ CHECKED<br>USED</span></div>':"")+'</div>'
  +(used?'<p><b>⛔ This ticket has been checked at the gate. It cannot enter again.</b></p>'
        :'<div class="tk-ticket-code">'+esc(tk.serial)+'</div><p style="text-align:center">Your ticket code (backup)</p>'
-        +'<p>Show this QR at the gate. It works <b>once only</b> — after gate scan it will show CHECKED here, and a shared screenshot will show DUPLICATE — ALREADY USED.</p>')
+        +'<p>Show this QR at the gate. It works <b>once only</b> — after gate scan it will show CHECKED here, and a shared screenshot will show DUPLICATE — ALREADY USED.</p>'
+        +(tk.holder_phone&&o.buyer_token?'<a class="tk-wa-receiver" target="_blank" rel="noopener" href="'+waReceiverLink(o,tk)+'">💬 Send this ticket to '+esc(tk.holder_name||"receiver")+' on WhatsApp</a>':""))
  +'</div>';
 }
 function buyerLink(tok){return "https://majestyunitedfa.com/tickets/?t="+encodeURIComponent(tok)}
@@ -7541,8 +7556,9 @@ function waNumber(phone){var d=String(phone||"").replace(/[^0-9]/g,"");
  if(d.indexOf("220")===0)return d; if(d.length===7)return "220"+d; return d;}
 function waSendLink(o){
  var codes=(o.tickets||[]).map(function(t){return t.serial}).join(", ");
- var text="Hello "+(o.buyer_name||"")+", your URRFA Super Cup Final "+(o.type_name||"")+" ticket is ready 🎟\n"+(o.type_description?"("+o.type_description+")\n":"")
+ var text="Hello "+(o.buyer_name||"")+", your URRFA Super Cup Final "+(o.type_name||"")+(o.type_subtitle?" | "+o.type_subtitle:"")+" ticket"+((o.qty||1)>1?"s ("+o.qty+")":"")+" ready 🎟\n"+(o.type_description?"("+o.type_description+")\n":"")
   +"Tap this link to open your QR ticket: "+buyerLink(o.buyer_token)+"\n"
+  +((o.qty||1)>1?"All "+o.qty+" QR tickets are on that link (Ticket 1 of "+o.qty+", Ticket 2 of "+o.qty+"…). ":"")
   +"Show the QR at Basse Mini Stadium gate. One ticket = one entry, do not share it."
   +(codes?"\nBackup ticket code: "+codes:"")+"\nOrder: "+o.order_ref;
  return "https://wa.me/"+waNumber(o.buyer_phone)+"?text="+encodeURIComponent(text);}
@@ -7553,16 +7569,18 @@ function showBuyerOrder(o){
  if(o.buyer_token)saveBuyerOrder(o);
  var head='<div class="tk-card"><p style="text-align:center"><b>'+esc(o.match||"")+'</b></p>'
   +'<div class="tk-choice-name">'+(String(o.type_name||"").toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(o.type_name||""))+'</div>'
+  +(o.type_subtitle?'<div class="tk-subtitle">| '+esc(o.type_subtitle)+'</div>':"")
   +(o.type_description?'<div class="tk-choice-desc">'+esc(o.type_description)+'</div>':"")
-  +'<div class="tk-buyer-big">'+esc(o.buyer_name||"")+'</div>';
+  +'<div class="tk-buyer-big">'+esc(o.buyer_name||"")+'</div>'
+  +((o.qty||1)>1?'<p style="text-align:center;font-size:20px"><b>'+o.qty+' tickets</b>'+(o.is_donate?" · 🎁 Buy for someone / donate":"")+'</p>':"");
  if(o.status==="approved"&&o.tickets&&o.tickets.length){
-  box.innerHTML=head+'<p class="tk-wait">✅ YOUR TICKET IS READY<br><small>Show this QR at the gate. Do not share it.</small></p>'
-   +o.tickets.map(qrHtml).join("")+'</div>';
+  box.innerHTML=head+'<p class="tk-wait">✅ YOUR TICKET'+(o.tickets.length>1?"S ARE":" IS")+' READY<br><small>Show each QR at the gate. Do not share them.</small></p>'
+   +o.tickets.map(function(tk,i){return qrHtml(tk,i,o.tickets.length,o)}).join("")+'</div>';
  }else if(o.status==="pending_payment"){
   box.innerHTML=head+'<div class="tk-wait"><div class="tk-spin"></div>⏳ Waiting for URRFA confirmation…</div>'
    +'<p style="text-align:center">Keep this page open. Your QR ticket will appear here <b>automatically</b> — no code to type. '
    +'URRFA can also send your ticket link on WhatsApp.</p>'
-   +'<p style="text-align:center">Order <b>'+esc(o.order_ref)+'</b> · '+money(o.amount_gmd)+'</p></div>';
+   +'<p style="text-align:center">Order <b>'+esc(o.order_ref)+'</b> · '+(o.qty||1)+' × '+esc(o.type_name||"ticket")+' = <b>'+money(o.amount_gmd)+'</b> (one Wave payment)</p></div>';
  }else{
   box.innerHTML=head+'<p class="tk-wait">Order '+esc(o.status.replace("_"," ").toUpperCase())+'</p>'
    +'<p style="text-align:center">Please contact URRFA on WhatsApp.</p></div>';
@@ -7596,18 +7614,25 @@ function renderPublic(){
  el.innerHTML='<h2>🎟 Match Tickets</h2><p class="sub">Buy here, pay by Wave, URRFA confirm your payment, then your QR ticket appears here <b>automatically</b>. Each QR enters <b>once only</b>.</p><div id="tk-auto"></div>'
  +(navigator.onLine?"":'<p class="tk-warn">📴 You are offline. Tickets need internet.</p>')
  +(types.length?types.map(function(t,i){
-   return '<div class="tk-card tk-choice'+(String(t.name||"").toUpperCase()==="VIP"?" tk-choice-vip":"")+'"><p>'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
+   var vipT=String(t.name||"").toUpperCase()==="VIP";
+   var cap=Math.max(1,Math.min(t.max_per_order||(vipT?30:50),t.remaining||1));
+   var qtyOpts="";for(var qi=1;qi<=cap;qi++)qtyOpts+='<option value="'+qi+'">'+qi+'</option>';
+   return '<div class="tk-card tk-choice '+(vipT?"tk-choice-vip":"tk-choice-pav")+'"><p>'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
    +'<p>'+esc(gambia(t.kickoff))+' · '+esc(t.venue||"Venue TBC")+'</p>'
    +'<div class="tk-choice-name">'+(String(t.name||"").toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(t.name))+(t.is_test?' (test — no money)':"")+'</div>'
+   +(t.subtitle?'<div class="tk-subtitle">| '+esc(t.subtitle)+'</div>':"")
    +(t.description?'<div class="tk-choice-desc">'+esc(t.description)+'</div>':"")
-   +'<p class="tk-price">'+money(t.price_gmd)+'</p>'
+   +'<p class="tk-price">'+money(t.price_gmd)+'</p><p class="tk-perperson">per person</p>'
    +(t.remaining>0?'<form class="tk-form" data-buy="'+i+'">'
      +'<input name="name" required placeholder="Your full name" autocomplete="name">'
      +'<input name="phone" required placeholder="WhatsApp / phone number" autocomplete="tel">'
-     +'<label>How many? <input name="qty" type="number" min="1" max="10" value="1" required></label>'
+     +'<label>How many tickets? <select name="qty" class="tk-qty">'+qtyOpts+'</select></label>'
+     +'<label class="tk-donate"><input type="checkbox" name="donate" class="tk-donate-box">🎁 Buy for someone / donate<br><small>Receiver name is the gate name. Receiver WhatsApp optional — you can send them the ticket link.</small></label>'
+     +'<div class="tk-receivers" style="display:none"></div>'
+     +'<div class="tk-total"></div>'
      +(t.price_gmd>0?'<p>1) Send Wave <b>'+money(t.price_gmd)+'</b> per ticket to <b>'+esc(t.wave_number||"organiser (ask URRFA)")+'</b>.<br>2) Enter the Wave transaction ID below and send your screenshot to the organiser on WhatsApp.<br>3) Send your screenshot to URRFA on WhatsApp and <b>keep this page open</b> — your QR appears here automatically when they confirm. They can also send your ticket link on WhatsApp.</p>'
        +'<input name="payref" placeholder="Wave transaction ID">':"")
-     +'<button type="submit">'+(t.price_gmd>0?("ORDER "+esc(t.name)+" — "+money(t.price_gmd)):"Get free ticket")+'</button></form>'
+     +'<button type="submit" class="tk-buy-btn">'+(t.price_gmd>0?("BUY "+esc(t.name)+" TICKET — "+money(t.price_gmd)):"Get free ticket")+'</button></form>'
      :'<p><b>SOLD OUT</b></p>')
    +'</div>';}).join("")
   :'<p class="muted">No tickets on sale right now.</p>')
@@ -7617,11 +7642,40 @@ function renderPublic(){
  +'<button type="submit">Show my ticket</button></form><div id="tk-mine"></div></details>'
  +'<p class="tk-msg" aria-live="polite"></p>';
  el.querySelectorAll("[data-buy]").forEach(function(form){
+  var t0=types[Number(form.getAttribute("data-buy"))];
+  var qtySel=form.querySelector(".tk-qty"),donBox=form.querySelector(".tk-donate-box"),
+      recBox=form.querySelector(".tk-receivers"),totBox=form.querySelector(".tk-total"),
+      buyBtn=form.querySelector(".tk-buy-btn");
+  function refreshBuy(){
+   var q=Number(qtySel.value)||1;
+   if(totBox)totBox.textContent=q+" × "+money(t0.price_gmd)+" = "+money(q*t0.price_gmd)+" total (one Wave payment)";
+   if(buyBtn&&t0.price_gmd>0)buyBtn.textContent="BUY "+(q>1?q+" ":"")+t0.name+" TICKET"+(q>1?"S":"")+" — "+money(q*t0.price_gmd);
+   if(recBox){
+    var oldNames=[],oldPhones=[];
+    recBox.querySelectorAll("[name=holder_name]").forEach(function(x){oldNames.push(x.value)});
+    recBox.querySelectorAll("[name=holder_phone]").forEach(function(x){oldPhones.push(x.value)});
+    if(donBox&&donBox.checked){
+     recBox.style.display="block";var h="";
+     for(var ri=1;ri<=q;ri++)h+='<div class="tk-receiver"><b>🎁 Ticket '+ri+' of '+q+' — receiver</b>'
+      +'<input name="holder_name" placeholder="Receiver name (gate name)" value="'+esc(oldNames[ri-1]||"")+'">'
+      +'<input name="holder_phone" placeholder="Receiver WhatsApp (optional)" inputmode="tel" value="'+esc(oldPhones[ri-1]||"")+'"></div>';
+     recBox.innerHTML=h;
+    }else{recBox.style.display="none";recBox.innerHTML="";}
+   }
+  }
+  if(qtySel)qtySel.addEventListener("change",refreshBuy);
+  if(donBox)donBox.addEventListener("change",refreshBuy);
+  refreshBuy();
   form.addEventListener("submit",function(ev){ev.preventDefault();
    var t=types[Number(form.getAttribute("data-buy"))],fd=new FormData(form);
+   var donate=!!(donBox&&donBox.checked);
+   var names=[],phones=[];
+   if(donate){form.querySelectorAll("[name=holder_name]").forEach(function(x){names.push(x.value.trim())});
+    form.querySelectorAll("[name=holder_phone]").forEach(function(x){phones.push(x.value.trim())});}
    msg(el,"Sending order…");
    rpc("rtl_ticket_create_order",{p_type:t.type_id,p_name:fd.get("name"),p_phone:fd.get("phone"),
-     p_qty:Number(fd.get("qty")),p_payment_ref:fd.get("payref")||null})
+     p_qty:Number(fd.get("qty")),p_payment_ref:fd.get("payref")||null,
+     p_holder_names:names,p_holder_phones:phones,p_donate:donate})
    .then(function(o){
      saveBuyerOrder(o,fd.get("phone"));
      pollSig=o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
@@ -7683,14 +7737,19 @@ function renderAdmin(){
  +(orders.filter(function(o){return o.status==="approved"}).length
    ?'<div class="tk-card"><h3>✅ Confirmed — send ticket to buyer</h3>'
     +orders.filter(function(o){return o.status==="approved"}).map(function(o){
-      return '<p><b>'+esc(o.buyer_name)+'</b> · '+esc(o.buyer_phone)+' · '+esc(o.order_ref)+' · '+esc(o.type_name)+' × '+o.qty+'</p>'
-      +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket to buyer on WhatsApp</a>';}).join("")
+      return '<p><b>'+esc(o.buyer_name)+'</b> · '+esc(o.buyer_phone)+' · '+esc(o.order_ref)+' · '+esc(o.type_name)+' × '+o.qty
+      +(o.is_donate?" · 🎁 Buy for someone":"")+'</p>'
+      +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket'+(o.qty>1?"s":"")+' to buyer on WhatsApp</a>'
+      +(o.holder_phones||[]).map(function(ph,hi){return ph?'<a class="tk-wa-receiver" target="_blank" rel="noopener" href="'
+        +waReceiverLink(o,{holder_name:(o.holder_names||[])[hi]||("Guest "+(hi+1)),holder_phone:ph,ticket_no:hi+1,serial:""})
+        +'">💬 Send Ticket '+(hi+1)+' to '+esc((o.holder_names||[])[hi]||"receiver")+' on WhatsApp</a>':""}).join("");}).join("")
     +'</div>':"")
  +'<div class="tk-card"><h3>💳 Wave orders to confirm</h3>'
  +(orders.filter(function(o){return o.status==="pending_payment"}).length
    ?orders.filter(function(o){return o.status==="pending_payment"}).map(function(o){
      return '<p><b>'+esc(o.order_ref)+'</b> · '+esc(o.match)+' · '+esc(o.type_name)+' × '+o.qty+' = <b>'+money(o.amount_gmd)
      +'</b><br>'+esc(o.buyer_name)+' · '+esc(o.buyer_phone)+' · Wave ref: '+esc(o.payment_ref||"—")
+     +(o.is_donate?'<br>🎁 Buy for someone: '+esc((o.holder_names||[]).filter(Boolean).join(", ")||"receiver names not given"):"")
      +'<br><button class="tk-btn" data-approve="'+o.order_id+'">✅ Money received — issue QR</button> '
      +'<button class="tk-btn" data-reject="'+o.order_id+'">❌ Reject</button></p>';}).join("")
    :'<p class="muted">No pending Wave orders. Only approve after you see the money in Wave — a screenshot alone is not proof.</p>')
@@ -7724,7 +7783,9 @@ function renderAdmin(){
       var box=document.createElement("div");box.className="tk-card";
       box.innerHTML='<h3>✅ Payment confirmed — '+esc(o.buyer_name||"buyer")+'</h3>'
        +'<p>The buyer QR also appears automatically on their phone. Send the direct ticket link now:</p>'
-       +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket to buyer on WhatsApp</a>';
+       +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket'+((o.qty||1)>1?"s":"")+' to buyer on WhatsApp</a>'
+       +(o.tickets||[]).filter(function(tk){return tk.holder_phone}).map(function(tk){
+         return '<a class="tk-wa-receiver" target="_blank" rel="noopener" href="'+waReceiverLink(o,tk)+'">💬 Send Ticket '+(tk.ticket_no||1)+' to '+esc(tk.holder_name||"receiver")+' on WhatsApp</a>'}).join("");
       el.insertBefore(box,el.firstChild.nextSibling);
       box.scrollIntoView({behavior:"smooth"});
       msg(el,"✅ Approved — tap the green WhatsApp button to send the ticket.");
@@ -7745,8 +7806,11 @@ function doScan(payload,gate){
   box.innerHTML='<div class="tk-scan-msg">'+esc(r.message)+'</div>'
    +(r.type_name?'<div class="tk-scan-type">'+(String(r.type_name).toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(r.type_name))+'</div>':"")
    +(ok&&r.direction?'<div class="tk-scan-dir">'+esc(r.direction)+'</div>':"")
+   +(r.type_subtitle?'<div class="tk-subtitle">| '+esc(r.type_subtitle)+'</div>':"")
+   +(r.buyer_name?'<div class="tk-holder">'+esc(r.buyer_name)+'</div>':"")
+   +(ok&&r.buyer_name?'<div class="tk-ask">🗣 Ask: what is your name?<br>Name must match</div>':"")
+   +(r.ticket_no?'<br>Ticket '+r.ticket_no+' of '+(r.qty||1)+(r.is_donate&&r.purchased_by?" · 🎁 bought by "+esc(r.purchased_by):""):"")
    +(r.match?'<br>'+esc(r.match):"")
-   +(r.buyer_name?'<br>'+esc(r.buyer_name):"")
    +(r.used_at?'<br>Used: '+esc(gambia(r.used_at))+' · Gate: '+esc(r.gate||""):"")
    +(r.serial?'<br>'+esc(r.serial):"");
   if(navigator.vibrate)navigator.vibrate(ok?[120]:[80,60,80]);
