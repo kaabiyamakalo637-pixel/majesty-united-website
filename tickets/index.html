@@ -37,7 +37,7 @@ h2{margin:4px 0 8px;font-size:24px}
 .buyername{font-size:30px;font-weight:900;text-align:center;margin:6px 0}
 .ticketcode{font-size:30px;font-weight:900;letter-spacing:1px;background:#e6f4ea;border:2px solid #0a6b2d;border-radius:14px;padding:14px;text-align:center;word-break:break-all}
 details.card{padding:14px 18px}details summary{font-weight:900;font-size:17px;cursor:pointer}
-.choice{border:3px solid #e8b400;border-radius:16px;padding:16px;margin:14px 0}.choice-vip{background:linear-gradient(135deg,#fff7d6,#fff)}.choice-name{font-size:32px;font-weight:900;text-align:center;margin:4px 0}.choice-desc{text-align:center;font-size:19px;font-weight:700;margin:4px 0}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.choice-mini{border:3px solid #e8b400;border-radius:14px;padding:12px;text-align:center}.choice-mini b{font-size:24px;display:block}.choice-mini .p{font-size:30px;font-weight:900;color:#0a6b2d}.smallbtn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#0a6b2d;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
+.choice{border:3px solid #e8b400;border-radius:16px;padding:16px;margin:14px 0}.choice-vip{background:linear-gradient(135deg,#fff7d6,#fff)}.choice-name{font-size:32px;font-weight:900;text-align:center;margin:4px 0}.choice-desc{text-align:center;font-size:19px;font-weight:700;margin:4px 0}.choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0}.choice-mini{border:3px solid #e8b400;border-radius:14px;padding:12px;text-align:center;min-width:0;overflow-wrap:break-word}.choice-mini b{font-size:24px;display:block}.choice-mini .p{font-size:30px;font-weight:900;color:#0a6b2d;display:block}.choice-pav{border-color:#0a6b2d;background:linear-gradient(135deg,#e6f4ea,#fff)}.choice-vip2{border-color:#e8b400;background:linear-gradient(135deg,#111,#2a2103);color:#ffe9a8}.choice-vip2 label,.choice-vip2 .choice-desc{color:#ffe9a8}.choice-vip2 .price{color:#e8b400}.subtitle{text-align:center;font-size:16px;font-weight:900;letter-spacing:2px;margin:2px 0}.perperson{text-align:center;font-weight:800;margin:2px 0}.total{font-size:24px;font-weight:900;text-align:center;margin:10px 0}.donate{display:block;border:2px dashed #e8b400;border-radius:14px;padding:14px;margin:12px 0;font-size:18px;font-weight:900;cursor:pointer}.donate input{width:26px;height:26px;vertical-align:middle;margin-right:8px}.receiver{border:1px solid #999;border-radius:12px;padding:10px;margin:10px 0;background:rgba(255,255,255,.08)}.receiver b{display:block;margin-bottom:6px}.ticket-pav{border:4px solid #0a6b2d;background:linear-gradient(180deg,#e6f4ea,#fff 45%)}.ticket-vip{border:4px solid #e8b400;background:linear-gradient(180deg,#111,#2a2103 55%,#fff);color:#ffe9a8}.ticket-head{text-align:center;font-size:22px;font-weight:900;margin:4px 0}.holder{font-size:28px;font-weight:900;text-align:center;margin:6px 0}.wa-receiver{display:block;text-align:center;background:#25d366;color:#063b1e;font-size:18px;font-weight:900;padding:14px;border-radius:14px;text-decoration:none;margin:10px 0}.smallbtn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#0a6b2d;color:#fff;font-size:18px;font-weight:900;cursor:pointer}
 </style></head><body><div class="wrap">
 <div class="top">
 <img class="crest" src="/rtl/assets/urrfa-crest.webp" alt="URRFA crest">
@@ -49,11 +49,11 @@ details.card{padding:14px 18px}details summary{font-weight:900;font-size:17px;cu
 <div class="vs">Bena Basse FC<br>vs<br>Batapa 11 FC</div>
 <p><b>Saturday 2 January 2027</b><br>Basse Mini Stadium · Kick-off TBC</p>
 <div class="choices">
-<div class="choice-mini"><b>🎟 PAVILION</b><span class="p">D50</span><br>Pavilion seating</div>
-<div class="choice-mini"><b>⭐ VIP</b><span class="p">D300</span><br>Closer to the pitch · comfortable chairs</div>
+<div class="choice-mini" style="border-color:#0a6b2d;background:#e6f4ea"><b>🎟 PAVILION</b>| GENERAL ADMISSION<span class="p">D50</span>per person<br>Experience the excitement of the match alongside fellow supporters in the stadium pavilion.</div>
+<div class="choice-mini" style="border-color:#e8b400;background:#111;color:#ffe9a8"><b>⭐ VIP</b>| PREMIUM SEATING<span class="p" style="color:#e8b400">D300</span>per person<br>Enjoy the action from closer to the pitch, with comfortable individual chairs in the VIP section.</div>
 </div>
 <a class="big" href="#buy">BUY TICKET 👇</a>
-<p>One ticket = one person = one entry. QR works once only.</p>
+<p>One ticket = one person = one entry. QR works once only.<br>Buy many tickets in one order — or 🎁 buy for someone.</p>
 </div>
 
 <div id="autoticket"></div>
@@ -61,7 +61,7 @@ details.card{padding:14px 18px}details summary{font-weight:900;font-size:17px;cu
 <div class="card">
 <h2>How to buy — 3 easy steps</h2>
 <div class="step"><div class="num">1</div><div><b>Write your name + WhatsApp number</b><p>Fill the form below. Your ticket will come to this phone automatically — no code to type.</p></div></div>
-<div class="step"><div class="num">2</div><div><b>Pay by Wave</b> (Pavilion D50 · VIP D300)<div class="wave">833179503</div>
+<div class="step"><div class="num">2</div><div><b>Pay by Wave</b> (Pavilion D50 per person · VIP D300 per person — one payment for all your tickets)<div class="wave">833179503</div>
 <button class="copy" id="copywave" type="button">📋 Copy Wave number</button>
 <p>Write the Wave transaction ID in the form.</p></div></div>
 <div class="step"><div class="num">3</div><div><b>Send proof on WhatsApp</b><p>Send your Wave screenshot to URRFA. <b>Keep this page open</b> — when URRFA confirms, your QR ticket appears here by itself. URRFA can also send you the ticket link on WhatsApp.</p></div></div>
@@ -101,16 +101,34 @@ function msg(t){document.getElementById("msg").textContent=t}
 document.getElementById("copywave").onclick=function(){var b=this;
  function done(){b.textContent="✅ Copied: 833179503"}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText("833179503").then(done).catch(done);else done();};
-function qrHtml(tk){
- var used=tk.status==="used"||tk.status==="void";
- return '<div class="qrbox">'
+function waNumber(phone){var d=String(phone||"").replace(/[^0-9]/g,"");
+ if(d.indexOf("220")===0)return d;if(d.length===7)return "220"+d;return d;}
+function waReceiverLink(o,tk){
+ var no=tk.ticket_no||1;
+ var text="Hello "+(tk.holder_name||"")+", "+(o.buyer_name||"Someone")+" bought you a URRFA Super Cup Final "
+  +(o.type_name||"")+(o.type_subtitle?" | "+o.type_subtitle:"")+" ticket 🎟\n"
+  +"Tap this link to open your QR ticket (Ticket "+no+" of "+(o.qty||1)+"): "
+  +"https://majestyunitedfa.com/tickets/?t="+encodeURIComponent(o.buyer_token||currentToken||"")+"#ticket-"+no+"\n"
+  +"Show the QR at Basse Mini Stadium gate and say your name: "+(tk.holder_name||"")+". One ticket = one entry, do not share it."
+  +"\nBackup ticket code: "+tk.serial;
+ return "https://wa.me/"+waNumber(tk.holder_phone)+"?text="+encodeURIComponent(text);}
+function qrHtml(tk,idx,total,o){
+ o=o||{};var used=tk.status==="used"||tk.status==="void";
+ var vip=String(o.type_name||"").toUpperCase()==="VIP";
+ var no=tk.ticket_no||(idx+1);
+ return '<div class="qrbox '+(vip?"ticket-vip":"ticket-pav")+'" id="ticket-'+no+'">'
+ +'<div class="ticket-head">'+(vip?"⭐ VIP":"🎟 PAVILION")+(o.type_subtitle?" | "+esc(o.type_subtitle):"")+'</div>'
+ +'<div class="ticket-head">Ticket '+no+' of '+(total||o.qty||1)+'</div>'
+ +(tk.holder_name?'<div class="holder">'+esc(tk.holder_name)+'</div><p style="margin:0">Gate name — say this name at the gate</p>':"")
  +(used?'<div class="stamp">✓ CHECKED</div><p><b>Already entered</b>'+(tk.used_gate?" at "+esc(tk.used_gate):"")+'</p>'
        :'<div data-qr="'+esc(tk.payload)+'"></div><p>Show this QR at the gate. <b>Once only.</b></p>')
- +'<div class="ticketcode">'+esc(tk.serial)+'</div><p>Your ticket code (backup)</p></div>';}
+ +'<div class="ticketcode">'+esc(tk.serial)+'</div><p>Your ticket code (backup)</p>'
+ +(!used&&tk.holder_phone?'<a class="wa-receiver" target="_blank" rel="noopener" href="'+waReceiverLink(o,tk)+'">💬 Send this ticket to '+esc(tk.holder_name||"receiver")+' on WhatsApp</a>':"")
+ +'</div>';}
 function drawQrs(root){root.querySelectorAll("[data-qr]").forEach(function(el){el.innerHTML="";
  if(window.QRCode)new QRCode(el,{text:el.getAttribute("data-qr"),width:250,height:250,correctLevel:QRCode.CorrectLevel.M});
  else el.textContent="QR could not load — show your ticket code at the gate.";});}
-function waProofLink(o){var text="Hello URRFA, I paid Wave for Super Cup Final ticket. Name: "+(o.buyer_name||"")+" · Order: "+o.order_ref+". I am sending my Wave screenshot now. Please confirm and send my ticket.";
+function waProofLink(o){var text="Hello URRFA, I paid Wave for Super Cup Final "+(o.qty||1)+" × "+(o.type_name||"")+" ticket"+((o.qty||1)>1?"s":"")+" = D"+Number(o.amount_gmd).toLocaleString()+". Name: "+(o.buyer_name||"")+" · Order: "+o.order_ref+". I am sending my Wave screenshot now. Please confirm and send my ticket"+((o.qty||1)>1?"s":"")+".";
  return "https://wa.me/220833179503?text="+encodeURIComponent(text);}
 var pollTimer=null,currentToken=null,lastStatus="";
 function saveOrder(o,phone){try{localStorage.setItem("rtl-ticket-order",
@@ -120,19 +138,21 @@ function showOrder(o,scroll){
  if(o.buyer_token){currentToken=o.buyer_token;saveOrder(o);}
  var head='<div class="card"><p style="text-align:center;margin:0"><b>'+esc(o.match||"Bena Basse FC vs Batapa 11 FC")+'</b><br>'
   +'</p><div class="choice-name">'+(String(o.type_name||"").toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(o.type_name||"PAVILION"))+'</div>'
+  +(o.type_subtitle?'<div class="subtitle">| '+esc(o.type_subtitle)+'</div>':"")
   +(o.type_description?'<div class="choice-desc">'+esc(o.type_description)+'</div>':"")
   +'<p style="text-align:center;margin:0">Basse Mini Stadium · Sat 2 Jan 2027</p>'
-  +'<div class="buyername">'+esc(o.buyer_name||"")+'</div>';
+  +'<div class="buyername">'+esc(o.buyer_name||"")+'</div>'
+  +((o.qty||1)>1?'<p style="text-align:center;font-size:20px"><b>'+o.qty+' tickets</b>'+(o.is_donate?" · 🎁 Buy for someone / donate":"")+'</p>':"");
  if(o.status==="approved"&&o.tickets&&o.tickets.length){
-  box.innerHTML=head+'<p style="text-align:center;font-size:22px"><b>✅ YOUR TICKET IS READY</b><br>Show this QR at the gate. Do not share it.</p>'
-   +o.tickets.map(qrHtml).join("")+'</div>';
+  box.innerHTML=head+'<p style="text-align:center;font-size:22px"><b>✅ YOUR TICKET'+(o.tickets.length>1?"S ARE":" IS")+' READY</b><br>Show each QR at the gate. Do not share them.</p>'
+   +o.tickets.map(function(tk,i){return qrHtml(tk,i,o.tickets.length,o)}).join("")+'</div>';
  }else if(o.status==="pending_payment"){
   box.innerHTML=head+'<div class="wait"><div class="spin"></div>'
    +'<div class="bigwait">⏳ Waiting for URRFA confirmation…</div>'
    +'<p style="font-size:18px">Keep this page open. Your QR ticket will appear here <b>automatically</b> — you do not need to type any code.</p>'
    +'<p>Did you send your Wave screenshot to URRFA?</p>'
    +'<a class="wa" target="_blank" rel="noopener" href="'+waProofLink(o)+'">💬 SEND WAVE SCREENSHOT ON WHATSAPP</a>'
-   +'<p>Order: <b>'+esc(o.order_ref)+'</b> · D'+Number(o.amount_gmd).toLocaleString()+'</p></div></div>';
+   +'<p>Order: <b>'+esc(o.order_ref)+'</b> · '+(o.qty||1)+' × '+esc(o.type_name||"ticket")+' = <b>D'+Number(o.amount_gmd).toLocaleString()+'</b> (one Wave payment)</p></div></div>';
  }else{
   box.innerHTML=head+'<p style="text-align:center;font-size:19px"><b>Order '+esc(o.status.replace("_"," ").toUpperCase())+'</b><br>Please contact URRFA on WhatsApp.</p>'
    +'<a class="wa" target="_blank" rel="noopener" href="'+waProofLink(o)+'">💬 MESSAGE URRFA ON WHATSAPP</a></div>';
@@ -163,24 +183,56 @@ function renderBuy(){
  if(!open.length){el.innerHTML="<p><b>Tickets are not on sale right now.</b> Please check again or ask URRFA.</p>";return;}
  el.innerHTML='<p style="font-size:20px;text-align:center"><b>Choose your ticket 👇</b></p>'+open.map(function(t,i){
   var vip=String(t.name||"").toUpperCase()==="VIP";
-  if(!(t.remaining>0))return '<div class="choice'+(vip?" choice-vip":"")+'"><div class="choice-name">'+(vip?"⭐ VIP":"🎟 "+esc(t.name))+'</div>'
+  if(!(t.remaining>0))return '<div class="choice '+(vip?"choice-vip2":"choice-pav")+'"><div class="choice-name">'+(vip?"⭐ VIP":"🎟 "+esc(t.name))+'</div>'
+   +(t.subtitle?'<div class="subtitle">| '+esc(t.subtitle)+'</div>':"")
    +(t.description?'<div class="choice-desc">'+esc(t.description)+'</div>':"")
    +'<p style="text-align:center;font-size:22px"><b>SOLD OUT</b></p></div>';
-  return '<form class="choice'+(vip?" choice-vip":"")+'" data-buy="'+i+'"><p style="text-align:center;margin:0"><b>'+esc(t.match)+'</b></p>'
+  var cap=Math.max(1,Math.min(t.max_per_order||(vip?30:50),t.remaining||1)),qtyOpts="";
+  for(var qi=1;qi<=cap;qi++)qtyOpts+='<option value="'+qi+'">'+qi+'</option>';
+  return '<form class="choice '+(vip?"choice-vip2":"choice-pav")+'" data-buy="'+i+'"><p style="text-align:center;margin:0"><b>'+esc(t.match)+'</b></p>'
   +'<div class="choice-name">'+(vip?"⭐ VIP":"🎟 "+esc(t.name))+'</div>'
+  +(t.subtitle?'<div class="subtitle">| '+esc(t.subtitle)+'</div>':"")
   +(t.description?'<div class="choice-desc">'+esc(t.description)+'</div>':"")
-  +'<div class="price" style="text-align:center">D'+Number(t.price_gmd).toLocaleString()+'</div>'
+  +'<div class="price" style="text-align:center">D'+Number(t.price_gmd).toLocaleString()+'</div><p class="perperson">per person</p>'
   +'<label>1) Your full name</label><input name="name" required placeholder="Full name" autocomplete="name">'
   +'<label>Your WhatsApp / phone number</label><input name="phone" required placeholder="Phone number" autocomplete="tel" inputmode="tel">'
-  +'<label>How many tickets?</label><select name="qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>'
+  +'<label>How many tickets?</label><select name="qty" class="qty">'+qtyOpts+'</select>'
+  +'<label class="donate"><input type="checkbox" name="donate" class="donate-box">🎁 Buy for someone / donate<br><small>Receiver name is the gate name. Receiver WhatsApp optional — you can send them the ticket link.</small></label>'
+  +'<div class="receivers" style="display:none"></div>'
+  +'<div class="total"></div>'
   +(t.price_gmd>0?'<label>2) Wave transaction ID</label><input name="payref" placeholder="After paying Wave 833179503">':"")
-  +'<p></p><button class="big" type="submit">ORDER '+esc(t.name)+' — D'+Number(t.price_gmd).toLocaleString()+'</button></form>';
+  +'<p></p><button class="big buy-btn" type="submit">BUY '+esc(t.name)+' TICKET — D'+Number(t.price_gmd).toLocaleString()+'</button></form>';
  }).join("");
  el.querySelectorAll("[data-buy]").forEach(function(form){
+  var t0=open[Number(form.getAttribute("data-buy"))];
+  var qtySel=form.querySelector(".qty"),donBox=form.querySelector(".donate-box"),
+      recBox=form.querySelector(".receivers"),totBox=form.querySelector(".total"),
+      buyBtn=form.querySelector(".buy-btn");
+  function refreshBuy(){
+   var q=Number(qtySel.value)||1;
+   totBox.textContent=q+" × D"+Number(t0.price_gmd).toLocaleString()+" = D"+Number(q*t0.price_gmd).toLocaleString()+" total (one Wave payment)";
+   buyBtn.textContent="BUY "+(q>1?q+" ":"")+t0.name+" TICKET"+(q>1?"S":"")+" — D"+Number(q*t0.price_gmd).toLocaleString();
+   var oldNames=[],oldPhones=[];
+   recBox.querySelectorAll("[name=holder_name]").forEach(function(x){oldNames.push(x.value)});
+   recBox.querySelectorAll("[name=holder_phone]").forEach(function(x){oldPhones.push(x.value)});
+   if(donBox.checked){
+    recBox.style.display="block";var h="";
+    for(var ri=1;ri<=q;ri++)h+='<div class="receiver"><b>🎁 Ticket '+ri+' of '+q+' — receiver</b>'
+     +'<label>Receiver name (gate name)</label><input name="holder_name" placeholder="Receiver full name" value="'+esc(oldNames[ri-1]||"")+'">'
+     +'<label>Receiver WhatsApp (optional)</label><input name="holder_phone" placeholder="Receiver WhatsApp number" inputmode="tel" value="'+esc(oldPhones[ri-1]||"")+'"></div>';
+    recBox.innerHTML=h;
+   }else{recBox.style.display="none";recBox.innerHTML="";}
+  }
+  qtySel.addEventListener("change",refreshBuy);
+  donBox.addEventListener("change",refreshBuy);
+  refreshBuy();
   form.addEventListener("submit",function(ev){ev.preventDefault();
    var t=open[Number(form.getAttribute("data-buy"))],fd=new FormData(form);
+   var donate=!!donBox.checked,names=[],phones=[];
+   if(donate){form.querySelectorAll("[name=holder_name]").forEach(function(x){names.push(x.value.trim())});
+    form.querySelectorAll("[name=holder_phone]").forEach(function(x){phones.push(x.value.trim())});}
    msg("Sending order…");
-   rpc("rtl_ticket_create_order",{p_type:t.type_id,p_name:fd.get("name"),p_phone:fd.get("phone"),p_qty:Number(fd.get("qty")),p_payment_ref:fd.get("payref")||null})
+   rpc("rtl_ticket_create_order",{p_type:t.type_id,p_name:fd.get("name"),p_phone:fd.get("phone"),p_qty:Number(fd.get("qty")),p_payment_ref:fd.get("payref")||null,p_holder_names:names,p_holder_phones:phones,p_donate:donate})
    .then(function(o){
     saveOrder(o,fd.get("phone"));fillLookup(o.order_ref,fd.get("phone"));
     lastStatus=o.status+"|"+(o.tickets||[]).map(function(x){return x.serial+":"+x.status}).join(",");
