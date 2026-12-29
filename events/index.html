@@ -28,11 +28,11 @@ textarea{min-height:84px}
 .wave{font-size:28px;font-weight:900;letter-spacing:1px;background:#e6f4ea;border:2px dashed #0a6b2d;border-radius:14px;padding:12px;text-align:center;margin:8px 0}
 .wa{display:block;text-align:center;background:#25d366;color:#063b1e;font-size:18px;font-weight:900;padding:16px;border-radius:14px;text-decoration:none;margin:10px 0}
 .choice{border:3px solid #e8b400;border-radius:16px;padding:16px;margin:14px 0;background:linear-gradient(135deg,#fff7d6,#fff)}
-.choice-name{font-size:28px;font-weight:900;text-align:center;margin:4px 0}
-.subtitle{text-align:center;font-size:14px;font-weight:900;letter-spacing:2px;margin:2px 0}
-.choice-desc{text-align:center;font-size:17px;font-weight:700;margin:6px 0}
+.choice-name{font-size:30px;font-weight:900;text-align:center;line-height:1.1;margin:8px 0 0}
+.subtitle{text-align:center;font-size:14px;font-weight:900;letter-spacing:2px;margin:4px 0 0}
+.choice-desc{text-align:center;font-size:15px;font-weight:600;line-height:1.45;max-width:520px;margin:8px auto 0}
 .price{font-size:40px;font-weight:900;color:#0a6b2d;text-align:center;margin:4px 0}
-.perperson{text-align:center;font-weight:800;margin:2px 0}
+.perperson{font-size:16px;font-weight:700}.price .perperson{font-size:16px}
 .total{font-size:23px;font-weight:900;text-align:center;margin:10px 0}
 .donate{display:block;border:2px dashed #e8b400;border-radius:14px;padding:14px;margin:12px 0;font-size:17px;font-weight:900;cursor:pointer}
 .donate input{width:24px;height:24px;vertical-align:middle;margin-right:8px;min-height:0}
@@ -186,9 +186,9 @@ function renderBuyForms(e,types){
   var soldOut=t.remaining<=0;
   return '<form class="choice" data-type="'+t.type_id+'">'
   +'<div class="choice-name">🎟 '+esc(t.name)+'</div>'
-  +(t.subtitle?'<div class="subtitle">| '+esc(t.subtitle)+'</div>':"")
+  +(t.subtitle?'<div class="subtitle">'+esc(t.subtitle)+'</div>':"")
   +(t.description?'<p class="choice-desc">'+esc(t.description)+'</p>':"")
-  +'<div class="price">D'+Number(t.price_gmd).toLocaleString()+'</div><p class="perperson">per person</p>'
+  +'<div class="price">D'+Number(t.price_gmd).toLocaleString()+' <span class="perperson">per person</span></div>'
   +(soldOut?'<p class="total">⛔ SOLD OUT</p>':
    '<label>How many tickets?</label><input name="qty" type="number" min="1" max="'+Math.min(50,t.remaining)+'" value="1" required>'
    +'<label>Your full name</label><input name="name" required placeholder="Your name" autocomplete="name">'

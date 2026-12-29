@@ -7475,7 +7475,7 @@ document.addEventListener("click",function(e){
 <style id="rtl-ticketing-css">
 #rtl-tickets-public,#rtl-ticket-admin{margin:14px 0}
 .rtl-tickets-section{padding:28px 0}.tk-card{border:2px solid #d4a017;border-radius:16px;padding:14px;margin:10px 0;background:#101613;color:#fff}.tk-card a{color:#ffd34d}.tk-link{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;background:#d4a017;color:#111!important;text-decoration:none}.tk-form button{background:#d4a017;color:#111;border:0}
-.tk-card h3{margin:4px 0}.tk-price{font-size:22px;font-weight:900}
+.tk-card h3{margin:4px 0;text-align:center}.tk-price{font-size:36px;font-weight:900;text-align:center;line-height:1.1;margin:10px 0 4px}.tk-price .tk-perperson{font-size:16px;font-weight:700;opacity:.85}
 .tk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
 .tk-stat{border:1px solid var(--line,#444);border-radius:12px;padding:10px;text-align:center}
 .tk-stat b{display:block;font-size:24px}
@@ -7506,7 +7506,8 @@ document.addEventListener("click",function(e){
 .tk-spin{width:46px;height:46px;margin:12px auto;border:6px solid rgba(128,128,128,.35);border-top-color:#0a6b2d;border-radius:50%;animation:tksp 1s linear infinite}
 @keyframes tksp{to{transform:rotate(360deg)}}
 .tk-buyer-big{font-size:28px;font-weight:900;text-align:center;margin:6px 0}
-.tk-choice{border:3px solid #e8b400;border-radius:16px;padding:14px;margin:12px 0}.tk-choice-vip{border-color:#b8860b;background:linear-gradient(135deg,rgba(232,180,0,.22),rgba(232,180,0,.05))}.tk-choice-name{font-size:30px;font-weight:900;text-align:center;margin:4px 0}.tk-choice-desc{text-align:center;font-size:18px;font-weight:700;margin:4px 0}.tk-scan-type{font-size:34px;font-weight:900;text-align:center;margin:8px 0}.tk-scan-dir{font-size:22px;font-weight:900;text-align:center;background:#e8b400;color:#111;border-radius:12px;padding:12px;margin:8px 0}.tk-choice-pav{border-color:#0a6b2d;background:linear-gradient(135deg,rgba(10,107,45,.28),rgba(10,107,45,.06))}.tk-choice-vip{border-color:#e8b400;background:linear-gradient(135deg,#111,#2a2103);color:#ffe9a8}.tk-subtitle{text-align:center;font-size:16px;font-weight:900;letter-spacing:2px;margin:2px 0}.tk-perperson{text-align:center;font-weight:800;margin:2px 0}.tk-total{font-size:24px;font-weight:900;text-align:center;margin:10px 0}.tk-donate{display:block;border:2px dashed #e8b400;border-radius:14px;padding:14px;margin:12px 0;font-size:18px;font-weight:900;cursor:pointer}.tk-donate input{width:26px;height:26px;vertical-align:middle;margin-right:8px}.tk-receiver{border:1px solid #888;border-radius:12px;padding:10px;margin:10px 0}.tk-receiver b{display:block;margin-bottom:6px}.tk-ticket-pav{border:4px solid #0a6b2d!important;background:linear-gradient(180deg,rgba(10,107,45,.20),transparent 45%)}.tk-ticket-vip{border:4px solid #e8b400!important;background:linear-gradient(180deg,#111,#2a2103 55%,transparent);color:#ffe9a8}.tk-ticket-head{text-align:center;font-size:22px;font-weight:900;margin:4px 0}.tk-holder{font-size:28px;font-weight:900;text-align:center;margin:6px 0}.tk-wa-receiver{display:block;text-align:center;background:#25d366;color:#063b1e;font-size:18px;font-weight:900;padding:14px;border-radius:14px;text-decoration:none;margin:10px 0}.tk-ticket-code{font-size:26px;font-weight:900;letter-spacing:1px;text-align:center;padding:10px}.tk-void-btn{background:#b00020!important;color:#fff!important;border:2px solid #7a0015}.tk-void-line{border:1px solid #b00020;border-radius:12px;padding:10px;margin:8px 0}.tk-invalid-stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.tk-invalid-stamp span{transform:rotate(-24deg);border:6px solid #b00020;color:#fff;background:rgba(176,0,32,.92);font-size:38px;font-weight:900;letter-spacing:2px;padding:6px 18px;border-radius:12px;text-align:center;line-height:1.05}
+.tk-seatcard{background:#15181d;color:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 30px rgba(0,0,0,.35);text-align:left}.tk-seatcard h3{margin:0;font-size:24px;color:#fff}.tk-seatcard .tk-seatsub{color:#9aa3ad;margin:2px 0 14px;font-size:15px}.tk-seatmap{background:#0d2b1a;border-radius:16px;padding:14px 12px}.tk-pavstand{background:repeating-linear-gradient(180deg,#2f6db3 0 14px,#285f9c 14px 16px);border:2px solid #5b93cc;border-radius:10px;height:86px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}.tk-pavstand span{background:#173d63;color:#fff;font-weight:900;padding:8px 18px;border-radius:8px;letter-spacing:.5px}.tk-goldline{height:5px;background:#e8b400;border-radius:3px;margin:8px -2px}.tk-viprow{background:#3a2f08;border:2px solid #e8b400;border-radius:10px;padding:10px 6px 6px;text-align:center;cursor:pointer;transition:.15s}.tk-viprow .tk-chairs{color:#f5c542;font-size:19px;letter-spacing:5px;line-height:1;white-space:nowrap;overflow:hidden}.tk-viprow b{color:#ffe9a8;font-size:14px;letter-spacing:1px}.tk-pitch{margin-top:12px;height:170px;border:3px solid #fff;border-radius:6px;position:relative;background:repeating-linear-gradient(90deg,#1d8a46 0 44px,#177a3d 44px 88px)}.tk-pitch:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#fff;transform:translateX(-50%)}.tk-pitch:after{content:"";position:absolute;left:50%;top:50%;width:64px;height:64px;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%)}.tk-pitch .tk-box{position:absolute;top:50%;width:52px;height:92px;border:3px solid #fff;transform:translateY(-50%)}.tk-pitch .tk-box.l{left:-3px;border-left:0}.tk-pitch .tk-box.r{right:-3px;border-right:0}.tk-seat-sel{outline:3px solid #fff;outline-offset:2px;filter:brightness(1.15)}.tk-seatpills{display:flex;gap:10px;margin:16px 0 4px}.tk-seatpills button{flex:1;padding:13px;border-radius:999px;border:2px solid #3a4048;background:#22262d;color:#cfd6dd;font-size:16px;font-weight:800;cursor:pointer;min-height:52px}.tk-seatpills button.on{background:#fff;color:#111;border-color:#fff}.tk-seatdetail{border-top:1px solid #2c3138;margin-top:14px;padding-top:14px}.tk-seatdetail .tk-row2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tk-seatdetail h4{margin:0;font-size:22px;color:#fff}.tk-seatdetail .tk-amt{font-size:30px;font-weight:900;color:#fff}.tk-seatdetail p{color:#b9c1ca;margin:6px 0 14px;font-size:16px}.tk-seatbuy{display:block;width:100%;padding:18px;border:0;border-radius:14px;font-size:20px;font-weight:900;cursor:pointer;text-align:center;min-height:56px}.tk-seatbuy.pav{background:#0a6b2d;color:#fff}.tk-seatbuy.vip{background:#e8b400;color:#111}.tk-choice{scroll-margin-top:90px}
+.tk-choice{border:3px solid #e8b400;border-radius:16px;padding:14px;margin:12px 0}.tk-choice-vip{border-color:#b8860b;background:linear-gradient(135deg,rgba(232,180,0,.22),rgba(232,180,0,.05))}.tk-choice-name{font-size:32px;font-weight:900;text-align:center;line-height:1.1;margin:8px 0 0}.tk-choice-desc{text-align:center;font-size:15px;font-weight:600;line-height:1.45;max-width:520px;margin:8px auto 0}.tk-scan-type{font-size:34px;font-weight:900;text-align:center;margin:8px 0}.tk-scan-dir{font-size:22px;font-weight:900;text-align:center;background:#e8b400;color:#111;border-radius:12px;padding:12px;margin:8px 0}.tk-choice-pav{border-color:#0a6b2d;background:linear-gradient(135deg,rgba(10,107,45,.28),rgba(10,107,45,.06))}.tk-choice-vip{border-color:#e8b400;background:linear-gradient(135deg,#111,#2a2103);color:#ffe9a8}.tk-subtitle{text-align:center;font-size:14px;font-weight:900;letter-spacing:2px;margin:4px 0 0}.tk-perperson{font-size:16px;font-weight:700}.tk-total{font-size:24px;font-weight:900;text-align:center;margin:10px 0}.tk-donate{display:block;border:2px dashed #e8b400;border-radius:14px;padding:14px;margin:12px 0;font-size:18px;font-weight:900;cursor:pointer}.tk-donate input{width:26px;height:26px;vertical-align:middle;margin-right:8px}.tk-receiver{border:1px solid #888;border-radius:12px;padding:10px;margin:10px 0}.tk-receiver b{display:block;margin-bottom:6px}.tk-ticket-pav{border:4px solid #0a6b2d!important;background:linear-gradient(180deg,rgba(10,107,45,.20),transparent 45%)}.tk-ticket-vip{border:4px solid #e8b400!important;background:linear-gradient(180deg,#111,#2a2103 55%,transparent);color:#ffe9a8}.tk-ticket-head{text-align:center;font-size:22px;font-weight:900;margin:4px 0}.tk-holder{font-size:28px;font-weight:900;text-align:center;margin:6px 0}.tk-wa-receiver{display:block;text-align:center;background:#25d366;color:#063b1e;font-size:18px;font-weight:900;padding:14px;border-radius:14px;text-decoration:none;margin:10px 0}.tk-ticket-code{font-size:26px;font-weight:900;letter-spacing:1px;text-align:center;padding:10px}.tk-void-btn{background:#b00020!important;color:#fff!important;border:2px solid #7a0015}.tk-void-line{border:1px solid #b00020;border-radius:12px;padding:10px;margin:8px 0}.tk-invalid-stamp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.tk-invalid-stamp span{transform:rotate(-24deg);border:6px solid #b00020;color:#fff;background:rgba(176,0,32,.92);font-size:38px;font-weight:900;letter-spacing:2px;padding:6px 18px;border-radius:12px;text-align:center;line-height:1.05}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script id="rtl-ticketing-js">
@@ -7586,7 +7587,7 @@ function showBuyerOrder(o){
  if(o.buyer_token)saveBuyerOrder(o);
  var head='<div class="tk-card"><p style="text-align:center"><b>'+esc(o.match||"")+'</b></p>'
   +'<div class="tk-choice-name">'+(String(o.type_name||"").toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(o.type_name||""))+'</div>'
-  +(o.type_subtitle?'<div class="tk-subtitle">| '+esc(o.type_subtitle)+'</div>':"")
+  +(o.type_subtitle?'<div class="tk-subtitle">'+esc(o.type_subtitle)+'</div>':"")
   +(o.type_description?'<div class="tk-choice-desc">'+esc(o.type_description)+'</div>':"")
   +'<div class="tk-buyer-big">'+esc(o.buyer_name||"")+'</div>'
   +((o.qty||1)>1?'<p style="text-align:center;font-size:20px"><b>'+o.qty+' tickets</b>'+(o.is_donate?" · 🎁 Buy for someone / donate":"")+'</p>':"");
@@ -7627,22 +7628,65 @@ function drawQrs(root){root.querySelectorAll("[data-qr]").forEach(function(el){
  el.innerHTML="";if(window.QRCode){new QRCode(el,{text:el.getAttribute("data-qr"),width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}
  else el.textContent="QR image could not load — gate staff can type the code below.";});}
 
+
+/* Basse Mini Stadium seating map (same v4 design as /tickets/) */
+var tkSeatSel="vip";
+function tkStadiumMapHtml(){
+ var pav=types.filter(function(t){return String(t.name||"").toUpperCase()==="PAVILION"})[0];
+ var vip=types.filter(function(t){return String(t.name||"").toUpperCase()==="VIP"})[0];
+ if(!pav||!vip)return "";
+ var sel=tkSeatSel==="pav";
+ return '<div class="tk-seatcard" id="tk-stadium-map"><h3>Basse Mini Stadium</h3>'
+ +'<p class="tk-seatsub">Tap Pavilion or VIP to see where you will sit</p>'
+ +'<div class="tk-seatmap">'
+ +'<div class="tk-pavstand'+(sel?" tk-seat-sel":"")+'" id="tk-map-pav" role="button" tabindex="0" aria-label="Pavilion '+money(pav.price_gmd)+'" onclick="tkSelectSeat(\'pav\')"><span>PAVILION · '+money(pav.price_gmd)+'</span></div>'
+ +'<div class="tk-goldline"></div>'
+ +'<div class="tk-viprow'+(sel?"":" tk-seat-sel")+'" id="tk-map-vip" role="button" tabindex="0" aria-label="VIP '+money(vip.price_gmd)+'" onclick="tkSelectSeat(\'vip\')"><div class="tk-chairs">▦▦▦▦▦▦▦▦▦▦▦▦▦▦</div><b>VIP · '+money(vip.price_gmd)+'</b></div>'
+ +'<div class="tk-pitch"><div class="tk-box l"></div><div class="tk-box r"></div></div></div>'
+ +'<div class="tk-seatpills"><button type="button" id="tk-pill-pav" class="'+(sel?"on":"")+'" onclick="tkSelectSeat(\'pav\')">Pavilion · '+money(pav.price_gmd)+'</button>'
+ +'<button type="button" id="tk-pill-vip" class="'+(sel?"":"on")+'" onclick="tkSelectSeat(\'vip\')">VIP · '+money(vip.price_gmd)+'</button></div>'
+ +'<div class="tk-seatdetail"><div class="tk-row2"><h4 id="tk-seat-title">'+(sel?"Pavilion":"VIP")+' admission</h4><div class="tk-amt" id="tk-seat-amt">'+money(sel?pav.price_gmd:vip.price_gmd)+'</div></div>'
+ +'<p id="tk-seat-desc">'+(sel?"In the stadium pavilion stands, alongside fellow supporters.":"Comfortable individual chairs in front of the pavilion, closer to the pitch.")+'</p>'
+ +'<button type="button" class="tk-seatbuy '+(sel?"pav":"vip")+'" id="tk-seat-buy" onclick="tkBuySeat()">BUY '+(sel?"PAVILION":"VIP")+' TICKET</button></div></div>';
+}
+function tkSelectSeat(s){tkSeatSel=s;
+ var pav=types.filter(function(t){return String(t.name||"").toUpperCase()==="PAVILION"})[0];
+ var vip=types.filter(function(t){return String(t.name||"").toUpperCase()==="VIP"})[0];
+ var mp=document.getElementById("tk-map-pav"),mv=document.getElementById("tk-map-vip");
+ if(!mp||!mv)return;
+ mp.classList.toggle("tk-seat-sel",s==="pav");mv.classList.toggle("tk-seat-sel",s==="vip");
+ document.getElementById("tk-pill-pav").classList.toggle("on",s==="pav");
+ document.getElementById("tk-pill-vip").classList.toggle("on",s==="vip");
+ var b=document.getElementById("tk-seat-buy");
+ if(s==="pav"){document.getElementById("tk-seat-title").textContent="Pavilion admission";
+  document.getElementById("tk-seat-amt").textContent=pav?money(pav.price_gmd):"D50";
+  document.getElementById("tk-seat-desc").textContent="In the stadium pavilion stands, alongside fellow supporters.";
+  b.textContent="BUY PAVILION TICKET";b.className="tk-seatbuy pav";}
+ else{document.getElementById("tk-seat-title").textContent="VIP admission";
+  document.getElementById("tk-seat-amt").textContent=vip?money(vip.price_gmd):"D300";
+  document.getElementById("tk-seat-desc").textContent="Comfortable individual chairs in front of the pavilion, closer to the pitch.";
+  b.textContent="BUY VIP TICKET";b.className="tk-seatbuy vip";}}
+function tkBuySeat(){var el=document.getElementById(tkSeatSel==="vip"?"tk-buy-vip":"tk-buy-pavilion");
+ if(el){el.scrollIntoView({behavior:"smooth",block:"start"});
+  var inp=el.querySelector("input[name=name]");if(inp)setTimeout(function(){inp.focus({preventScroll:true})},600);}}
+window.tkSelectSeat=tkSelectSeat;window.tkBuySeat=tkBuySeat;
+
 /* ---------- public ---------- */
 function renderPublic(){
  var el=document.getElementById("rtl-tickets-public");if(!el)return;
  var last={};try{last=JSON.parse(localStorage.getItem("rtl-ticket-order")||"{}")}catch(e){}
  el.innerHTML='<h2>🎟 Match Tickets</h2><p class="sub">Buy here, pay by Wave, URRFA confirm your payment, then your QR ticket appears here <b>automatically</b>. Each QR enters <b>once only</b>.</p><div id="tk-auto"></div>'
  +(navigator.onLine?"":'<p class="tk-warn">📴 You are offline. Tickets need internet.</p>')
- +(types.length?types.map(function(t,i){
+ +(types.length?tkStadiumMapHtml()+types.map(function(t,i){
    var vipT=String(t.name||"").toUpperCase()==="VIP";
    var cap=Math.max(1,Math.min(t.max_per_order||(vipT?30:50),t.remaining||1));
    var qtyOpts="";for(var qi=1;qi<=cap;qi++)qtyOpts+='<option value="'+qi+'">'+qi+'</option>';
-   return '<div class="tk-card tk-choice '+(vipT?"tk-choice-vip":"tk-choice-pav")+'"><p>'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
-   +'<p>'+esc(gambia(t.kickoff))+' · '+esc(t.venue||"Venue TBC")+'</p>'
+   return '<div class="tk-card tk-choice '+(vipT?"tk-choice-vip":"tk-choice-pav")+'" id="'+(vipT?"tk-buy-vip":"tk-buy-pavilion")+'"><p style="text-align:center;margin:0">'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
+   +'<p style="text-align:center;margin:0">'+esc(gambia(t.kickoff))+' · '+esc(t.venue||"Venue TBC")+'</p>'
    +'<div class="tk-choice-name">'+(String(t.name||"").toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(t.name))+(t.is_test?' (test — no money)':"")+'</div>'
-   +(t.subtitle?'<div class="tk-subtitle">| '+esc(t.subtitle)+'</div>':"")
+   +(t.subtitle?'<div class="tk-subtitle">'+esc(t.subtitle)+'</div>':"")
    +(t.description?'<div class="tk-choice-desc">'+esc(t.description)+'</div>':"")
-   +'<p class="tk-price">'+money(t.price_gmd)+'</p><p class="tk-perperson">per person</p>'
+   +'<p class="tk-price">'+money(t.price_gmd)+' <span class="tk-perperson">per person</span></p>'
    +(t.remaining>0?'<form class="tk-form" data-buy="'+i+'">'
      +'<input name="name" required placeholder="Your full name" autocomplete="name">'
      +'<input name="phone" required placeholder="WhatsApp / phone number" autocomplete="tel">'
@@ -7953,7 +7997,7 @@ function doScan(payload,gate){
   box.innerHTML='<div class="tk-scan-msg">'+esc(r.message)+'</div>'
    +(r.type_name?'<div class="tk-scan-type">'+(String(r.type_name).toUpperCase()==="VIP"?"⭐ VIP":"🎟 "+esc(r.type_name))+'</div>':"")
    +(ok&&r.direction?'<div class="tk-scan-dir">'+esc(r.direction)+'</div>':"")
-   +(r.type_subtitle?'<div class="tk-subtitle">| '+esc(r.type_subtitle)+'</div>':"")
+   +(r.type_subtitle?'<div class="tk-subtitle">'+esc(r.type_subtitle)+'</div>':"")
    +(r.buyer_name?'<div class="tk-holder">'+esc(r.buyer_name)+'</div>':"")
    +(ok&&r.buyer_name?'<div class="tk-ask">🗣 Ask: what is your name?<br>Name must match</div>':"")
    +(r.ticket_no?'<br>Ticket '+r.ticket_no+' of '+(r.qty||1)+(r.is_donate&&r.purchased_by?" · 🎁 bought by "+esc(r.purchased_by):""):"")
