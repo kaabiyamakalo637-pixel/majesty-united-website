@@ -7488,6 +7488,12 @@ document.addEventListener("click",function(e){
 .tk-ok{background:#0a6b2d;color:#fff}.tk-bad{background:#b00020;color:#fff}
 .tk-table{width:100%;border-collapse:collapse;font-size:13px}.tk-table th,.tk-table td{padding:6px;border-bottom:1px solid var(--line,#444);text-align:left}
 .tk-scroll{overflow-x:auto}.tk-warn{background:#5a4300;color:#ffe9a8;padding:10px;border-radius:10px;font-weight:700}
+.tk-wa-send{display:block;text-align:center;background:#25d366;color:#063b1e!important;font-size:21px;font-weight:900;padding:18px;border-radius:14px;text-decoration:none;margin:10px 0}
+.tk-wait{text-align:center;font-size:22px;font-weight:900;line-height:1.25;padding:10px}
+.tk-spin{width:46px;height:46px;margin:12px auto;border:6px solid rgba(128,128,128,.35);border-top-color:#0a6b2d;border-radius:50%;animation:tksp 1s linear infinite}
+@keyframes tksp{to{transform:rotate(360deg)}}
+.tk-buyer-big{font-size:28px;font-weight:900;text-align:center;margin:6px 0}
+.tk-ticket-code{font-size:26px;font-weight:900;letter-spacing:1px;text-align:center;padding:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script id="rtl-ticketing-js">
@@ -7526,22 +7532,56 @@ function qrHtml(tk){
        :'<div class="tk-qr" data-qr="'+esc(tk.payload)+'"></div>')
  +(used?'<div class="tk-checked-stamp"><span>✓ CHECKED<br>USED</span></div>':"")+'</div>'
  +(used?'<p><b>⛔ This ticket has been checked at the gate. It cannot enter again.</b></p>'
-       :'<p class="tk-code">'+esc(tk.payload)+'</p>'
+       :'<div class="tk-ticket-code">'+esc(tk.serial)+'</div><p style="text-align:center">Your ticket code (backup)</p>'
         +'<p>Show this QR at the gate. It works <b>once only</b> — after gate scan it will show CHECKED here, and a shared screenshot will show DUPLICATE — ALREADY USED.</p>')
  +'</div>';
 }
-function startTicketPoll(ref,phone){
+function buyerLink(tok){return "https://majestyunitedfa.com/tickets/?t="+encodeURIComponent(tok)}
+function waNumber(phone){var d=String(phone||"").replace(/[^0-9]/g,"");
+ if(d.indexOf("220")===0)return d; if(d.length===7)return "220"+d; return d;}
+function waSendLink(o){
+ var codes=(o.tickets||[]).map(function(t){return t.serial}).join(", ");
+ var text="Hello "+(o.buyer_name||"")+", your URRFA Super Cup Final ticket is ready 🎟\n"
+  +"Tap this link to open your QR ticket: "+buyerLink(o.buyer_token)+"\n"
+  +"Show the QR at Basse Mini Stadium gate. One ticket = one entry, do not share it."
+  +(codes?"\nBackup ticket code: "+codes:"")+"\nOrder: "+o.order_ref;
+ return "https://wa.me/"+waNumber(o.buyer_phone)+"?text="+encodeURIComponent(text);}
+function saveBuyerOrder(o,phone){try{localStorage.setItem("rtl-ticket-order",
+ JSON.stringify({ref:o.order_ref,phone:phone||o.buyer_phone||"",token:o.buyer_token||""}))}catch(e){}}
+function showBuyerOrder(o){
+ var box=document.getElementById("tk-auto");if(!box)return;
+ if(o.buyer_token)saveBuyerOrder(o);
+ var head='<div class="tk-card"><p style="text-align:center"><b>'+esc(o.match||"")+'</b><br>'+esc(o.type_name||"")+'</p>'
+  +'<div class="tk-buyer-big">'+esc(o.buyer_name||"")+'</div>';
+ if(o.status==="approved"&&o.tickets&&o.tickets.length){
+  box.innerHTML=head+'<p class="tk-wait">✅ YOUR TICKET IS READY<br><small>Show this QR at the gate. Do not share it.</small></p>'
+   +o.tickets.map(qrHtml).join("")+'</div>';
+ }else if(o.status==="pending_payment"){
+  box.innerHTML=head+'<div class="tk-wait"><div class="tk-spin"></div>⏳ Waiting for URRFA confirmation…</div>'
+   +'<p style="text-align:center">Keep this page open. Your QR ticket will appear here <b>automatically</b> — no code to type. '
+   +'URRFA can also send your ticket link on WhatsApp.</p>'
+   +'<p style="text-align:center">Order <b>'+esc(o.order_ref)+'</b> · '+money(o.amount_gmd)+'</p></div>';
+ }else{
+  box.innerHTML=head+'<p class="tk-wait">Order '+esc(o.status.replace("_"," ").toUpperCase())+'</p>'
+   +'<p style="text-align:center">Please contact URRFA on WhatsApp.</p></div>';
+ }
+ drawQrs(box);
+}
+function startTicketPoll(tok){
  if(pollTimer)clearInterval(pollTimer);
  pollTimer=setInterval(function(){
-  var mine=document.getElementById("tk-mine");if(!mine){clearInterval(pollTimer);pollTimer=null;return}
-  rpc("rtl_ticket_my_order",{p_ref:ref,p_phone:phone}).then(function(o){
-   var sig=(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
-   if(sig&&sig!==pollSig){pollSig=sig;
-    mine.innerHTML='<p><b>Order '+esc(o.order_ref)+'</b> · '+esc(o.type_name)+' · '+esc(o.status.replace("_"," ").toUpperCase())+'</p>'
-     +(o.tickets&&o.tickets.length?o.tickets.map(qrHtml).join(""):"");
-    drawQrs(mine);}
+  if(!document.getElementById("tk-auto")){clearInterval(pollTimer);pollTimer=null;return}
+  rpc("rtl_ticket_by_token",{p_token:tok}).then(function(o){
+   var sig=o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
+   if(sig!==pollSig){pollSig=sig;showBuyerOrder(o);}
   }).catch(function(){});
- },15000);
+ },5000);
+}
+function loadBuyerToken(tok){
+ rpc("rtl_ticket_by_token",{p_token:tok}).then(function(o){
+  pollSig=o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
+  showBuyerOrder(o);startTicketPoll(tok);
+ }).catch(function(){});
 }
 function drawQrs(root){root.querySelectorAll("[data-qr]").forEach(function(el){
  el.innerHTML="";if(window.QRCode){new QRCode(el,{text:el.getAttribute("data-qr"),width:220,height:220,correctLevel:QRCode.CorrectLevel.M});}
@@ -7551,7 +7591,7 @@ function drawQrs(root){root.querySelectorAll("[data-qr]").forEach(function(el){
 function renderPublic(){
  var el=document.getElementById("rtl-tickets-public");if(!el)return;
  var last={};try{last=JSON.parse(localStorage.getItem("rtl-ticket-order")||"{}")}catch(e){}
- el.innerHTML='<h2>🎟 Match Tickets</h2><p class="sub">Buy here, pay by Wave, staff confirm your payment, then your QR ticket appears. Each QR enters <b>once only</b>.</p>'
+ el.innerHTML='<h2>🎟 Match Tickets</h2><p class="sub">Buy here, pay by Wave, URRFA confirm your payment, then your QR ticket appears here <b>automatically</b>. Each QR enters <b>once only</b>.</p><div id="tk-auto"></div>'
  +(navigator.onLine?"":'<p class="tk-warn">📴 You are offline. Tickets need internet.</p>')
  +(types.length?types.map(function(t,i){
    return '<div class="tk-card"><p>'+esc(t.competition||"")+' · '+esc(t.round||"")+'</p><h3>'+esc(t.match)+'</h3>'
@@ -7562,16 +7602,16 @@ function renderPublic(){
      +'<input name="name" required placeholder="Your full name" autocomplete="name">'
      +'<input name="phone" required placeholder="WhatsApp / phone number" autocomplete="tel">'
      +'<label>How many? <input name="qty" type="number" min="1" max="10" value="1" required></label>'
-     +(t.price_gmd>0?'<p>1) Send Wave <b>'+money(t.price_gmd)+'</b> per ticket to <b>'+esc(t.wave_number||"organiser (ask URRFA)")+'</b>.<br>2) Enter the Wave transaction ID below and send your screenshot to the organiser on WhatsApp.<br>3) After staff confirm the money arrived, your QR appears under “My tickets”.</p>'
+     +(t.price_gmd>0?'<p>1) Send Wave <b>'+money(t.price_gmd)+'</b> per ticket to <b>'+esc(t.wave_number||"organiser (ask URRFA)")+'</b>.<br>2) Enter the Wave transaction ID below and send your screenshot to the organiser on WhatsApp.<br>3) Send your screenshot to URRFA on WhatsApp and <b>keep this page open</b> — your QR appears here automatically when they confirm. They can also send your ticket link on WhatsApp.</p>'
        +'<input name="payref" placeholder="Wave transaction ID">':"")
      +'<button type="submit">'+(t.price_gmd>0?"Order ticket":"Get free ticket")+'</button></form>'
      :'<p><b>SOLD OUT</b></p>')
    +'</div>';}).join("")
   :'<p class="muted">No tickets on sale right now.</p>')
- +'<div class="tk-card"><h3>My tickets</h3><form class="tk-form" id="tk-lookup">'
+ +'<details class="tk-card"><summary><b>Already ordered on another phone? Tap here</b></summary><form class="tk-form" id="tk-lookup">'
  +'<input name="ref" required placeholder="Order reference (ORD-…)" value="'+esc(last.ref||"")+'">'
  +'<input name="phone" required placeholder="Phone number you ordered with" value="'+esc(last.phone||"")+'">'
- +'<button type="submit">Show my tickets</button></form><div id="tk-mine"></div></div>'
+ +'<button type="submit">Show my ticket</button></form><div id="tk-mine"></div></details>'
  +'<p class="tk-msg" aria-live="polite"></p>';
  el.querySelectorAll("[data-buy]").forEach(function(form){
   form.addEventListener("submit",function(ev){ev.preventDefault();
@@ -7580,30 +7620,26 @@ function renderPublic(){
    rpc("rtl_ticket_create_order",{p_type:t.type_id,p_name:fd.get("name"),p_phone:fd.get("phone"),
      p_qty:Number(fd.get("qty")),p_payment_ref:fd.get("payref")||null})
    .then(function(o){
-     try{localStorage.setItem("rtl-ticket-order",JSON.stringify({ref:o.order_ref,phone:fd.get("phone")}))}catch(e){}
-     var mine=el.querySelector("#tk-mine");
-     if(o.status==="approved"&&o.tickets&&o.tickets.length){
-       mine.innerHTML='<p><b>✅ Order '+esc(o.order_ref)+'</b> — your ticket(s):</p>'+o.tickets.map(qrHtml).join("");
-       drawQrs(mine);pollSig=(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");startTicketPoll(o.order_ref,fd.get("phone"));msg(el,"Ticket issued. Screenshot it now and keep your order reference "+o.order_ref);
-     }else{
-       mine.innerHTML='<p><b>⏳ Order '+esc(o.order_ref)+'</b> — waiting for staff to confirm your Wave payment of <b>'+money(o.amount_gmd)+'</b>. Come back here and tap “Show my tickets”.</p>';
-       msg(el,"Order received: "+o.order_ref);
-     }
-     loadPublic();
+     saveBuyerOrder(o,fd.get("phone"));
+     pollSig=o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
+     showBuyerOrder(o);
+     var auto=document.getElementById("tk-auto");if(auto)auto.scrollIntoView({behavior:"smooth"});
+     if(o.buyer_token)startTicketPoll(o.buyer_token);
+     msg(el,o.status==="approved"?"✅ Ticket ready above.":"✅ Order received — keep this page open, your QR will appear automatically.");
    }).catch(function(e){msg(el,"⚠️ "+e.message)});
   });});
  el.querySelector("#tk-lookup").addEventListener("submit",function(ev){ev.preventDefault();
   var fd=new FormData(ev.target),mine=el.querySelector("#tk-mine");
   mine.innerHTML="<p>Checking…</p>";
   rpc("rtl_ticket_my_order",{p_ref:fd.get("ref"),p_phone:fd.get("phone")}).then(function(o){
-   try{localStorage.setItem("rtl-ticket-order",JSON.stringify({ref:o.order_ref,phone:fd.get("phone")}))}catch(e){}
-   mine.innerHTML='<p><b>Order '+esc(o.order_ref)+'</b> · '+esc(o.type_name)+' · '+esc(o.status.replace("_"," ").toUpperCase())+'</p>'
-    +(o.tickets&&o.tickets.length?o.tickets.map(qrHtml).join("")
-      :o.status==="pending_payment"?'<p>⏳ Waiting for staff to confirm your Wave payment.</p>':"");
-   drawQrs(mine);
-   pollSig=(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
-   startTicketPoll(o.order_ref,fd.get("phone"));
+   saveBuyerOrder(o,fd.get("phone"));
+   mine.innerHTML='<p>✅ Found — your ticket is at the top of Match Tickets.</p>';
+   pollSig=o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",");
+   showBuyerOrder(o);
+   var auto=document.getElementById("tk-auto");if(auto)auto.scrollIntoView({behavior:"smooth"});
+   if(o.buyer_token)startTicketPoll(o.buyer_token);
   }).catch(function(e){mine.innerHTML="<p>⚠️ "+esc(e.message)+"</p>"});});
+ if(last.token)loadBuyerToken(last.token);
 }
 function msg(el,t){var m=el.querySelector(".tk-msg");if(m)m.textContent=t}
 function loadPublic(){rpc("rtl_ticket_public_types").then(function(d){types=d||[];renderPublic()})
@@ -7641,6 +7677,12 @@ function renderAdmin(){
  +'<label>Quantity <input name="qty" type="number" min="1" value="100" required></label>'
  +'<input name="wave" placeholder="Wave number buyers pay to (for paid tickets)">'
  +'<button type="submit">Create / update ticket type</button></form></div>'
+ +(orders.filter(function(o){return o.status==="approved"}).length
+   ?'<div class="tk-card"><h3>✅ Confirmed — send ticket to buyer</h3>'
+    +orders.filter(function(o){return o.status==="approved"}).map(function(o){
+      return '<p><b>'+esc(o.buyer_name)+'</b> · '+esc(o.buyer_phone)+' · '+esc(o.order_ref)+' · '+esc(o.type_name)+' × '+o.qty+'</p>'
+      +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket to buyer on WhatsApp</a>';}).join("")
+    +'</div>':"")
  +'<div class="tk-card"><h3>💳 Wave orders to confirm</h3>'
  +(orders.filter(function(o){return o.status==="pending_payment"}).length
    ?orders.filter(function(o){return o.status==="pending_payment"}).map(function(o){
@@ -7674,7 +7716,18 @@ function renderAdmin(){
   var approve=b.hasAttribute("data-approve");
   if(!confirm(approve?"Confirm the Wave money has arrived? The QR will be issued now.":"Reject this order?"))return;
   rpc("rtl_ticket_review_order",{p_order:b.getAttribute(approve?"data-approve":"data-reject"),p_approve:approve})
-  .then(function(){msg(el,approve?"✅ Approved — QR issued to buyer":"Order rejected");loadAdmin();})
+  .then(function(o){
+    if(approve&&o&&o.buyer_token){
+      var box=document.createElement("div");box.className="tk-card";
+      box.innerHTML='<h3>✅ Payment confirmed — '+esc(o.buyer_name||"buyer")+'</h3>'
+       +'<p>The buyer QR also appears automatically on their phone. Send the direct ticket link now:</p>'
+       +'<a class="tk-wa-send" target="_blank" rel="noopener" href="'+waSendLink(o)+'">💬 Send ticket to buyer on WhatsApp</a>';
+      el.insertBefore(box,el.firstChild.nextSibling);
+      box.scrollIntoView({behavior:"smooth"});
+      msg(el,"✅ Approved — tap the green WhatsApp button to send the ticket.");
+      setTimeout(loadAdmin,120000);
+    }else{msg(el,approve?"✅ Approved — QR issued to buyer":"Order rejected");loadAdmin();}
+  })
   .catch(function(e){msg(el,"⚠️ "+e.message)});});});
  el.querySelector("#tk-scan-form").addEventListener("submit",function(ev){ev.preventDefault();
   var fd=new FormData(ev.target);doScan(fd.get("payload"),fd.get("gate"));});
