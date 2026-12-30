@@ -1,0 +1,23 @@
+# Safe security headers — majestyunitedfa.com (Cloudflare Pages)
+# Published 30 Dec 2026, Omar approved. CSP is Report-Only on purpose:
+# pages use heavy inline JS; enforce only after a clean report period.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=()
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+
+# Admin + draft pages: noindex header reinforces stage-1 meta noindex.
+# Keep crawlable (no robots.txt block) until Google drops them from the
+# index, then robots Disallow is stage 2.
+/media-admin/*
+  X-Robots-Tag: noindex, nofollow
+/sponsorship-admin/*
+  X-Robots-Tag: noindex, nofollow
+/redesign-v2.html
+  X-Robots-Tag: noindex, nofollow
+/redesign-v3.html
+  X-Robots-Tag: noindex, nofollow
