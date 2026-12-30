@@ -158,7 +158,7 @@ function showProduct(id,remember=true){
  const demo=id==='match'?'<button class="link" data-action="demo">'+icon('plus')+'Try the digital book</button>':'';
  const extras=id==='match'?'<button class="link open-book" data-action="open">'+icon('key')+'Already have a code? Open digital book</button>':
  id==='coach'||id==='starter'?'<button class="link" data-action="bundle">'+icon('plus')+' Get both coaching packs · D1,250</button>'+ask('Ask for a PDF sample','Hello, please send me a preview of '+g.title+'.','plain'):'';
- show('Product details',intro+'<p>'+g.text+'</p><div class="inline-actions"><button data-preview="'+id+'" class="link">'+icon('book')+(g.pages.length===1?'View cover':'Preview pages')+'</button>'+demo+'<button data-share="'+id+'" class="link">'+icon('share')+'Share</button></div>'+(id==='match'?formatPicker():'')+productActions(id)+extras,'detail',remember);
+ show('Product details',intro+(id==='match'?promoBox():'')+'<p>'+g.text+'</p><div class="inline-actions"><button data-preview="'+id+'" class="link">'+icon('book')+(g.pages.length===1?'View cover':'Preview pages')+'</button>'+demo+'<button data-share="'+id+'" class="link">'+icon('share')+'Share</button></div>'+(id==='match'?formatPicker():'')+productActions(id)+extras,'detail',remember);
  current.id=id;configure();
 }
 function configure(){
@@ -212,19 +212,32 @@ async function copy(t){
 function qr(){show('Share the shop','<img class="shop-qr" src="media/qr.png" alt="Scan to visit Majesty Digital Shop"><p class="center">majestyunitedfa.com/shop/</p><button class="btn primary full" data-action="share">'+icon('share')+'Share shop link</button>','qr')}
 
 
-const validLine=x=>x&&typeof x.key==='string'&&Object.hasOwn(purchaseOptions,x.key)&&x.key!=='print'&&(['digital','starter','coach'].includes(x.key)?x.team==='':teams.includes(x.team));
+const promoActive=()=>Date.now()<Date.parse(C.PROMO_EXPIRY||'2027-01-02T00:00:00Z');
+const promoClaimed=()=>readList('mdsPromoClaims').some(x=>x&&x.code===(C.PROMO_CODE||'MATCHSTARTER'));
+const isMatchLine=x=>['pdf','digital','print'].includes(x.key);
+function promoBox(){return promoActive()?'<div class="promo-box"><div class="label">2027 Season Launch Offer</div><p><b>Buy any Match Detail Book 2027, get a FREE Academy Starter Pack worth D500.</b></p><p>Use code <code>'+htmlEscape(C.PROMO_CODE||'MATCHSTARTER')+'</code> in your basket. Offer ends 1 January 2027. Payment via Wave.</p></div>':''}
+function applyPromo(code){
+ code=String(code||'').trim().toUpperCase();
+ if(code!==(C.PROMO_CODE||'MATCHSTARTER'))return false;
+ if(!promoActive()){notice('This offer ended on 1 January 2027.');return true}
+ if(!basket.some(isMatchLine)){notice('Add a Match Detail Book first, then use MATCHSTARTER.');return true}
+ if(basket.some(x=>x.key==='starter')){notice('Academy Starter Pack is already in your basket.');return true}
+ if(promoClaimed()){notice('MATCHSTARTER was already claimed on this device. One free Starter Pack per order.');return true}
+ basket.push({key:'starter',team:'',promo:true});persist();notice('Free Academy Starter Pack added');showCart(false);return true;
+}
+const validLine=x=>x&&typeof x.key==='string'&&Object.hasOwn(purchaseOptions,x.key)&&x.key!=='print'&&(['digital','starter','coach'].includes(x.key)?x.team==='':teams.includes(x.team))&&(!x.promo||x.key==='starter');
 const matches=(a,b)=>a.key===b.key&&a.team===b.team;
 function unique(lines){return lines.filter((item,n,ls)=>ls.findIndex(o=>matches(o,item))===n)}
 function lineInfo(item){
  const d=purchaseOptions[item.key];
- return {...d,id:['starter','coach'].includes(item.key)?item.key:'match',label:['starter','coach'].includes(item.key)?d.name:'Match Detail Book 2027 · '+d.name+(item.team?' · '+item.team:'')};
+ return {...d,cost:item.promo?0:d.cost,id:['starter','coach'].includes(item.key)?item.key:'match',label:(['starter','coach'].includes(item.key)?d.name:'Match Detail Book 2027 · '+d.name+(item.team?' · '+item.team:''))+(item.promo?' · FREE with MATCHSTARTER':'')};
 }
 basket=unique(readList('mdsBasket').filter(validLine));counters();
 function persist(){if(!saveList('mdsBasket',basket))notice('Basket saved for this visit only');counters()}
 function total(lines){return lines.reduce((sum,e)=>sum+lineInfo(e).cost,0)}
 function productLine(x,i,canRemove){
  const l=lineInfo(x);
- return '<div class="orderline"><div class="mini-cover '+l.id+'"><img src="'+media(l.id==='match'?editionImage(x.team):goods[l.id].image)+'" alt=""></div><div><b>'+htmlEscape(l.label)+'</b><small>'+money(l.cost)+'</small></div>'+(canRemove?'<button class="remove" data-remove="'+i+'" aria-label="Remove '+htmlEscape(l.label)+'">'+icon('close')+'</button>':'')+'</div>';
+ return '<div class="orderline"><div class="mini-cover '+l.id+'"><img src="'+media(l.id==='match'?editionImage(x.team):goods[l.id].image)+'" alt=""></div><div><b>'+htmlEscape(l.label)+'</b><small>'+(x.promo?'FREE · worth D500':money(l.cost))+'</small></div>'+(canRemove?'<button class="remove" data-remove="'+i+'" aria-label="Remove '+htmlEscape(l.label)+'">'+icon('close')+'</button>':'')+'</div>';
 }
 const sumRow=lines=>'<div class="total"><strong>Total</strong><strong>'+money(total(lines))+'</strong></div>';
 function startPurchase(action){
@@ -243,7 +256,7 @@ function showCart(remember=true){
  const both=['starter','coach'].every(k=>basket.some(x=>x.key===k));
  const bundle=!both?'<button class="link" data-action="bundle">Add both coaching packs · D1,250</button>':'<p>Both coaching packs included · D1,250.</p>';
  show('Shopping basket',basket.length?basket.map((l,i)=>productLine(l,i,true)).join('')+
- sumRow(basket)+'<button class="btn primary full" data-action="checkout">Continue with Wave '+icon('arrow')+'</button><button class="btn border full" data-action="browse">Keep shopping</button><div class="tip">'+bundle+'<small>One of each selected edition. Ask us about multiple copies.</small></div><details><summary>Have a discount code?</summary><form id="offer"><label for="discount">Offer code</label><input type="text" id="discount" maxlength="24" autocomplete="off" pattern="[A-Za-z0-9_\\-]{2,24}" required><p>Ask the shop to confirm your code and reduced total before you pay. The regular price stays in place until confirmation.</p><button class="btn border full">Check code on WhatsApp '+icon('external')+'</button></form></details>':empty('Your basket is empty','Choose a match book or a coaching pack to get started.'),'cart',remember)
+ sumRow(basket)+'<button class="btn primary full" data-action="checkout">Continue with Wave '+icon('arrow')+'</button><button class="btn border full" data-action="browse">Keep shopping</button><div class="tip">'+bundle+'<small>One of each selected edition. Ask us about multiple copies.</small></div><details><summary>Have a discount code?</summary><form id="offer"><label for="discount">Offer code</label><input type="text" id="discount" maxlength="24" autocomplete="off" pattern="[A-Za-z0-9_\\-]{2,24}" required><p>Enter MATCHSTARTER with a Match Detail Book to add the free Academy Starter Pack (worth D500). Offer ends 1 January 2027.</p><button class="btn border full">Apply code '+icon('external')+'</button></form></details>':empty('Your basket is empty','Choose a match book or a coaching pack to get started.'),'cart',remember)
 }
 function bundle(){
  basket=unique([...basket,{key:'coach',team:''},{key:'starter',team:''}]);persist();
@@ -257,13 +270,13 @@ function saveOrder(o){
 }
 function makeOrder(items){
  const rows=items.map(lineInfo),sku=rows.length>1?'SET':rows[0].sku;
- return {ref:'MDS-'+sku+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase(),name:rows.map(i=>i.label).join(' + '),amount:total(items),date:new Date().toLocaleDateString('en-GB'),items:items.map(x=>({key:x.key,team:x.team})),status:'Started'};
+ return {ref:'MDS-'+sku+'-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase(),name:rows.map(i=>i.label).join(' + '),amount:total(items),date:new Date().toLocaleDateString('en-GB'),items:items.map(x=>({key:x.key,team:x.team,...(x.promo?{promo:true}:{})})),...(items.some(x=>x.promo)?{promo:C.PROMO_CODE||'MATCHSTARTER'}:{}),status:'Started'};
 }
 function listOrdersText(o){return o.name+' · '+money(o.amount)+'\nOrder reference: '+o.ref}
 function printRequest(item){
  const order=makeOrder([item]);
  const note=saveOrder({...order,status:'Print enquiry'})?'':'<p>Keep your order reference. This browser cannot store it.</p>';
- show('Printed book','<div class="label">Availability request</div>'+productLine(item,0,false)+'<p>Confirm availability and collection on WhatsApp before sending payment. Opening this message creates an enquiry only.</p><code>'+order.ref+'</code>'+note+ask('Check availability on WhatsApp','Hello, please confirm stock and collection for one printed book.\n'+listOrdersText(order),'primary full'),'print');
+ show('Printed book','<div class="label">Availability request</div>'+productLine(item,0,false)+(promoActive()?'<p><b>Promo MATCHSTARTER:</b> free Academy Starter Pack worth D500 with this book, after payment verification. Offer ends 1 January 2027.</p>':'')+'<p>Confirm availability and collection on WhatsApp before sending payment. Opening this message creates an enquiry only.</p><code>'+order.ref+'</code>'+note+ask('Check availability on WhatsApp','Hello, please confirm stock and collection for one printed book.'+(promoActive()?'\nPromo code: MATCHSTARTER · Free Academy Starter Pack':'')+'\n'+listOrdersText(order),'primary full'),'print');
 }
 let draft=null;
 function checkout(items,resume){
@@ -282,14 +295,14 @@ function checkout(items,resume){
 function sendProof(){
  const name=$('#name').value.trim(),phone=$('#tel').value.trim(),o=draft;
  if(!name||phone.replace(/\D/g,'').length<7){notice('Enter a name and valid WhatsApp number');return}
- const text=['Hello Majesty Digital Shop, I paid by Wave.',listOrdersText(o),'Name: '+name,'Phone: '+phone,'I will attach my payment screenshot.'].join('\n');
+ const text=['Hello Majesty Digital Shop, I paid by Wave.',listOrdersText(o),...(o.promo?['Promo code: '+o.promo+' · Free Academy Starter Pack included']:[]),'Name: '+name,'Phone: '+phone,'I will attach my payment screenshot.'].join('\n');
  window.open(wa(text),'_blank','noopener,noreferrer');
  $('#sent').innerHTML='<p>After sending your receipt in WhatsApp, tap below to save the order for follow-up.</p><button type="button" class="btn border full" data-action="proofsent">I sent my receipt</button>'+ask('Reopen WhatsApp',text,'plain');
 }
 function proofSent(){
  const o={...draft,status:'Awaiting verification'};
  if(!saveOrder(o)){notice('Save your reference before leaving.');return}
- basket=basket.filter(item=>!o.items.some(i=>matches(i,item)));persist();historyStack=[];showOrders(false);
+ if(o.promo)saveList('mdsPromoClaims',[...readList('mdsPromoClaims'),{code:o.promo,ref:o.ref,amount:o.amount,date:new Date().toISOString()}]);basket=basket.filter(item=>!o.items.some(i=>matches(i,item)));persist();historyStack=[];showOrders(false);
 }
 function followUp(o){
  return ask('Ask about this order','Hello, please check the status of my order.\n'+listOrdersText(o),'plain');
@@ -331,7 +344,7 @@ document.addEventListener('click',e=>{
 body.addEventListener('submit',e=>{
  e.preventDefault();
  if(e.target.id==='proof')sendProof();
- if(e.target.id==='offer')window.open(wa('Please check my offer code '+$('#discount').value+' for '+basket.map(x=>lineInfo(x).label).join(' + ')+'. Regular total '+money(total(basket))+'. Please confirm the total before I pay.'),'_blank','noopener,noreferrer');
+ if(e.target.id==='offer'){if(applyPromo($('#discount').value))return;window.open(wa('Please check my offer code '+$('#discount').value+' for '+basket.map(x=>lineInfo(x).label).join(' + ')+'. Regular total '+money(total(basket))+'. Please confirm the total before I pay.'),'_blank','noopener,noreferrer')}
 });
 function openRoute(){
  const slug=location.hash.slice(1);
