@@ -7704,8 +7704,7 @@ function waSendLink(o){
   +"Show the QR at Basse Mini Stadium gate. One ticket = one entry, do not share it."
   +(codes?"\nBackup ticket code: "+codes:"")+"\nOrder: "+o.order_ref;
  return "https://wa.me/"+waNumber(o.buyer_phone)+"?text="+encodeURIComponent(text);}
-function saveBuyerOrder(o,phone){try{localStorage.setItem("rtl-ticket-order",
- JSON.stringify({ref:o.order_ref,phone:phone||o.buyer_phone||"",token:o.buyer_token||""}))}catch(e){}}
+function saveBuyerOrder(o,phone){/* privacy: never store buyer token/ref/phone; ticket opens only from the private token link or manual lookup */try{localStorage.removeItem("rtl-ticket-order")}catch(e){}}
 function tk2TrackLink(token){return "https://majestyunitedfa.com/tickets/?t="+encodeURIComponent(token||"")}
 function tk2WaProofLink(o){
  var text="Hello URRFA, I paid Wave for Super Cup Final "+(o.qty||1)+" × "+(o.type_name||"")
@@ -7951,7 +7950,7 @@ function renderPublic(){
  var el=document.getElementById("rtl-tickets-public");if(!el)return;
  /* online/offline reloads must not wipe a checkout in progress or a submitted order */
  if(tk2El("tk2-checkout")&&(tk2Submitted||tk2Submitting||tk2Step>1))return;
- var last={};try{last=JSON.parse(localStorage.getItem("rtl-ticket-order")||"{}")}catch(e){}
+ var last={};try{localStorage.removeItem("rtl-ticket-order")}catch(e){} /* purge pre-fix stored ticket; no prefill */
  var first=types[0]||{};
  var matchLine=first.match||"Bena Basse vs Batapa 11";
  var compLine=[first.competition,first.round].filter(Boolean).join(" · ")||"URRFA Super Cup Final";
@@ -8065,8 +8064,7 @@ function renderPublic(){
   })(0);
  });
  var urlTok=tk2UrlToken();
- if(urlTok&&!tk2TokenBuyMore)loadBuyerToken(urlTok);
- else if(last.token&&!tk2TokenBuyMore)loadBuyerToken(last.token);
+ if(urlTok&&!tk2TokenBuyMore){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}loadBuyerToken(urlTok);} /* private token link only */
  else if(tk2TokenMode)tk2EnterTokenMode(false);
 }
 function msg(el,t){var m=el.querySelector(".tk-msg");if(m)m.textContent=t}
@@ -8457,8 +8455,7 @@ function init(){
  if(document.getElementById("rtl-tickets-public")){loadPublic();return;}
  var s=document.createElement("section");s.id="rtl-tickets";s.className="rtl-tickets-section";
  s.innerHTML='<div class="container"><div id="rtl-tickets-public"></div>'
- +'<div class="tk-card"><h3>URRFA staff</h3><p>Ticket sales dashboard (sold, entered, remaining, gross made), Wave payment approval and the gate scanner are in the RTL app Admin.</p>'
- +'<p><a class="tk-btn tk-link" href="https://qa-ppr-tie-boundary-fix.rtl-matchday-preview.pages.dev/" target="_blank" rel="noopener">Open RTL app — Admin Ticketing &amp; gate scanner</a></p></div></div>';
+ +'</div>';
  var quick=document.querySelector(".rtl-quick-row");
  var hero=quick?quick.closest("section"):null;
  if(hero&&hero.parentNode){hero.parentNode.insertBefore(s,hero.nextSibling);}

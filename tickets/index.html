@@ -547,8 +547,8 @@ function bindTicketActions(root,o){
    a.download="urrfa-ticket-"+b.getAttribute("data-download-qr")+".png";a.click()})});
 }
 function sig(o){return o.status+"|"+(o.tickets||[]).map(function(t){return t.serial+":"+t.status}).join(",")}
-function saveOrder(o,phone){try{localStorage.setItem("rtl-ticket-order",JSON.stringify(
- {ref:o.order_ref,phone:phone||o.buyer_phone||"",token:o.buyer_token||currentToken||""}))}catch(e){}}
+function saveOrder(o,phone){/* privacy: never store buyer token/ref/phone */
+ try{localStorage.removeItem("rtl-ticket-order")}catch(e){}}
 function showOrder(o,scroll){
  enterTokenMode(false);
  var box=$("autoticket");
@@ -882,11 +882,8 @@ function route(){
 window.addEventListener("hashchange",route);
 (function init(){
  var q=new URLSearchParams(location.search),t=q.get("t");
- var last={};try{last=JSON.parse(localStorage.getItem("rtl-ticket-order")||"{}")}catch(e){}
- if(last.ref)$("lookup-ref").value=last.ref;
- if(last.phone)$("lookup-phone").value=last.phone;
- if(t)loadToken(t,true);
- else if(last.token)loadToken(last.token,false);
+ try{localStorage.removeItem("rtl-ticket-order")}catch(e){} /* purge pre-fix stored ticket */
+ if(t){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}loadToken(t,true);} /* private token link only */
  rpc("rtl_ticket_public_types").then(function(d){
    types=d||[];
    selType=types.filter(function(x){return x.remaining>0})[0]||null;
