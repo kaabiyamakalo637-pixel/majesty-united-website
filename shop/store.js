@@ -4,7 +4,7 @@ const C=window.MAJESTY_SHOP_CONFIG;
 const htmlEscape=v=>String(v??'').replace(/[<>&"']/g,t=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[t]));
 const money=n=>'D'+Number(n).toLocaleString('en-GB');
 const wa=txt=>'https://wa.me/'+C.WHATSAPP+'?text='+encodeURIComponent(txt);
-const media=f=>'media/'+f;
+const media=f=>'media/'+f+'?v=msp1';
 const paths={
  arrow:'M4 12h16m-6-6 6 6-6 6',back:'M20 12H4m6-6-6 6 6 6',
  bag:'M4 7h16l1 14H3L4 7Zm4 1V6a4 4 0 0 1 8 0v2',
@@ -24,7 +24,7 @@ const goods={
  match:{title:'Match Detail Book 2027',tag:'Match books',caption:'25 clubs and match officials',group:['match','ref'],image:'club1.webp',extra:'red.jpg',price:'From D500',text:'Record your squad, line-ups, substitutions, goals and cards. Keep your season in one place.',pages:['club1.webp','club4.webp','club3.webp','org1.webp','org3.webp','org4.webp'],tags:'third division pdf digital printed matchday details hardcopy tablet referee scores stats officials '+teams.join(' ')},
  coach:{title:'Football Academy PRO',tag:'Coaching',caption:'48-page workbook, planner and videos',group:['coach'],image:'coach.jpg',price:'D750',text:'Plan sessions from U6 through U23 and adult football. Includes a 48-page PDF, an offline planner and video animations of drills and tactics.',pages:['coach.jpg','training3.webp','training4.webp','training5.webp'],tags:'sessions all ages drills tactics training pdf'},
  ref:{title:'Referee’s Notebook',tag:'Referees',caption:'Pocket edition for 24 matches',group:['ref'],image:'ref1.webp',price:'Enquire',text:'A pocket-size match record for goals, cards, substitutions and incidents. Ask us about price and availability before paying.',pages:['ref1.webp','ref2.webp','ref3.webp','ref4.webp'],tags:'referee officials match cards changes'},
- reading:{title:'When Nobody Is Clapping',tag:'Free sample',caption:'Football stories for young players',group:['read'],image:'reading1.webp',price:'Free excerpt',text:'A young footballer’s guide to confidence, character and pressure by Omar Kaabiya Makalo. Read Fatou’s chapter here or request the 20-page sample on WhatsApp.',pages:['reading1.webp','reading3.webp','reading5.webp','reading6.webp','reading7.webp'],tags:'royal lion mindset mindset education books omar'},
+ reading:{title:'When Nobody Is Clapping',tag:'Free sample',caption:'Football stories for young players',group:['read'],image:'reading1.webp',price:'Free excerpt',text:'A young footballer’s guide to confidence, character and pressure by O. K. Makalo. Read Fatou’s chapter here or request the 20-page sample on WhatsApp.',pages:['reading1.webp','reading3.webp','reading5.webp','reading6.webp','reading7.webp'],tags:'royal lion mindset mindset education books omar'},
  starter:{title:'Football Academy Starter Pack',tag:'Club management',caption:'9 pages of club templates',group:['coach'],image:'starter.jpg',price:'D500',text:'Start a player register, plan fixtures and approach sponsors. This nine-page PDF includes a sponsor letter and captions for your club’s social channels.',pages:['starter.jpg'],tags:'pdf players sponsor records fixtures'},
  pressure:{title:'Unbreakable on the Pitch',tag:'Reading',caption:'A 21-day mental training plan',group:['read'],image:'pressure.jpg',price:'Coming soon',text:'Mental strength for young footballers under pressure. This upcoming field manual includes illustrated explanations, reset routines and a 21-day plan.',pages:['pressure.jpg'],tags:'books mindset confidence'}
 };
