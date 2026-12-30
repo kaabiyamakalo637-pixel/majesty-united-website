@@ -20,5 +20,7 @@ window.MAJESTY_SHOP_CONFIG = {
   CANCEL_URL: "https://majestyunitedfa.com/shop/cancel.html",
   WHATSAPP: "491781273801", // Omar, receives WhatsApp proof
   WAVE_NUMBER: "833588503", // Coach Jallow Wave (Gambia)
-  WAVE_DISPLAY: "+220 833 588503"
+  WAVE_DISPLAY: "+220 833 588503",
+  PROMO_CODE: "MATCHSTARTER", // Buy any Match Detail Book, free Academy Starter Pack
+  PROMO_EXPIRY: "2027-01-02T00:00:00Z" // Offer ends 1 January 2027 (end of day, Gambia)
 };
