@@ -19,6 +19,6 @@ window.MAJESTY_SHOP_CONFIG = {
   RETURN_URL: "https://majestyunitedfa.com/shop/success.html",
   CANCEL_URL: "https://majestyunitedfa.com/shop/cancel.html",
   WHATSAPP: "491781273801", // Omar, receives WhatsApp proof
-  WAVE_NUMBER: "877310239", // Coach Jallow Wave (Gambia)
-  WAVE_DISPLAY: "+220 877 310239"
+  WAVE_NUMBER: "833588503", // Coach Jallow Wave (Gambia)
+  WAVE_DISPLAY: "+220 833 588503"
 };
