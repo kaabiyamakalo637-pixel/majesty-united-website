@@ -7611,18 +7611,62 @@ var BASE="https://vjzoxzcezkowxtbbcncx.supabase.co/rest/v1/";
 var KEY="sb_publishable_jXbqW8KrK1Po2WuxJ0_18Q_RUr4xnVI";
 var types=[],dash=[],orders=[],fixtures=[],stream=null,scanTimer=null,pollTimer=null,pollSig="";
 function esc(x){return String(x==null?"":x).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function token(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+function sessionInfo(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
  if(k&&/^sb-.*-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k)||"null");
-  if(v&&v.access_token)return v.access_token;
-  if(v&&v.currentSession&&v.currentSession.access_token)return v.currentSession.access_token;}}}catch(e){}return null}
-function rpc(name,args){
- if(!navigator.onLine)return Promise.reject(new Error("📴 No internet. Ticketing needs internet — do not allow entry offline."));
- var tok=token();
+  var s=(v&&v.access_token)?v:(v&&v.currentSession);
+  if(s&&s.access_token)return s;}}}catch(e){}return null}
+function token(){var s=sessionInfo();return s?s.access_token:null}
+/* Buyer/public calls never needed a login; staff calls do. */
+var TK_PUBLIC_RPC={rtl_ticket_public_types:1,rtl_ticket_by_token:1,rtl_ticket_create_order:1,rtl_ticket_my_order:1};
+var tkRefreshPromise=null;
+function tkRefresh(){
+ if(tkRefreshPromise)return tkRefreshPromise;
+ var c=window.rtlSupabaseClient;
+ if(!c||!c.auth||!c.auth.refreshSession)return Promise.resolve(null);
+ tkRefreshPromise=Promise.race([
+   c.auth.refreshSession(),
+   new Promise(function(res){setTimeout(function(){res(null)},8000)})
+ ]).then(function(r){
+   tkRefreshPromise=null;
+   var s=r&&r.data&&r.data.session;
+   return (s&&s.access_token)?s.access_token:null;
+ }).catch(function(){tkRefreshPromise=null;return null});
+ return tkRefreshPromise;
+}
+function tkFreshToken(){
+ var s=sessionInfo();
+ if(!s)return Promise.resolve(null);
+ var exp=Number(s.expires_at)||0;
+ if(exp&&exp>Date.now()/1000+60)return Promise.resolve(s.access_token);
+ return tkRefresh(); /* expired or expiring: renew before use, never send stale JWT */
+}
+function tkIsAuthError(e){return !!e&&(/jwt/i.test(e.message||"")||e.status===401)}
+function tkCall(name,args,tok){
  return fetch(BASE+"rpc/"+name,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+(tok||KEY),"Content-Type":"application/json"},
   body:JSON.stringify(args||{})}).then(function(r){return r.text().then(function(t){
    var d=null;try{d=t?JSON.parse(t):null}catch(e){}
-   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("Request failed ("+r.status+")"));
+   if(!r.ok){var err=new Error((d&&(d.message||d.hint))||("Request failed ("+r.status+")"));err.status=r.status;throw err}
    return d;})});
+}
+function rpc(name,args){
+ if(!navigator.onLine)return Promise.reject(new Error("📴 No internet. Ticketing needs internet — do not allow entry offline."));
+ return tkFreshToken().then(function(tok){
+  return tkCall(name,args,tok).catch(function(e){
+   if(e&&e.name==="TypeError")throw new Error("No internet connection. Check your data and try again.");
+   if(!tkIsAuthError(e))throw e;
+   return tkRefresh().then(function(newTok){
+    if(newTok)return tkCall(name,args,newTok);
+    if(TK_PUBLIC_RPC[name])return tkCall(name,args,null).catch(function(e2){
+      /* Buyer must never see technical auth words, even if anon is refused. */
+      if(tkIsAuthError(e2))throw new Error("Tickets could not load. Please tap Try again, or ask URRFA for help.");
+      throw e2;});
+    var c=window.rtlSupabaseClient;
+    if(c&&c.auth&&c.auth.signOut)c.auth.signOut({scope:"local"}).catch(function(){});
+    var err=new Error("Your login timed out. Please log in again — tap Admin below.");
+    err.relogin=true;throw err;
+   });
+  });
+ });
 }
 function gambia(iso){if(!iso)return"Date TBC";var d=new Date(iso);
  var date=d.toLocaleDateString("en-GB",{timeZone:"Africa/Banjul",weekday:"short",day:"numeric",month:"short",year:"numeric"});
@@ -8069,8 +8113,14 @@ function renderPublic(){
 }
 function msg(el,t){var m=el.querySelector(".tk-msg");if(m)m.textContent=t}
 function loadPublic(){rpc("rtl_ticket_public_types").then(function(d){types=d||[];renderPublic()})
- .catch(function(e){var el=document.getElementById("rtl-tickets-public");
-  if(el)el.innerHTML='<h2>🎟 Match Tickets</h2><p>⚠️ '+esc(e.message)+'</p>'})}
+ .catch(function(e){var el=document.getElementById("rtl-tickets-public");if(!el)return;
+  var msg=tkIsAuthError(e)?"Tickets could not load. Please tap Try again."
+    :esc(e.message||"Tickets could not load. Please tap Try again.");
+  el.innerHTML='<h2>🎟 Match Tickets</h2><p>⚠️ '+msg+'</p>'
+   +'<button type="button" id="tk-retry-public" class="tk-btn">↻ Try again</button>';
+  var b=document.getElementById("tk-retry-public");
+  if(b)b.addEventListener("click",function(){b.disabled=true;b.textContent="Loading…";loadPublic()});
+ })}
 
 
 function voidTicketLine(o,tk){
