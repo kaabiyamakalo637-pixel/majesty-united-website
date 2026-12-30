@@ -284,21 +284,30 @@ var WAVE="833179503", TRACK_BASE="https://majestyunitedfa.com/tickets/";
 function $(id){return document.getElementById(id)}
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function money(n){return "D"+Number(n||0).toLocaleString()}
+function tkJwtFresh(tok){try{var part=String(tok||"").split(".")[1];if(!part)return false;
+  var b=part.replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
+  var payload=JSON.parse(atob(b));return !payload.exp||payload.exp>Date.now()/1000+60}catch(e){return false}}
 function staffToken(){
- try{var s=sessionStorage.getItem("rtlAccessToken");if(s)return s;
+ try{var s=sessionStorage.getItem("rtlAccessToken");if(s&&tkJwtFresh(s))return s;
+  if(s)sessionStorage.removeItem("rtlAccessToken");
   for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
    if(k&&/^sb-.*-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k)||"null");
-    if(v&&v.access_token)return v.access_token;
-    if(v&&v.currentSession&&v.currentSession.access_token)return v.currentSession.access_token;}}}catch(e){}
+    var sess=(v&&v.access_token)?v:(v&&v.currentSession);
+    if(sess&&sess.access_token&&(!sess.expires_at||sess.expires_at>Date.now()/1000+60)&&tkJwtFresh(sess.access_token))return sess.access_token;}}}catch(e){}
  return null}
 function rpc(name,args,staff){
+ /* Buyer calls never send a login token; expired staff tokens are never sent. */
  var tok=staff?staffToken():null;
  return fetch(BASE+"rpc/"+name,{method:"POST",
   headers:{apikey:KEY,Authorization:"Bearer "+(tok||KEY),"Content-Type":"application/json"},
   body:JSON.stringify(args||{})}).then(function(r){return r.text().then(function(t){
    var d=null;try{d=t?JSON.parse(t):null}catch(e){}
-   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("Request failed ("+r.status+")"));
-   return d})})}
+   if(!r.ok){var msg=(d&&(d.message||d.hint))||("Request failed ("+r.status+")");
+    if(r.status===401||/jwt/i.test(msg))throw new Error(staff?"Your login timed out. Please log in again.":"Tickets could not load. Please try again, or ask URRFA for help.");
+    throw new Error(msg)}
+   return d})}).catch(function(e){
+   if(e&&e.name==="TypeError")throw new Error("No internet connection. Check your data and try again.");
+   throw e})}
 function copyText(text,btn,label){
  function done(){if(btn){var o=btn.textContent;btn.textContent="✅ Copied";setTimeout(function(){btn.textContent=label||o},1800)}}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(done);
