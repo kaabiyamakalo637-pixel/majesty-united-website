@@ -21,3 +21,9 @@
   X-Robots-Tag: noindex, nofollow
 /redesign-v3.html
   X-Robots-Tag: noindex, nofollow
+
+# Match Detail Book V13 buyer files: encrypted, code-gated, never indexed/cached.
+/shop/match-book/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
