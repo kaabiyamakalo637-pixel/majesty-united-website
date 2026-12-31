@@ -22,6 +22,7 @@ $$('[data-icon]').forEach(node=>node.insertAdjacentHTML('afterbegin',icon(node.d
 const teams=["URRFA Match Officials", "Angal Futa FC", "Bakadaji FC", "Basse FC", "Batapa 11 FC", "Bena Basse FC", "Briffu FC", "EJ Stars", "Foday Kunda FC", "Get Stars FC", "Gambisara United FC", "Garawol United FC", "Jakaba FC", "Kantora United FC", "Kerewan FC", "Kulari Half Die FC", "Kulari United FC", "Kuteh Jumbulu FC", "Maka Masireh FC", "Manju FC", "River Fish FC", "Saamanafa FC", "Suduwol FC", "T-Junction FC", "Tabaitou Golden Stars FC", "Tabanding FC"];
 const goods={
  match:{title:'Match Detail Book 2027',tag:'Match books',caption:'25 clubs and match officials',group:['match','ref'],image:'club1.webp',extra:'red.jpg',price:'From D500',text:'Record your squad, line-ups, substitutions, goals and cards. Keep your season in one place.',pages:['club1.webp','club4.webp','club3.webp','org1.webp','org3.webp','org4.webp'],tags:'third division pdf digital printed matchday details hardcopy tablet referee scores stats officials '+teams.join(' ')},
+ tactics:{title:'Football Tactics in Motion',tag:'Interactive coaching',caption:'The Late Run · Play the attack, then defend it.',group:['coach','free'],price:'Free',text:'Make a decision as the right-back, defend the same attack and try the cone drill.',pages:[],tags:'free sample football formation drill training build-up attack defend right back voice audio coach'},
  coach:{title:'Football Academy PRO',tag:'Coaching',caption:'48-page workbook, planner and videos',group:['coach'],image:'coach.jpg',price:'D750',text:'Plan sessions from U6 through U23 and adult football. Includes a 48-page PDF, an offline planner and video animations of drills and tactics.',pages:['coach.jpg','training3.webp','training4.webp','training5.webp'],tags:'sessions all ages drills tactics training pdf'},
  ref:{title:'Referee’s Notebook',tag:'Referees',caption:'Pocket edition for 24 matches',group:['ref'],image:'ref1.webp',price:'Enquire',text:'A pocket-size match record for goals, cards, substitutions and incidents. Ask us about price and availability before paying.',pages:['ref1.webp','ref2.webp','ref3.webp','ref4.webp'],tags:'referee officials match cards changes'},
  reading:{title:'The Royal Lion Mindset: Awa’s Season',tag:'Free sample',caption:'A football story from Basse · Opening chapters',group:['read'],image:'awa-cover.svg',price:'Free excerpt',text:'Meet Awa, a young goalkeeper in Basse fighting to be seen, heard and remembered. Read the opening chapters here or request the free 15-page preview on WhatsApp.',pages:['awa-cover.svg','awa-title-02.svg','awa-ch1-04.svg','awa-ch3-12.svg'],tags:'awa season royal lion mindset girls football story basse books omar'},
@@ -36,6 +37,13 @@ let favourites=readList('mdsSaved').filter(id=>ids.includes(id)),basket=[],group
 const cover=(id,extra=false)=>'<span class="book'+(extra?' extra':'')+'"><img loading="lazy" alt="" src="'+media(goods[id][extra?'extra':'image'])+'"></span>';
 function card(id){
  const g=goods[id], like=favourites.includes(id);
+ if(id==='tactics'){
+  const href='/shop/tactics/';
+  return '<article class="card"><a href="'+href+'" class="thumb tactics" aria-label="Play The Late Run"><img alt="" src="/shop/tactics/cover.jpg" width="1200" height="760" loading="lazy"></a>'+
+   '<button class="like" data-like="tactics" aria-label="Save '+g.title+'" aria-pressed="'+like+'">'+icon('heart')+'</button>'+
+   '<div class="label">'+g.tag+'</div><h3><a class="product-title" href="'+href+'">'+g.title+'</a></h3><p>'+g.caption+'</p>'+
+   '<a class="btn primary tim-play" href="'+href+'">Play free sample'+icon('arrow')+'</a></article>';
+ }
  const matchName=id==='match'&&findTeam($('#q').value.trim().toLowerCase());
  return '<article class="card"><button data-product="'+id+'" class="thumb '+id+'" aria-label="View '+g.title+'">'+(matchName?'<span class="book"><img loading="lazy" src="'+media(editionImage(matchName))+'" alt=""></span>':(g.extra?cover(id,true):'')+cover(id))+'</button><button class="like" data-like="'+id+'" aria-label="Save '+g.title+'" aria-pressed="'+like+'">'+icon('heart')+'</button><div class="label">'+g.tag+'</div><h3><button class="product-title" data-product="'+id+'">'+g.title+'</button></h3><p>'+(matchName||g.caption)+'</p><div class="price"><span>'+g.price+'</span><button data-preview="'+id+'">'+(g.pages.length>1?'Preview':'Details')+icon('arrow')+'</button></div></article>';
 }
@@ -45,6 +53,7 @@ function render(){
  const g=goods[id],raw=[g.title,g.tag,g.caption,g.tags,g.text].join(' ').toLowerCase();
  return (group==='all'||group==='free'&&g.pages.length>1||g.group.includes(group))&&query.every(word=>raw.includes(word));
  });
+ if(group==='free'&&shown.includes('tactics'))shown.unshift(shown.splice(shown.indexOf('tactics'),1)[0]);
  $('#grid').innerHTML=shown.map(card).join('')||'<div class="empty"><h3>No matching resources</h3><p>Try a different club or product.</p><button class="btn border" data-action="endsearch">Show all products</button></div>';
  $$('.filters button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.show===group));
  $('#reading').hidden=group!=='all'||!!$('#q').value;
@@ -152,6 +161,7 @@ function productActions(id){
  return '<p class="message">This title is in preparation. No orders or payments are open yet.</p>';
 }
 function showProduct(id,remember=true){
+ if(id==='tactics')return location.assign('/shop/tactics/');
  const g=goods[id];if(!g)return;
  activeBook=id;
  const selected=$('#q').value.trim().toLowerCase();
@@ -181,6 +191,7 @@ body.addEventListener('change',e=>{
  if(e.target.id==='team'){team=e.target.value;configure()}
 });
 function preview(id,index=0,remember=true){
+ if(id==='tactics')return location.assign('/shop/tactics/');
  const g=goods[id],length=g.pages.length;
  const selected=id==='match'&&mode!=='digital'&&team;
  const page=selected&&team===teams[0]?(index+3)%6:index;
