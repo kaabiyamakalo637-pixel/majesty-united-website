@@ -255,10 +255,11 @@ You <b>cannot upload</b> a screenshot on this page — there is no secure privat
 
 <section class="card" id="admin" hidden></section>
 <section class="card" id="gate" hidden></section>
+<section class="card" id="seller" hidden></section>
 
 <p class="note no-print" style="text-align:center">Do NOT share your QR with anyone — first scan enters, second scan shows DUPLICATE.<br>
 RTL × URRFA · Your Game. Your Stage. Your Future.<br>
-<span id="staff-links"><a href="#admin">Organiser admin</a> · <a href="#gate">Gate scanner</a></span></p>
+<span id="staff-links"><a href="#admin">Organiser admin</a> · <a href="#gate">Gate scanner</a> · <a href="#seller">Ticket seller</a></span></p>
 </div>
 
 <div class="footerbar no-print" id="footerbar">
@@ -824,6 +825,7 @@ function renderGate(){
 function showGateResult(r){
  var box=$("gate-result");if(!box)return;
  var kind=r.result==="accepted"?"valid"
+  :r.result==="not_activated"?"duplicate"
   :/duplic|already|used/i.test(String(r.result||"")+" "+String(r.message||""))?"duplicate":"invalid";
  box.className="result show "+kind;
  box.innerHTML='<div class="big">'+esc(r.message||(kind==="valid"?"✅ VALID":kind==="duplicate"?"⚠️ DUPLICATE":"⛔ INVALID"))+'</div>'
@@ -840,6 +842,8 @@ function doScan(payload){
  var box=$("gate-result");
  if(!staffToken()){box.className="result show invalid";
   box.innerHTML='<div class="big">🔒 Staff sign-in required</div><div>Sign in as gate staff through the RTL app/website on this device first.</div>';return}
+ if(!navigator.onLine){box.className="result show invalid";
+  box.innerHTML='<div class="big">📴 NO CONNECTION — DO NOT ADMIT</div><div>Switch network/hotspot or send fan to HELP DESK. Never admit unverified.</div>';return}
  box.className="result show";box.textContent="Checking…";
  rpc("rtl_ticket_scan",{p_payload:String(payload||"").trim(),
   p_gate:($("gate-name")||{}).value||"Main gate"},true)
@@ -877,11 +881,80 @@ function refreshTypes(){
   renderTypes();
  }).catch(function(){})}
 
+
+/* ---------------- physical ticket seller (authorised sellers only) ---------------- */
+function renderSeller(){
+ var el=$("seller");el.hidden=false;
+ el.innerHTML='<h2>🎟 Ticket seller — activate physical ticket</h2>'
+  +'<p class="sub">Scan the printed QR, take payment, then activate. Ticket is NOT valid until activation succeeds. '
+  +'No internet = do NOT sell. Holder name is optional.</p>'
+  +'<label for="seller-payload">Ticket QR / code</label>'
+  +'<input id="seller-payload" autocomplete="off" placeholder="Scan QR or paste ticket code">'
+  +'<button type="button" class="btn ghost" id="seller-camera">📷 Open camera scanner</button>'
+  +'<video id="seller-video" playsinline></video>'
+  +'<label>Payment</label><div style="display:flex;gap:10px">'
+  +'<button type="button" class="btn" id="seller-cash">💵 CASH</button>'
+  +'<button type="button" class="btn ghost" id="seller-wave">📱 WAVE</button></div>'
+  +'<div id="seller-wave-box" hidden><label for="seller-ref">Wave transaction reference</label>'
+  +'<input id="seller-ref" autocomplete="off" placeholder="Wave reference">'
+  +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="seller-checked" style="width:auto"> Wave money received — I have checked</label></div>'
+  +'<label for="seller-holder">Holder name (optional)</label><input id="seller-holder" autocomplete="off" placeholder="Optional">'
+  +'<button type="button" class="btn" id="seller-activate">✅ ACTIVATE TICKET</button>'
+  +'<div class="result" id="seller-result" aria-live="assertive"></div>'
+  +'<button type="button" class="btn ghost" id="seller-rec">📊 My sales / reconciliation</button>'
+  +'<div id="seller-rec-box"></div>';
+ var method="cash";
+ function setMethod(m){method=m;$("seller-wave-box").hidden=m!=="wave";
+  $("seller-cash").className="btn"+(m==="cash"?"":" ghost");$("seller-wave").className="btn"+(m==="wave"?"":" ghost")}
+ $("seller-cash").addEventListener("click",function(){setMethod("cash")});
+ $("seller-wave").addEventListener("click",function(){setMethod("wave")});
+ $("seller-camera").addEventListener("click",function(){startSellerCamera()});
+ $("seller-activate").addEventListener("click",function(){
+  var box=$("seller-result");
+  if(!staffToken()){box.className="result show invalid";box.innerHTML='<div class="big">🔒 Seller sign-in required</div><div>Sign in through the RTL app/website on this device first.</div>';return}
+  if(!navigator.onLine){box.className="result show invalid";box.innerHTML='<div class="big">📴 NO CONNECTION — DO NOT SELL</div><div>Ticket cannot be activated offline. Switch network/hotspot.</div>';return}
+  box.className="result show";box.textContent="Activating…";
+  rpc("rtl_ticket_physical_activate",{p_payload:String($("seller-payload").value||"").trim(),p_method:method,
+   p_ref:method==="wave"?$("seller-ref").value:null,p_holder:$("seller-holder").value||null,
+   p_wave_checked:method==="wave"&&$("seller-checked").checked},true)
+  .then(function(r){box.className="result show valid";
+   box.innerHTML='<div class="big">'+esc(r.message)+'</div><div style="font-size:20px"><b>'+esc(r.serial)+'</b> · '+esc(r.type_name)+' · '+money(r.price_gmd)+' · '+esc(r.payment_method)+'</div>';
+   $("seller-payload").value="";$("seller-ref").value="";$("seller-holder").value="";$("seller-checked").checked=false;
+   if(navigator.vibrate)navigator.vibrate([120])})
+  .catch(function(e){box.className="result show invalid";box.innerHTML='<div class="big">⛔ '+esc(e.message)+'</div><div>Do not give ticket as valid. Send buyer to HELP DESK if paid.</div>'});
+ });
+ $("seller-rec").addEventListener("click",function(){
+  var box=$("seller-rec-box");box.innerHTML="Loading…";
+  var fix=(types[0]||{}).fixture_id;
+  rpc("rtl_ticket_physical_reconciliation",{p_fixture:fix},true).then(function(rows){
+   if(!rows||!rows.length){box.innerHTML='<p class="sub">No batches assigned to you yet.</p>';return}
+   box.innerHTML=rows.map(function(r){return '<div class="card" style="margin:8px 0"><b>'+esc(r.type_name)+' '+esc(r.prefix)+'-'+r.range_start+'…'+r.range_end+'</b>'
+    +(r.seller_name?' · '+esc(r.seller_name):"")+'<br>Printed '+r.printed+' · Sold '+r.sold+' · Scanned '+r.scanned+' · Unsold '+r.inactive+' · Released '+r.released
+    +'<br>Cash '+r.cash_count+' ('+money(r.cash_gmd)+') · Wave '+r.wave_count+' ('+money(r.wave_gmd)+')<br><b>Expected total '+money(r.expected_gmd)+'</b></div>'}).join("");
+  }).catch(function(e){box.innerHTML='<p class="sub">⚠️ '+esc(e.message)+'</p>'});
+ });
+}
+var sellerStream=null,sellerTimer=null;
+function startSellerCamera(){
+ var video=$("seller-video"),box=$("seller-result");
+ if(!("BarcodeDetector" in window)||!navigator.mediaDevices){box.className="result show invalid";box.textContent="Camera scanner not supported. Type the code instead.";return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
+  sellerStream=s;video.srcObject=s;video.style.display="block";video.play();
+  var det=new BarcodeDetector({formats:["qr_code"]});
+  sellerTimer=setInterval(function(){det.detect(video).then(function(codes){
+   if(codes&&codes.length){stopSellerCamera();$("seller-payload").value=codes[0].rawValue}
+  }).catch(function(){})},400);
+ }).catch(function(e){box.className="result show invalid";box.textContent="⚠️ Camera blocked: "+e.message});
+}
+function stopSellerCamera(){if(sellerTimer)clearInterval(sellerTimer);sellerTimer=null;
+ if(sellerStream){sellerStream.getTracks().forEach(function(t){t.stop()});sellerStream=null}
+ var v=$("seller-video");if(v)v.style.display="none"}
+
 /* ---------------- init ---------------- */
 function route(){
  var h=location.hash;
- $("admin").hidden=h!=="#admin";$("gate").hidden=h!=="#gate";
- var staff=(h==="#admin"||h==="#gate");
+ $("admin").hidden=h!=="#admin";$("gate").hidden=h!=="#gate";$("seller").hidden=h!=="#seller";
+ var staff=(h==="#admin"||h==="#gate"||h==="#seller");
  var hideBuy=staff||(tokenMode&&!tokenBuyMore);
  $("checkout").hidden=hideBuy;$("footerbar").hidden=hideBuy;
  $("hero").hidden=staff;$("goldline").hidden=staff;
@@ -889,6 +962,7 @@ function route(){
  if(staff)setTimeout(function(){window.scrollTo(0,0)},50);
  if(h==="#admin")loadAdmin();
  if(h==="#gate")renderGate();
+ if(h==="#seller")renderSeller();
 }
 window.addEventListener("hashchange",route);
 (function init(){
