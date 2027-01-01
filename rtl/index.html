@@ -7563,6 +7563,8 @@ document.addEventListener("click",function(e){
 #rtl-tickets-public .tk2-choice:disabled{opacity:.55;cursor:not-allowed}
 #rtl-tickets-public .tk2-avail{display:inline-block;white-space:nowrap;margin-top:7px;background:#3a2c05;color:#f5c542;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
 #rtl-tickets-public .tk2-avail.out{background:#3a0f0f;color:#ff9c9c}
+#rtl-tickets-public .tk2-avail.gate{white-space:normal;line-height:1.35}
+#rtl-tickets-public .tk2-gate-note{color:#f5c542;font-weight:900}
 #rtl-tickets-public .tk2-soldout-map{opacity:.4;filter:grayscale(.7);cursor:not-allowed}
 #rtl-tickets-public .tk2-hint{color:#8fa58c;font-size:13px;line-height:1.45;margin:6px 0 0}
 #rtl-tickets-public .tk2-qtyrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px}
@@ -7870,17 +7872,19 @@ function tk2RenderTypes(){
  el.innerHTML=types.map(function(t,i){
   var remaining=t.remaining==null?null:Math.max(0,Number(t.remaining));
   var soldOut=!(remaining>0);
-  /* Pavilion + VIP: no remaining count. Sold out shown for both. */
-  var avail=soldOut?'<span class="tk2-avail out">SOLD OUT</span>'
-   :"";
+  var atGate=!!t.physical_gate_available;
+  /* Pavilion + VIP: no remaining count publicly. */
+  var avail=soldOut?(atGate?'<span class="tk2-avail gate">🎟 '+(tk2IsVip(t)?'VIP tickets available at stadium gate':'Physical tickets available at stadium gate')+'</span>'
+   :'<span class="tk2-avail out">SOLD OUT</span>')
+   :(atGate?'<span class="tk2-avail gate">🎟 Physical tickets also available at stadium gate</span>':"");
   return '<button type="button" class="tk2-choice'+(tk2Sel===t&&!soldOut?" on":"")+'" data-tk2-type="'+i+'"'
-   +(soldOut?' disabled aria-disabled="true" title="'+esc(t.name)+' is sold out"':"")+'>'
+   +(soldOut?' disabled aria-disabled="true" title="'+esc(t.name)+(atGate?' tickets are available at the stadium gate':' is sold out')+'"':"")+'>'
    +'<span class="tk2-radio"></span><span class="tk2-grow"><b>'+esc(t.name)+'</b>'
    +(t.subtitle?" — "+esc(t.subtitle):"")
    +'<small>'+esc(t.description||(tk2IsVip(t)?"Individual chairs in front of the pavilion, closer to the pitch.":"In the stadium pavilion stands, alongside fellow supporters."))+'</small>'
    +avail+'</span>'
    +(soldOut?'<span style="text-align:right"><span class="tk2-price">'+money(t.price_gmd)+'</span>'
-             +'<span class="tk2-soldout" style="display:block;font-size:13px;margin-top:3px">SOLD OUT</span></span>'
+             +'<span class="'+(atGate?'tk2-gate-note':'tk2-soldout')+'" style="display:block;font-size:13px;margin-top:3px">'+(atGate?'AT GATE':'SOLD OUT')+'</span></span>'
             :'<span class="tk2-price">'+money(t.price_gmd)+'</span>')
    +'</button>'}).join("");
  el.querySelectorAll("[data-tk2-type]").forEach(function(b){
@@ -7896,10 +7900,11 @@ function tk2SyncMap(){
  [["tk2-map-pav",pav,"tk2-legend-pav","Pavilion"],["tk2-map-vip",vipT,"tk2-legend-vip","VIP chairs"]]
  .forEach(function(r){
   var out=r[1]&&!(r[1].remaining>0);
-  tk2El(r[0]).classList.toggle("tk2-soldout-map",!!out);
+  var gate=r[1]&&r[1].physical_gate_available;
+  tk2El(r[0]).classList.toggle("tk2-soldout-map",!!out&&!gate);
   tk2El(r[0]).setAttribute("aria-disabled",out?"true":"false");
-  tk2El(r[2]).textContent=r[3]+(r[1]?(out?" — SOLD OUT"
-   :""):"")});
+  tk2El(r[2]).textContent=r[3]+(r[1]?(out?(gate?" — AT STADIUM GATE":" — SOLD OUT")
+   :(gate?" — also at gate":"")):"")});
 }
 function tk2Sync(){
  var total=tk2Sel?tk2Qty*Number(tk2Sel.price_gmd||0):0;
@@ -7914,7 +7919,7 @@ function tk2Sync(){
  tk2El("tk2-stepbtn-3").disabled=!purchasable;
  tk2El("tk2-total-1").textContent=tk2Sel?money(total):"—";
  tk2El("tk2-foot-label").textContent=tk2Sel?(tk2Sel.name+" × "+tk2Qty)
-  :(types.length&&types.every(function(t){return !(t.remaining>0)})?"All sold out":"Tickets");
+  :(types.length&&types.every(function(t){return !(t.remaining>0)})?(types.some(function(t){return t.physical_gate_available})?"Tickets at stadium gate":"All sold out"):"Tickets");
  tk2El("tk2-foot-total").textContent=tk2Sel?money(total):"—";
  tk2El("tk2-wave-num").textContent=tk2Wave();
  tk2El("tk2-pay-summary").innerHTML=tk2Sel
@@ -7961,7 +7966,7 @@ function tk2ValidDetails(){
 function tk2SubmitOrder(){
  if(tk2Submitting||tk2Submitted)return; /* double-tap / resubmit guard */
  if(!tk2Sel||!(tk2Sel.remaining>0)){tk2GoStep(1);
-  alert(tk2Sel?tk2Sel.name+" is sold out — please choose the other ticket type.":"Tickets are sold out.");return}
+  alert(tk2Sel?(tk2Sel.physical_gate_available?tk2Sel.name+" tickets are available at the stadium gate.":tk2Sel.name+" is sold out — please choose the other ticket type."):"Tickets are sold out.");return}
  var e=tk2ValidDetails();if(e){tk2GoStep(2);alert(e);return}
  var payref=tk2El("tk2-payref").value.trim();
  if(Number(tk2Sel.price_gmd||0)>0&&!payref){ /* Wave reference is mandatory */
