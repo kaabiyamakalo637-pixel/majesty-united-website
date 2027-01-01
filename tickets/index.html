@@ -1066,6 +1066,28 @@ function renderSeller(){
 }
 
 /* ---------------- init ---------------- */
+var magicLoading=false;
+function goPublic(){try{history.replaceState(null,"",location.pathname)}catch(e){location.hash=""}
+ route();var c=$("checkout");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})}
+function ensureMagic(){
+ if(magicLoading||magicInfo)return;
+ if(!magicToken)magicToken=magicStored();
+ if(!magicToken)return;
+ magicLoading=true;
+ rpc("rtl_ticket_magic_info",{p_token:magicToken,p_device:magicDevice()}).then(function(info){
+   magicLoading=false;magicInfo=info;magicStore(magicToken,info.expires_at);
+   var want=info.role==="seller"?"#seller":"#gate";
+   if(location.hash.indexOf(want)!==0)location.hash=want;
+   route();
+ }).catch(function(e){
+   magicLoading=false;
+   /* Token stays stored through reloads + flaky internet until link expiry.
+      Only cancelled/expired/invalid links are cleared. Never a login prompt.
+      OK returns to the public fan checkout (e.g. link not open yet). */
+   if(/cancelled|expired|not valid/i.test(e.message)){magicClear();magicToken=null}
+   fullResult("bad","✕","STOP",esc(e.message),"OK",goPublic);
+ });
+}
 function route(){
  var h=location.hash;
  var isGate=h.indexOf("#gate")===0,isSeller=h.indexOf("#seller")===0;
@@ -1079,13 +1101,17 @@ function route(){
  if(h==="#admin")loadAdmin();
  if(isGate)renderGate();
  if(isSeller)renderSeller();
+ if(isGate||isSeller)ensureMagic();
 }
 window.addEventListener("hashchange",route);
 (function init(){
  var q=new URLSearchParams(location.search),t=q.get("t"),mt=magicFromUrl();
+ /* Public fan page must NEVER be hijacked by a stored staff token:
+    only an explicit #seller/#gate route (or a fresh magic link) uses it. */
+ var staffRoute=location.hash.indexOf("#seller")===0||location.hash.indexOf("#gate")===0||!!mt;
  if(mt){magicToken=mt;magicStore(mt);
   try{history.replaceState(null,"",location.pathname+(location.hash.indexOf("#seller")===0?"#seller":location.hash.indexOf("#gate")===0?"#gate":location.hash))}catch(e){}}
- else magicToken=magicStored();
+ else if(staffRoute)magicToken=magicStored();
  try{localStorage.removeItem("rtl-ticket-order")}catch(e){} /* purge pre-fix stored ticket */
  if(t){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}loadToken(t,true);} /* private token link only */
  rpc("rtl_ticket_public_types").then(function(d){
@@ -1094,18 +1120,8 @@ window.addEventListener("hashchange",route);
    renderTypes();
   }).catch(function(e){
    $("types").innerHTML='<p class="sub">⚠️ '+esc(e.message)+'<br>Check your internet and refresh this page.</p>'});
- if(magicToken){
-   rpc("rtl_ticket_magic_info",{p_token:magicToken,p_device:magicDevice()}).then(function(info){
-     magicInfo=info;magicStore(magicToken,info.expires_at);
-     location.hash=info.role==="seller"?"#seller":"#gate";route();
-   }).catch(function(e){
-     /* Token stays stored through reloads + flaky internet until link expiry.
-        Only cancelled/expired/invalid links are cleared. Never a login prompt. */
-     if(/cancelled|expired|not valid/i.test(e.message)){magicClear();magicToken=null}
-     route();
-     fullResult("bad","✕","STOP",esc(e.message),"OK");
-   });
- } else route();
+ if(staffRoute&&magicToken)ensureMagic();
+ route();
 })();
 </script>
 </body>
