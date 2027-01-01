@@ -271,6 +271,7 @@ You <b>cannot upload</b> a screenshot on this page — there is no secure privat
 <section class="card" id="admin" hidden></section>
 <section class="card" id="gate" hidden></section>
 <section class="card" id="seller" hidden></section>
+<section class="card" id="staff" hidden></section>
 
 <p class="note no-print" style="text-align:center">Do NOT share your QR with anyone — first scan enters, second scan shows DUPLICATE.<br>
 RTL × URRFA · Your Game. Your Stage. Your Future.<br>
@@ -345,7 +346,10 @@ function magicStored(){try{var exp=localStorage.getItem("rtlMagicExp");
  return localStorage.getItem("rtlMagicToken")||sessionStorage.getItem("rtlMagicToken")}catch(e){return null}}
 function magicFromUrl(){var q=new URLSearchParams(location.search);var t=q.get("m");
  if(t)return t;var h=location.hash||"";var m=h.match(/[?&#]m=([A-Za-z0-9_-]{20,})/);return m?m[1]:null}
-function magicUrl(r){var tok=r.token||"";return "https://majestyunitedfa.com/tickets/#"+(r.role==="seller"?"seller":"gate")+"?m="+tok}
+function magicUrl(r){var tok=r.token||"";return "https://majestyunitedfa.com/tickets/#"+(r.role==="seller"?"seller":r.role==="gate_seller"?"staff":"gate")+"?m="+tok}
+function canSell(i){return i&&(i.role==="seller"||i.role==="gate_seller")}
+function canScan(i){return i&&(i.role==="gate"||i.role==="gate_seller")}
+function sellRangeText(i){return i.role==="gate_seller"?"PAV-0051\u2013PAV-4000 + VIP-0001\u2013VIP-0030":sellerRangeText(i)}
 function magicDevice(){try{var d=localStorage.getItem("rtlMagicDevice");if(!d){d="dev-"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("rtlMagicDevice",d)}return d}catch(e){return "dev-unknown"}}
 function pad4(n){return String(n).padStart(4,"0")}
 function sellerRangeText(info){return info.serial_prefix+"-"+pad4(info.range_start)+"\u2013"+info.serial_prefix+"-"+pad4(info.range_end)}
@@ -740,9 +744,9 @@ function bindCapacity(el){
 
 function magicAdminHtml(){
  return '<h3 style="margin:18px 0 4px">🔗 Seller / Gate magic links — no password</h3>'
- +'<p class="sub">Create a link for one named person. Send it on WhatsApp. They tap it — no login. Seller link only sells their ticket range. Gate link only scans.</p>'
+ +'<p class="sub">Create a link for one named person. Send it on WhatsApp. They tap it — no login. Seller link only sells their ticket range. Gate sell + scan: one scan = SOLD + ENTER.</p>'
  +'<div class="magicform"><label>Staff name</label><input id="magic-name" placeholder="e.g. Fatou Seller">'
- +'<label>Job</label><select id="magic-role" style="width:100%;padding:13px;border-radius:12px;background:#10160f;color:#fff;font-size:17px"><option value="seller">🎟 Seller — sell tickets</option><option value="gate">🚪 Gate — scan entry</option></select>'
+ +'<label>Job</label><select id="magic-role" style="width:100%;padding:13px;border-radius:12px;background:#10160f;color:#fff;font-size:17px"><option value="seller">🎟 Seller — sell tickets</option><option value="gate">🚪 Gate — scan entry only</option><option value="gate_seller">🚪🎟 Gate — sell + scan (one scan)</option></select>'
  +'<div id="magic-seller-fields"><label>Ticket type</label><select id="magic-prefix" style="width:100%;padding:13px;border-radius:12px;background:#10160f;color:#fff;font-size:17px"><option value="PAV">PAVILION PAV-0001…4000</option><option value="VIP">VIP VIP-0001…0030</option></select>'
  +'<div style="display:flex;gap:10px"><div style="flex:1"><label>From number</label><input id="magic-from" type="number" inputmode="numeric" value="1"></div><div style="flex:1"><label>To number</label><input id="magic-to" type="number" inputmode="numeric" value="500"></div></div></div>'
  +'<div id="magic-gate-fields" hidden><label>Gate</label><select id="magic-gate" style="width:100%;padding:13px;border-radius:12px;background:#10160f;color:#fff;font-size:17px"><option>Gate 1</option><option>Gate 2</option><option>Gate 3</option><option>VIP Gate</option><option>Main gate</option></select></div>'
@@ -752,7 +756,7 @@ function magicAdminHtml(){
 }
 function magicFixture(){return (adminTypes[0]||{}).fixture_id}
 function magicWaText(r){r=Object.assign({},r,{url:magicUrl(r)});
- var job=r.role==="seller"?("sell tickets "+r.serial_prefix+" "+r.range_start+" to "+r.range_end):("scan tickets at "+r.gate_label);
+ var job=r.role==="seller"?("sell tickets "+r.serial_prefix+" "+r.range_start+" to "+r.range_end):r.role==="gate_seller"?("sell + scan at "+r.gate_label+" — scan ticket once, take cash/Wave, fan enters"):("scan tickets at "+r.gate_label);
  return "Assalamu alaikum "+r.staff_name+". Super Cup Final, Saturday 2 January, Basse Mini Stadium, kick-off 4:30 PM.\nYour job: "+job+".\nTap this link — no password:\n"+r.url+"\nDo NOT share this link. If it does not open, call admin.";
 }
 function showMagicCreated(box,r){r=Object.assign({},r,{url:magicUrl(r)});
@@ -768,7 +772,7 @@ function loadMagicList(){
   if(!rows||!rows.length){box.innerHTML='<p class="sub">No magic links yet.</p>';return}
   box.innerHTML=rows.map(function(r){
    return '<div class="magicrow"><b>'+(r.role==="seller"?"🎟":"🚪")+" "+esc(r.staff_name)+'</b> · '+esc(r.status)
-   +'<br>'+(r.role==="seller"?esc(r.serial_prefix)+" "+r.range_start+"–"+r.range_end+" · Sold "+r.sold:esc(r.gate_label||"")+" · Entered "+r.scanned)
+   +'<br>'+(r.role==="seller"?esc(r.serial_prefix)+" "+r.range_start+"–"+r.range_end+" · Sold "+r.sold:esc(r.gate_label||"")+(r.role==="gate_seller"?" · Sold "+r.sold:"")+" · Entered "+r.scanned)
    +(r.device_warnings?'<br>⚠️ Opened on another phone ×'+r.device_warnings:"")
    +'<br><button type="button" class="btn small ghost" data-magic-revoke="'+r.id+'">Cancel link</button> '
    +'<button type="button" class="btn small" data-magic-regen="'+r.id+'">New link</button></div>'}).join("");
@@ -782,11 +786,11 @@ function loadMagicList(){
 }
 function bindMagicAdmin(el){
  var role=$("magic-role");if(!role)return;
- role.addEventListener("change",function(){$("magic-seller-fields").hidden=role.value!=="seller";$("magic-gate-fields").hidden=role.value!=="gate"});
+ role.addEventListener("change",function(){$("magic-seller-fields").hidden=role.value!=="seller";$("magic-gate-fields").hidden=!(role.value==="gate"||role.value==="gate_seller")});
  $("magic-refresh").addEventListener("click",loadMagicList);
  $("magic-create").addEventListener("click",function(){
   var args={p_fixture:magicFixture(),p_role:role.value,p_staff_name:$("magic-name").value.trim(),
-   p_gate:role.value==="gate"?$("magic-gate").value:null,
+   p_gate:(role.value==="gate"||role.value==="gate_seller")?$("magic-gate").value:null,
    p_prefix:role.value==="seller"?$("magic-prefix").value:null,
    p_from:role.value==="seller"?Number($("magic-from").value):null,
    p_to:role.value==="seller"?Number($("magic-to").value):null};
@@ -917,7 +921,7 @@ function loadAdmin(){
 
 function renderGate(){
  var el=$("gate");el.hidden=false;
- var head=magicInfo&&magicInfo.role==="gate"?'<div class="staffhead"><h2>🚪 '+esc(magicInfo.gate_label||"Gate")+'</h2><p>'+esc(magicInfo.staff_name)+' · Gate scanner<br>'+esc(magicInfo.match||"")+'</p></div>'
+ var head=magicInfo&&canScan(magicInfo)?'<div class="staffhead"><h2>🚪 '+esc(magicInfo.gate_label||"Gate")+'</h2><p>'+esc(magicInfo.staff_name)+' · '+(magicInfo.role==="gate_seller"?"Sell + scan — one scan":"Gate scanner")+'<br>'+esc(magicInfo.match||"")+'</p></div>'
   :magicInfo?'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>This is a seller link for '+esc(magicInfo.staff_name)+'. It cannot scan at the gate. Open your private gate link.</p></div>'
   :magicToken?'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>Loading your link\u2026</p></div>'
   :'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>No link loaded. Tap your full private gate link in WhatsApp \u2014 do not type this page address.</p></div>';
@@ -936,11 +940,11 @@ function showGateResult(r){
  var ok=r.result==="accepted";
  var word=ok?"ENTER":r.result==="used"?"DUPLICATE":r.result==="not_activated"?"NOT SOLD":"INVALID";
  var detail=(r.type_name?esc(r.type_name)+"<br>":"")+(r.holder_name||r.buyer_name?esc(r.holder_name||r.buyer_name)+"<br>":"")+(r.serial?esc(r.serial):"");
- fullResult(ok?"ok":r.result==="not_activated"?"warn":"bad",ok?"✓":"✕",word,detail,"NEXT SCAN",function(){var i=$("gate-payload");if(i)i.value=""});
+ fullResult(ok?"ok":r.result==="not_activated"?"warn":"bad",ok?"✓":"✕",word,detail,"NEXT SCAN",function(){["gate-payload","staff-payload"].forEach(function(id){var i=$(id);if(i)i.value=""});var ss=$("staff-serial");if(ss)ss.textContent=""});
 }
 function doScan(payload){
  if(!magicToken){fullResult("bad","✕","STOP","No gate link loaded.<br>Tap your full private gate link in WhatsApp.","OK");return}
- if(magicInfo&&magicInfo.role!=="gate"){fullResult("bad","✕","STOP","This is a seller link. It cannot scan at the gate.<br>Open your private gate link.","OK");return}
+ if(magicInfo&&!canScan(magicInfo)){fullResult("bad","✕","STOP","This is a seller-only link. It cannot scan at the gate.<br>Open your private gate link.","OK");return}
  if(!navigator.onLine){fullResult("bad","✕","NO INTERNET","DO NOT ADMIT<br>Call admin","OK");return}
  var box=$("gate-result");if(box){box.className="result show";box.textContent="Checking…"}
  var call=magicToken?rpc("rtl_ticket_magic_scan",{p_token:magicToken,p_device:magicDevice(),p_payload:String(payload||"").trim()})
@@ -1024,7 +1028,7 @@ function refreshTypes(){
 
 function renderSeller(){
  var el=$("seller");el.hidden=false;
- var head=magicInfo&&magicInfo.role==="seller"?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>'+esc(magicInfo.staff_name)+' · Seller<br>Your tickets: '+esc(sellerRangeText(magicInfo))+'</p></div>'
+ var head=magicInfo&&canSell(magicInfo)?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>'+esc(magicInfo.staff_name)+' · Seller<br>Your tickets: '+esc(sellRangeText(magicInfo))+'</p></div>'
   :magicInfo?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>This is a gate link for '+esc(magicInfo.staff_name)+' ('+esc(magicInfo.gate_label||"Gate")+'). It cannot sell tickets. Open your private seller link.</p></div>'
   :magicToken?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>Loading your link\u2026</p></div>'
   :'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>No link loaded. Tap your full private seller link in WhatsApp \u2014 do not type this page address.</p></div>';
@@ -1058,9 +1062,9 @@ function renderSeller(){
  $("seller-activate").addEventListener("click",function(){
   var payload=normSerialInput(($("seller-payload")||{}).value||"");
   if(!magicToken){fullResult("bad","✕","STOP","No seller link loaded.<br>Tap your full private seller link in WhatsApp.","OK");return}
-  if(magicInfo&&magicInfo.role!=="seller"){fullResult("bad","✕","STOP","This is a gate link. It cannot sell tickets.<br>Open your private seller link.","OK");return}
+  if(magicInfo&&magicInfo.role!=="seller"){fullResult("bad","✕","STOP","Gate link: scan ticket once at the gate — SOLD + ENTER together.","OK");return}
   if(!payload){fullResult("bad","✕","SCAN FIRST","Scan the ticket QR, or type the ticket number","OK");return}
-  if(magicInfo){var ps=payloadSerial(payload);
+  if(magicInfo&&magicInfo.role==="seller"){var ps=payloadSerial(payload);
    if(ps&&(ps.prefix!==magicInfo.serial_prefix||ps.num<magicInfo.range_start||ps.num>magicInfo.range_end)){
     fullResult("bad","✕","STOP","This ticket is not in your range "+esc(sellerRangeText(magicInfo))+".<br>Do not sell.","OK");return}}
   if(!navigator.onLine){fullResult("bad","✕","NO INTERNET","DO NOT SELL<br>Call admin","OK");return}
@@ -1082,6 +1086,75 @@ function renderSeller(){
  });
 }
 
+
+/* ---- gate sell + scan: ONE scan = SOLD + ENTER ---- */
+function renderStaff(){
+ var el=$("staff");el.hidden=false;
+ var head=magicInfo&&magicInfo.role==="gate_seller"?'<div class="staffhead"><h2>🚪 '+esc(magicInfo.gate_label||"Gate")+'</h2><p>'+esc(magicInfo.staff_name)+' · Sell + scan<br>Scan ticket ONCE — SOLD + ENTER<br><small>You sell PAV-0051–PAV-4000 + VIP. PAV-0001–0050 is Salifu only.</small></p></div>'
+  :magicInfo?'<div class="staffhead"><h2>🚪 Gate</h2><p>This link is for '+esc(magicInfo.staff_name)+'. Open your private gate link.</p></div>'
+  :magicToken?'<div class="staffhead"><h2>🚪 Gate</h2><p>Loading your link…</p></div>'
+  :'<div class="staffhead"><h2>🚪 Gate</h2><p>No link loaded. Tap your full private gate link in WhatsApp — do not type this page address.</p></div>';
+ el.innerHTML=head
+  +'<button type="button" class="bigscan" id="staff-camera">📷 SCAN TICKET</button>'
+  +'<video id="gate-video" playsinline muted></video>'
+  +'<div class="scannedserial" id="staff-serial"></div>'
+  +'<label for="staff-payload">Or type ticket number</label>'
+  +'<input id="staff-payload" autocomplete="off" autocapitalize="characters" placeholder="e.g. PAV-3701">'
+  +'<button type="button" class="btn" id="staff-check">CHECK TICKET</button>'
+  +'<div id="staff-pay" hidden><div class="card" style="text-align:center;margin:12px 0"><b id="staff-pay-title" style="font-size:24px"></b></div>'
+  +'<div style="display:flex;gap:12px"><button type="button" class="bigpay on" id="staff-cash">💵<br>CASH</button>'
+  +'<button type="button" class="bigpay" id="staff-wave">📱<br>WAVE</button></div>'
+  +'<div id="staff-wave-box" hidden><label for="staff-ref">Wave reference</label>'
+  +'<input id="staff-ref" autocomplete="off" placeholder="Wave reference">'
+  +'<label style="display:flex;gap:10px;align-items:center;font-size:19px"><input type="checkbox" id="staff-checked" style="width:28px;height:28px"> Wave money received ✓</label></div>'
+  +'<button type="button" class="bigact" id="staff-sellenter">✅ SOLD + ENTER</button></div>'
+  +'<div class="result" id="staff-result" aria-live="assertive"></div>'
+  +'<div style="text-align:center"><button type="button" class="smalllink" id="staff-rec">My sales</button></div>'
+  +'<div id="staff-rec-box"></div>';
+ var method="cash",pendingPayload=null;
+ function setMethod(m){method=m;$("staff-wave-box").hidden=m!=="wave";
+  $("staff-cash").className="bigpay"+(m==="cash"?" on":"");$("staff-wave").className="bigpay"+(m==="wave"?" on":"")}
+ $("staff-cash").addEventListener("click",function(){setMethod("cash")});
+ $("staff-wave").addEventListener("click",function(){setMethod("wave")});
+ function reset(){pendingPayload=null;$("staff-pay").hidden=true;$("staff-payload").value="";$("staff-serial").textContent="";$("staff-ref").value="";$("staff-checked").checked=false;setMethod("cash")}
+ function check(payload){
+  payload=normSerialInput(payload||"");
+  if(!magicToken){fullResult("bad","✕","STOP","No gate link loaded.<br>Tap your full private gate link in WhatsApp.","OK");return}
+  if(magicInfo&&magicInfo.role!=="gate_seller"){fullResult("bad","✕","STOP","Open your private gate sell + scan link.","OK");return}
+  if(!payload){fullResult("bad","✕","SCAN FIRST","Scan the ticket QR, or type the ticket number","OK");return}
+  if(!navigator.onLine){fullResult("bad","✕","NO INTERNET","DO NOT SELL. DO NOT ADMIT.<br>Call admin","OK");return}
+  var box=$("staff-result");box.className="result show";box.textContent="Checking…";
+  rpc("rtl_ticket_magic_scan",{p_token:magicToken,p_device:magicDevice(),p_payload:payload}).then(function(r){
+   box.className="result";
+   if(r.result==="needs_payment"){pendingPayload=payload;
+    $("staff-serial").textContent="🎟 "+r.serial;
+    $("staff-pay-title").textContent=r.serial+" · "+(r.type_name||"")+" · "+money(r.price_gmd)+" — take payment";
+    $("staff-pay").hidden=false;$("staff-pay").scrollIntoView({behavior:"smooth",block:"center"});return}
+   if(r.result==="salifu_not_sold"){fullResult("bad","✕","STOP","Salifu ticket — not sold yet.<br>"+esc(r.serial)+"<br>Do not sell at gate.","OK",reset);return}
+   showGateResult(r);
+  }).catch(function(e){box.className="result";fullResult("bad","✕","STOP",esc(e.message),"OK")});
+ }
+ $("staff-camera").addEventListener("click",function(){
+  startQrCamera($("gate-video"),$("staff-result"),function(code){$("staff-payload").value=code;check(code)})});
+ $("staff-check").addEventListener("click",function(){check($("staff-payload").value)});
+ $("staff-sellenter").addEventListener("click",function(){
+  if(!pendingPayload){fullResult("bad","✕","SCAN FIRST","Scan the ticket first","OK");return}
+  if(!navigator.onLine){fullResult("bad","✕","NO INTERNET","DO NOT SELL. DO NOT ADMIT.<br>Call admin","OK");return}
+  rpc("rtl_ticket_magic_sell_enter",{p_token:magicToken,p_device:magicDevice(),p_payload:pendingPayload,
+   p_method:method,p_ref:method==="wave"?$("staff-ref").value:null,
+   p_wave_checked:method==="wave"&&$("staff-checked").checked}).then(function(r){
+   fullResult("ok","✓","SOLD + ENTER",esc(r.serial)+"<br>"+esc(r.type_name)+" · "+money(r.price_gmd)+"<br>"+esc(r.gate||""),"NEXT TICKET",reset);
+  }).catch(function(e){fullResult("bad","✕","STOP",esc(e.message),"OK")});
+ });
+ $("staff-rec").addEventListener("click",function(){
+  var box=$("staff-rec-box");box.innerHTML="Loading…";
+  if(magicToken){rpc("rtl_ticket_magic_my_sales",{p_token:magicToken,p_device:magicDevice()}).then(function(r){
+    box.innerHTML='<div class="card" style="margin:8px 0;text-align:center"><b style="font-size:24px">Sold '+r.sold+" · "+money(r.expected_gmd)+'</b><br>Cash '+r.cash_count+" · Wave "+r.wave_count+'</div>';
+   }).catch(function(e){box.innerHTML='<p class="sub">⚠️ '+esc(e.message)+'</p>'});return}
+  box.innerHTML='<p class="sub">No gate link loaded.</p>';
+ });
+}
+
 /* ---------------- init ---------------- */
 var magicLoading=false;
 function goPublic(){try{history.replaceState(null,"",location.pathname)}catch(e){location.hash=""}
@@ -1093,7 +1166,7 @@ function ensureMagic(){
  magicLoading=true;
  rpc("rtl_ticket_magic_info",{p_token:magicToken,p_device:magicDevice()}).then(function(info){
    magicLoading=false;magicInfo=info;magicStore(magicToken,info.expires_at);
-   var want=info.role==="seller"?"#seller":"#gate";
+   var want=info.role==="seller"?"#seller":info.role==="gate_seller"?"#staff":"#gate";
    if(location.hash.indexOf(want)!==0)location.hash=want;
    route();
  }).catch(function(e){
@@ -1107,9 +1180,9 @@ function ensureMagic(){
 }
 function route(){
  var h=location.hash;
- var isGate=h.indexOf("#gate")===0,isSeller=h.indexOf("#seller")===0;
- $("admin").hidden=h!=="#admin";$("gate").hidden=!isGate;$("seller").hidden=!isSeller;
- var staff=(h==="#admin"||isGate||isSeller);
+ var isGate=h.indexOf("#gate")===0,isSeller=h.indexOf("#seller")===0,isStaff=h.indexOf("#staff")===0;
+ $("admin").hidden=h!=="#admin";$("gate").hidden=!isGate;$("seller").hidden=!isSeller;$("staff").hidden=!isStaff;
+ var staff=(h==="#admin"||isGate||isSeller||isStaff);
  var hideBuy=staff||(tokenMode&&!tokenBuyMore);
  $("checkout").hidden=hideBuy;$("footerbar").hidden=hideBuy;
  $("hero").hidden=staff;$("goldline").hidden=staff;
@@ -1118,16 +1191,17 @@ function route(){
  if(h==="#admin")loadAdmin();
  if(isGate)renderGate();
  if(isSeller)renderSeller();
- if(isGate||isSeller)ensureMagic();
+ if(isStaff)renderStaff();
+ if(isGate||isSeller||isStaff)ensureMagic();
 }
 window.addEventListener("hashchange",route);
 (function init(){
  var q=new URLSearchParams(location.search),t=q.get("t"),mt=magicFromUrl();
  /* Public fan page must NEVER be hijacked by a stored staff token:
     only an explicit #seller/#gate route (or a fresh magic link) uses it. */
- var staffRoute=location.hash.indexOf("#seller")===0||location.hash.indexOf("#gate")===0||!!mt;
+ var staffRoute=location.hash.indexOf("#seller")===0||location.hash.indexOf("#gate")===0||location.hash.indexOf("#staff")===0||!!mt;
  if(mt){magicToken=mt;magicStore(mt);
-  try{history.replaceState(null,"",location.pathname+(location.hash.indexOf("#seller")===0?"#seller":location.hash.indexOf("#gate")===0?"#gate":location.hash))}catch(e){}}
+  try{history.replaceState(null,"",location.pathname+(location.hash.indexOf("#seller")===0?"#seller":location.hash.indexOf("#gate")===0?"#gate":location.hash.indexOf("#staff")===0?"#staff":location.hash))}catch(e){}}
  else if(staffRoute)magicToken=magicStored();
  try{localStorage.removeItem("rtl-ticket-order")}catch(e){} /* purge pre-fix stored ticket */
  if(t){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}loadToken(t,true);} /* private token link only */
