@@ -347,6 +347,12 @@ function magicFromUrl(){var q=new URLSearchParams(location.search);var t=q.get("
  if(t)return t;var h=location.hash||"";var m=h.match(/[?&#]m=([A-Za-z0-9_-]{20,})/);return m?m[1]:null}
 function magicUrl(r){var tok=r.token||"";return "https://majestyunitedfa.com/tickets/#"+(r.role==="seller"?"seller":"gate")+"?m="+tok}
 function magicDevice(){try{var d=localStorage.getItem("rtlMagicDevice");if(!d){d="dev-"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("rtlMagicDevice",d)}return d}catch(e){return "dev-unknown"}}
+function pad4(n){return String(n).padStart(4,"0")}
+function sellerRangeText(info){return info.serial_prefix+"-"+pad4(info.range_start)+"\u2013"+info.serial_prefix+"-"+pad4(info.range_end)}
+function payloadSerial(payload){var v=String(payload||"").trim().toUpperCase();
+ var m=v.match(/^(PAV|VIP|TST)-([0-9]{4})$/);if(m)return{prefix:m[1],num:Number(m[2]),serial:v};
+ var parts=v.split(":");if(parts.length===4){var m2=String(parts[2]).match(/^(PAV|VIP|TST)-([0-9]{4})$/);
+  if(m2)return{prefix:m2[1],num:Number(m2[2]),serial:parts[2]}}return null}
 function fullResult(kind,icon,word,detail,btnLabel,onBtn){
  var old=$("full-result");if(old)old.remove();
  var d=document.createElement("div");d.id="full-result";d.className="fullresult "+kind;d.setAttribute("role","alert");
@@ -911,8 +917,10 @@ function loadAdmin(){
 
 function renderGate(){
  var el=$("gate");el.hidden=false;
- var head=magicInfo?'<div class="staffhead"><h2>🚪 '+esc(magicInfo.gate_label||"Gate")+'</h2><p>'+esc(magicInfo.staff_name)+' · '+esc(magicInfo.match||"")+'</p></div>'
-  :'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>Open your private gate link Omar sent you on WhatsApp.</p></div>';
+ var head=magicInfo&&magicInfo.role==="gate"?'<div class="staffhead"><h2>🚪 '+esc(magicInfo.gate_label||"Gate")+'</h2><p>'+esc(magicInfo.staff_name)+' · Gate scanner<br>'+esc(magicInfo.match||"")+'</p></div>'
+  :magicInfo?'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>This is a seller link for '+esc(magicInfo.staff_name)+'. It cannot scan at the gate. Open your private gate link.</p></div>'
+  :magicToken?'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>Loading your link\u2026</p></div>'
+  :'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>No link loaded. Tap your full private gate link in WhatsApp \u2014 do not type this page address.</p></div>';
  el.innerHTML=head
   +'<button type="button" class="bigscan" id="gate-camera">📷 SCAN</button>'
   +'<video id="gate-video" playsinline muted></video>'
@@ -931,10 +939,12 @@ function showGateResult(r){
  fullResult(ok?"ok":r.result==="not_activated"?"warn":"bad",ok?"✓":"✕",word,detail,"NEXT SCAN",function(){var i=$("gate-payload");if(i)i.value=""});
 }
 function doScan(payload){
+ if(!magicToken){fullResult("bad","✕","STOP","No gate link loaded.<br>Tap your full private gate link in WhatsApp.","OK");return}
+ if(magicInfo&&magicInfo.role!=="gate"){fullResult("bad","✕","STOP","This is a seller link. It cannot scan at the gate.<br>Open your private gate link.","OK");return}
  if(!navigator.onLine){fullResult("bad","✕","NO INTERNET","DO NOT ADMIT<br>Call admin","OK");return}
  var box=$("gate-result");if(box){box.className="result show";box.textContent="Checking…"}
  var call=magicToken?rpc("rtl_ticket_magic_scan",{p_token:magicToken,p_device:magicDevice(),p_payload:String(payload||"").trim()})
-  :Promise.reject(new Error("Open your private gate link Omar sent you on WhatsApp."));
+  :Promise.reject(new Error("No gate link loaded. Tap your full private gate link in WhatsApp."));
  call.then(function(r){if(box)box.className="result";showGateResult(r)})
  .catch(function(e){if(box)box.className="result";fullResult("bad","✕","STOP",esc(e.message),"OK")});
 }
@@ -1014,8 +1024,10 @@ function refreshTypes(){
 
 function renderSeller(){
  var el=$("seller");el.hidden=false;
- var head=magicInfo?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>'+esc(magicInfo.staff_name)+'<br>'+esc(magicInfo.serial_prefix)+" "+magicInfo.range_start+" – "+magicInfo.range_end+'</p></div>'
-  :'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>Open your private seller link Omar sent you on WhatsApp.</p></div>';
+ var head=magicInfo&&magicInfo.role==="seller"?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>'+esc(magicInfo.staff_name)+' · Seller<br>Your tickets: '+esc(sellerRangeText(magicInfo))+'</p></div>'
+  :magicInfo?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>This is a gate link for '+esc(magicInfo.staff_name)+' ('+esc(magicInfo.gate_label||"Gate")+'). It cannot sell tickets. Open your private seller link.</p></div>'
+  :magicToken?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>Loading your link\u2026</p></div>'
+  :'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>No link loaded. Tap your full private seller link in WhatsApp \u2014 do not type this page address.</p></div>';
  el.innerHTML=head
   +'<button type="button" class="bigscan" id="seller-camera">📷 SCAN TICKET</button>'
   +'<video id="seller-video" playsinline muted></video>'
@@ -1045,12 +1057,17 @@ function renderSeller(){
  $("seller-more").addEventListener("click",function(){$("seller-more-box").hidden=!$("seller-more-box").hidden});
  $("seller-activate").addEventListener("click",function(){
   var payload=normSerialInput(($("seller-payload")||{}).value||"");
+  if(!magicToken){fullResult("bad","✕","STOP","No seller link loaded.<br>Tap your full private seller link in WhatsApp.","OK");return}
+  if(magicInfo&&magicInfo.role!=="seller"){fullResult("bad","✕","STOP","This is a gate link. It cannot sell tickets.<br>Open your private seller link.","OK");return}
   if(!payload){fullResult("bad","✕","SCAN FIRST","Scan the ticket QR, or type the ticket number","OK");return}
+  if(magicInfo){var ps=payloadSerial(payload);
+   if(ps&&(ps.prefix!==magicInfo.serial_prefix||ps.num<magicInfo.range_start||ps.num>magicInfo.range_end)){
+    fullResult("bad","✕","STOP","This ticket is not in your range "+esc(sellerRangeText(magicInfo))+".<br>Do not sell.","OK");return}}
   if(!navigator.onLine){fullResult("bad","✕","NO INTERNET","DO NOT SELL<br>Call admin","OK");return}
   var args={p_payload:payload,p_method:method,p_ref:method==="wave"?$("seller-ref").value:null,
    p_holder:$("seller-holder").value||null,p_wave_checked:method==="wave"&&$("seller-checked").checked};
   var call=magicToken?rpc("rtl_ticket_magic_activate",Object.assign({p_token:magicToken,p_device:magicDevice()},args))
-   :Promise.reject(new Error("Open your private seller link Omar sent you on WhatsApp."));
+   :Promise.reject(new Error("No seller link loaded. Tap your full private seller link in WhatsApp."));
   call.then(function(r){
    fullResult("ok","✓","SOLD",esc(r.serial)+"<br>"+esc(r.type_name)+" · "+money(r.price_gmd),"NEXT TICKET",function(){
     $("seller-payload").value="";$("seller-serial").textContent="";$("seller-ref").value="";$("seller-holder").value="";$("seller-checked").checked=false;setMethod("cash")});
@@ -1061,7 +1078,7 @@ function renderSeller(){
   if(magicToken){rpc("rtl_ticket_magic_my_sales",{p_token:magicToken,p_device:magicDevice()}).then(function(r){
     box.innerHTML='<div class="card" style="margin:8px 0;text-align:center"><b style="font-size:24px">Sold '+r.sold+" · "+money(r.expected_gmd)+'</b><br>Cash '+r.cash_count+" · Wave "+r.wave_count+'</div>';
    }).catch(function(e){box.innerHTML='<p class="sub">⚠️ '+esc(e.message)+'</p>'});return}
-  box.innerHTML='<p class="sub">Open your private seller link Omar sent you on WhatsApp.</p>';
+  box.innerHTML='<p class="sub">No seller link loaded. Tap your full private seller link in WhatsApp.</p>';
  });
 }
 
