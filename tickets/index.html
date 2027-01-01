@@ -65,6 +65,8 @@ input:focus,select:focus{outline:2px solid #35d07f;border-color:#35d07f}
 .avail{display:inline-block;white-space:nowrap;margin-top:7px;background:#123d22;color:#35d07f;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
 .avail.low{background:#3a2c05;color:#f5c542}
 .avail.out{background:#3a0f0f;color:#ff9c9c}
+.avail.gate{background:#3a2c05;color:#f5c542;white-space:normal;line-height:1.35}
+.gate-note{color:#f5c542;font-weight:900}
 .map .soldout-map{opacity:.4;filter:grayscale(.7);cursor:not-allowed}
 .hint{color:#8fa58c;font-size:13px;line-height:1.45;margin:6px 0 0}
 .caprow{border:1px solid #263326;border-radius:14px;padding:14px;margin:10px 0;background:#0a0f0a}
@@ -383,16 +385,18 @@ function renderTypes(){
  el.innerHTML=types.map(function(t,i){
   var remaining=t.remaining==null?null:Math.max(0,Number(t.remaining));
   var soldOut=!(remaining>0);
-  var avail=soldOut?'<span class="avail out">SOLD OUT</span>'
-   :"";
+  var atGate=!!t.physical_gate_available;
+  var avail=soldOut?(atGate?'<span class="avail gate">🎟 '+(isVip(t)?'VIP tickets available at stadium gate':'Physical tickets available at stadium gate')+'</span>'
+   :'<span class="avail out">SOLD OUT</span>')
+   :(atGate?'<span class="avail gate">🎟 Physical tickets also available at stadium gate</span>':"");
   return '<button type="button" class="choice'+(selType===t&&!soldOut?" on":"")+'" data-type="'+i+'"'
-   +(soldOut?' disabled aria-disabled="true" title="'+esc(t.name)+' is sold out"':"")+'>'
+   +(soldOut?' disabled aria-disabled="true" title="'+esc(t.name)+(atGate?' tickets are available at the stadium gate':' is sold out')+'"':"")+'>'
    +'<span class="radio"></span><span class="grow"><b>'+esc(t.name)+'</b>'
    +(t.subtitle?" — "+esc(t.subtitle):"")
    +'<small>'+esc(t.description||(isVip(t)?"Individual chairs in front of the pavilion, closer to the pitch.":"In the stadium pavilion stands, alongside fellow supporters."))+'</small>'
    +avail+'</span>'
    +(soldOut?'<span style="text-align:right"><span class="price">'+money(t.price_gmd)+'</span>'
-             +'<span class="soldout" style="display:block;font-size:13px;margin-top:3px">SOLD OUT</span></span>'
+             +'<span class="'+(atGate?'gate-note':'soldout')+'" style="display:block;font-size:13px;margin-top:3px">'+(atGate?'AT GATE':'SOLD OUT')+'</span></span>'
             :'<span class="price">'+money(t.price_gmd)+'</span>')
    +'</button>'}).join("");
  el.querySelectorAll("[data-type]").forEach(function(b){
@@ -409,10 +413,11 @@ function syncMap(){
  [["map-pav",pav,"legend-pav","Pavilion"],["map-vip",vipT,"legend-vip","VIP chairs"]]
  .forEach(function(r){
   var out=r[1]&&!(r[1].remaining>0);
-  $(r[0]).classList.toggle("soldout-map",!!out);
+  var gate=r[1]&&r[1].physical_gate_available;
+  $(r[0]).classList.toggle("soldout-map",!!out&&!gate);
   $(r[0]).setAttribute("aria-disabled",out?"true":"false");
-  $(r[2]).textContent=r[3]+(r[1]?(out?" — SOLD OUT"
-   :""):"")});
+  $(r[2]).textContent=r[3]+(r[1]?(out?(gate?" — AT STADIUM GATE":" — SOLD OUT")
+   :(gate?" — also at gate":"")):"")});
 }
 function syncTotals(){
  var total=selType?qty*Number(selType.price_gmd||0):0;
@@ -426,7 +431,7 @@ function syncTotals(){
  $("stepbtn-3").disabled=!purchasable;
  $("total-1").textContent=selType?money(total):"—";
  $("foot-label").textContent=selType?(selType.name+" × "+qty)
-  :(types.length&&types.every(function(t){return !(t.remaining>0)})?"All sold out":"Tickets");
+  :(types.length&&types.every(function(t){return !(t.remaining>0)})?(types.some(function(t){return t.physical_gate_available})?"Tickets at stadium gate":"All sold out"):"Tickets");
  $("foot-total").textContent=selType?money(total):"—";
  $("pay-summary").innerHTML=selType
   ?'<div class="row"><span>'+esc(selType.name)+' ticket × '+qty+'</span><b>'+money(total)+'</b></div>'
@@ -491,7 +496,7 @@ var submitting=false,submitted=false;
 function submitOrder(){
  if(submitting||submitted)return; /* double-tap / resubmit guard */
  if(!selType||!(selType.remaining>0)){goStep(1);
-  alert(selType?selType.name+" is sold out — please choose the other ticket type."
+  alert(selType?(selType.physical_gate_available?selType.name+" tickets are available at the stadium gate.":selType.name+" is sold out — please choose the other ticket type.")
                :"Tickets are sold out.");return}
  var e=validDetails();if(e){goStep(2);alert(e);return}
  var names=[],phones=[];
