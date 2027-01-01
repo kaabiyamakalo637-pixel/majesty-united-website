@@ -1,7 +1,7 @@
 # Staff short direct links (token in path, WhatsApp cannot strip fragment/query)
-/tickets/barry-main-gate-* /tickets/index.html 200
-/tickets/batuwo-gate-1-* /tickets/index.html 200
-/tickets/saloum-gate-2-* /tickets/index.html 200
-/tickets/salifu-seller-* /tickets/index.html 200
-/tickets/gate /tickets/index.html 200
-/tickets/sell /tickets/index.html 200
+/tickets/barry-main-gate-* /tickets/ 200
+/tickets/batuwo-gate-1-* /tickets/ 200
+/tickets/saloum-gate-2-* /tickets/ 200
+/tickets/salifu-seller-* /tickets/ 200
+/tickets/gate /tickets/ 200
+/tickets/sell /tickets/ 200
