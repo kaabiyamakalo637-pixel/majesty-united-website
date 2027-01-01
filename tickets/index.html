@@ -335,6 +335,17 @@ function copyText(text,btn,label){
 
 /* ---- magic link no-login seller/gate ---- */
 var magicToken=null,magicInfo=null;
+function magicStore(tok,exp){try{localStorage.setItem("rtlMagicToken",tok);
+ if(exp)localStorage.setItem("rtlMagicExp",String(exp));
+ sessionStorage.setItem("rtlMagicToken",tok)}catch(e){}}
+function magicClear(){try{localStorage.removeItem("rtlMagicToken");localStorage.removeItem("rtlMagicExp");
+ sessionStorage.removeItem("rtlMagicToken")}catch(e){}}
+function magicStored(){try{var exp=localStorage.getItem("rtlMagicExp");
+ if(exp&&Date.parse(exp)<Date.now()){magicClear();return null}
+ return localStorage.getItem("rtlMagicToken")||sessionStorage.getItem("rtlMagicToken")}catch(e){return null}}
+function magicFromUrl(){var q=new URLSearchParams(location.search);var t=q.get("m");
+ if(t)return t;var h=location.hash||"";var m=h.match(/[?&#]m=([A-Za-z0-9_-]{20,})/);return m?m[1]:null}
+function magicUrl(r){var tok=r.token||"";return "https://majestyunitedfa.com/tickets/#"+(r.role==="seller"?"seller":"gate")+"?m="+tok}
 function magicDevice(){try{var d=localStorage.getItem("rtlMagicDevice");if(!d){d="dev-"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("rtlMagicDevice",d)}return d}catch(e){return "dev-unknown"}}
 function fullResult(kind,icon,word,detail,btnLabel,onBtn){
  var old=$("full-result");if(old)old.remove();
@@ -734,11 +745,11 @@ function magicAdminHtml(){
  +'<button type="button" class="btn ghost" id="magic-refresh">↻ Show links</button><div id="magic-list"></div></div>';
 }
 function magicFixture(){return (adminTypes[0]||{}).fixture_id}
-function magicWaText(r){
+function magicWaText(r){r=Object.assign({},r,{url:magicUrl(r)});
  var job=r.role==="seller"?("sell tickets "+r.serial_prefix+" "+r.range_start+" to "+r.range_end):("scan tickets at "+r.gate_label);
  return "Assalamu alaikum "+r.staff_name+". Super Cup Final, Saturday 2 January, Basse Mini Stadium, kick-off 4:30 PM.\nYour job: "+job+".\nTap this link — no password:\n"+r.url+"\nDo NOT share this link. If it does not open, call admin.";
 }
-function showMagicCreated(box,r){
+function showMagicCreated(box,r){r=Object.assign({},r,{url:magicUrl(r)});
  box.innerHTML='<div class="warn">✅ Link for <b>'+esc(r.staff_name)+'</b> ('+esc(r.role)+')<br><span style="word-break:break-all">'+esc(r.url)+'</span><br>'
  +'<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:10px 0" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(magicWaText(r))+'">💬 Send on WhatsApp</a>'
  +'<button type="button" class="btn ghost" id="magic-copy">📋 Copy link</button>'
@@ -901,18 +912,17 @@ function loadAdmin(){
 function renderGate(){
  var el=$("gate");el.hidden=false;
  var head=magicInfo?'<div class="staffhead"><h2>🚪 '+esc(magicInfo.gate_label||"Gate")+'</h2><p>'+esc(magicInfo.staff_name)+' · '+esc(magicInfo.match||"")+'</p></div>'
-  :'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>Staff login, or tap your magic link.</p></div>';
+  :'<div class="staffhead"><h2>🚪 Gate scanner</h2><p>Open your private gate link Omar sent you on WhatsApp.</p></div>';
  el.innerHTML=head
   +'<button type="button" class="bigscan" id="gate-camera">📷 SCAN</button>'
-  +'<video id="gate-video" playsinline></video>'
-  +'<div style="text-align:center"><button type="button" class="smalllink" id="gate-type-toggle">Type code</button></div>'
-  +'<div id="gate-type-box" hidden><input id="gate-payload" autocomplete="off" placeholder="Ticket code">'
-  +'<button type="button" class="btn" id="gate-check">CHECK</button></div>'
-  +(magicInfo?"":'<label for="gate-name">Gate name</label><input id="gate-name" value="Main gate">')
+  +'<video id="gate-video" playsinline muted></video>'
+  +'<label for="gate-payload">Or type ticket number</label>'
+  +'<input id="gate-payload" autocomplete="off" autocapitalize="characters" placeholder="e.g. PAV-0001">'
+  +'<button type="button" class="btn" id="gate-check">CHECK TICKET</button>'
   +'<div class="result" id="gate-result" aria-live="assertive"></div>';
- $("gate-camera").addEventListener("click",startCamera);
- $("gate-type-toggle").addEventListener("click",function(){$("gate-type-box").hidden=!$("gate-type-box").hidden});
- var chk=$("gate-check");if(chk)chk.addEventListener("click",function(){doScan($("gate-payload").value)});
+ $("gate-camera").addEventListener("click",function(){
+  startQrCamera($("gate-video"),$("gate-result"),function(code){var gp=$("gate-payload");if(gp)gp.value=code;doScan(code)})});
+ var chk=$("gate-check");if(chk)chk.addEventListener("click",function(){doScan(normSerialInput($("gate-payload").value))});
 }
 function showGateResult(r){
  var ok=r.result==="accepted";
@@ -924,29 +934,69 @@ function doScan(payload){
  if(!navigator.onLine){fullResult("bad","✕","NO INTERNET","DO NOT ADMIT<br>Call admin","OK");return}
  var box=$("gate-result");if(box){box.className="result show";box.textContent="Checking…"}
  var call=magicToken?rpc("rtl_ticket_magic_scan",{p_token:magicToken,p_device:magicDevice(),p_payload:String(payload||"").trim()})
-  :(staffToken()?rpc("rtl_ticket_scan",{p_payload:String(payload||"").trim(),p_gate:($("gate-name")||{}).value||"Main gate"},true)
-  :Promise.reject(new Error("Tap your magic link, or sign in as gate staff.")));
+  :Promise.reject(new Error("Open your private gate link Omar sent you on WhatsApp."));
  call.then(function(r){if(box)box.className="result";showGateResult(r)})
  .catch(function(e){if(box)box.className="result";fullResult("bad","✕","STOP",esc(e.message),"OK")});
 }
-var scanStream=null,scanTimer=null;
-function startCamera(){
- var video=$("gate-video"),box=$("gate-result");
- if(!("BarcodeDetector" in window)||!navigator.mediaDevices){
-  box.className="result show invalid";
-  box.textContent="Camera scanner not supported on this phone/browser. Type the ticket code instead.";return}
- navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
-  scanStream=s;video.srcObject=s;video.style.display="block";video.play();
-  var det=new BarcodeDetector({formats:["qr_code"]});
-  scanTimer=setInterval(function(){det.detect(video).then(function(codes){
-   if(codes&&codes.length){stopCamera();var gp=$("gate-payload");if(gp)gp.value=codes[0].rawValue;doScan(codes[0].rawValue)}
-  }).catch(function(){})},400);
- }).catch(function(e){box.className="result show invalid";
-  box.textContent="⚠️ Camera blocked: "+e.message+". Type the code instead."});
+
+
+/* ---- QR camera scanner: works iPhone Safari + Android Chrome ----
+   BarcodeDetector is missing on iOS Safari, so decode with vendored
+   jsQR (lazy-loaded only when SCAN is tapped, page stays light). */
+var qrStream=null,qrTimer=null,qrLoading=null;
+function loadJsQr(){if(window.jsQR)return Promise.resolve();
+ if(qrLoading)return qrLoading;
+ qrLoading=new Promise(function(res,rej){var sc=document.createElement("script");
+  sc.src="jsqr.js?v=1";sc.onload=function(){window.jsQR?res():rej(new Error("scanner load"))};
+  sc.onerror=function(){rej(new Error("scanner load"))};document.head.appendChild(sc)});
+ return qrLoading}
+function stopQrCamera(){if(qrTimer){clearInterval(qrTimer);qrTimer=null}
+ if(qrStream){qrStream.getTracks().forEach(function(t){t.stop()});qrStream=null}
+ ["gate-video","seller-video"].forEach(function(id){var v=$(id);if(v){v.style.display="none";try{v.srcObject=null}catch(e){}}})}
+function startQrCamera(video,box,onCode){
+ function fail(msg){if(box){box.className="result show invalid";box.textContent=msg}}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  fail("📷 Camera not available in this browser. Type the ticket number below instead.");return}
+ if(box){box.className="result show";box.textContent="📷 Opening camera… tap Allow if asked."}
+ loadJsQr().then(function(){
+  return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+ }).then(function(stream){
+  qrStream=stream;video.setAttribute("playsinline","");video.setAttribute("muted","");
+  video.muted=true;video.srcObject=stream;video.style.display="block";
+  var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});
+  if(box){box.className="result show";box.textContent="📷 Point camera at the ticket QR code."}
+  var canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+  var det=null;try{if("BarcodeDetector" in window)det=new BarcodeDetector({formats:["qr_code"]})}catch(e){}
+  var busy=false,done=false;
+  qrTimer=setInterval(function(){
+   if(done||busy||video.readyState<2||!video.videoWidth)return;busy=true;
+   function finish(code){if(done)return;done=true;stopQrCamera();
+    if(box)box.className="result";if(navigator.vibrate)navigator.vibrate([120]);onCode(code)}
+   var viaJsQr=function(){try{
+     var w=Math.min(720,video.videoWidth),h=Math.round(video.videoHeight*w/video.videoWidth);
+     canvas.width=w;canvas.height=h;ctx.drawImage(video,0,0,w,h);
+     var img=ctx.getImageData(0,0,w,h);
+     var code=window.jsQR(img.data,w,h,{inversionAttempts:"dontInvert"});
+     if(code&&code.data){finish(code.data);return}
+    }catch(e){}busy=false};
+   if(det){det.detect(video).then(function(codes){
+     if(codes&&codes.length&&codes[0].rawValue)finish(codes[0].rawValue);else viaJsQr();
+    }).catch(viaJsQr)}else viaJsQr();
+  },180);
+ }).catch(function(e){
+  stopQrCamera();
+  if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))
+   fail("📷 Camera permission blocked. Tap SCAN again and tap Allow. On iPhone: Settings → Safari → Camera → Allow. Or type the ticket number below.");
+  else if(e&&(e.name==="NotFoundError"||e.name==="OverconstrainedError"))
+   fail("📷 No camera found on this phone. Type the ticket number below instead.");
+  else if(e&&e.message==="scanner load")
+   fail("📷 Scanner could not load — check internet, tap SCAN again. Or type the ticket number below.");
+  else fail("📷 Camera could not open. Tap SCAN again, or type the ticket number below.");
+ });
 }
-function stopCamera(){if(scanTimer)clearInterval(scanTimer);scanTimer=null;
- if(scanStream){scanStream.getTracks().forEach(function(t){t.stop()});scanStream=null}
- var v=$("gate-video");if(v)v.style.display="none"}
+function normSerialInput(v){var raw=String(v||"").trim();if(raw.indexOf(":")>=0)return raw;var s=raw.toUpperCase();
+ var m=s.match(/^(PAV|VIP|TST)[-\s]?0*(\d{1,4})$/);
+ if(m)return m[1]+"-"+String(Number(m[2])).padStart(4,"0");return s}
 
 function refreshTypes(){
  rpc("rtl_ticket_public_types").then(function(d){
@@ -965,13 +1015,13 @@ function refreshTypes(){
 function renderSeller(){
  var el=$("seller");el.hidden=false;
  var head=magicInfo?'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>'+esc(magicInfo.staff_name)+'<br>'+esc(magicInfo.serial_prefix)+" "+magicInfo.range_start+" – "+magicInfo.range_end+'</p></div>'
-  :'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>Staff login, or tap your magic link.</p></div>';
+  :'<div class="staffhead"><h2>🎟 SELL TICKETS</h2><p>Open your private seller link Omar sent you on WhatsApp.</p></div>';
  el.innerHTML=head
   +'<button type="button" class="bigscan" id="seller-camera">📷 SCAN TICKET</button>'
-  +'<video id="seller-video" playsinline></video>'
+  +'<video id="seller-video" playsinline muted></video>'
   +'<div class="scannedserial" id="seller-serial"></div>'
-  +'<div style="text-align:center"><button type="button" class="smalllink" id="seller-type-toggle">Type code</button></div>'
-  +'<div id="seller-type-box" hidden><input id="seller-payload" autocomplete="off" placeholder="Ticket code"></div>'
+  +'<label for="seller-payload">Or type ticket number</label>'
+  +'<input id="seller-payload" autocomplete="off" autocapitalize="characters" placeholder="e.g. PAV-0001">'
   +'<div style="display:flex;gap:12px"><button type="button" class="bigpay on" id="seller-cash">💵<br>CASH</button>'
   +'<button type="button" class="bigpay" id="seller-wave">📱<br>WAVE</button></div>'
   +'<div id="seller-wave-box" hidden><label for="seller-ref">Wave reference</label>'
@@ -988,18 +1038,19 @@ function renderSeller(){
   $("seller-cash").className="bigpay"+(m==="cash"?" on":"");$("seller-wave").className="bigpay"+(m==="wave"?" on":"")}
  $("seller-cash").addEventListener("click",function(){setMethod("cash")});
  $("seller-wave").addEventListener("click",function(){setMethod("wave")});
- $("seller-camera").addEventListener("click",function(){startSellerCamera()});
- $("seller-type-toggle").addEventListener("click",function(){$("seller-type-box").hidden=!$("seller-type-box").hidden});
+ $("seller-camera").addEventListener("click",function(){
+  startQrCamera($("seller-video"),$("seller-result"),function(code){
+   var sp=$("seller-payload");if(sp)sp.value=code;
+   var ss=$("seller-serial");if(ss){var pp=String(code).split(":");ss.textContent="🎟 "+(pp[2]||code)}})});
  $("seller-more").addEventListener("click",function(){$("seller-more-box").hidden=!$("seller-more-box").hidden});
  $("seller-activate").addEventListener("click",function(){
-  var payload=String(($("seller-payload")||{}).value||"").trim();
-  if(!payload){fullResult("bad","✕","SCAN FIRST","Scan the ticket QR","OK");return}
+  var payload=normSerialInput(($("seller-payload")||{}).value||"");
+  if(!payload){fullResult("bad","✕","SCAN FIRST","Scan the ticket QR, or type the ticket number","OK");return}
   if(!navigator.onLine){fullResult("bad","✕","NO INTERNET","DO NOT SELL<br>Call admin","OK");return}
   var args={p_payload:payload,p_method:method,p_ref:method==="wave"?$("seller-ref").value:null,
    p_holder:$("seller-holder").value||null,p_wave_checked:method==="wave"&&$("seller-checked").checked};
   var call=magicToken?rpc("rtl_ticket_magic_activate",Object.assign({p_token:magicToken,p_device:magicDevice()},args))
-   :(staffToken()?rpc("rtl_ticket_physical_activate",args,true)
-   :Promise.reject(new Error("Tap your magic link, or sign in as seller.")));
+   :Promise.reject(new Error("Open your private seller link Omar sent you on WhatsApp."));
   call.then(function(r){
    fullResult("ok","✓","SOLD",esc(r.serial)+"<br>"+esc(r.type_name)+" · "+money(r.price_gmd),"NEXT TICKET",function(){
     $("seller-payload").value="";$("seller-serial").textContent="";$("seller-ref").value="";$("seller-holder").value="";$("seller-checked").checked=false;setMethod("cash")});
@@ -1010,50 +1061,31 @@ function renderSeller(){
   if(magicToken){rpc("rtl_ticket_magic_my_sales",{p_token:magicToken,p_device:magicDevice()}).then(function(r){
     box.innerHTML='<div class="card" style="margin:8px 0;text-align:center"><b style="font-size:24px">Sold '+r.sold+" · "+money(r.expected_gmd)+'</b><br>Cash '+r.cash_count+" · Wave "+r.wave_count+'</div>';
    }).catch(function(e){box.innerHTML='<p class="sub">⚠️ '+esc(e.message)+'</p>'});return}
-  var fix=(types[0]||{}).fixture_id;
-  rpc("rtl_ticket_physical_reconciliation",{p_fixture:fix},true).then(function(rows){
-   if(!rows||!rows.length){box.innerHTML='<p class="sub">No batches assigned to you yet.</p>';return}
-   box.innerHTML=rows.map(function(r){return '<div class="card" style="margin:8px 0"><b>'+esc(r.type_name)+' '+esc(r.prefix)+'-'+r.range_start+'…'+r.range_end+'</b>'
-    +(r.seller_name?' · '+esc(r.seller_name):"")+'<br>Printed '+r.printed+' · Sold '+r.sold+' · Scanned '+r.scanned+' · Unsold '+r.inactive+' · Released '+r.released
-    +'<br>Cash '+r.cash_count+' ('+money(r.cash_gmd)+') · Wave '+r.wave_count+' ('+money(r.wave_gmd)+')<br><b>Expected total '+money(r.expected_gmd)+'</b></div>'}).join("");
-  }).catch(function(e){box.innerHTML='<p class="sub">⚠️ '+esc(e.message)+'</p>'});
+  box.innerHTML='<p class="sub">Open your private seller link Omar sent you on WhatsApp.</p>';
  });
 }
-var sellerStream=null,sellerTimer=null;
-function startSellerCamera(){
- var video=$("seller-video"),box=$("seller-result");
- if(!("BarcodeDetector" in window)||!navigator.mediaDevices){box.className="result show invalid";box.textContent="Camera scanner not supported. Type the code instead.";return}
- navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){
-  sellerStream=s;video.srcObject=s;video.style.display="block";video.play();
-  var det=new BarcodeDetector({formats:["qr_code"]});
-  sellerTimer=setInterval(function(){det.detect(video).then(function(codes){
-   if(codes&&codes.length){stopSellerCamera();var sp=$("seller-payload");if(sp)sp.value=codes[0].rawValue;var ss=$("seller-serial");if(ss){var pp=String(codes[0].rawValue).split(":");ss.textContent="🎟 "+(pp[2]||"Ticket scanned")}if(navigator.vibrate)navigator.vibrate([120])}
-  }).catch(function(){})},400);
- }).catch(function(e){box.className="result show invalid";box.textContent="⚠️ Camera blocked: "+e.message});
-}
-function stopSellerCamera(){if(sellerTimer)clearInterval(sellerTimer);sellerTimer=null;
- if(sellerStream){sellerStream.getTracks().forEach(function(t){t.stop()});sellerStream=null}
- var v=$("seller-video");if(v)v.style.display="none"}
 
 /* ---------------- init ---------------- */
 function route(){
  var h=location.hash;
- $("admin").hidden=h!=="#admin";$("gate").hidden=h!=="#gate";$("seller").hidden=h!=="#seller";
- var staff=(h==="#admin"||h==="#gate"||h==="#seller");
+ var isGate=h.indexOf("#gate")===0,isSeller=h.indexOf("#seller")===0;
+ $("admin").hidden=h!=="#admin";$("gate").hidden=!isGate;$("seller").hidden=!isSeller;
+ var staff=(h==="#admin"||isGate||isSeller);
  var hideBuy=staff||(tokenMode&&!tokenBuyMore);
  $("checkout").hidden=hideBuy;$("footerbar").hidden=hideBuy;
  $("hero").hidden=staff;$("goldline").hidden=staff;
  $("lookup-card").hidden=hideBuy;$("autoticket").hidden=staff;
  if(staff)setTimeout(function(){window.scrollTo(0,0)},50);
  if(h==="#admin")loadAdmin();
- if(h==="#gate")renderGate();
- if(h==="#seller")renderSeller();
+ if(isGate)renderGate();
+ if(isSeller)renderSeller();
 }
 window.addEventListener("hashchange",route);
 (function init(){
- var q=new URLSearchParams(location.search),t=q.get("t"),mt=q.get("m");
- if(mt){magicToken=mt;try{sessionStorage.setItem("rtlMagicToken",mt);history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}
- else{try{magicToken=sessionStorage.getItem("rtlMagicToken")}catch(e){}}
+ var q=new URLSearchParams(location.search),t=q.get("t"),mt=magicFromUrl();
+ if(mt){magicToken=mt;magicStore(mt);
+  try{history.replaceState(null,"",location.pathname+(location.hash.indexOf("#seller")===0?"#seller":location.hash.indexOf("#gate")===0?"#gate":location.hash))}catch(e){}}
+ else magicToken=magicStored();
  try{localStorage.removeItem("rtl-ticket-order")}catch(e){} /* purge pre-fix stored ticket */
  if(t){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}loadToken(t,true);} /* private token link only */
  rpc("rtl_ticket_public_types").then(function(d){
@@ -1064,9 +1096,13 @@ window.addEventListener("hashchange",route);
    $("types").innerHTML='<p class="sub">⚠️ '+esc(e.message)+'<br>Check your internet and refresh this page.</p>'});
  if(magicToken){
    rpc("rtl_ticket_magic_info",{p_token:magicToken,p_device:magicDevice()}).then(function(info){
-     magicInfo=info;location.hash=info.role==="seller"?"#seller":"#gate";route();
+     magicInfo=info;magicStore(magicToken,info.expires_at);
+     location.hash=info.role==="seller"?"#seller":"#gate";route();
    }).catch(function(e){
-     try{sessionStorage.removeItem("rtlMagicToken")}catch(x){} magicToken=null;route();
+     /* Token stays stored through reloads + flaky internet until link expiry.
+        Only cancelled/expired/invalid links are cleared. Never a login prompt. */
+     if(/cancelled|expired|not valid/i.test(e.message)){magicClear();magicToken=null}
+     route();
      fullResult("bad","✕","STOP",esc(e.message),"OK");
    });
  } else route();
