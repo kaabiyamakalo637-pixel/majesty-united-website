@@ -20,8 +20,10 @@ const paths={
 function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
 $$('[data-icon]').forEach(node=>node.insertAdjacentHTML('afterbegin',icon(node.dataset.icon)));
 const teams=["URRFA Match Officials", "Angal Futa FC", "Bakadaji FC", "Basse FC", "Batapa 11 FC", "Bena Basse FC", "Briffu FC", "EJ Stars", "Foday Kunda FC", "Get Stars FC", "Gambisara United FC", "Garawol United FC", "Jakaba FC", "Kantora United FC", "Kerewan FC", "Kulari Half Die FC", "Kulari United FC", "Kuteh Jumbulu FC", "Maka Masireh FC", "Manju FC", "River Fish FC", "Saamanafa FC", "Suduwol FC", "T-Junction FC", "Tabaitou Golden Stars FC", "Tabanding FC"];
+const treasurerClubs=[{"id": "C01", "name": "Angal Futa FC"}, {"id": "C02", "name": "Get Stars FC"}, {"id": "C03", "name": "Bakadaji FC"}, {"id": "C04", "name": "Basse FC"}, {"id": "C05", "name": "Batapa 11 FC"}, {"id": "C06", "name": "Bena Basse FC"}, {"id": "C07", "name": "Briffu FC"}, {"id": "C08", "name": "EJ Stars"}, {"id": "C09", "name": "Foday Kunda FC"}, {"id": "C10", "name": "Gambisara United FC"}, {"id": "C11", "name": "Garawol United FC"}, {"id": "C12", "name": "Jakaba FC"}, {"id": "C13", "name": "Kantora United FC"}, {"id": "C14", "name": "Kerewan FC"}, {"id": "C15", "name": "Kulari Half Die FC"}, {"id": "C16", "name": "Kulari United FC"}, {"id": "C17", "name": "Kuteh Jumbulu FC"}, {"id": "C18", "name": "Maka Masireh FC"}, {"id": "C19", "name": "Manju FC"}, {"id": "C20", "name": "River Fish FC"}, {"id": "C21", "name": "Saamanafa FC"}, {"id": "C22", "name": "Suduwol FC"}, {"id": "C23", "name": "T Junction FC"}, {"id": "C24", "name": "Tabaitou Golden Stars FC"}, {"id": "C25", "name": "Tabanding FC"}];
 const goods={
  match:{title:'Match Detail Book 2027',tag:'Match books',caption:'25 clubs and match officials',group:['match','ref'],image:'club1.webp',extra:'red.jpg',price:'From D500',text:'Record your squad, line-ups, substitutions, goals and cards. Keep your season in one place.',pages:['club1.webp','club4.webp','club3.webp','org1.webp','org3.webp','org4.webp'],tags:'third division pdf digital printed matchday details hardcopy tablet referee scores stats officials '+teams.join(' ')},
+ treasurer:{title:'Club Treasurer’s Book PRO 2027',tag:'Club finance',caption:'25 club editions · Printable PDF or editable digital',group:['finance'],image:'treasurer/C02.webp',price:'From D250',text:'Manage cash, mobile money and bank balances, income, expenses, outstanding payments and season reports. Choose the 86-page printable workbook or interactive editable book with automatic balances and reports.',pages:['treasurer/C02.webp','treasurer/accounts.webp','treasurer/monthly.webp'],tags:'finance treasurer ledger cash wave mobile money printable interactive '+treasurerClubs.map(c=>c.name).join(' ')},
  tactics:{title:'Football Tactics in Motion',tag:'Interactive coaching',caption:'The Late Run · Play the attack, then defend it.',group:['coach','free'],price:'Free',text:'Make a decision as the right-back, defend the same attack and try the cone drill.',pages:[],tags:'free sample football formation drill training build-up attack defend right back voice audio coach'},
  coach:{title:'Football Academy PRO',tag:'Coaching',caption:'48-page workbook, planner and videos',group:['coach'],image:'coach.jpg',price:'D750',text:'Plan sessions from U6 through U23 and adult football. Includes a 48-page PDF, an offline planner and video animations of drills and tactics.',pages:['coach.jpg','training3.webp','training4.webp','training5.webp'],tags:'sessions all ages drills tactics training pdf'},
  ref:{title:'Referee’s Notebook',tag:'Referees',caption:'Pocket edition for 24 matches',group:['ref'],image:'ref1.webp',price:'Enquire',text:'A pocket-size match record for goals, cards, substitutions and incidents. Ask us about price and availability before paying.',pages:['ref1.webp','ref2.webp','ref3.webp','ref4.webp'],tags:'referee officials match cards changes'},
@@ -65,7 +67,7 @@ function counters(){
 render();
 
 const drawer=$('#drawer'),body=$('#drawer-body');
-let historyStack=[],current=null,noticeTimer,activeBook='match',mode='pdf',team='';
+let historyStack=[],current=null,noticeTimer,activeBook='match',mode='pdf',team='',ctMode='ctpdf',ctTeam='';
 const focusStart=()=>{body.scrollTop=0;$('#drawer-head h2').setAttribute('tabindex','-1');$('#drawer-title').focus({preventScroll:true})};
 function show(title,content,layout='',remember=true){
  if(drawer.open&&remember&&current)historyStack.push({...current,scroll:body.scrollTop,nodes:[...body.childNodes]});
@@ -120,6 +122,8 @@ function ask(label,message,style='primary'){
 }
 $('#whatsapp').href=wa('Hello Majesty Digital Shop, I need help with an order.');
 const purchaseOptions={
+ ctpdf:{name:'Printable PDF',cost:250,sku:'CT27-PDF',summary:'86-page club-branded workbook',detail:'Receive your protected printable workbook and opening password after payment verification.'},
+ ctapp:{name:'Interactive editable',cost:498,sku:'CT27-APP',summary:'Phone, tablet and laptop',detail:'Receive your own club access code after payment verification. Create your own password once and return to your private book.'},
  digital:{name:'Interactive digital',cost:750,sku:'MD27-APP',summary:'Phone, tablet and laptop',detail:'We send a personal code and a link after payment verification. Matches save in your browser. Export a backup before switching devices.'},
  pdf:{name:'Fillable PDF',cost:500,sku:'MD27-PDF',summary:'A file for your club or match officials',detail:'We send a protected PDF and its opening code. Open it in a PDF reader with form support.'},
  print:{name:'Printed book',cost:1250,sku:'MD27-PRINT',summary:'A physical copy for matchday',detail:'Check availability and collection on WhatsApp before paying. Printing is separate from digital delivery.'},
@@ -153,8 +157,10 @@ function formatPicker(){
  return '<fieldset class="formats"><legend>Choose your format</legend>'+['pdf','digital','print'].map(key=>{
  const x=purchaseOptions[key];return '<label><input type="radio" name="format" value="'+key+'" '+(mode===key?'checked':'')+'><span><b>'+x.name+'</b><small>'+x.summary+'</small></span><b>'+money(x.cost)+'</b></label>'}).join('')+'</fieldset><div id="edition"><label for="team">Club or officials’ edition</label><select id="team"><option value="">Choose an edition</option>'+teams.map(t=>'<option '+(team===t?'selected':'')+'>'+htmlEscape(t)+'</option>').join('')+'</select><button class="link" data-action="covers">'+icon('book')+'Browse all 26 covers</button></div><p id="formatNote" aria-live="polite"></p>';
 }
+function ctCover(name){return 'treasurer/'+(treasurerClubs.find(c=>c.name===name)?.id||'C02')+'.webp'}
+function ctPicker(){return '<fieldset class="formats"><legend>Choose your format</legend>'+['ctpdf','ctapp'].map(k=>{const x=purchaseOptions[k];return '<label><input type="radio" name="ctformat" value="'+k+'" '+(ctMode===k?'checked':'')+'><span><b>'+x.name+'</b><small>'+x.summary+'</small></span><b>'+money(x.cost)+'</b></label>'}).join('')+'</fieldset><div id="ctedition"><label for="ctteam">Choose your club</label><select id="ctteam"><option value="">Choose a club</option>'+treasurerClubs.map(c=>'<option '+(ctTeam===c.name?'selected':'')+'>'+htmlEscape(c.name)+'</option>').join('')+'</select></div><p id="formatNote" aria-live="polite"></p>'}
 function productActions(id){
- if(['match','coach','starter'].includes(id))return '<div class="buy-tools"><button class="btn primary" id="buy" data-action="buy">Buy now</button><button class="btn border" data-action="add" id="add">'+icon('bag')+'Add to basket</button></div>';
+ if(['match','treasurer','coach','starter'].includes(id))return '<div class="buy-tools"><button class="btn primary" id="buy" data-action="buy">Buy now</button><button class="btn border" data-action="add" id="add">'+icon('bag')+'Add to basket</button></div>';
  if(id==='reading')return '<button class="btn primary full" data-preview="reading">'+icon('book')+' Read excerpt</button>'+ask('Request the 15-page preview','Hello, please send the free 15-page preview of The Royal Lion Mindset: Awa’s Season.','border full')+'<p>Opening chapters preview. The full book is still under review.</p>';
  if(id==='clapping')return '<button class="btn primary full" data-preview="clapping">'+icon('book')+' Read excerpt</button>'+ask('Request the 20-page sample','Hello, please send the free 20-page sample of When Nobody Is Clapping.','border full')+'<p>Adapted from The Royal Lion Mindset. The full book is still under review.</p>';
  if(id==='ref')return ask('Ask about availability','Hello, what are the price and collection options for the Referee’s Notebook 2027?','primary full');
@@ -169,13 +175,17 @@ function showProduct(id,remember=true){
  const intro='<div class="detail-top"><div class="thumb '+id+'">'+cover(id)+'</div><div><div class="label">'+g.tag+'</div><h3>'+g.title+'</h3><b>'+g.price+'</b></div></div>';
  const demo=id==='match'?'<button class="link" data-action="demo">'+icon('plus')+'Try the digital book</button>':'';
  const extras=id==='match'?'<button class="link open-book" data-action="open">'+icon('key')+'Already have a code? Open digital book</button>':
+ id==='treasurer'?'<a class="link open-book" href="https://treasurer.majestyunitedfa.com/">'+icon('key')+'Already have a code? Open treasurer book</a>':
  id==='coach'||id==='starter'?'<button class="link" data-action="bundle">'+icon('plus')+' Get both coaching packs · D1,250</button>'+ask('Ask for a PDF sample','Hello, please send me a preview of '+g.title+'.','plain'):'';
- show('Product details',intro+(id==='match'?promoBox():'')+'<p>'+g.text+'</p><div class="inline-actions"><button data-preview="'+id+'" class="link">'+icon('book')+(g.pages.length===1?'View cover':'Preview pages')+'</button>'+demo+'<button data-share="'+id+'" class="link">'+icon('share')+'Share</button></div>'+(id==='match'?formatPicker():'')+productActions(id)+extras,'detail',remember);
+ show('Product details',intro+(id==='match'?promoBox():'')+'<p>'+g.text+'</p><div class="inline-actions"><button data-preview="'+id+'" class="link">'+icon('book')+(g.pages.length===1?'View cover':'Preview pages')+'</button>'+demo+'<button data-share="'+id+'" class="link">'+icon('share')+'Share</button></div>'+(id==='match'?formatPicker():id==='treasurer'?ctPicker():'')+productActions(id)+extras,'detail',remember);
  current.id=id;configure();
 }
 function configure(){
- const x=purchaseOptions[activeBook==='match'?mode:activeBook];if(!x)return;
+ const x=purchaseOptions[activeBook==='match'?mode:activeBook==='treasurer'?ctMode:activeBook];if(!x)return;
  const print=x.sku==='MD27-PRINT', needsTeam=activeBook==='match'&&mode!=='digital';
+ if(activeBook==='treasurer'){
+  $('#formatNote').textContent=x.detail;$('.detail-top img').src=media(ctCover(ctTeam));$('.detail-top img').alt=ctTeam||'Sample cover';$('.detail-top b').textContent=money(x.cost)+' · '+x.name;
+ }
  if($('#edition')){
   $('#edition').hidden=!needsTeam;$('#formatNote').textContent=x.detail;
   const cover=$('.detail-top img');
@@ -187,6 +197,8 @@ function configure(){
  if($('#formatNote'))$('#formatNote').className='';
 }
 body.addEventListener('change',e=>{
+ if(e.target.name==='ctformat'){ctMode=e.target.value;configure()}
+ if(e.target.id==='ctteam'){ctTeam=e.target.value;configure()}
  if(e.target.name==='format'){mode=e.target.value;configure()}
  if(e.target.id==='team'){team=e.target.value;configure()}
 });
@@ -197,7 +209,7 @@ function preview(id,index=0,remember=true){
  const page=selected&&team===teams[0]?(index+3)%6:index;
  const custom=selected&&page===0&&team!==teams[0];
  const arrows=length>1?'<div class="pager"><button class="btn border" data-page="'+(index-1)+'" '+(index===0?'disabled':'')+' aria-label="Previous page">'+icon('back')+'</button><span>Preview '+(index+1)+' of '+length+'</span><button class="btn border" data-page="'+(index+1)+'" '+(index===length-1?'disabled':'')+' aria-label="Next page">'+icon('arrow')+'</button></div>':'';
- const desc=custom?team+' cover':({match:['Bena Basse cover','Team sheet · Bena Basse','Season tracker · Bena Basse','Match officials cover','Match record','Decisions and report'],reading:['Cover','Awa’s Season','Five O’Clock','Ninety Seconds'],clapping:['Cover','Before the first whistle','The mistake you keep replaying','Fatou at training','The next Saturday'],coach:['Coach’s workbook','Training session','Rondo drill','Four-gate game'],ref:['Pocket notebook','Scorecard','Cards and changes','Incident report']})[id]?.[page]||'Cover';
+ const desc=custom?team+' cover':({match:['Bena Basse cover','Team sheet · Bena Basse','Season tracker · Bena Basse','Match officials cover','Match record','Decisions and report'],reading:['Cover','Awa’s Season','Five O’Clock','Ninety Seconds'],clapping:['Cover','Before the first whistle','The mistake you keep replaying','Fatou at training','The next Saturday'],coach:['Coach’s workbook','Training session','Rondo drill','Four-gate game'],treasurer:['Get Stars sample cover','Accounts and mobile money','Monthly statement'],ref:['Pocket notebook','Scorecard','Cards and changes','Incident report']})[id]?.[page]||'Cover';
  const action=id==='reading'?ask('Request the 15-page preview','Please send the free 15-page preview of The Royal Lion Mindset: Awa’s Season.','primary full'):id==='clapping'?ask('Request the full sample','Please send the 20-page preview of When Nobody Is Clapping.','primary full'):
  id==='match'?'<button class="btn primary full" data-action="todetail">Choose a format</button>':'<button class="btn primary full" data-action="todetail">See product details</button>';
  show(g.title,arrows+'<button id="zoom" data-action="zoom" aria-label="Change page size"><img alt="'+desc+'" src="'+media(custom?editionImage(team):g.pages[page])+'"></button><small class="page-caption">'+desc+' · Tap the page to zoom</small>'+action,'reader',remember);
@@ -238,11 +250,12 @@ function applyPromo(code){
  if(promoClaimed()){notice('MATCHSTARTER was already claimed on this device. One free Starter Pack per order.');return true}
  basket.push({key:'starter',team:'',promo:true});persist();notice('Free Academy Starter Pack added');showCart(false);return true;
 }
-const validLine=x=>x&&typeof x.key==='string'&&Object.hasOwn(purchaseOptions,x.key)&&x.key!=='print'&&(['digital','starter','coach'].includes(x.key)?x.team==='':teams.includes(x.team))&&(!x.promo||x.key==='starter');
+const validLine=x=>x&&typeof x.key==='string'&&Object.hasOwn(purchaseOptions,x.key)&&x.key!=='print'&&(['digital','starter','coach'].includes(x.key)?x.team==='':['ctpdf','ctapp'].includes(x.key)?treasurerClubs.some(c=>c.name===x.team):teams.includes(x.team))&&(!x.promo||x.key==='starter');
 const matches=(a,b)=>a.key===b.key&&a.team===b.team;
 function unique(lines){return lines.filter((item,n,ls)=>ls.findIndex(o=>matches(o,item))===n)}
 function lineInfo(item){
  const d=purchaseOptions[item.key];
+ if(['ctpdf','ctapp'].includes(item.key))return {...d,id:'treasurer',label:'Club Treasurer’s Book PRO 2027 · '+d.name+' · '+item.team};
  return {...d,cost:item.promo?0:d.cost,id:['starter','coach'].includes(item.key)?item.key:'match',label:(['starter','coach'].includes(item.key)?d.name:'Match Detail Book 2027 · '+d.name+(item.team?' · '+item.team:''))+(item.promo?' · FREE with MATCHSTARTER':'')};
 }
 basket=unique(readList('mdsBasket').filter(validLine));counters();
@@ -250,11 +263,12 @@ function persist(){if(!saveList('mdsBasket',basket))notice('Basket saved for thi
 function total(lines){return lines.reduce((sum,e)=>sum+lineInfo(e).cost,0)}
 function productLine(x,i,canRemove){
  const l=lineInfo(x);
- return '<div class="orderline"><div class="mini-cover '+l.id+'"><img src="'+media(l.id==='match'?editionImage(x.team):goods[l.id].image)+'" alt=""></div><div><b>'+htmlEscape(l.label)+'</b><small>'+(x.promo?'FREE · worth D500':money(l.cost))+'</small></div>'+(canRemove?'<button class="remove" data-remove="'+i+'" aria-label="Remove '+htmlEscape(l.label)+'">'+icon('close')+'</button>':'')+'</div>';
+ return '<div class="orderline"><div class="mini-cover '+l.id+'"><img src="'+media(l.id==='match'?editionImage(x.team):l.id==='treasurer'?ctCover(x.team):goods[l.id].image)+'" alt=""></div><div><b>'+htmlEscape(l.label)+'</b><small>'+(x.promo?'FREE · worth D500':money(l.cost))+'</small></div>'+(canRemove?'<button class="remove" data-remove="'+i+'" aria-label="Remove '+htmlEscape(l.label)+'">'+icon('close')+'</button>':'')+'</div>';
 }
 const sumRow=lines=>'<div class="total"><strong>Total</strong><strong>'+money(total(lines))+'</strong></div>';
 function startPurchase(action){
- const x={key:activeBook==='match'?mode:activeBook,team:activeBook==='match'&&mode!=='digital'?team:''};
+ const x={key:activeBook==='match'?mode:activeBook==='treasurer'?ctMode:activeBook,team:activeBook==='treasurer'?ctTeam:activeBook==='match'&&mode!=='digital'?team:''};
+ if(activeBook==='treasurer'&&!treasurerClubs.some(c=>c.name===ctTeam)){ $('#formatNote').textContent='Choose your club to continue.';$('#formatNote').className='error';$('#ctteam').focus();return; }
  if(['pdf','print'].includes(x.key)&&!teams.includes(x.team)){
  $('#formatNote').textContent='Choose a club or the match officials’ edition to continue.';$('#formatNote').className='error';
  $('#team').focus();return;
@@ -297,7 +311,7 @@ function checkout(items,resume){
  draft=resume||makeOrder(items);
  const stored=saveOrder(draft);
  const d=items.map(i=>i.key);
- const how=[d.includes('digital')?'Digital book link and personal access code.':'',d.includes('pdf')?'Selected PDF and opening code.':'',d.includes('coach')?'Private coaching pack with planner and videos.':'',d.includes('starter')?'Starter Pack PDF.':''].filter(Boolean).join(' ');
+ const how=[d.includes('ctapp')?'Treasurer book link and personal club access code.': '',d.includes('ctpdf')?'Protected printable treasurer workbook and opening password.':'',d.includes('digital')?'Digital book link and personal access code.':'',d.includes('pdf')?'Selected PDF and opening code.':'',d.includes('coach')?'Private coaching pack with planner and videos.':'',d.includes('starter')?'Starter Pack PDF.':''].filter(Boolean).join(' ');
  show('Pay with Wave','<div class="label">Order summary</div>'+items.map((x,i)=>productLine(x,i,false)).join('')+sumRow(items)+
  '<div class="wave"><small>Send '+money(draft.amount)+' by Wave to</small><strong>'+htmlEscape(C.WAVE_DISPLAY)+'</strong><div>Coach Jallow · Majesty United Football Academy</div><button class="link" data-action="wave">'+icon('copy')+'Copy Wave number</button></div><p>Check the recipient before paying. Send the payment screenshot and reference to the shop on WhatsApp. We verify each payment before delivery.</p>'+
  '<div class="refbox"><code>'+htmlEscape(draft.ref)+'</code><button class="mini" data-copy="'+htmlEscape(draft.ref)+'" aria-label="Copy order reference">'+icon('copy')+'</button></div>'+
@@ -322,7 +336,7 @@ function followUp(o){
 }
 function showOrders(remember=true){
  const list=localOrders().reverse();
- show('My purchases','<button data-action="open" class="btn primary full">'+icon('key')+'Open digital match book</button><p>Orders started in this browser appear here. Use your reference to check delivery with us. A saved order is not proof of payment.</p><div id="lookup"></div>'+
+ show('My purchases','<button data-action="open" class="btn primary full">'+icon('key')+'Open digital match book</button><a class="btn border full" href="https://treasurer.majestyunitedfa.com/">Open treasurer book</a><p>Orders started in this browser appear here. Use your reference to check delivery with us. A saved order is not proof of payment.</p><div id="lookup"></div>'+
  (list.length?list.map((o,i)=>'<div class="receipt"><div class="label" data-receipt="'+i+'">'+htmlEscape(o.status||'Order started')+'</div><h3>'+htmlEscape(o.name)+'</h3><div>'+money(+o.amount)+' · '+htmlEscape(o.date)+'</div><div class="refbox"><code>'+htmlEscape(o.ref)+'</code><button class="mini" data-copy="'+htmlEscape(o.ref)+'" aria-label="Copy reference">'+icon('copy')+'</button></div><div data-status="'+i+'"></div>'+
  (Array.isArray(o.items)&&o.items.length&&o.status==='Started'&&o.items.every(validLine)&&total(o.items)===o.amount?'<button class="link" data-resume="'+i+'">Resume checkout</button>':'')+followUp(o)+'</div>').join(''):empty('No purchases on this device','If you ordered on another device, send your reference to the shop.'))+ask('WhatsApp support','Hello, I need help finding an order.','border full'),'orders',remember);
  current.orders=list;
@@ -372,3 +386,4 @@ function openRoute(){
 }
 window.addEventListener('hashchange',openRoute);
 window.addEventListener('DOMContentLoaded',openRoute,{once:true});
+
